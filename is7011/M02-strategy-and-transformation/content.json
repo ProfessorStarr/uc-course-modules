@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M02-strategy-and-transformation",
+    "title": "From strategy to IT priorities",
+    "estimatedMinutes": 135,
+    "overview": "You ordered a refrigerator for Saturday. The store delivered it on time, but nobody can install it until Thursday. Would you fund a new website, better inventory controls or weekend crews? This week you’ll turn a customer promise into a short list of investments and decide who should own the result.",
+    "objectives": [
+      {
+        "text": "Use a capability map to find gaps between business goals and current IT.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Analyze why a digital transformation succeeded or stalled.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Compare project and product operating models for running IT.",
+        "bloom": "Analyze"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "why-transformations-disappoint",
+      "title": "Why so many transformations disappoint",
+      "concept": "A digital transformation changes what a business can offer or how people work together to deliver it. A launch can meet every technical milestone while customers still wait for help. Start with one customer promise and decide how you will recognize success before approving a purchase.\n\nThe familiar claim that 70% of transformations fail is poorly sourced as a general rule. [Mark Hughes’s 2011 review of organizational change claims (journal article; UC Libraries access may be needed)](https://www.tandfonline.com/doi/full/10.1080/14697017.2011.630506) challenges the underlying evidence. Ask who counted, what counted as failure and when the assessment took place.",
+      "example": {
+        "title": "An expensive logistics lesson",
+        "body": "A [2014 US Senate investigation of the Air Force logistics program](https://www.hsgac.senate.gov/subcommittees/investigations/rep/permanent-subcommittee-on-investigations-releases-report-on-ecss-program/) reported more than $1 billion spent over eight years on the Expeditionary Combat Support System. The program ended without the intended integrated service. Investigators cited unclear objectives, leadership problems and resistance to changing work. This case documents a loss. It cannot establish a general failure rate."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict the missing decision before opening each story.",
+        "items": [
+          {
+            "label": "Weekend orders rise but installations wait until Thursday",
+            "content": "Check whether the offer includes a qualified crew. A checkout record can count a sale before anyone reserves an installer."
+          },
+          {
+            "label": "Two sites still dispute stock after a database merger",
+            "content": "Agree when an item becomes available. Shared storage cannot settle incompatible operating rules."
+          },
+          {
+            "label": "A pilot succeeds only while the designer is present",
+            "content": "Identify the exceptions the designer handles informally. Test whether a colleague can repeat the result."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "An executive cites a universal failure rate to cancel a service trial. What would most improve the decision?",
+          "options": [
+            "Average estimates from several executive presentations",
+            "Use the largest survey regardless of program scope",
+            "Compare outcomes for programs with similar objectives",
+            "Count only programs that met their software deadlines"
+          ],
+          "answer": 2,
+          "rationale": "Relevant comparisons need consistent definitions. Repeated estimates and sample size cannot repair a mismatch. Deadlines miss customer outcomes."
+        }
+      ],
+      "narration": "Your refrigerator dies on a Friday morning. The local appliance store has a replacement in stock. You order it before lunch, pick a Saturday delivery window and start moving food into coolers. At four in the afternoon your phone rings. The store can deliver the refrigerator tomorrow. The first person available to connect it and take the old one away can come next Thursday.\n\nHow would you rate your shopping experience? Now imagine the meeting at the retailer on Monday morning. The head of online sales reports a record number of orders. The technology team reports that the new checkout system worked all weekend. The delivery manager says every appointment on the schedule was met. Who's going to bring up the coolers?\n\nWelcome to the second module. Last week we asked what a company gets for the money it spends on information technology. This week you're going to decide which work deserves that money in the first place. We'll use a fictional regional retailer called Lakefront Appliance. Its managers want to give households a working replacement within forty-eight hours. You already know something they need to investigate.\n\nCompanies often describe a large change in how they serve customers or operate as a transformation. Add the word digital when technology plays a central part in making that change possible. A program might involve a new website, changes to contracts with installers, new measures for store managers and a different way to reserve inventory. Those pieces can have separate budgets and separate people in charge. A customer experiences them together.\n\nYou'll hear a claim that seventy percent of transformations fail. It sounds precise enough to put on the first page of a funding request. Before you do, ask what counted as a transformation, who decided it had failed and when they checked. A late launch, a missed profit target and an abandoned program are three different events. Combining them into a single rate hides information you need to make a decision.\n\nIn twenty eleven, researcher Mark Hughes examined the evidence behind the widely repeated claim about organizational change initiatives. He found little basis for treating that percentage as an established fact. His review concerned organizational change broadly. Using the same number to predict what will happen to a particular digital program takes another leap. A survey can tell you what a defined group of respondents reported. You still have to decide whether their experience applies to your situation.\n\nConsider a failure with a much clearer record. The United States Air Force wanted to bring logistics work together in a system called the Expeditionary Combat Support System. Think about the challenge of knowing what equipment you have, where it is and what it needs. The program ended before it delivered the intended integrated capability. A bipartisan Senate investigation released in twenty fourteen reported more than a billion dollars spent over eight years.\n\nThe investigation raised concerns about unclear goals, leadership and resistance to changing established practices. Take one of those concerns seriously for a moment. Imagine two maintenance sites use different rules for when a part becomes available for another job. Moving both records into the same computer doesn't settle which rule to follow. Someone with authority has to make a choice, explain the trade and make sure the decision works at both sites. That's an illustration of the problem, rather than a claim about a particular Air Force part.\n\nReturn to Lakefront. The retailer could spend a considerable sum replacing the ordering system and still leave customers waiting until Thursday. Perhaps the installer contract reserves weekend capacity for builders. Perhaps sales staff earn a commission when a customer pays, even if the installation falls through. Perhaps the website has no way to ask the installer about available hours. Each explanation points to a different investment.\n\nStart by asking for the last few orders that missed the promise. Include one that almost missed and one that went unusually well. Trace the point where each household first learned the real completion date. Compare that with the moment someone inside the company could have known it. The distance between those moments is a useful place to look for avoidable harm.\n\nThen ask what the business is choosing to compete on. If Lakefront intends to sell the lowest priced appliance to people who can install it themselves, the Thursday phone call means one thing. If it intends to rescue a family with a broken refrigerator, the very same call tells you the strategy is in trouble.\n\nTry answering the opening question from each side of the counter. The store sold a refrigerator. The family bought a way to keep food cold. What date would each put on a receipt for a completed job?\n\nAs we work through the module, keep a short list of changes you would fund. Cross out an item whenever a cheaper way to solve the same problem emerges. By the end, you'll have to defend three choices to a leadership team and explain who will still be responsible when the first project ends.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "strategy-in-plain-terms",
+      "title": "Business strategy in plain terms",
+      "concept": "A **strategy** identifies whom to serve, how to win those customers and which attractive alternatives to decline. A sales target tells you how much growth someone wants. A strategic choice helps you decide which proposal deserves scarce resources when two teams can both promise growth.\n\nRead the business description in an annual report alongside its spending commitments. Separate what executives say from your interpretation of what must go well. Test your interpretation against a concrete conflict over money, capacity or people.",
+      "example": {
+        "title": "Reading Walmart’s choices",
+        "body": "[Walmart’s fiscal 2026 annual filing](https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm) describes competition on price and convenience across stores and digital channels. Stores also help fulfill digital orders. My interpretation is that dependable inventory and economical picking help Walmart offer convenience without giving up its price position."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Which plan settles a conflict?",
+        "prompt": "Lakefront must allocate scarce weekend crews. Which strategy gives the clearest direction?",
+        "options": [
+          {
+            "text": "Increase customer satisfaction across all appliance categories.",
+            "correct": false,
+            "feedback": "Satisfaction matters to both builders and households. It cannot resolve competing requests."
+          },
+          {
+            "text": "Reserve Saturday crews for urgent local household orders.",
+            "correct": true,
+            "feedback": "This chooses an occasion, a customer and the capacity to reserve."
+          },
+          {
+            "text": "Grow annual installation revenue and reduce downtime.",
+            "correct": false,
+            "feedback": "Either bulk contracts or urgent jobs could raise revenue."
+          },
+          {
+            "text": "Introduce an integrated scheduling service across stores.",
+            "correct": false,
+            "feedback": "A shared system can enforce a choice once leaders make it."
+          }
+        ],
+        "rationale": "A strategy helps someone decide which booking to decline when two attractive offers conflict."
+      },
+      "check": [
+        {
+          "question": "A builder requests every Saturday slot. What evidence best tests Lakefront’s urgent household strategy?",
+          "options": [
+            "Growth in the national appliance market",
+            "Local buyers’ willingness to pay for reliable speed",
+            "The builder’s forecast of annual unit purchases",
+            "The number of employees trained on scheduling"
+          ],
+          "answer": 1,
+          "rationale": "Paying for speed tests the proposed reason to choose Lakefront. Market growth, builder demand and training measure different opportunities or inputs."
+        },
+        {
+          "question": "A retailer reports that 12 stores began picking online orders, miles per delivery fell from 10 to 8, and weekly overtime rose from 50 to 55 hours. Which claim still needs evidence?",
+          "options": [
+            "A dozen stores added order picking",
+            "Average delivery distance fell by one fifth",
+            "Weekly overtime hours increased by 10%",
+            "Shorter trips improved profit per order"
+          ],
+          "answer": 3,
+          "rationale": "The store count and both percentage changes follow from the report. To establish a profit gain, compare travel savings with added labor and other costs per order, and check whether revenue changed."
+        }
+      ],
+      "narration": "The owner of Lakefront Appliance has brought three statements to a planning meeting. We want delighted customers. We want to grow online sales. We want households with a broken refrigerator in our local service area to choose us because we can put a working replacement in their kitchen within forty-eight hours. Which statement would help you decide whether to hire another weekend installer?\n\nThe first describes an aspiration. It's hard to find a manager who wants unhappy customers. The second gives you a direction for a measure. You could grow online sales by advertising nationally, discounting small appliances or closing a store. Those actions take the company in very different directions. The third statement tells you who matters for this decision, what those people need and how Lakefront intends to earn their business.\n\nA strategy is a set of choices about where to compete and how to succeed there. Where can mean geography. It can also mean a customer group, an occasion or a range of products. A homeowner replacing a failed appliance today is in a different situation from a builder buying seventy refrigerators for apartments that open next summer. The very same refrigerator could serve both customers.\n\nHow to win means giving a customer a reason to choose this business over another realistic option. Someone with a broken refrigerator could wait for a lower price, borrow a smaller unit or try a repair. Lakefront is betting that enough households will pay for a dependable replacement service. That's an assumption about behavior. We should be able to test it.\n\nHere's a way to recognize a choice. Ask which attractive opportunity the company would turn down because of it. Suppose a builder offers to fill every Saturday installation appointment for six months at a modest discount. That would give the crews predictable hours. It would also take away the capacity Lakefront needs to help households on Friday afternoon. If the leadership team has no answer to that offer, the strategy still needs work.\n\nYou won't always get a meeting with the owner. Often you'll have an annual report and a recording of a discussion with investors. An annual report describes a company's activities, risks and financial results. On an earnings call, executives discuss recent performance and answer questions. You can use both to develop a working interpretation of the choices managers are making.\n\nStart with the part of the annual report that describes the business. Look for the customers management talks about, the alternatives those customers have and the reasons management gives for winning a sale. Then turn to the discussion of spending. Where is the company committing money and people? A promise of convenience carries more weight if you can find investments that make shopping easier.\n\nTake Walmart's annual filing for the fiscal year ended January thirty-first, twenty twenty-six. A fiscal year is the reporting period a company uses for its accounts. Walmart describes competing on price and convenience, among other things, and serving customers through stores and digital channels. It explains the role stores play in getting orders to customers. Here's one way to read those choices as a manager.\n\nA household wants affordable everyday goods and a convenient way to get them. A nearby store can serve a shopper walking the aisles and a customer collecting an order placed online. To make that combination work economically, the retailer has to know what's on the shelf and organize the work of collecting items without making the store too expensive to run.\n\nThat last sentence is our inference. The filing gives us facts about the business. We have supplied a hypothesis about the work that matters most. Label the difference when you brief someone. A colleague might argue that buying power matters more than local order preparation. Now you have a specific disagreement you can investigate with information about purchasing costs and the cost of preparing orders.\n\nListen for contradictions when you move to an earnings call. If management promises faster delivery but reports rising costs for every order, ask how long it expects the trade to last. A temporary expense while a new service starts is different from a business that loses more money each time it finds another customer.\n\nFor Lakefront, turn the strategy into a question a technology team can use this week. Can we give a household a reliable installation time before it commits to buying? That question rules out some tempting work. Improving the appearance of a national advertising page might attract visitors. It does little to protect Saturday appointments in the local service area.\n\nBefore moving on, try stating the choice without using the words digital, innovation or excellence. Name the person you want to serve, the reason that person would choose you and the opportunity you're prepared to give up. If a colleague can use those words to settle a real disagreement about resources, you're close.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "business-capabilities",
+      "title": "What a business capability is",
+      "concept": "A **capability** names an ability the organization needs even if its departments, software and procedures change. Use a short noun phrase such as inventory management. A process describes how people do the work, a system supports it and an organizational unit identifies a group of people.\n\nAsk what the business still needs after a merger replaces every application and team name. Then give each ability a boundary. If two managers describe exactly the same result, check whether the map counts one ability twice. A name is useful when managers can say what evidence would show improvement.",
+      "example": {
+        "title": "Five abilities behind a shopping trip",
+        "body": "From [Walmart’s fiscal 2026 business description](https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm), we can infer merchandise selection, inventory management, order fulfillment, payment processing and customer service. This is a teaching map. A new payment application changes one tool while the ability to collect payment remains necessary."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Clean up the whiteboard",
+        "prompt": "Identify what each Lakefront entry names.",
+        "categories": [
+          "Capability",
+          "Process",
+          "System",
+          "Org unit"
+        ],
+        "items": [
+          {
+            "text": "Inventory database",
+            "category": "System"
+          },
+          {
+            "text": "Regional sales department",
+            "category": "Org unit"
+          },
+          {
+            "text": "Scan, inspect and shelve a shipment",
+            "category": "Process"
+          },
+          {
+            "text": "Installation support division",
+            "category": "Org unit"
+          },
+          {
+            "text": "Inventory management",
+            "category": "Capability"
+          },
+          {
+            "text": "Check dimensions, then assign a model",
+            "category": "Process"
+          },
+          {
+            "text": "Installation capacity planning",
+            "category": "Capability"
+          },
+          {
+            "text": "Appointment calendar application",
+            "category": "System"
+          }
+        ],
+        "rationale": "Databases and applications are systems. Departments and divisions group people. Ordered actions describe processes. Inventory management and capacity planning survive a change in tools or reporting lines."
+      },
+      "check": [
+        {
+          "question": "A carrier will take over the delivery department. Which entry still describes an ability the retailer needs?",
+          "options": [
+            "Delivery coordination",
+            "Carrier portal",
+            "Local distribution division",
+            "Print the route sheet"
+          ],
+          "answer": 0,
+          "rationale": "The company still needs coordinated deliveries. The portal is a system, the division is an organizational unit and printing the route sheet is a task step in a process."
+        },
+        {
+          "question": "A salesperson requests a new calendar because crews lack suitable tools. Which question best identifies the capability gap?",
+          "options": [
+            "Can we match each crew’s equipment to the job?",
+            "Should dispatch report to the store director?",
+            "Which calendar integrates with the current portal?",
+            "Which screen should open after check-in?"
+          ],
+          "answer": 0,
+          "rationale": "Matching resources defines the ability. Integration, reporting lines and screen order commit to design choices before diagnosing the gap."
+        }
+      ],
+      "narration": "The first draft of Lakefront's technology plan contains four entries. Warehouse department. Inventory database. Scan the carton at receiving. Inventory management. People often put all four on a whiteboard and call them capabilities. Only one is ready to go on the map we're about to build. Let's sort them out.\n\nA business capability is an ability the organization needs to possess. Inventory management is the ability to keep track of goods and make them available for use or sale. The company still needs that ability if it outsources the warehouse, replaces the database or changes the way cartons are received. That's why the idea is useful when you're trying to decide which part of the business needs investment.\n\nThe warehouse department is an organizational unit. It tells us who has been grouped together under a manager. That information matters when we assign responsibility. It can mislead us if we assume the department controls every aspect of inventory. A salesperson can reserve the last refrigerator for a customer over the phone. A technician can remove a damaged unit from sale. Both actions affect the quantity another customer can buy.\n\nThe inventory database is a system. It stores information people and other applications use. A system can support several capabilities. The same record of a refrigerator might help someone place an order, schedule a delivery and investigate a warranty claim. A capability can also depend on several systems that disagree about the same item.\n\nScanning the carton is a step in a process. A process describes how work happens, often in a particular order. Someone unloads the truck, scans the carton, checks for damage and records a location. The receiving process could change if the retailer started taking delivery directly at stores. Inventory management would still matter.\n\nHere's a quick way to test your wording. Imagine a merger closes tomorrow. The acquiring company replaces every software product you use and gives every department a new name. Which items on your whiteboard would the combined business still need to do? Keep those candidates and express each one as a short noun phrase that describes an ability.\n\nFor a real example, think again about Walmart. From its public description of the business we can infer a need for merchandise selection, inventory management, order fulfillment, payment processing and customer service. That's our teaching interpretation of five abilities a retailer needs. We haven't seen Walmart's internal architecture documents. Two people studying the same retailer might reasonably choose different boundaries.\n\nHow do you decide whether your boundary is helpful? Try describing what good performance would look like. For merchandise selection, it might mean stocking items local customers actually want at prices that work for the business. For order fulfillment, it might mean getting a complete, accurate order to the right customer when promised. If your description of good performance sounds identical for two entries, check whether you've counted the same ability twice.\n\nNow listen to the appliance salesperson say, we need a new scheduling application. Write that down as a proposed solution. Then ask what the salesperson hoped to accomplish yesterday but couldn't. She says she needed to know whether the crew assigned to a neighborhood could handle a large refrigerator and a narrow staircase. A calendar showed a free hour. It said nothing about the crew's equipment.\n\nA better capability name might be installation capacity planning. It includes the ability to match available people, equipment and time to the work a customer needs. Once you've named that ability, other solutions become visible. Perhaps the calendar already accepts equipment information and nobody maintains it. Perhaps a contract prevents the store from seeing crew assignments until the morning of the job.\n\nA good capability description includes a boundary. For installation capacity planning, you might start when a service area and job requirements are known and stop when a suitable appointment can be offered. Actually carrying the refrigerator up the stairs belongs elsewhere. Defining that boundary helps two managers agree about what they are measuring.\n\nThere's a danger in spending a whole afternoon arguing over nouns. Give the group a practical test. Ask whether a different name would change the evidence you'd collect, the person you'd involve or the options you'd consider. If it wouldn't, settle on a clear label and keep going.\n\nTry asking what happens when a crew needs a lift that only one partner owns. You may need equipment availability as a separate ability if another team controls it and measures it independently.\n\nBy now you have a useful response to the next request for a replacement system. Ask which ability is falling short, how the person knows and what would still need to change if a perfect application arrived tomorrow. You'll often find a department, a system and a process in the answer. Keep them close at hand. You'll need all three when it's time to design a solution.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "capability-map",
+      "title": "Building a capability map",
+      "concept": "A **capability map** groups the abilities required to deliver a strategy. Level one gives broad areas that leaders can discuss. Level two separates work whose performance or ownership might differ. Stop when another subdivision would add detail without changing a decision.\n\nHere, strategic capabilities shape the offer, core capabilities deliver it and supporting capabilities equip people to do the work. Read the arrows as dependencies. A supporting ability can be critical to safety even if a customer never sees it. Other businesses may use different groupings.",
+      "diagram": {
+        "title": "A simple capability map",
+        "source": "flowchart TD\n  S[Strategic capabilities] -->|relies on| C[Core capabilities]\n  C -->|relies on| U[Supporting capabilities]",
+        "steps": [
+          {
+            "text": "Strategic capabilities define the territory and the guarantee.",
+            "highlight": [
+              "S"
+            ]
+          },
+          {
+            "text": "Core capabilities secure a compatible unit and a qualified appointment.",
+            "highlight": [
+              "S",
+              "C"
+            ]
+          },
+          {
+            "text": "Supporting capabilities keep qualifications and shifts current.",
+            "highlight": [
+              "C",
+              "U"
+            ]
+          }
+        ],
+        "description": "Strategic capabilities define the offer and depend on core capabilities to deliver it. Core work depends on supporting capabilities. These are dependency relationships, not a timeline."
+      },
+      "example": {
+        "title": "Lakefront’s replacement service on one page",
+        "body": "**Promise** — a working replacement within 48 hours for eligible households.\n\n- **Strategic · Service design** — territory selection and guarantee design.\n- **Core · Order fulfillment** — product fit assessment, stock reservation and installation scheduling.\n- **Supporting · Workforce management** — crew qualification records and shift administration."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Map each ability",
+        "prompt": "Use the purpose of each ability in Lakefront’s replacement strategy.",
+        "categories": [
+          "Strategic",
+          "Core",
+          "Supporting"
+        ],
+        "items": [
+          {
+            "text": "Crew qualification record management",
+            "category": "Supporting"
+          },
+          {
+            "text": "Stock reservation",
+            "category": "Core"
+          },
+          {
+            "text": "Territory selection",
+            "category": "Strategic"
+          },
+          {
+            "text": "Product fit assessment",
+            "category": "Core"
+          },
+          {
+            "text": "Shift administration",
+            "category": "Supporting"
+          },
+          {
+            "text": "Guarantee design",
+            "category": "Strategic"
+          }
+        ],
+        "rationale": "Territory and guarantee choices define the offer. Fit and stock decisions fulfill it. Qualification records and shift administration equip staff to deliver."
+      },
+      "check": [
+        {
+          "question": "Order fulfillment looks adequate overall, but many crews arrive without the right equipment. What detail would help?",
+          "options": [
+            "Combine all order work into a regional average",
+            "Organize the map by vendor application name",
+            "Add the reporting lines for every installer",
+            "Rate scheduling and reservation gaps separately"
+          ],
+          "answer": 3,
+          "rationale": "A narrower capability exposes failures hidden in an average. Vendor and reporting lists describe resources without isolating performance."
+        },
+        {
+          "question": "Qualification records are supporting work. What follows if an error can prevent a safe installation?",
+          "options": [
+            "Move the records into strategic planning",
+            "Remove support work from the investment review",
+            "Fund customer screens before internal records",
+            "Protect the records as a critical dependency"
+          ],
+          "answer": 3,
+          "rationale": "The layer describes a role. It does not determine priority, require reclassification or justify hiding a serious dependency."
+        }
+      ],
+      "narration": "Put yourself in charge of an hour with the heads of sales, store operations, delivery and technology. You need to leave with a picture of what Lakefront must be able to do to replace a refrigerator within forty-eight hours. The head of technology brings a diagram showing every application and the connections between them. Keep it nearby. Start with a blank page.\n\nA capability map groups the abilities a business needs so people can see the whole problem at a useful level of detail. The map we're building will fit on one page because we have a specific decision to make. We're deciding where to invest in an urgent replacement service. An enterprise architect working across a whole company might maintain a much larger map for other purposes.\n\nWrite the promise at the top. A household in the service area can have a working replacement within forty-eight hours. Underline working. If the retailer leaves a refrigerator in a garage because it won't fit through the kitchen doorway, we've missed the promise. Underline service area too. We're going to need a way to decide which addresses we can serve.\n\nStart with broad abilities. We'll call these level one. Service design is one. Order fulfillment is another. Workforce management is a third. You can read the list to someone who has never visited the warehouse and still have a reasonable conversation about what each ability contributes.\n\nThen take one broad ability and break it into parts. Under order fulfillment, write product fit assessment, inventory reservation and installation scheduling. These are level two capabilities. Each describes a narrower ability that can be investigated on its own. A company could be excellent at holding the right unit for a customer and terrible at finding someone to install it.\n\nWhy bother with both levels? Imagine rating order fulfillment a six out of ten. One manager means that six in ten orders arrive complete. Another thinks the department deserves a passing grade for getting through a busy month. When you move down a level, you can ask a sharper question. Of the units the system let customers reserve yesterday, how many were physically available when the crew arrived?\n\nNow group the abilities by the role they play in this particular strategy. We'll use three groups. Strategic capabilities guide choices about how the company will win. Core capabilities deliver the promise to the customer. Supporting capabilities keep the organization able to do the work. These are useful working definitions for this exercise. Other organizations draw the boundaries differently.\n\nUnder strategic service design, put service area selection and promise design. Someone has to decide which neighborhoods to cover and when the company will guarantee a completion time. A larger territory may bring more orders while increasing travel time enough to ruin the economics. That is a strategic choice about the offer.\n\nUnder core order fulfillment, keep the three abilities we just identified. Can we tell whether the product fits? Can we reserve a unit we actually have? Can we book a crew equipped for the job? Those abilities turn a promise into something a household can experience.\n\nUnder supporting workforce management, put crew qualification records and shift administration. A crew member's training record might sound like an administrative detail. If the record is out of date, the company can assign someone who isn't qualified for a particular installation. Supporting describes the role an ability plays. It tells you very little about the damage its failure can cause.\n\nIf you're following the diagram, read the connections as a way to explore what each group depends on. Strategic choices depend on core delivery abilities, and those abilities draw on support. The three boxes aren't a sequence of tasks a customer goes through. The example alongside the diagram gives you the next level of detail.\n\nTest the map against a difficult order. A household lives near the edge of the service area. The old refrigerator is upstairs. The only compatible model is on display in a neighboring store. Where on the map would you look for each decision? If a question has nowhere to go, you've found a possible omission. If three boxes cover the same decision, sharpen their boundaries.\n\nResist adding a box every time someone mentions an exception. Ask whether the exception requires a distinct ability with a different measure or owner. Stairs may simply be a condition that product fit assessment needs to capture. Handling display inventory may require a separate rule inside inventory reservation.\n\nFor a quick check, imagine removing one entry. If you take away service area selection, who decides whether to accept an order across the river? A missing decision is a good reason to keep that capability visible.\n\nBefore the meeting ends, ask each leader to name a recent failure and point to the ability involved. Keep the disagreements. When sales blames inventory and the warehouse blames scheduling, you have a reason to collect evidence at both points. In the next section, we'll put that evidence on the page and see which problems deserve attention first.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "heat-map",
+      "title": "Heat-mapping: importance against performance",
+      "concept": "Rate a capability on **importance** to the chosen promise and **performance** against a defined threshold. High importance and weak performance call for immediate attention. Protect important strengths. Fix a low-priority weakness cheaply if possible and limit extra investment in low-priority strengths. Record missing evidence as unknown.\n\nThe labels help you decide where to investigate. They cannot establish which solution will work. Use the same population and time window for comparisons. One order can miss several checks, so adding shortfalls can overstate the number of affected households.",
+      "example": {
+        "title": "Three gaps in 100 eligible requests",
+        "body": "Fictional audit, actual versus target per 100 observations for each measure.\n\n- **Fit checked · High importance, weak performance** — 70 versus 95.\n- **Stock available when reserved · High, weak** — 85 versus 98.\n- **Qualified appointment available at first request · High, weak** — 60 versus 90.\n\nAll three warrant investigation. The separate household outcome is 62 completed on time versus a target of 90. Later recovery can rescue an initial miss."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Allocate management attention",
+        "prompt": "Invest now means investigate a critical gap. Minimize means avoid extra spending on a strong, low-priority ability. Maintain protects a critical strength. Fix cheaply applies to low-priority shortfalls.",
+        "categories": [
+          "Invest now",
+          "Maintain",
+          "Fix cheaply",
+          "Minimize"
+        ],
+        "items": [
+          {
+            "text": "Urgent crew availability misses its minimum",
+            "category": "Invest now"
+          },
+          {
+            "text": "Optional report formatting exceeds requirements",
+            "category": "Minimize"
+          },
+          {
+            "text": "Essential address checks meet target",
+            "category": "Maintain"
+          },
+          {
+            "text": "An optional staff bulletin often arrives late",
+            "category": "Fix cheaply"
+          },
+          {
+            "text": "Nonessential showroom graphics exceed expectations",
+            "category": "Minimize"
+          },
+          {
+            "text": "A low-use archive index misses a convenience target",
+            "category": "Fix cheaply"
+          },
+          {
+            "text": "Critical stock holds frequently fail",
+            "category": "Invest now"
+          },
+          {
+            "text": "Required qualification checks remain accurate",
+            "category": "Maintain"
+          }
+        ],
+        "rationale": "Important shortfalls deserve investigation and important strengths need protection. Lower-value misses justify cheap fixes. Avoid extra investment when a low-value ability already meets expectations."
+      },
+      "check": [
+        {
+          "question": "A store excludes households whenever no crew is available. What should change before comparing stores?",
+          "options": [
+            "Raise the success threshold for larger stores",
+            "Define who qualifies before checking capacity",
+            "Combine the stores’ existing completion percentages",
+            "Exclude failed jobs from the regional count"
+          ],
+          "answer": 1,
+          "rationale": "Eligibility must be independent of capacity. New targets or averages leave the bias intact. Excluding failures deepens it."
+        },
+        {
+          "question": "What is the gap between 62% on time and a 90% target?",
+          "options": [
+            "45 percentage points",
+            "28 percent relative improvement",
+            "28 percentage points",
+            "38 percentage points"
+          ],
+          "answer": 2,
+          "rationale": "Subtract 62 from 90. The relative gain required is about 45% of the baseline. A 38-point gain would reach 100%."
+        }
+      ],
+      "narration": "Now imagine the map is on the wall and everyone has been given a marker. Two minutes later every capability is marked urgent. The owner laughs and asks whether the exercise has told us anything we didn't know before. How would you get the group to make a distinction that matters?\n\nSeparate two questions. How much does this ability matter to the promise we're making? How well can we perform it today? A capability heat map combines those judgments so a reader can see where an important ability falls short. We'll put the judgments into words so you can understand the result from a printed page, a screen reader or a conversation.\n\nFor importance, use a consequence. If the capability failed tomorrow, would a significant number of households lose the forty-eight-hour service? Would a binding obligation be broken? Could we still provide a reasonable alternative? Make the group name the effect. A senior manager's interest in a feature is evidence that somebody cares about it. You still need to establish what depends on it.\n\nFor performance, choose a measure and a minimum acceptable level. Lakefront's leaders agree that at least ninety of every hundred eligible households should have a working refrigerator within forty-eight hours. Last month sixty-two did. That's a gap of twenty-eight percentage points. The company needs to find out which abilities account for those missed promises.\n\nLook at three pieces of evidence from our fictional retailer. For product fit assessment, staff checked the space and access route before purchase on seventy of a hundred eligible orders. The target was ninety-five. For inventory reservation, eighty-five of a hundred reserved units were actually available against a target of ninety-eight. For installation scheduling, sixty of a hundred requests had a qualified appointment available within the window. The target was ninety.\n\nAll three abilities are important and below target. We'll label that combination invest now. In this exercise, investing now means giving the gap priority for investigation and action. It doesn't authorize a software purchase. A missing measurement field, a poor counting practice and a shortage of weekend crews would require different responses.\n\nBe careful about adding those shortfalls. A single household could have a missing doorway measurement and an unavailable crew. Also, a crew might become available after someone checks again. The appointment measure describes availability at the first request. The final outcome describes what happened within forty-eight hours. Ask to see order identifiers before drawing a conclusion about how many households each fix would help.\n\nWhat about an ability with high importance and strong performance? Lakefront confirms delivery addresses accurately on nearly every order and meets its target. Call that maintain. Protect the staffing and checks that sustain performance. Watch for deterioration. If a supplier offers to make the address screen look more modern, compare the small possible gain with the much larger gaps you already identified.\n\nNow consider an ability with low importance to this promise and weak performance. An internal store newsletter often goes out late. If a simple scheduling change would fix it in a few minutes, go ahead. We'll call that fix cheaply. If it would take the only analyst who can investigate failed reservations away from that work for a month, let the newsletter wait.\n\nThe last combination is low importance and strong performance. Managers already receive polished reports about the arrangement of the showroom. Those reports meet a standard well beyond what's needed for urgent replacements. Minimize additional effort here. You might even simplify the report if doing so frees useful time. Confirm who else uses it before you withdraw support.\n\nTake a moment to question the evidence itself. Suppose a store leaves orders out of the report whenever an installer can't be found. That store could look excellent by excluding the very households we're trying to help. Define eligibility before checking availability. Agree when the clock starts, which orders count and how you'll treat a cancellation. Use the same definitions at every store.\n\nIf you have no reliable performance information, label the capability unmeasured and assign someone to find out. Guessing that an unfamiliar operation performs badly can send money to the wrong place. Guessing that a quiet department is working well can hide a serious problem.\n\nGive each rating a date and an owner. A performance figure from a quiet spring month may be accurate and still be a poor guide to a holiday weekend. Ask the owner to bring evidence from a busy period before you commit to a permanent service level.\n\nWhen the owner comes back, you can point to three important gaps, one strength worth protecting and work you could defer. You can explain what each label means without using a single color. You can also describe what would change your judgment. If the scheduling records turn out to omit an entire partner network, the priority could shift. That's a better conversation than asking everyone to vote on which box looks most urgent.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "gaps-to-priorities",
+      "title": "From gaps to a short priority list",
+      "concept": "A priority is a result worth pursuing ahead of other useful work. Identify which failed orders a proposal could have rescued, estimate the cost per additional success and check which other capabilities must work first. Compare the cost of waiting with the exposure created by acting too early.\n\nKeep the list short enough that people with scarce expertise can finish work. Name the initiative just outside the funding line and the evidence that would move it forward. A large gap can have a small addressable share.",
+      "example": {
+        "title": "Five decisions at Lakefront",
+        "body": "Of 38 misses, 16 involved crews, 10 stock, 7 fit and 5 other causes. Each miss has one primary cause here.\n\n- Check fit to avoid picking an unusable model.\n- Reserve verified stock to protect a crew slot.\n- Trial weekend crews on ready jobs.\n- Review completed visits and margin to test viability.\n- Promote only after evidence supports expansion."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Defend the priority order",
+        "prompt": "A hold requires a compatible model. Paid appointments require a hold. The launch decision requires results from those appointments. Put each action before the work that needs its result.",
+        "items": [
+          "Confirm home and product compatibility",
+          "Hold a verified unit",
+          "Trial guaranteed weekend appointments",
+          "Assess completion and contribution",
+          "Promote the expanded service"
+        ],
+        "rationale": "Fit determines the model to reserve. Confirmed stock protects paid slots. Trial results make a financial review possible before marketing invites new demand."
+      },
+      "check": [
+        {
+          "question": "A $1,200 trial recovers eight sales worth $100 each after other direct costs. What is its immediate net contribution?",
+          "options": [
+            "A $150 loss",
+            "An $800 gain",
+            "A $400 gain",
+            "A $400 loss"
+          ],
+          "answer": 3,
+          "rationale": "Eight sales contribute $800 before the trial fee. Subtract $1,200. The $150 figure is cost per recovered sale, and a positive $400 reverses the sign."
+        },
+        {
+          "question": "A free campaign would bring orders into an overloaded service. What cost deserves attention?",
+          "options": [
+            "The campaign’s equivalent retail ad price",
+            "Past spending on the ordering application",
+            "Existing customers displaced by new bookings",
+            "The original price of the store lease"
+          ],
+          "answer": 2,
+          "rationale": "Existing jobs can lose scarce slots. A waived ad price is not paid, and historical software and lease costs do not measure displaced work."
+        }
+      ],
+      "narration": "You have three important gaps, a queue of proposals and money for only part of the work. The warehouse manager wants handheld scanners. The installation partner wants a guaranteed minimum payment for weekend crews. Sales wants a promotion to tell the city that Lakefront can replace a refrigerator in two days. Each proposal sounds sensible when you listen to its sponsor alone.\n\nBring the sponsors together around one outcome. We want more eligible households to have a working refrigerator within forty-eight hours. Start with the gap between sixty-two and ninety successful replacements per hundred. Ask each sponsor which missed orders their proposal would have changed. This question forces a connection between a purchase and a household that would have experienced a different result.\n\nImagine you've reviewed the thirty-eight misses. For this exercise, staff have assigned each miss one primary cause after checking for overlap. Sixteen households couldn't get a suitable crew. Ten lost the unit they thought they had reserved. Seven discovered a fit problem at delivery. Five had other causes. That gives you an initial estimate of the room for improvement. You still need to know how many cases a particular response could change.\n\nThe weekend contract might recover eight of the sixteen crew failures. Reserving extra crews in the city won't help households at the edge of the service area if the contract excludes their addresses. A proposal with the biggest problem behind it can be a weak investment if it reaches only a small part of the problem.\n\nNow ask about dependencies. A dependency exists when the result of one piece of work relies on another. The installation partner needs a trustworthy list of available appliances before committing scarce weekend hours. Otherwise crews can show up for jobs the store can't supply. The cost of a wasted appointment includes both the payment to the crew and the household that could have used that appointment.\n\nLakefront decides on a practical rule for this round of funding. First remove any condition that could send a crew to an impossible job. A unit must fit the home before the store reserves that particular model. A verified unit must be held before a paid appointment can be guaranteed. Once those conditions are met, fund the appointment trial. After the trial, verify what happened to the participating households before promoting the service.\n\nThat rule gives us five priorities in a defensible order. Check fit. Secure the right stock. Test qualified weekend appointments. Review completed installations and costs. Then decide whether to invite more demand. Notice what happened to the scanner request. It may still be one way to secure stock. The priority leaves room for a less expensive alternative, such as a dedicated reservation area with a daily count.\n\nHow do costs change this conversation? Suppose the weekend trial costs twelve hundred dollars and produces eight additional successful installations. That's a hundred and fifty dollars per additional success. If each recovered sale contributes a hundred dollars after the other costs of serving it, the trial loses four hundred dollars on those eight sales. Ask whether repeat purchases or a lower negotiated rate could reasonably close the gap.\n\nThere's another possibility. Some of the eight customers would have bought from Lakefront and waited until Thursday. Helping them sooner is valuable, but you can't count every one as a sale you saved. Separate faster service for existing buyers from sales you would otherwise have lost. The distinction can change the price you're willing to pay the installer.\n\nWhat if the marketing manager offers to run a promotion for free? Even a free campaign consumes capacity if it works. A successful advertisement can make delivery worse for existing customers. Ask how many extra orders the trial can absorb before the promise becomes unreliable. Put a limit on the invitation while you learn.\n\nWhy keep the list short? Every additional priority competes for the same people who understand the stores, the systems and the installation contracts. If those people spend their mornings switching between six planning meetings, nobody may have time to watch a failed installation and find out what really happened. A limit makes the trade visible.\n\nBefore you present your list, identify the proposal you would bring forward if a key assumption changed. If the partner can verify stock independently, some work could happen at the same time. If fit errors turn out to be concentrated in one model, a small change to the catalog might release the team sooner.\n\nGive the rejected proposals a review date as well. Otherwise an apparently short list can leave every sponsor quietly preparing a separate project, consuming the same scarce time you were trying to protect.\n\nFinish with a specific request. Tell the owner which work needs funding now, which decision you want to postpone and what evidence will settle it. A short list earns trust when someone who didn't get funded can explain why and knows what to bring back next time.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "roadmap",
+      "title": "A roadmap that ties every item to a goal",
+      "concept": "A roadmap connects an outcome to the capability limiting it, the specific change being tried and the evidence for the next decision. Put dependencies in order. Teams can explore later work while waiting for earlier evidence, but they should know what must be true before they commit to expansion.\n\nUse quarterly checkpoints to release, redirect or pause funding. Pair a leading signal, such as completed fit checks, with a result households actually experience. Keep the same outcome definition even when the proposed solution changes.",
+      "diagram": {
+        "title": "From goal to measured outcome",
+        "source": "flowchart LR\n  G[Business goal] --> C[Capability gap]\n  C --> I[Initiative]\n  I --> O[Outcome measure]",
+        "steps": [
+          {
+            "text": "The business goal is a working replacement within 48 hours.",
+            "highlight": [
+              "G"
+            ]
+          },
+          {
+            "text": "Connect that goal to a capability gap, such as incomplete fit assessment.",
+            "highlight": [
+              "G",
+              "C"
+            ]
+          },
+          {
+            "text": "Link the gap to an initiative, such as guided measurement before purchase.",
+            "highlight": [
+              "G",
+              "C",
+              "I"
+            ]
+          },
+          {
+            "text": "Judge the chain from goal through fit checks by tracking failed visits and timely installations.",
+            "highlight": [
+              "G",
+              "C",
+              "I",
+              "O"
+            ]
+          }
+        ],
+        "description": "Read from the business goal to the capability gap, the initiative addressing that gap and the outcome measure used to judge progress."
+      },
+      "example": {
+        "title": "One year of replacement work",
+        "body": "Goal — raise 48-hour completion from 62% to 90% of eligible requests.\n\n- **Q1 · Fit assessment** — test a doorway checklist and count failed visits.\n- **Q2 · Reservation** — hold compatible units and reconcile physical counts.\n- **Q3 · Scheduling** — trial weekend visits and measure timely completions.\n- **Q4 · Service design** — expand only if completion and contribution support it."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Run the quarterly checkpoint",
+        "prompt": "Lakefront's fit-check initiative reaches its first quarterly checkpoint. Put the review steps in the order that keeps the decision honest.",
+        "items": [
+          "Restate the household outcome the initiative serves",
+          "Review the leading signal from completed fit checks",
+          "Compare that signal with failed delivery visits households experienced",
+          "Release, redirect or pause the next round of funding"
+        ],
+        "rationale": "Restating the outcome first stops the goal from shifting to fit whatever finished. The leading signal shows whether the work happened; the household result shows whether it mattered. Only then is a funding decision earned."
+      },
+      "check": [
+        {
+          "question": "Forms are complete but failed visits remain flat. What should the checkpoint authorize?",
+          "options": [
+            "Observe a failed visit and test what went wrong",
+            "Expand because every store completed training",
+            "Add required fields across the entire region",
+            "Replace failed visits with completion of forms"
+          ],
+          "answer": 0,
+          "rationale": "Observation tests the mechanism. Training and forms are outputs. Mandatory fields without a diagnosis can add effort and changing the measure hides the problem."
+        },
+        {
+          "question": "Which activity can start while fit questions are still being tested?",
+          "options": [
+            "Guarantee appointments against unverified models",
+            "Explore alternative stock reservation methods",
+            "Approve expansion using projected trial results",
+            "Advertise a region-wide completion promise"
+          ],
+          "answer": 1,
+          "rationale": "Exploration does not depend on a verified model. Booking, advertising and expansion would commit the business before it has evidence."
+        }
+      ],
+      "narration": "The owner approves a trial and asks when the company can start advertising. The sales director opens a calendar and suggests the first weekend of summer. The operations director says it depends. You have about a minute before the owner gets impatient. What does it depend on, and when will you know?\n\nA roadmap gives people a shared view of the work ahead and the decisions that will shape it. For our purposes, the useful unit is a connection between a business goal, a capability gap, an initiative and a measure of the result. An initiative is a specific piece of work we're willing to fund. A roadmap can show where that work depends on evidence from an earlier effort.\n\nStart with the business goal. Lakefront wants ninety of every hundred eligible households to have a working replacement within forty-eight hours. The starting figure is sixty-two. Keep that measure visible throughout the year. It will protect you from declaring victory because a series of smaller activities finished on schedule.\n\nNext name a gap. At the moment a salesperson offers a refrigerator, the company often lacks reliable information about the path from the curb to the kitchen. One initiative could be a guided fit check during ordering. Someone asks about doorway width, turns on a staircase and the space around the appliance. The check could begin with a paper card and a few models commonly sold at one store.\n\nWhat would count as progress? Count how many orders arrive with enough information to make a decision before loading the truck. That's an early signal. Also count how often a crew brings a refrigerator back because it couldn't reach the kitchen. That's closer to the outcome we care about. If completed forms go up while failed trips stay flat, take a ride with a crew before adding more questions.\n\nLet's lay out four quarters. A quarter is a three-month planning period. In the first quarter, establish a trustworthy starting measure and test fit assessment on real orders. At the review, ask staff to show examples of an order they changed because of the check. If the check never changes a decision, find out whether the questions are useful.\n\nIn the second quarter, connect an acceptable model to an actual reserved unit. The warehouse sets aside eligible stock and confirms that another sales channel can't sell the same appliance. The checkpoint is a reconciliation between customer reservations and physical units. If we find discrepancies, investigate them before promising a weekend crew that every job on the list is ready.\n\nIn the third quarter, test the installation promise in a small area with a willing partner. Use confirmed reservations and qualified crews. Keep the invitation small enough that the team can call every household that misses the target. Record what the customer experienced, how long the work took and what it cost to recover a failed visit.\n\nIn the fourth quarter, decide whether to expand. Look at completion within forty-eight hours, contribution after installation costs and the effect on ordinary deliveries. If weekend capacity for urgent orders came from delaying existing customers, expanding could damage the rest of the business. The owner might choose to limit the offer to certain neighborhoods while renegotiating the contract.\n\nDo we really have to wait three months between every step? No. A quarterly checkpoint gives leaders a time to review investment. Store employees can compare results tomorrow. The technology team can investigate ways to hold stock while sales tests fit questions. The dependency concerns when we're ready to rely on a result. It doesn't keep people from doing useful preparation together.\n\nWhat if the first checkpoint reveals that fit failures are rare and warehouse damage accounts for the returned appliances? Rewrite the second quarter. The point of making the assumption explicit was to give yourself permission to change course when evidence arrived. Keep a record of what changed and why so a sponsor can distinguish learning from missed commitments.\n\nA common mistake is to put only deliverables on a roadmap. The dates look reassuring. March brings a form, June brings a reservation feature and September brings a new scheduling screen. December arrives and nobody knows whether households waited less. Add the decision each deliverable is supposed to inform and the person who will make it.\n\nSet a rule for missing evidence. If no one can produce the list of returned appliances at the review, hold expansion and give the operations director a date to reconstruct it. Silence should never count as a successful test.\n\nNow answer the owner. We can prepare an advertisement this spring. We should buy space once we can demonstrate that confirmed stock and crew appointments produce successful installations at an acceptable cost. At the next review, you'll see the first evidence on fit failures and the date of the reservation trial. That answer gives sales something it can plan around while protecting customers from a promise Lakefront hasn't yet learned to keep.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "beyond-alignment",
+      "title": "Beyond 'alignment'",
+      "concept": "Alignment asks whether business choices, technical capabilities and internal responsibilities fit together. A common planning routine starts with a business goal and asks IT to deliver it. That routine can miss opportunities when a newly feasible service would change which customers the company can profitably reach.\n\nThe [strategic alignment model of Henderson and Venkatraman (free MIT working-paper version of their 1993 IBM Systems Journal article)](https://dspace.mit.edu/handle/1721.1/49184) included technology as a possible driver as early as 1993. The limitation belongs to one-way planning. Ask what market becomes feasible and how you would test demand before changing the strategy.",
+      "example": {
+        "title": "A new buyer for infrastructure",
+        "body": "[Amazon’s account of the 2006 AWS launch](https://www.aboutamazon.com/what-we-do/amazon-web-services) describes making infrastructure available to outside customers. Selling computing to developers creates a different buyer, pricing decision and service obligation from using systems to sell retail merchandise."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Which way did influence travel?",
+        "prompt": "Which situation best shows a technical discovery changing the market Lakefront chooses to serve?",
+        "options": [
+          {
+            "text": "Sales requests a booking calendar for existing households.",
+            "correct": false,
+            "feedback": "A known market need initiated this request."
+          },
+          {
+            "text": "Finance commissions reports on current delivery expenses.",
+            "correct": false,
+            "feedback": "Better visibility alone leaves the customer group unchanged."
+          },
+          {
+            "text": "Stores add an approved form to the order screen.",
+            "correct": false,
+            "feedback": "This implements a decision already made."
+          },
+          {
+            "text": "Route data suggests a new landlord service.",
+            "correct": true,
+            "feedback": "A previously unseen capacity opportunity suggests a new buyer and offer."
+          }
+        ],
+        "rationale": "The route discovery changes who might buy installation. The other examples execute existing priorities."
+      },
+      "check": [
+        {
+          "question": "Route data suggests unused crew capacity. What is the best early test of a new landlord service?",
+          "options": [
+            "Count apparent calendar gaps as guaranteed capacity",
+            "Adopt the retail delivery price for every new job",
+            "Pilot unused trips and check for displaced customers",
+            "Expand the territory before checking crew travel time"
+          ],
+          "answer": 2,
+          "rationale": "A pilot tests feasibility and cost to existing buyers. The calendar can omit travel, pricing may differ and premature expansion increases exposure."
+        }
+      ],
+      "narration": "Imagine the chief executive calls you after the planning meeting. She says, I've got the business strategy. Now I need you to align the technology plan with it. What would you do if, during that work, you discovered something the business could offer that nobody considered when they wrote the strategy?\n\nAlignment means making sure choices about the market, technology and the way people work fit together. A simple version starts with a business goal and works backward to systems. Lakefront wants faster replacements. The technology team helps it reserve stock and schedule installers. That's a perfectly useful direction to take when the goal is clear and the team understands what's possible.\n\nThe trouble begins when information travels only in that direction. A technology team may know that two services can share information that used to arrive separately. It may know that a task that took days can now be completed during a phone call. Those discoveries could change which customers are economical to serve or what a company can promise them.\n\nThere's an important bit of history here. John Henderson and N. Venkatraman published an influential model of strategic alignment in nineteen ninety-three. It connected business strategy, technology strategy and the internal arrangements needed to carry each out. Their model included several directions of influence. One explicitly considered how technology could change a company's competitive possibilities.\n\nSo when somebody describes the old approach as simply handing a business plan to the technology department, recognize that as one common way of working. It leaves out a part of the original model that's especially useful today. The question for a manager is whether the company has a way to hear a proposal that begins with a technical discovery.\n\nTake Amazon Web Services. In two thousand six, Amazon began offering cloud infrastructure services that outside developers could use without having to assemble their own computing facilities first. Consider how different that offer is from selling a book to a household. The buyer could be a software developer. The unit of sale could be an amount of storage used over time. The service has to be available while somebody else's business runs on it.\n\nYou could describe part of that work as making infrastructure dependable. But deciding to sell infrastructure to outside buyers changes the market the company serves. It creates responsibilities for pricing, support and reliability that go beyond meeting an internal department's request. That's a useful example of a technical capability opening a strategic choice. It doesn't imply that every capable internal department should become a commercial service.\n\nLet's try the same reasoning at Lakefront. While building the installation trial, an analyst discovers that partner crews often drive back through neighborhoods where they have no scheduled jobs. The company can now see available equipment, travel routes and job requirements together. Someone proposes offering installation appointments to customers who bought appliances elsewhere.\n\nWould you pursue it? The existing strategy uses installation to help sell appliances. The new proposal would sell installation as a service by itself. It might attract landlords who already buy equipment in bulk. It might also consume the last appointments needed by households that buy directly from Lakefront.\n\nAsk the team for a small test. Identify trips that really would have gone unused. Offer a limited number of jobs to one property manager. Measure contribution after additional travel, the frequency of incomplete jobs and whether any existing customer waits longer. Decide what would make you stop. The first few profitable orders could be misleading if the test uses only the easiest buildings in town.\n\nWho belongs in the conversation? The analyst can explain what the data shows. An installer can tell you whether an apparent gap in the schedule is actually travel or rest time. A salesperson can estimate which relationships the new offer might put at risk. Finance can help compare what a crew earns on each kind of job. Together they can decide whether the opportunity merits another experiment.\n\nA useful planning meeting leaves room for two kinds of evidence. Business leaders bring changing customer needs and the trade-offs they've made. Technology and operations leaders bring newly feasible choices and limits the original strategy may have overlooked. Ask everyone to describe a decision they'd change if one assumption turned out to be wrong.\n\nOne last test. Imagine the new scheduling capability disappears tomorrow. Would Lakefront still serve the same households with a less efficient process? Or would an entire proposed market become uneconomic? If the market itself depends on that capability, technology has entered the strategy conversation early enough to influence where the company plays.\n\nTry reversing the direction for a business you know. Start with something newly possible, name a customer who would value it and explain which current commitment might have to change.\n\nIn the next section we'll use that distinction to sort changes that look similar on a purchase order but demand very different commitments from the people who run the business.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "digitization-to-transformation",
+      "title": "Digitization, digitalization, transformation",
+      "concept": "**Digitization** converts information into digital form. **Digitalization** changes how an existing process operates using digital information. **Transformation** changes the offer, revenue model or responsibility for a significant business result. These distinctions follow [Verhoef and colleagues’ 2021 review of digital transformation](https://www.sciencedirect.com/science/article/pii/S0148296319305478).\n\nClassify what has actually changed. Scanning can solve a real retrieval problem at modest cost. An announced subscription still needs contracts, staffing and a way to manage demand before it changes the business. A company can begin with a new offer and work back to the records it needs.",
+      "example": {
+        "title": "Three changes at Lakefront",
+        "body": "Scanning installation forms preserves information. Comparing entered dimensions with product data changes a decision before payment. Charging a cooperative a monthly fee for guaranteed replacement transfers the cost of unexpected demand to Lakefront. Each change needs a different success measure."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Identify the scope",
+        "prompt": "Choose the broadest change actually delivered in each example.",
+        "categories": [
+          "Digitization",
+          "Digitalization",
+          "Transformation"
+        ],
+        "items": [
+          {
+            "text": "Scan signed delivery receipts",
+            "category": "Digitization"
+          },
+          {
+            "text": "Assume replacement responsibility under a subscription",
+            "category": "Transformation"
+          },
+          {
+            "text": "Route incomplete orders to a specialist automatically",
+            "category": "Digitalization"
+          },
+          {
+            "text": "Sell guaranteed availability instead of individual appliances",
+            "category": "Transformation"
+          },
+          {
+            "text": "Convert paper plans into digital images",
+            "category": "Digitization"
+          },
+          {
+            "text": "Use electronic dimensions to flag fit problems",
+            "category": "Digitalization"
+          }
+        ],
+        "rationale": "Scans and images change form. Routing and fit checks change a process. Subscriptions and guarantees change what the company sells and the risk it accepts."
+      },
+      "check": [
+        {
+          "question": "A university uses converted transcripts to check prerequisites automatically. Which change goes beyond digitization?",
+          "options": [
+            "Printed grades become searchable records",
+            "The system now makes a registration check",
+            "The registrar keeps an image of each page",
+            "A digital copy replaces the paper original"
+          ],
+          "answer": 1,
+          "rationale": "The decision step changes the registration process. Searchable copies, page images and replacement files describe information conversion."
+        },
+        {
+          "question": "Which evidence best supports a claim of transformation?",
+          "options": [
+            "Partners assume joint responsibility for a credential",
+            "A department scans transcripts for partner schools",
+            "Staff automate the routing of transfer forms",
+            "A vendor adds a shared credential search field"
+          ],
+          "answer": 0,
+          "rationale": "Joint responsibility changes the educational offer. Scanning changes form, while routing and search improve existing processes."
+        }
+      ],
+      "narration": "A store manager hands you a stack of installation forms. We're finally going digital, she says. By Friday, every one of these will be on a tablet. What will be different for a customer on Monday morning?\n\nThere are at least three reasonable answers. A document may be easier to find. The way employees coordinate an installation may change. Or the company may be able to offer a service it couldn't provide before. People use similar words for those changes. Being precise about which one you mean helps you choose a budget, a leader and a fair measure of success.\n\nStart with digitization. Digitization turns information from a physical or analog form into digital information. Scan the paper form and store the image under the order number. A clerk can retrieve it without walking to a filing cabinet. The customer may still answer exactly the same questions and wait for exactly the same person to approve the order.\n\nThat small change can be worth doing. If a company loses paperwork and spends hours reconstructing orders, faster retrieval matters. Measure how often employees can find the right form and how long the search takes. You don't have to promise a new business model to justify an improvement in records.\n\nNow consider digitalization. The word is a little longer. The difference is that digital information changes how the process operates. On the tablet, the salesperson enters the doorway width into a field a program can compare with product dimensions. If the model won't fit, the application offers alternatives before the salesperson takes payment. The crew sees the confirmed requirements without someone retyping them.\n\nThe customer is still buying an appliance and arranging installation. The way the work gets done has changed. A useful measure might be the number of visits abandoned because the appliance won't fit. If the retailer merely displays a picture of the old paper form on a screen and keeps all the same handoffs, you'd have a weaker case for calling it process redesign.\n\nFinally, consider digital transformation. In this module we'll reserve the term for a substantial change in what the organization offers, how it earns money or how it organizes responsibility for delivering value. The scale matters relative to the business. A change can transform a small regional service without affecting every employee in a national parent company.\n\nSuppose Lakefront signs an agreement with a housing cooperative. The cooperative pays a monthly fee for access to a pool of replacement appliances and a guaranteed installation window. Lakefront takes responsibility for keeping suitable units and crews available, even in a month when nobody calls. When several refrigerators fail together, the company bears the cost of meeting the guarantee.\n\nThat offer changes revenue, risk and the work managers have to coordinate. A salesperson who used to earn a commission on each appliance may now have to price a year of service. The warehouse needs to protect replacement stock from ordinary orders. Finance needs to estimate the cost of a bad month. The tablet helps, but installing it wouldn't establish any of those commitments.\n\nThese terms describe the scope of change. They aren't a required sequence. A company can design a new service first and learn later that it needs to convert old records. It can also stop after scanning documents if that solves the problem. Treating transformation as a prize for reaching the top of a ladder encourages people to overstate ordinary work.\n\nTry an example outside retail. A university converts printed transcripts to searchable records. That's digitization. It uses those records to check prerequisites automatically when a student registers. That's digitalization of an existing process. Now suppose several institutions agree to recognize verified learning across schools and offer a joint credential with shared responsibility for progress. That could be a transformation of the educational offer. The important evidence would be the agreement and the change in what students can earn.\n\nWhat if the university announces the joint credential but no partner actually recognizes it? You have a proposed transformation and perhaps some working software. You don't yet have evidence that the new arrangement operates. Separate the ambition of a program from what has changed so far.\n\nWhen you read a proposal, ask three questions aloud. What information changes form? Which decision or handoff changes because the information is available? What promise or responsibility changes for the organization? The answers can describe different parts of one investment. You can fund the document conversion now, test a redesigned process next and leave the larger commercial decision open.\n\nGo back to the manager with the stack of forms. If she tells you a customer will be able to choose a compatible refrigerator on the first call, you know which process to observe on Monday. If she says the store will guarantee a replacement to every tenant in the city, you're going to need a much longer conversation.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "not-about-technology",
+      "title": "Transformation is not about technology",
+      "concept": "[Tabrizi and colleagues’ 2019 course-pack article](https://store.hbr.org/product/digital-transformation-is-not-about-technology/H04TO3) asks leaders to begin with the business result and learn from people who know the work. Let customers show where a process fails them. Give employees a credible account of how their jobs might change. Run short trials with someone authorized to act on what the trial reveals.\n\nChoose the intervention that fits the obstacle. A fearful dispatcher may have information no consultant can infer from the calendar. A customer can explain why a broad arrival window costs a day of wages.",
+      "example": {
+        "title": "A journey crosses departments",
+        "body": "[DBS’s 2024 letter to shareholders](https://www.dbs.com/annualreports/2024/letter-from-chairman-ceo.html) describes teams working across functions around customer journeys using current data. This resembles the article’s emphasis on customer needs and rapid learning. The bank’s account cannot establish that it adopted the authors’ method."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Which management choice would address the obstacle? Predict before opening each case.",
+        "items": [
+          {
+            "label": "A supplier defines success as the number of installed tablets",
+            "content": "Agree on an observable customer result before selecting tools. Count avoided trips as well as installations."
+          },
+          {
+            "label": "A dispatcher hides scheduling exceptions after hearing job-cut rumors",
+            "content": "Explain what is decided, what remains uncertain and how employees can shape the trial. Ask for help with a real exception."
+          },
+          {
+            "label": "Managers spend months debating an ideal booking screen",
+            "content": "Watch customers book. Test a small reversible change and let the team adjust it using actual failures."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Why include a dispatcher before choosing a supplier?",
+          "options": [
+            "Her approval can substitute for a customer trial",
+            "She can set the entire contract price herself",
+            "Her presence settles staffing decisions in advance",
+            "She knows restrictions absent from the calendar"
+          ],
+          "answer": 3,
+          "rationale": "Operational knowledge surfaces hidden rules. It cannot replace customer evidence, confer commercial authority or settle staffing."
+        },
+        {
+          "question": "A pilot works only when its designer is present. What should the sponsor do?",
+          "options": [
+            "Require the designer to approve every transaction",
+            "Observe an unfamiliar team working without a coach",
+            "Roll out the existing process to more locations",
+            "Limit the next trial to the strongest volunteers"
+          ],
+          "answer": 1,
+          "rationale": "Independent use reveals missing knowledge. Permanent approval creates dependence, expansion spreads the risk and expert volunteers may conceal it."
+        }
+      ],
+      "narration": "A manager announces that a new scheduling system will let the company serve more households with the same number of employees. After the meeting, a dispatcher asks a colleague whether the system will eventually replace them. The next morning the project team asks that dispatcher to write down every exception that makes the job difficult. How complete do you expect the list to be?\n\nThis is one reason a technically sound change can struggle. The people who know how to make it work may have good reasons to worry about what will happen if it succeeds. In your assigned article from twenty nineteen, Behnam Tabrizi and his colleagues offer advice about how leaders can manage a digital transformation. We'll apply their ideas to the decisions Lakefront has to make before a trial.\n\nBegin with the result the business wants. A supplier offers to automate scheduling. The owner wants households to have working appliances within forty-eight hours. Those two statements could lead to the same purchase. They could also lead to a revised weekend contract, better information about doorways or a smaller service territory. Agree on the result before a supplier demonstration narrows the conversation.\n\nNext, bring in people who understand the work from the inside. Ask the dispatcher to describe the last appointment she moved by hand. She explains that one building allows large deliveries only during a short window when a service elevator is available. The scheduling system shows an empty afternoon. The dispatcher knows the crew would be turned away. A single example has revealed a missing business rule.\n\nAn outside specialist can still contribute. Someone who has implemented appointment systems elsewhere may know several ways to record access restrictions. The dispatcher can tell you which exceptions matter here and which proposed solutions would create new work. Put the two people together with a real decision to make. Asking the dispatcher to sign off after the design is complete gives her much less influence.\n\nThen look at the work from the customer's side. Ask a family to walk you through what happened between the first sign of trouble and the moment they could use the new appliance. They may describe taking a day off work, finding a place for groceries and waiting for a call that never came. You might discover that a dependable two-hour arrival window matters more to that household than shaving another hour off average delivery time.\n\nNow return to the dispatcher's question about jobs. Be specific about what management has decided and where uncertainty remains. If the plan is to handle more orders without adding a shift, explain how that will affect current roles. If staffing reductions are genuinely possible, don't promise that everyone is safe. Explain who will make the decision, when people will hear about it and which opportunities for training or reassignment are real.\n\nNotice the connection between that conversation and the quality of your design. People who expect to be blamed for every exception may hide the work they do to protect customers. Ask managers to bring forward a rule they themselves approved that now causes trouble. It can be easier to talk honestly about a workaround once someone with authority has acknowledged a mistake.\n\nFinally, shorten the time between trying an idea and learning whether it helped. A small team could test the elevator question with the next group of customers in apartment buildings. It could compare failed visits and ordering time with similar buildings using the previous process. Choose a way to stop the test if it causes delays or confusion. Moving quickly still requires a person who can intervene.\n\nDBS Bank describes using teams drawn from different functions to improve the steps customers go through and using current information to guide their work. That provides a public example of some of these principles. We can compare its choices with the article without assuming that the bank followed the authors' playbook or that every result came from a single management technique.\n\nThere are limits to what a short trial can establish. A pilot run by your most experienced dispatcher may succeed because she remembers every exception. Ask a colleague who didn't design it to handle the next few orders. Watch where that person needs help. That's a better indication of what it will take to expand.\n\nIf the next store has different partners, ask its employees to challenge the trial design before using it. A smaller location may have fewer people available to correct a bad appointment on short notice.\n\nWhen you read the article, choose one of its recommendations and ask what a manager would actually do differently on Tuesday morning. Who would be invited into a room? What decision would they be allowed to change? What would a customer notice a week later? Those questions will help you distinguish a useful explanation of a transformation from a list of attractive management practices.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "transformation-case",
+      "title": "Case: a transformation that worked",
+      "concept": "DBS organized colleagues around the steps a customer takes to achieve a goal. A business connecting its payment software needs several groups to coordinate permissions, records and testing. When a single team sees the entire wait, it can investigate repeated requests for information that look harmless inside one department.\n\nDBS reported shorter implementation times. That is evidence of progress on a defined service. To judge why it improved, ask about changes to staffing, application complexity and technology. A credible diagnosis connects one documented choice to one result and considers a competing explanation.",
+      "example": {
+        "title": "DBS and the clock that matters",
+        "body": "[DBS’s 2024 chairman and CEO letter](https://www.dbs.com/annualreports/2024/letter-from-chairman-ceo.html) dates the journey approach to roughly three years earlier and reports a 50% cut in time to implement Singapore small-business payment and collection API mandates. An API lets software systems exchange requests. [Euromoney’s 2025 profile hosted by DBS](https://www.dbs.com/about-us/who-we-are/awards-accolades/a-world-first/euromoney-worlds-best-bank-2025) describes a separate 30% reduction in corporate account opening time. [DBS’s 2025 annual report (PDF)](https://www.dbs.com/iwov-resources/images/investors/annual-report/dbs-annual-report-2025.pdf) retains journeys as a priority."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict each management choice, then compare it with the bank’s public account. These are analytical questions about reported practices.",
+        "items": [
+          {
+            "label": "What should organize the work when setup crosses departments?",
+            "content": "DBS describes teams drawn from different functions around customer journeys. This gives people a shared view of the whole setup."
+          },
+          {
+            "label": "How should a team learn where customers encounter delays?",
+            "content": "DBS describes using real-time data to guide journey teams. Investigating a queue while it forms can reveal handoffs a quarterly total hides."
+          },
+          {
+            "label": "What should leadership do after initial gains?",
+            "content": "The next annual report kept journeys on the agenda. Continued attention makes it possible to test whether gains persist."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What does the reported reduction in API mandate time establish?",
+          "options": [
+            "Individual payments cleared in half the previous time",
+            "Every corporate account opened in half the previous time",
+            "Shorter implementation time for one payment service",
+            "The new teams alone caused the entire improvement"
+          ],
+          "answer": 2,
+          "rationale": "The result concerns setup. Transaction speed and account opening have different clocks. A before-and-after report does not isolate the cause."
+        },
+        {
+          "question": "Which comparison would most strengthen a claim about journey teams?",
+          "options": [
+            "A comparison of payments and account opening percentages",
+            "A global comparison of total banking revenue",
+            "A count of employees attending launch events",
+            "Compare similar teams that adopt at different times"
+          ],
+          "answer": 3,
+          "rationale": "Comparable teams reduce some alternative explanations. Revenue mixes businesses, attendance measures participation and the percentages track different activities."
+        }
+      ],
+      "narration": "Think about the owner of a small business that has just won a new contract. The business needs to connect its accounting software to its bank so it can collect payments and pay suppliers. The owner has provided the requested information. The bank has approved the relationship. How much work remains before money can actually move through that connection?\n\nA customer could spend days moving between people who each completed their part correctly. A relationship manager collected the documents. A technical team prepared a connection. Another group checked permissions. If you want to reduce the total time, which department do you ask to improve? That's the management problem we'll use to examine DBS Bank.\n\nIn its annual report for twenty twenty-four, the bank described a change it called Managing through Journeys. A journey is the sequence of experiences someone goes through to accomplish a goal. Think of the business owner who wants to collect a payment. The goal crosses boundaries inside the bank. The customer has little reason to care how many departments share the work.\n\nDBS said in its twenty twenty-four letter from the chairman and chief executive that it had begun this approach about three years earlier. The bank described organizing people from different functions around customer journeys and using current data to guide decisions. That combination changes two things a manager should pay attention to. Who sees the whole problem? And how quickly can they tell whether a decision helped?\n\nConsider the bank's example involving smaller businesses in Singapore. An application programming interface is a defined way for one piece of software to request something from another. People shorten that term to A P I. A business could use such a connection to send a payment request from its accounting system to the bank without entering all the details a second time.\n\nA mandate in this setting concerns the authority and arrangements for using the service. Implementing it involves getting the connection and the relevant permissions ready for use. The bank reported that in twenty twenty-four it halved the time it took to implement payment and collection arrangements of this kind for small and medium sized enterprises in Singapore.\n\nWhat exactly can we conclude? If the earlier process had taken twenty days, cutting the time in half would mean ten days. Twenty and ten are invented numbers to show the arithmetic. The letter reports a relative improvement. It doesn't give us those starting and ending times. And it describes the time to put the arrangement in place. It tells us nothing directly about how many seconds an individual payment takes.\n\nA separate account published by Euromoney and hosted by DBS also describes a thirty percent reduction in turnaround time for opening corporate accounts. Be careful here. The account opening measure concerns a different activity. You can't add thirty percent to fifty percent and conclude that banking became eighty percent faster. You also shouldn't count a second description of the same result as an independent experiment.\n\nNow try explaining how a different way of organizing work could produce a shorter wait. Imagine a group responsible for the entire setup process sees that many requests return to the customer for a missing authorization. A service colleague knows which wording confuses people. A technical colleague knows how to check the request before submission. Together they test a clearer instruction and track the share of requests that come back incomplete.\n\nThat's a possible mechanism. We made up the missing authorization example to show what you'd need to investigate. The public results alone don't establish that particular fix. When you write about a real company, make it easy for a reader to distinguish the action management disclosed from the explanation you're proposing.\n\nWhat else might have changed? The bank could have received simpler applications, hired additional specialists or standardized the technology its customers used. Any of those could reduce elapsed time. Ask for results by complexity, staffing levels and comparable teams that changed at different times. Check whether faster implementation was accompanied by more errors or extra work for the customer.\n\nThe bank's twenty twenty-five annual report continued to identify managing customer journeys as part of its approach. That's evidence that the idea extended beyond a single announcement. It still leaves us with questions about cost and which parts of the approach travel well to another organization.\n\nPut yourself back in the business owner’s place. A shorter setup matters most if it removes a real delay to collecting money. Ask when the first successful collection took place and how many customers needed help after setup.\n\nFor your paired write-up, decide which change deserves the most credit for the specific result you choose. Use the article to explain why that change could matter. Include one fact about DBS and one reason to be cautious. You have a strict word limit. Spend those words connecting a management decision to something a customer could experience. A list of everything a bank did well leaves the reader to do the hardest part of the analysis.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "projects-or-products",
+      "title": "Projects or products?",
+      "concept": "A **project** assembles resources for a change with an end point. A **product team** keeps responsibility for an experience or capability as people use it. The difference becomes visible when priorities change after launch. Who can redirect effort, and what evidence will keep the work funded?\n\nA temporary migration can support a continuing service. Specify who accepts the service, who handles exceptions and which decisions remain with the continuing team. A product label alone cannot give a team authority over an installation contract.",
+      "example": {
+        "title": "One app, two funding decisions",
+        "body": "A project pays for an appointment screen, training and handover by a deadline. A product allocation supports a team improving completed visits over successive quarters. When a changed address sends crews to the wrong home, the product team can defer a requested feature and test a correction."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Read the funding agreement",
+        "prompt": "Classify each arrangement by the responsibility leaders are funding.",
+        "categories": [
+          "Project model",
+          "Product model"
+        ],
+        "items": [
+          {
+            "text": "Keep a team accountable for successful visits after launch",
+            "category": "Product model"
+          },
+          {
+            "text": "Release specialists after a verified migration",
+            "category": "Project model"
+          },
+          {
+            "text": "Revisit funding against repeat installation failures",
+            "category": "Product model"
+          },
+          {
+            "text": "Let a standing team change priorities from customer evidence",
+            "category": "Product model"
+          },
+          {
+            "text": "Disband the delivery team after acceptance",
+            "category": "Project model"
+          },
+          {
+            "text": "Approve a separate budget for a defined conversion",
+            "category": "Project model"
+          },
+          {
+            "text": "Close funding when the agreed rollout is accepted",
+            "category": "Project model"
+          },
+          {
+            "text": "Maintain ownership from booking through repeat visits",
+            "category": "Product model"
+          }
+        ],
+        "rationale": "Temporary conversions and accepted deliverables have an end point. Continuing teams retain responsibility for outcomes, learning and changes after launch."
+      },
+      "check": [
+        {
+          "question": "A supplier contract expires once old records are moved and verified. Which arrangement best fits the move?",
+          "options": [
+            "A migration project with an agreed operational handoff",
+            "A permanent conversion unit without an exit condition",
+            "A continuing app team with no acceptance criteria",
+            "A vendor handoff before reconciliation is complete"
+          ],
+          "answer": 0,
+          "rationale": "Verification and transfer create a natural end. An indefinite team adds cost. Missing acceptance criteria or an early handoff leaves risk unresolved."
+        },
+        {
+          "question": "A product team owns installation success but cannot change crew rules. What is missing?",
+          "options": [
+            "An earlier deadline for the current screen",
+            "A larger count of planned software releases",
+            "Authority to change the crew assignment rules",
+            "A detailed list of features fixed for the year"
+          ],
+          "answer": 2,
+          "rationale": "Decision rights or a narrower outcome are needed. Deadlines, release counts and fixed lists leave the crew constraint untouched."
+        }
+      ],
+      "narration": "The Lakefront installation app goes live on Friday. At five o'clock the project manager thanks everyone and releases the team to new assignments. On Monday a customer discovers that changing a delivery address leaves the old installer attached to the order. The customer can see the mistake. The store can see the mistake. Nobody knows who can change the rule.\n\nThere are two questions hidden in that story. Did the team deliver what it agreed to build? And who is accountable for how the service works after launch? A company can answer the first question with great precision while leaving the second one open.\n\nA project is a temporary effort to deliver a defined change. A sponsor authorizes people and money for a purpose. The team may agree on scope, a deadline and a budget, then hand the result to an operating group. Scope means the work and results included in the agreement. Projects can revise scope as they learn. What makes the effort a project is that it has an end.\n\nThink about moving records out of an old scheduling system before a supplier contract expires. You can define a point at which the records have been checked, the new service works, required records remain accessible and the old contract can end. A temporary team with specialists in data, contracts and testing can make a great deal of sense for that work.\n\nA product in this discussion is an ongoing service or capability used by a group of people. It might be a customer app. It might be the scheduling service used by employees and installation partners. A product operating model gives a continuing team responsibility for improving that service and keeping it usable over time.\n\nConsider how funding changes. Under a project arrangement, the sponsor might request money for a list of app features. The team estimates what it will take to deliver them. A new address rule discovered later might have to compete for a new round of project funding. That's manageable if the service is stable and the operating team can handle most changes.\n\nUnder a product arrangement, leadership might fund a team for the next six months to improve the rate of successful installations. The team has permission to change the order of its work as it learns. It may delay a highly visible feature because address changes are sending crews to the wrong place. In exchange for that discretion, the team owes leadership evidence about what customers gained and how much it cost.\n\nLet's imagine a review three months after launch. A project sponsor asks whether all stores received the agreed training and whether the system performs under peak demand. Those are useful questions. A product sponsor asks which households still experience failed visits, what the team tried and whether the improvement justifies continued funding. A good organization needs answers to both sets of questions.\n\nWhat does this mean for the people doing the work? A continuing team can build knowledge about exceptions and see whether a change solved the original problem. Keeping people together can also make it harder to move scarce expertise to a new priority. If only one person understands installation contracts, assigning that person permanently to one app may leave the rest of the company waiting.\n\nThere's also a risk of giving a team an outcome it can't influence. Suppose the app team is responsible for completed installations but can't change crew assignments, contact a partner or adjust a promise made by sales. A new title won't give the team those abilities. Bring the relevant decision makers into the work or narrow the outcome to match the authority the team actually has.\n\nCan the two arrangements coexist? Absolutely. A continuing team can own installation scheduling while a temporary project moves records off an aging platform. Agree before the move on who can accept the new service, who responds to a failure after launch and how the team will handle a backlog of improvements that didn't fit the deadline. A backlog is simply a list of work waiting for attention.\n\nIf you're choosing between the two, ask how much uncertainty remains after delivery. Is there a clear end after which ordinary support will be enough? Or will people keep discovering better ways to serve customers as they observe the product in use? Then ask how expensive it would be to lose the knowledge accumulated during the effort.\n\nReturn to the address problem on Monday morning. Either model could have handled it if someone anticipated ongoing ownership. Ask for the name of the person who can decide how urgent the problem is, the team that can change the rule and the measure that will tell you whether the next customer got the right installer. Those answers reveal more than what the company calls its delivery model.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "flow",
+      "title": "Managing for flow",
+      "concept": "A **value stream** follows work from an agreed start to a useful finish. In Mik Kersten’s *Project to Product*, flow metrics help locate delivery constraints. **Time** includes waiting. **Efficiency** is the active share of elapsed time. **Load** counts unfinished work. **Velocity** counts completions per period. **Distribution** describes the mix of features, defects, risks and technical debt.\n\nUse consistent boundaries and comparable item sizes. A higher completion count can come from splitting tickets. Compare customer results with delivery metrics. See [Planview’s guide to flow measures (PDF)](https://info.planview.com/rs/456-QCH-520/images/flow-metrics-business-leader-guide_ebook_rbd.pdf).",
+      "example": {
+        "title": "Where did ten days go?",
+        "body": "An address correction took two active days, five days waiting for test data and three waiting for release. Flow time was ten working days. Flow efficiency was 2 ÷ 10 = 20%. Cutting the data wait to one day would save four days if other waits hold."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a diagnostic",
+        "prompt": "The team wants to know what fraction of elapsed time an accepted change spends in active work. Which calculation answers it?",
+        "options": [
+          {
+            "text": "Completed changes per month",
+            "correct": false,
+            "feedback": "Velocity counts finishes without separating activity and waiting."
+          },
+          {
+            "text": "Unfinished changes at review",
+            "correct": false,
+            "feedback": "Load describes the inventory of work still open."
+          },
+          {
+            "text": "Defects as a share of finishes",
+            "correct": false,
+            "feedback": "Distribution tells you what kind of work finished."
+          },
+          {
+            "text": "Active days divided by total days",
+            "correct": true,
+            "feedback": "Efficiency compares activity with the full elapsed interval."
+          }
+        ],
+        "rationale": "A proportion of time requires a time denominator. Completion counts and work mix answer other questions."
+      },
+      "check": [
+        {
+          "question": "Four changes are in development and eleven are waiting after acceptance. What is flow load?",
+          "options": [
+            "4 changes",
+            "15 changes",
+            "11 changes",
+            "7 changes"
+          ],
+          "answer": 1,
+          "rationale": "All fifteen have started and remain unfinished. Four excludes waits, eleven excludes active work and subtraction has no meaning here."
+        },
+        {
+          "question": "Six of twelve finished items are features. What follows?",
+          "options": [
+            "Half the completed items were features",
+            "Flow efficiency reached fifty percent",
+            "Half of open changes are features",
+            "Features took half the available staff hours"
+          ],
+          "answer": 0,
+          "rationale": "Distribution here uses completed item counts. It gives no hours, active-time ratio or composition of unfinished work."
+        }
+      ],
+      "narration": "A store employee reports that the app sends an installer to the old address after a customer moves an appointment. An engineer spends half a day fixing the rule. The employee sees the correction three weeks later. When you ask what took so long, everyone shows you a full calendar. How can the people be busy while the work sits still?\n\nIn Project to Product, Mik Kersten describes a way to follow work through a value stream. A value stream is the connected set of activities that takes an idea or a problem through to a useful result for someone. Here we're following the work of improving the scheduling service. That's different from following an individual refrigerator through the warehouse.\n\nAgree on the boundaries before you start measuring. At Lakefront, we'll start when the team accepts an issue for work and stop when the correction is available to store staff. We'll separately track the time people wait before an issue is accepted. If we ignore that earlier wait, managers could make delivery appear faster simply by postponing acceptance.\n\nLet's reconstruct a change that took ten working days inside those boundaries. The team spent half a day confirming the problem, half a day changing the rule and one day testing and releasing the correction. The item spent five days waiting for a copy of realistic test data and three days waiting for a release appointment. Two days of activity and eight days of waiting add up to ten.\n\nThe first measure is flow time. How long did the item take to pass through the defined stream, including the waits? Ten working days. A manager interested in predictability would look at many items. If most take ten days but a few take two months, customers who depend on those slow changes have a different experience from the average.\n\nThe next measure is flow efficiency. What share of the elapsed time was the item being actively worked on? Divide two active days by ten total days and you get twenty percent. That figure describes the work item. It doesn't mean the engineers were idle for eighty percent of their week. They were probably working on something else while the request for test data sat in a queue.\n\nNow take a snapshot of everything the team has started and hasn't finished. Include the items waiting for someone else. That's flow load. If four items are being changed and eleven are waiting, the team is carrying fifteen items. Every open item can require someone to remember an old decision or check whether a dependency is ready.\n\nFlow velocity counts how many items finish during a period. Suppose twelve changes became available to store staff this month. That's twelve completed items for the month. You should be cautious about comparing that count with a team delivering a different kind of work. Splitting one correction into five records could inflate the count without improving anything for a customer.\n\nFinally, flow distribution tells you what kinds of work make up the mix. Of those twelve completed items, imagine six added features, three corrected defects, two addressed risks and one reduced technical debt. Technical debt is work left by earlier design choices that makes future changes harder or more expensive. Replacing a fragile set of duplicated rules might reduce that burden. Half the completed items were features. We don't know whether they consumed half the team's time.\n\nWhich measure should change the decision about the address fix? If someone proposes a tool that cuts the half day of coding in half, work through the arithmetic. You save a quarter of a day on a ten-day wait. Reducing the wait for test data from five days to one could save four days. Check whether the data can be prepared safely in advance and whether that delay affects enough other changes to justify the effort.\n\nWhat would you do if the data team says it's already overwhelmed? Try limiting how many new changes are started until existing requests clear. Find out whether teams could use a prepared set of fictional records for routine tests. Preserve the checks that protect customers. The goal is to remove avoidable waiting without losing the reason a check exists.\n\nOne final piece is missing. A correction can move quickly through the stream and still send crews to the wrong address. Pair a delivery measure with the customer result. Ask how many address changes led to a misdirected visit after the correction was released. If the number didn't fall, investigate the rule itself.\n\nWhen you hear a leader ask for faster developers, follow one piece of work from acceptance to use. Bring back a calendar of where the time went. That simple picture can move a conversation away from how busy people look and toward the specific wait the organization has the power to remove.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "team-topologies",
+      "title": "Teams shape systems",
+      "concept": "Conway’s law suggests that communication patterns can leave a mark on system design. If three teams maintain three addresses for one customer, trace how the teams coordinate corrections. **Cognitive load** is the mental effort needed to understand and manage the work.\n\n[Skelton and Pais’s four team types](https://teamtopologies.com/key-concepts-content/what-are-the-core-team-types-in-team-topologies) offer different ways to distribute responsibility. A stream-aligned team owns an outcome. A platform provides reusable services. An enabling team transfers a skill. A complicated-subsystem team maintains specialist knowledge. Choose by purpose and test whether the receiving team can work more effectively.",
+      "diagram": {
+        "title": "Team Topologies: four team types",
+        "source": "flowchart LR\n  P[Platform team] --> S[Stream-aligned team]\n  E[Enabling team] --> S\n  X[Complicated-subsystem team] --> S",
+        "steps": [
+          {
+            "text": "The stream-aligned team owns the appointment experience.",
+            "highlight": [
+              "S"
+            ]
+          },
+          {
+            "text": "The platform gives the appointment team reusable address validation.",
+            "highlight": [
+              "S",
+              "P"
+            ]
+          },
+          {
+            "text": "An enabling team teaches the appointment team to test delayed messages.",
+            "highlight": [
+              "S",
+              "E"
+            ]
+          },
+          {
+            "text": "A complicated-subsystem team provides specialist routing calculations to the appointment team.",
+            "highlight": [
+              "S",
+              "X"
+            ]
+          }
+        ],
+        "description": "Three teams support a stream-aligned team in different ways. A platform offers reusable services, an enabling team transfers skills and a complicated-subsystem team maintains specialist components."
+      },
+      "example": {
+        "title": "Search at Target",
+        "body": "[CIO’s 2020 account of Target’s product teams](https://www.cio.com/article/201459/targets-new-tech-operating-model-hits-the-mark.html) describes teams responsible for search and point of sale. A team following search quality after launch resembles the stream-aligned pattern. This is an interpretation of the case, without assuming Target adopted the book."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What burden does the team remove?",
+        "prompt": "Identify the primary purpose of each team.",
+        "categories": [
+          "Stream-aligned",
+          "Platform",
+          "Enabling",
+          "Complicated-subsystem"
+        ],
+        "items": [
+          {
+            "text": "Own a specialist vehicle routing algorithm",
+            "category": "Complicated-subsystem"
+          },
+          {
+            "text": "Teach partner teams how to simulate late messages",
+            "category": "Enabling"
+          },
+          {
+            "text": "Improve appointments from request to visit",
+            "category": "Stream-aligned"
+          },
+          {
+            "text": "Offer self-service address validation across products",
+            "category": "Platform"
+          },
+          {
+            "text": "Own returns through completed refunds",
+            "category": "Stream-aligned"
+          },
+          {
+            "text": "Maintain a specialist mathematical pricing engine",
+            "category": "Complicated-subsystem"
+          },
+          {
+            "text": "Provide reusable deployment tools on demand",
+            "category": "Platform"
+          },
+          {
+            "text": "Coach a team until it runs its own reliability tests",
+            "category": "Enabling"
+          }
+        ],
+        "rationale": "Specialists own complex calculations. Coaches transfer a skill and leave. Platforms offer reusable services. Appointments and refunds are continuing user outcomes."
+      },
+      "check": [
+        {
+          "question": "A testing group wants to make itself unnecessary for routine testing. What role fits?",
+          "options": [
+            "Stream-aligned team",
+            "Platform team",
+            "Enabling team",
+            "Complicated-subsystem team"
+          ],
+          "answer": 2,
+          "rationale": "The goal is skill transfer. Continuing ownership of a user outcome, shared service or specialist component would remain after coaching ends."
+        },
+        {
+          "question": "Every address change requires three departmental approvals. What first tests a Conway-style explanation?",
+          "options": [
+            "Count the number of engineers on the payroll",
+            "Compare system boundaries with team communication",
+            "Replace the oldest database before observing changes",
+            "Compare salaries across the three departments"
+          ],
+          "answer": 1,
+          "rationale": "The hypothesis concerns correspondence between design and communication. Headcount and pay miss those links. Replacement assumes the database itself caused the problem."
+        }
+      ],
+      "narration": "A customer changes an address once. A store colleague updates the order. The warehouse prints a new label. The installation partner still drives to the old address. You discover that three teams maintain three versions of what everyone thought was a single customer address. How much of this problem can you understand by looking at who talks to whom?\n\nMel Conway observed that the systems organizations design tend to reflect the communication structures of the organizations doing the design. You'll hear that observation called Conway's law. It suggests a question worth asking when a service breaks at the boundary between two systems. Where do the people responsible for those systems have to coordinate, and how easy is it for them to do so?\n\nThe point goes beyond scheduling another meeting. If every small improvement requires agreement from six departments with separate priorities, even cooperative people can spend weeks waiting. You can sometimes change the design of the work so that a team can make more decisions safely on its own.\n\nIn Team Topologies, Matthew Skelton and Manuel Pais describe four kinds of teams. We'll use one customer problem to understand the purpose of each. Treat these as patterns for designing responsibilities. A company doesn't need four departments with these exact names.\n\nStart with a stream-aligned team. A stream is a flow of work that produces something useful for a customer or user. At Lakefront, a team might own installation appointments from the initial offer through a completed visit. People who understand stores, software and partner operations work together to improve that result. They can see what happens after they change the address rule.\n\nHow much can that team reasonably handle? Cognitive load means the mental effort required to understand and manage the work. Think of everything someone would need to know about appointment rules, partner contracts, mapping, security and the equipment used by each crew. Beyond a point the team spends so much effort remembering details that it struggles to make a safe change.\n\nOne response is a platform team. It provides a reusable service that makes common work easier for other teams. Lakefront could offer a way to validate an address and publish a change to approved recipients. The appointment team and the returns team could use it without learning how every carrier represents apartment numbers. If every use requires a long negotiation, ask whether the platform is actually reducing the burden.\n\nA second response is an enabling team. Its purpose is to help another team learn a skill it lacks. Suppose the appointment team has difficulty testing what happens when messages arrive out of order. A small group of testing specialists works alongside it, demonstrates a technique and helps it write the first few tests. A good sign is that the appointment team can handle the next case independently.\n\nA third response involves a complicated-subsystem team. A subsystem is a specialized part of a larger system. Imagine planning routes for trucks with different capacities, delivery windows and road restrictions. Finding workable routes at scale may require unusual mathematical expertise. A specialist team could own that calculation and make its results available to the teams arranging appointments.\n\nHow is that different from a platform? Ask why you separated the work. The platform makes a common task convenient for many users. The specialized team protects deep expertise that would be hard for a delivery team to maintain alongside its main job. A service can have features of both. Use the purpose of the team to decide which problem you're solving.\n\nFor a real comparison, a report from twenty twenty of Target describes teams taking responsibility for products such as search and the point of sale, where a customer completes a purchase. That resembles organizing around a continuing stream of customer work. We're using our framework to interpret the example. We don't need to assume Target adopted the book or used its terminology.\n\nBefore you redraw an organization chart, follow the most recent address change. Find the first place the teams needed information from each other. Could one team own the rule? Could the teams agree on one published record and a simple way to use it? Is the missing piece a temporary skill or a specialist problem that will continue?\n\nThen look for the cost of your proposed solution. A new platform can create another queue. A specialist group can become the only team allowed to make a routine decision. An enabling team can become permanent support if it never transfers the skill. Ask what the customer team should be able to do next month without asking permission or waiting for help.\n\nReturn to the household waiting for an installer. If the next address change reaches everyone who needs it and fewer people have to intervene, the organization has learned something useful. That's a result you can observe even if nobody has changed a job title.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "product-model-case",
+      "title": "Case: moving to a product model",
+      "concept": "Target moved from passing detailed requests into projects toward teams responsible for products. The company also hired engineers and gave existing staff a setting to practice new delivery methods. Those changes offer several explanations for faster development. Separate the effect of decision authority from the effect of staffing and training.\n\nBefore copying Target, name the obstacle in your own business. If customers suffer because no one owns a service after launch, try continuing ownership and measure the result. A target percentage of internal employees alone cannot settle that problem.",
+      "example": {
+        "title": "Two changes with different meanings",
+        "body": "[Retail Dive’s 2016 account of Target’s workforce shift](https://www.retaildive.com/news/target-cio-grows-it-staff-tightens-budget-hones-tech-focus/423583/) describes roughly 70% external technology workers shifting to roughly 70% internal. [CIO’s 2020 account of Target’s product model](https://www.cio.com/article/201459/targets-new-tech-operating-model-hits-the-mark.html) describes development falling from several months to weeks. Neither observation establishes a precise improvement in customer satisfaction."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict a problem and compare it with the response described in the Target accounts.",
+        "items": [
+          {
+            "label": "Who retains knowledge when external assignments end?",
+            "content": "Target brought more technology work inside and hired engineers. Retention still depends on working conditions and where decisions sit."
+          },
+          {
+            "label": "How do existing staff learn a new way to deliver?",
+            "content": "Target used its Dojo for practice. A manager has to make room for learning alongside current delivery."
+          },
+          {
+            "label": "How can teams respond when old feature requests lose relevance?",
+            "content": "Teams gained ownership of products such as search. That gives them a reason to revisit priorities as behavior changes."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What is the most defensible conclusion from Target’s reported development times?",
+          "options": [
+            "Delivery sped up as several practices changed",
+            "Internal staffing alone caused the full reduction",
+            "Customers found products twice as quickly",
+            "The same hiring ratio will work at another chain"
+          ],
+          "answer": 0,
+          "rationale": "The report describes a directional change. It cannot isolate staffing, quantify search speed or establish a universal ratio."
+        }
+      ],
+      "narration": "A shopper types a product name into a retailer's app, sees it listed at a nearby store and walks into the store to buy it. Somewhere between the search result and the checkout counter, several technology decisions have to agree. If the price is wrong or the item is missing, the shopper can leave faster than a steering committee can schedule a meeting.\n\nLast week we briefly looked at Target as an example of changing how technology work is organized. This time we'll examine what changed inside the company, what the reported results tell us and what you'd want to know before adopting the same approach elsewhere.\n\nIn an article published in twenty twenty by C I O, technology executive Mike McNamara described changes at Target. The retailer had relied heavily on outside providers for technology work. Business groups specified features, and technology staff worked through project requirements. Consider what happens when the facts change between the time a feature is requested and the time a team is available to build it.\n\nSuppose a store asks for a new screen so employees can search for products by a supplier code. By the time the request is funded, employees have begun scanning a label with a handheld device. The old request may still be moving through approval even though the useful problem is now whether a damaged label can be read. That's an illustration of the risk in a long handoff. It's a fictional example, not a claim about a particular Target store.\n\nTarget organized teams around continuing products such as search and point of sale. The account describes teams taking responsibility for managing their products with room to make decisions about the work. A team close to the users can ask whether a requested screen would still solve the problem. It can try a smaller change and watch what happens before committing to a larger one.\n\nWhere does the expertise come from? The article reports that the department had been about seventy percent outsourced and that Target hired more than a thousand engineers. The company also invested in developing people already there. Staff could practice new ways of delivering software in a learning environment Target called the Dojo. A dojo is a place to practice a discipline. The important management choice is providing time and support to learn while the business still needs its existing services.\n\nImagine the decision facing a manager who has promised a store improvement before the holidays. Sending experienced staff to learn new methods reduces the time available for immediate delivery. Continuing to rely on a supplier may look safer this quarter. If the company wants its own people to make more product decisions next year, it has to allow time for them to acquire that knowledge somewhere.\n\nAn earlier report in Retail Dive described a shift in the workforce from roughly seventy percent external technology workers to roughly seventy percent internal workers. Pay attention to what that measures. It's a change in who does the work. It doesn't tell you whether a customer finds the right product faster. You also shouldn't assume that the share of workers and the share of dollars spent on vendors are identical.\n\nFor a delivery measure, the later account in C I O described development times falling from several months to weeks. That's useful directional evidence. It doesn't tell us the exact number of days saved on a comparable change, how the company selected the examples or what happened to quality. Turning those words into a precise percentage improvement would add precision the source doesn't provide.\n\nSeveral things changed together. Target brought work inside, hired engineers, trained people and changed how teams managed products. If you want to argue that product ownership alone caused faster delivery, you need a way to separate its effect from those other changes. One place to start would be teams that changed their responsibilities at different times while staffing stayed relatively stable.\n\nWhat would you measure if you led search? Look at how often customers find an available item that fits their request. Check how frequently the search leads to a purchase that the store can actually fulfill. Watch whether the team can improve those results without an increase in errors at checkout. Now you have a way to test whether faster development improves the shopping experience.\n\nThe decision for Lakefront is smaller. It doesn't need a large hiring program to learn from the case. It could give one group continuing responsibility for installation appointments, secure enough technical knowledge to make changes safely and let that group follow customers through the next few weeks. Ask which decisions move closer to the work and what new burden that creates.\n\nWhen a leader proposes copying a successful company, ask which problem the original company was solving and whether you face the same constraint. You may want the authority to change a service quickly without needing the same staffing mix, training facility or organization chart.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "measuring-progress",
+      "title": "Measuring progress: outcomes, not outputs",
+      "concept": "An **output** records what a team delivered. An **outcome** records what changed for a customer or the business. [What Matters’ guide to objectives and key results](https://www.whatmatters.com/faqs/faqs-about-okrs-objectives-and-key-results) pair an intended improvement with evidence of progress. State the population, baseline, target and deadline. Decide how to handle exclusions before observing performance.\n\nInclude a measure that could expose harm. Faster urgent installations may come at the expense of scheduled deliveries. A rising success rate can also hide a shrinking group of eligible customers. Review exceptions and ordinary service alongside the headline percentage.",
+      "example": {
+        "title": "Rewrite the rollout target",
+        "body": "**Output** — equip every store with a scheduling tablet.\n\n**Objective** — households can rely on rapid replacements. **Key result** — by year end, raise eligible requests completed within 48 hours from 62% to 90%. Track excluded inquiries by neighborhood and contribution after installation costs."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "What should the owner review?",
+        "prompt": "Which number best measures the intended improvement for households?",
+        "options": [
+          {
+            "text": "Share of stores running the latest release",
+            "correct": false,
+            "feedback": "This tracks deployment, even if households still wait."
+          },
+          {
+            "text": "Share of dispatchers completing the course",
+            "correct": false,
+            "feedback": "Training is an input into future performance."
+          },
+          {
+            "text": "Share of eligible homes served on time",
+            "correct": true,
+            "feedback": "This captures whether the household received the service on time."
+          },
+          {
+            "text": "Share of crews opening the new calendar",
+            "correct": false,
+            "feedback": "Calendar use can rise without completed visits."
+          }
+        ],
+        "rationale": "The customer needs a working replacement within the window. Deployment, training and adoption help diagnose how the work progressed."
+      },
+      "check": [
+        {
+          "question": "An on-time rate rises after stores stop accepting upstairs jobs. What should you examine?",
+          "options": [
+            "The count of tablets distributed to stores",
+            "Average visit duration for accepted jobs",
+            "The new target for next year’s service",
+            "Eligibility and rejection by housing type"
+          ],
+          "answer": 3,
+          "rationale": "Look at who disappeared from the denominator. Hardware counts and future targets miss the exclusion, and accepted jobs alone hide it."
+        },
+        {
+          "question": "The rate rises from 62% to 80% against a 90% target. Which report is accurate?",
+          "options": [
+            "Up 28 points, 10 points short",
+            "Up 18 points, 10 points short",
+            "Up 18 percent, 20 points short",
+            "Up 10 points, 18 points short"
+          ],
+          "answer": 1,
+          "rationale": "Subtract the baseline from 80 for the gain and 80 from 90 for the remaining gap. Twenty points would be the distance to perfect performance."
+        }
+      ],
+      "narration": "It's time for Lakefront's quarterly review. Every store has the new tablet. All employees have completed training. The website now shows an installation calendar. The team is ready to celebrate. Then the owner asks how many households had a working replacement within forty-eight hours last month. The room goes quiet.\n\nThe first three statements describe outputs. An output is something the team produced or completed. An outcome is a change in the behavior or condition of a customer, an employee or the business. A tablet can make a better conversation possible. A completed installation tells you something about what the customer actually received.\n\nYou need both kinds of information. If installations fail to improve and half the stores never received a tablet, you have a different problem from a situation where everyone used the device correctly and nothing changed. Outputs help explain how far the work got. Outcomes tell you whether to keep investing in that approach.\n\nOne way to organize this conversation is to use objectives and key results, often shortened to O K Rs. An objective describes what you want to accomplish in language people can recognize. A key result describes an observable change that would count as progress by a particular time. The method gives the team a structure for agreeing on evidence. It can't decide for you which evidence matters.\n\nLet's write an objective for the appliance service. A household with a failed refrigerator can depend on Lakefront to get the kitchen working again quickly. For a key result, raise the share of eligible requests completed within forty-eight hours from sixty-two percent to ninety percent by the end of the year. Now ask someone else to calculate the number without any help from you.\n\nThey'll probably have questions. Does the clock begin when a customer calls, when payment clears or when the warehouse accepts the order? Does a household still count if the first installer declines? What if the customer asks for a visit next week because they're traveling? A company can appear to improve just by changing the answers to those questions.\n\nFor this example, start the clock at the first request for urgent service. Include households in the agreed territory asking for an eligible model and willing to accept a visit within the window. Record eligibility before checking stock or the crew calendar. Keep a separate count of people excluded and why. That makes it harder to drop a difficult address after discovering a shortage.\n\nThink about a manager who can improve the percentage by refusing every order involving a staircase. The published result would look better while the company served fewer households. Add a second measure that exposes this behavior. For example, track the share of urgent inquiries accepted for service by neighborhood and housing type. Investigate any sudden change in who qualifies.\n\nYou'll also want a financial limit. A crew could meet the time target by making expensive individual trips across the region. The business could lose money on every successful installation. Agree with finance on the minimum contribution after direct costs. Check for damage and repeat visits as well. A unit plugged in before the deadline and removed the next morning for a preventable problem is a poor result.\n\nSuppose the trial ends with eighty successful installations in a hundred eligible requests. That's eighteen percentage points above the starting figure and ten points below the target. Someone calls it a failure because the target was ninety. Someone else calls it a success because the improvement was large. What would you do with the next round of funding?\n\nLook first at how comparable the periods were. Did the pilot operate in a compact neighborhood while the starting figure covered the entire region? Was the weather unusually good? Did a partner provide free extra crews during the trial? Those questions affect how much confidence you can place in the change and whether you can afford to repeat it.\n\nThen examine the remaining twenty misses. If half came from a single address problem you can fix cheaply, another trial may be worthwhile. If nearly all occurred in remote areas where travel consumes the margin, the company may need to revise the service area or offer a different promise. An outcome measure becomes useful when it changes a decision.\n\nBefore the next quarterly meeting, ask the team to bring one chart or a short list of numbers and one customer story that challenges their interpretation. Averages can hide a group that got worse. A dramatic story can distract from a real gain across many customers. Looking at both gives you a reason to ask a better question.\n\nGive the person reporting the number permission to bring bad news. If a missed target always means punishment, you give the team a reason to negotiate an easier definition instead of fixing the service.\n\nWhen you hear that a rollout is complete, acknowledge the work. Then ask what has changed for the people the rollout was meant to serve and who will decide what happens next.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: build the priority list",
+      "concept": "Queen City Linen wants independent hotels to renew because emergency orders arrive complete before noon. It can fund three equal-cost initiatives. Select the work needed to fulfill a request, then choose one change in who owns the result after launch.\n\nFollow a bundle from inspection to delivery. A reliable count must distinguish clean inspected items from items awaiting inspection. An operator needs exclusive access to the right quantity before a driver leaves. Challenge the proposed order by naming what a different customer promise would change.",
+      "example": {
+        "title": "Friday’s board brief",
+        "body": "**Baseline** — 70 of 100 eligible orders arrive complete by noon. Target 90. Protect regular deliveries and contribution per trip.\n\n- **High importance, weak** — inspected stock visibility, exclusive reservation and dispatch of confirmed loads.\n- **High importance, strong** — territory selection and payroll reliability.\n- **Lower importance, weak** — presentation preparation.\n\nArrival messages require an assigned route. The owner puts updates for existing customers ahead of internal savings and delays promotion until reliability improves."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Fund three and name an owner",
+        "prompt": "Rank six proposals under the owner’s rule. Restore completion in dependency order, then improve communication, save internal time and finally expand demand. Before checking, choose a continuing owner and explain how that person could protect regular routes.",
+        "items": [
+          "Record inspected quantities at each depot",
+          "Reserve verified bundles across all operators",
+          "Assign confirmed loads to suitable vehicles",
+          "Send arrival estimates from assigned routes",
+          "Automate internal sales presentations",
+          "Advertise emergency service to more hotels"
+        ],
+        "rationale": "Verified quantities support exclusive holds. Dispatch depends on those holds. Route updates need assignments. The owner ranks internal savings ahead of promotion. One defensible design gives an emergency service lead authority over all three funded capabilities and tracks regular deliveries alongside noon completion."
+      },
+      "check": [
+        {
+          "question": "Which change best prevents the three projects from ending without anyone responsible for noon delivery?",
+          "options": [
+            "Give a service lead ongoing authority across all three teams",
+            "Have each project report completion to its own sponsor",
+            "Ask sales to review renewals at the end of each year",
+            "Fund a temporary committee until the dispatch tool launches"
+          ],
+          "answer": 0,
+          "rationale": "A continuing lead can act across the handoffs. Separate reports split the result, annual renewal reviews come late and a temporary committee ends at launch."
+        }
+      ],
+      "narration": "You're advising a regional company called Queen City Linen. It supplies clean sheets and towels to independent hotels. A hotel manager calls at six in the morning because an unexpected group booked the remaining rooms overnight. The company has enough clean linen somewhere in the region. Can it get the right quantities to that hotel before housekeeping needs to turn the rooms over?\n\nThis is a new case. Bring the method you practiced at Lakefront and leave the appliance assumptions behind. Queen City wants independent hotels to renew because they can count on emergency deliveries before noon. It could compete on the lowest weekly laundry price instead. For this exercise the owner has chosen dependability for urgent requests.\n\nThe company currently completes seventy of every hundred eligible emergency orders by noon. The owner wants ninety. An order counts as complete only when the hotel confirms that all the requested items arrived. Sending a truck on time with half the towels doesn't count. The company can fund three initiatives this quarter. Each costs the same and each needs one of the three available teams.\n\nListen to the capability map. Designing the emergency service area is a strategic ability. The territory is well understood and performance meets the requirement. Finding clean stock, reserving it and dispatching a vehicle are core abilities. All three are important and performing poorly. Payroll support is reliable. Preparing a polished monthly sales presentation takes too long, but the delay has little bearing on the noon promise.\n\nFollow an order through the depot. The phone operator sees a report showing a hundred clean sheets. Some were loaded on a regular route before breakfast. Others are still waiting for inspection. Two hotel managers may be promised the same remaining bundle. A dispatcher can see that a vehicle has space but doesn't know which hotel has a confirmed right to the sheets.\n\nThe operations director gives you three conditions. A depot must distinguish clean, inspected stock from goods awaiting inspection before it can offer a reliable count. A reservation can claim only verified stock. A driver can leave on an emergency route only with a confirmed reservation. Those conditions determine which improvements can work together this quarter.\n\nNow consider the six proposals. One team wants to record inspection status and actual quantities at each depot. Another wants a shared reservation record that prevents two operators from committing the same bundle. A third proposes a dispatch queue that assigns confirmed orders to vehicles with room to reach the hotel by noon.\n\nThe remaining proposals have enthusiastic sponsors too. A new message service would give hotels an accurate arrival estimate once a route has been assigned. An internal reporting tool would cut the time spent preparing sales presentations. A promotional campaign would invite more hotels to place emergency orders before the company has demonstrated that it can handle current demand.\n\nThe owner asks you to rank all six. First restore the ability to complete an order, respecting the operating conditions. Next give existing customers better information about confirmed trips. Then take the internal time saving. Leave demand expansion until the company proves it can meet the promise. That last rule matters because a successful advertisement could make the current service worse.\n\nBefore you submit your order, explain the choice that leaves a sponsor disappointed. The hotel manager wants a message explaining when the truck will arrive. That's a real need. Would sending an accurate message saying the towels will arrive late help the hotel make other arrangements? It might. The rule prioritizes completed deliveries. If customers cared more about warning time, you could defend a different portfolio.\n\nThere's one more decision. The three teams report to separate managers who close their projects when the new features go live. Nobody currently owns the time from the hotel call to the complete delivery. Pick one change to that arrangement. Who should have continuing authority to bring the teams together, revise operating rules and investigate missed promises after launch?\n\nGive that owner a way to check for harm. A company could improve emergency orders by stripping supplies from regular routes. Track ordinary deliveries as well as urgent ones. Make sure the cost of special trips doesn't consume the value of keeping hotel contracts. Decide what result would lead you to stop adding hotels even if sales were ready to expand.\n\nTry your recommendation out loud. State the promise, name the three abilities in trouble and explain why your first three investments belong together. Name the person accountable for the result and the measure you'll bring back to the owner. Finish by saying what would make you change your mind.\n\nNext week we'll examine who has the right to make those decisions when business units disagree. Keep your recommendation handy. You'll use the same reasoning when you prepare a short briefing for a board that has more requests than it can afford.",
+      "activityMinutes": 6
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Map the abilities behind a customer promise. Compare importance with measured performance before selecting a solution.",
+      "Explain a transformation by connecting a documented management choice to an observed result. Test at least one competing explanation.",
+      "Use a project for bounded change and continuing product ownership for outcomes that require learning after launch. Agree on the handoff."
+    ],
+    "next": "Your to-dos, links and due dates are on the Module 2 page in Canvas.\n\nIn Module 3 you’ll decide who has authority when business units disagree about funding and risk."
+  },
+  "presence": {
+    "overview": "Open the weekly overview video on the Module 2 page in Canvas. After the Module 1 deadline, look for my feedback post on the write-ups. I’ll model a 150-word argument and show how to make room for evidence and a counterargument."
+  }
+}

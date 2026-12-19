@@ -1,0 +1,1150 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M01-it-value",
+    "title": "Does IT still matter?",
+    "estimatedMinutes": 135,
+    "overview": "[Gartner forecasts $7.35 trillion in worldwide IT spending for 2027](https://www.gartner.com/en/newsroom/press-releases/2026-10-21-gartner-forecasts-worldwide-it-spending-to-grow-15-percent-in-2027-totaling-7-point-35-trillion). Your rival can buy the same cloud services and AI tools you can. What would you fund to give customers a reason to choose you? Test Nicholas Carr’s 2003 argument, then decide which three investments a parts distributor should fund.",
+    "objectives": [
+      {
+        "text": "Explain the ways IT creates business value: efficiency, revenue, risk reduction and options for the future.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Distinguish commodity IT from IT that differentiates, using named companies.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Evaluate whether Carr's argument holds for a current technology.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "seven-trillion-question",
+      "title": "The seven-trillion-dollar question",
+      "concept": "[Gartner’s October 2026 forecast](https://www.gartner.com/en/newsroom/press-releases/2026-10-21-gartner-forecasts-worldwide-it-spending-to-grow-15-percent-in-2027-totaling-7-point-35-trillion) puts 2027 worldwide IT spending at **$7.352 trillion**. A forecast measures expected purchases. It leaves open two questions. What improves for the buyer? How long before rivals can do the same?\n\nA parts distributor can buy faster order processing and still lose customers if its stock records are wrong. Ask what the purchase changes for a customer, how you would measure that change and what a rival could copy. The worldwide figure sets the scale of the market. Your decision depends on the result of the next dollar spent.\n\n**Gartner’s 2027 forecast in billions of US dollars**\n\n- Data center systems, $1,366\n- Devices, $916\n- Software, $1,679\n- Services, $1,633\n- Infrastructure as a service (IaaS), $367\n- Communications services, $1,391",
+      "example": {
+        "title": "Fifteen cents of what?",
+        "body": "[Amazon’s 2025 annual report (PDF)](https://www.sec.gov/Archives/edgar/data/1018724/000110465926041036/tm263815d4_ars.pdf) lists $108.521 billion of technology and infrastructure expense against $716.924 billion in net sales. Divide to get **15.1%**. That expense supports activities including developing products and running infrastructure for AWS customers. A distributor buying cloud services has a different cost structure."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Estimate each category’s share of the $7,352 billion forecast. Divide the category amount by the total, then multiply by 100.",
+        "items": [
+          {
+            "label": "Devices",
+            "content": "About 12.5%. Divide $916 billion by $7,352 billion."
+          },
+          {
+            "label": "Software",
+            "content": "About 22.8%. Divide $1,679 billion by $7,352 billion."
+          },
+          {
+            "label": "Services as a separate spending category",
+            "content": "About 22.2%. Divide $1,633 billion by $7,352 billion. The remaining $3,124 billion covers data center systems, infrastructure as a service and communications services."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A distributor launches online ordering. Which invoice belongs in Gartner’s IT spending total?",
+          "options": [
+            "Dispatcher wages during rollout",
+            "Scheduling software subscription",
+            "Warehouse space for online orders",
+            "Packaging for digital purchases"
+          ],
+          "answer": 1,
+          "rationale": "The subscription buys software. Wages for dispatch, storage space and packaging support the new channel but buy operating inputs outside the IT categories."
+        }
+      ],
+      "narration": "It's Monday morning. You're sitting in on your first budget meeting at a company that distributes parts to repair shops. The head of technology asks for another million dollars. The head of sales says, give me the same money and I'll open a new territory. The finance director turns to you. What would you need to know before you voted?\n\nYou might want to start by asking what other companies spend on information technology. That's a reasonable first move. Information technology, or IT, includes the systems we use to collect, process, store and share information. A company that spends much more than its peers deserves a closer look. So does one that spends much less. But you're going to have a hard time casting a vote from that comparison alone.\n\nConsider the size of the market. In October of twenty twenty-six, the research firm Gartner forecast worldwide IT spending of about seven point three five trillion US dollars for twenty twenty-seven. That's a forecast. We don't yet know what buyers will actually spend. The estimate can change as prices and purchasing plans change.\n\nWhat's in that figure? Think about ordering a part on your phone. You need a device. You need a connection. The distributor pays for software that takes your order. Somewhere, equipment in a data center processes it. A service provider might help connect that software to the warehouse. The distributor might also rent computing capacity by the hour. That's infrastructure as a service, often shortened to I A A S. Gartner counts all six categories separately. You can get a pretty impressive spending number before anyone has picked a part off a shelf.\n\nNow try looking inside one company. Amazon reported just over a hundred and eight billion dollars of technology and infrastructure expense for twenty twenty-five. Its net sales were about seven hundred and seventeen billion dollars. Divide the first figure by the second. You get roughly fifteen cents of expense in that category for every dollar of sales.\n\nWould you take fifteen percent back to our distributor as the right target? Consider what Amazon sells. Part of its business is selling computing services to other companies through Amazon Web Services. Some of the infrastructure helps produce the very service customers buy. Our parts distributor buys computing services and sells brake pads. The same financial label can cover very different economic activities.\n\nThere's a second wrinkle. An expense on an income statement measures a cost recognized during a period. If you buy equipment that lasts several years, the cash can go out today while portions of the cost show up over several years. That allocation is called depreciation. Comparing a cash budget with another company's reported expense can make a perfectly ordinary difference look like a spending problem.\n\nLet's return to the meeting. The technology leader explains that repair shops see a part marked available, place an order, then get a call saying the shelf is empty. The proposed investment would update availability when a part is reserved. Sales has been losing accounts over this. Suddenly those competing requests sound connected. Opening a new territory could expose more customers to exactly the problem that is driving existing customers away.\n\nAsk for a starting number. How many confirmed orders did we cancel last month because a part wasn't there? Then ask how many of those cancellations the proposed change could actually prevent. A late supplier shipment and a disputed count in the warehouse might both leave an empty shelf. Updating reservations solves only some of those problems.\n\nNext ask what would happen if you spent much less. Could the warehouse reserve parts by hand for the highest volume accounts for two weeks? That small trial could tell you whether reliable promises change customer behavior. It also gives the technology team evidence to take back to finance before asking for a million dollars.\n\nYou've just separated two questions that we'll keep coming back to. Does this investment improve our results compared with what we'd otherwise do? And does it put us ahead of a competitor who can buy the same software? A yes to the first can justify spending even if the answer to the second is no.\n\nIn two thousand three, Nicholas Carr challenged managers to think about what happens when powerful technology becomes widely available. This week you'll test that argument against rented computing power, digital marketplaces and software that generates new text. Each time, listen for what the buyer actually gets and what the buyer still has to figure out.\n\nBefore you leave the meeting, try finishing this sentence out loud. I would release the next round of funding if we learned what? If your answer is that other companies spend a lot on technology, you still have some work to do. If your answer involves fewer broken promises to customers and the value of keeping those customers, you've given the team something it can investigate.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "four-kinds-of-value",
+      "title": "Four ways IT creates value",
+      "concept": "Identify the primary benefit. **Efficiency** changes resources per result. **Revenue** changes sales. **Risk reduction** changes the likelihood or severity of loss. **Future options** make a later move possible or less expensive.\n\nTry naming the change before putting a price on it. If a new ordering system frees staff to take more orders, the extra sales may be how you use the saved time. Count the contribution from those orders once. Claim payroll savings separately only if cash paid to staff also falls. Ask the manager who owns the result which number will move first.",
+      "example": {
+        "title": "One store, two jobs",
+        "body": "[Walmart’s first quarter FY2027 results](https://corporate.walmart.com/news/2026/05/21/walmart-releases-q1-fy27-earnings) connect US sales growth with digital orders filled by stores. Over 36% of these deliveries arrived in under three hours. Speed is observed. To establish efficiency, compare delivery cost per order. To establish incremental revenue, subtract sales shoppers would have made in stores."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What changes first?",
+        "prompt": "Classify these proposed improvements by the primary benefit stated.",
+        "categories": [
+          "Efficiency",
+          "Revenue",
+          "Risk reduction",
+          "Options"
+        ],
+        "items": [
+          {
+            "text": "Reduce losses from duplicate refunds",
+            "category": "Risk reduction"
+          },
+          {
+            "text": "Shorten repair time with the same crew",
+            "category": "Efficiency"
+          },
+          {
+            "text": "Sell a new same-day delivery upgrade",
+            "category": "Revenue"
+          },
+          {
+            "text": "Make a future pilot cheaper with a reusable catalog",
+            "category": "Options"
+          },
+          {
+            "text": "Fill the same orders with fewer paid hours",
+            "category": "Efficiency"
+          },
+          {
+            "text": "Restore service sooner after a failure",
+            "category": "Risk reduction"
+          },
+          {
+            "text": "Prepare for a possible second delivery partner",
+            "category": "Options"
+          },
+          {
+            "text": "Win additional orders from a new region",
+            "category": "Revenue"
+          }
+        ],
+        "rationale": "Hours and repair time measure efficiency. Upgrades and new orders bring sales. Fewer losses and shorter disruptions reduce risk. A possible partner and an easier pilot create options."
+      },
+      "check": [
+        {
+          "question": "A reusable connection cuts the cost of trying a service the company may never launch. What has it bought?",
+          "options": [
+            "A realized saving",
+            "A sales commitment",
+            "A risk transfer",
+            "A future option"
+          ],
+          "answer": 3,
+          "rationale": "The connection lowers the cost of a future choice. No spending has yet been avoided, no buyer has committed and nobody else has taken on the risk."
+        },
+        {
+          "question": "A team uses all freed hours to generate $8,000 of extra contribution. Payroll stays flat. What belongs in the cash benefit estimate?",
+          "options": [
+            "Count only the $8,000 contribution",
+            "Add avoided wages to $8,000",
+            "Count freed wages alone",
+            "Use total incremental sales"
+          ],
+          "answer": 0,
+          "rationale": "Only the extra contribution is realized. Payroll never fell, so neither wage calculation works. Gross sales ignore the costs of earning them."
+        }
+      ],
+      "narration": "A repair shop has a car on a lift. Until the right part arrives, that lift can't earn money on another job. Your distribution company offers the shop a new service. Order by ten in the morning and we'll tell you, before you pay, whether we can get the part there by two. How would you put a value on that promise?\n\nLet's take four passes at the same investment. Each pass asks what would change for the business. You can use these four questions even when the person pitching an idea hasn't brought you a spreadsheet.\n\nFirst, can we get the same work done with fewer resources, or more work done with the resources we have? That's efficiency. The shop used to call our service desk to check availability. Now it can look up a reliable arrival time. Say we avoid a thousand calls a week, and each call took three minutes. That's three thousand minutes, or fifty hours of capacity each week.\n\nCapacity means time we can put to use. Will fifty hours come off the payroll? Suppose the calls were spread across twenty locations, and each location still needs someone at the desk. We might save very little cash. We could use the time to call customers about overdue orders. Or we might be able to avoid overtime on Saturdays. Those are different benefits. Ask the manager who runs the desk which one is realistic.\n\nSecond, can we bring in more business? That's revenue, the money we earn from selling goods or services. A shop that trusts our arrival time might place an order it used to give a competitor. Imagine a hundred extra orders at a hundred dollars each. That's ten thousand dollars of additional revenue. If the parts and extra delivery costs absorb eighty dollars per order, only two thousand dollars remain to cover other costs and profit. Use that smaller number when comparing the gain with the cost of building the service.\n\nThird, what could go wrong less often, or hurt less when it happens? That's risk reduction. Imagine we promise a credit if we miss a delivery window. A system that spots unrealistic promises before we make them could reduce those payments. Look at how often we missed the window last year and how much each miss cost. A month with no credits might reflect a good system. It might also reflect an unusually quiet month.\n\nFourth, what future move becomes possible? That's an option. Once we know where a part is and when it can travel, we could offer emergency delivery for an extra fee. We haven't launched that business. We have bought the ability to try it for less money later. The option is worth more if customers might pay a premium and if today's work really does shorten the path to a trial.\n\nThink about a real retailer. In its first quarter results for fiscal twenty twenty-seven, Walmart described using its stores to fill digital orders. It reported that more than thirty-six percent of those US store deliveries reached customers in under three hours. Look at the different ways that capability could matter. A local store can become a starting point for a delivery. A shopper who needs something today has a reason to consider ordering online. Existing locations give the retailer choices about where to start the next service.\n\nNotice what that delivery statistic establishes. We know something about speed. We still need evidence on the cost per order and whether the customer would have bought the same item in the store anyway. If someone switches from walking into a store to ordering from that same store online, the online team may report a sale while the company gains no extra revenue.\n\nThat's a common trap when several departments share an investment. Each has a good story. Add their stories together and you can count the same gain twice. Imagine the service desk uses all fifty hours it freed up to win the hundred extra orders. Count the contribution from the orders. You can't also tell finance you're eliminating those same fifty hours of labor.\n\nHere's a way to keep yourself honest. Pick the main reason you would still fund the proposal if every other benefit disappeared. Give that reason a number and name the person who can make the number move. Then write down the other benefits separately, along with the conditions they depend on.\n\nFor our delivery promise, the sales manager might own extra orders. The service manager might own overtime. The operations leader might own late credits. And a new business lead might own the decision to test emergency delivery. You can now ask each person a concrete question. What would you expect to observe, by when, if this investment were working? Their answers tell you which kind of value you're really buying.",
+      "activityMinutes": 3,
+      "diagram": {
+        "title": "Four potential returns on delivery tracking",
+        "source": "flowchart LR\n  T[Delivery tracking] --> E[Fewer calls]\n  T --> R[New orders]\n  T --> L[Fewer late credits]\n  T --> O[Future premium service]",
+        "description": "Delivery tracking can reduce calls for efficiency, attract new orders for revenue, prevent late credits for risk reduction or make a future premium service possible. These benefits can overlap."
+      }
+    },
+    {
+      "id": "carrs-argument",
+      "title": "Carr's argument: IT doesn't matter",
+      "concept": "[Carr’s 2003 article in the course pack](https://store.hbr.org/product/it-doesn-t-matter/R0305B) argues that infrastructure loses scarcity as access spreads. Buyers can still suffer serious losses when it fails.\n\nTest the argument at the level of a specific purchase. An early railway connection once opened distant markets. As connections spread, other firms could reach the same buyers. For a service rivals can obtain on similar terms, compare the cost of waiting with the cost of being first. Spending extra on reliable recovery may still make sense when customers depend on uninterrupted service.",
+      "example": {
+        "title": "A payroll choice",
+        "body": "Both suppliers can process payroll accurately. One charges a premium for custom screens that save no staff time. Decline that premium and test how each supplier handles a missed payment. Dependability has value even when rivals can match it."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Spend like a cautious buyer",
+        "prompt": "Reliable payroll services meet the same requirements. Which proposal best follows Carr?",
+        "options": [
+          {
+            "text": "Build custom screens to retain control over workflows.",
+            "correct": false,
+            "feedback": "A distinctive screen needs an economic purpose."
+          },
+          {
+            "text": "Adopt a new service early to gain implementation experience.",
+            "correct": false,
+            "feedback": "Being early has no demonstrated payoff here."
+          },
+          {
+            "text": "Select the lowest fee and rely on standard service credits.",
+            "correct": false,
+            "feedback": "A missed payroll can erase the saving."
+          },
+          {
+            "text": "Buy a proven payroll service and test emergency payments.",
+            "correct": true,
+            "feedback": "This limits unnecessary expense and addresses the costly failure."
+          }
+        ],
+        "rationale": "Carr’s advice combines spending discipline, patience when others can test first, and attention to downside risk."
+      },
+      "check": [
+        {
+          "question": "A railway reaches every rival at the same price. What shrinks first?",
+          "options": [
+            "The value of coordinating shipments",
+            "The cost of operating the railway",
+            "The first user’s access advantage",
+            "Demand for dependable freight"
+          ],
+          "answer": 2,
+          "rationale": "Rivals gain the same connection. That alone changes neither coordination benefits nor operating costs, and buyers may still depend on timely freight."
+        },
+        {
+          "question": "When would following a pioneer make sense?",
+          "options": [
+            "Early buyers absorb costly testing and catch-up is easy",
+            "The first buyer locks up a scarce distribution channel",
+            "Switching later requires a costly data conversion",
+            "Early learning compounds with each new customer"
+          ],
+          "answer": 0,
+          "rationale": "Waiting lets another buyer bear trial costs. Exclusivity, costly conversion and cumulative learning each raise the price of delay."
+        }
+      ],
+      "narration": "Imagine two factories sitting on opposite sides of a river. One has access to dependable electricity. The other has to stop production whenever its own generator breaks. Which factory would you rather own? Now imagine a utility brings dependable electricity to both factories at the same price. How much of the first factory's lead survives?\n\nThat change in the answer is the heart of Nicholas Carr's argument in his two thousand three Harvard Business Review article. It's easy to hear the title, IT Doesn't Matter, and think he was predicting that companies could get rid of their computers. Consider what would happen if you turned off the electricity at either factory. The power is essential. The question is what access to power does for one factory relative to the other.\n\nCarr drew a distinction between technology a company can keep to itself and infrastructure that becomes widely shared. Infrastructure is the underlying service that lets a lot of other activity happen. Think about a railway. A manufacturer with the only rail connection in town can reach customers that rivals struggle to serve. As the network expands, access spreads. Eventually customers may simply expect every serious supplier to ship at a competitive price.\n\nWhat happened to the value of the railway? It may have grown enormously for the economy. Meanwhile, the advantage from having a connection shrank for the original manufacturer. The direction of those two changes can be opposite. That's why a chart showing rapid growth in technology spending can't settle Carr's argument.\n\nTry applying the idea to payroll. You're starting a regional restaurant chain. You need to pay employees accurately and on time across multiple locations. One executive proposes building your own payroll software. Another wants to buy a widely available service. Both would meet the requirements you've identified. Why might a manager following Carr prefer to buy?\n\nStart with scarcity. Something is scarce when relatively few competitors can get it. If every restaurant can buy accurate payroll processing this afternoon, having it gives employees little reason to choose your restaurant over the one next door. Paying people late, on the other hand, gives them an excellent reason to leave. There's a substantial downside to failure and a limited reward for being unusual.\n\nCarr offered several practical implications. Be disciplined about spending. Consider letting others go first when a new technology is expensive and the benefits of being early are uncertain. Give serious attention to the ways a failure could hurt you. Let's put each piece of advice to work.\n\nOn spending, compare the full cost of the alternatives. Who handles changes to pay rules? Who answers questions on Friday afternoon? How will you get your records out if you switch providers? A low subscription price can be misleading if you have to hire people to fix exceptions every week.\n\nOn timing, suppose a supplier offers an experimental way to record shifts. The first customer has to help find defects, train supervisors and deal with angry employees if hours go missing. Waiting could let you learn from another buyer. But waiting carries a cost too. If supervisors currently spend every Sunday repairing time records, a year of delay has a price. Calculate that price before treating patience as free.\n\nOn risk, walk through a missed payroll. How quickly would someone notice? Is there a person with authority to arrange an emergency payment? Can that person get an accurate list of hours if the supplier is unavailable? You may decide to spend more on backup arrangements even as you decline a custom build. That's entirely consistent with taking Carr seriously.\n\nNow give the executive who wanted to build a fair hearing. She explains that employees regularly trade shifts across restaurants and lose hours because managers can't see where help is needed. She thinks the chain could attract experienced staff by giving them more control over their schedules. Have we changed the subject? Yes, and that's useful. Processing a paycheck and designing a flexible labor market inside the company are different problems.\n\nYou might buy the ordinary payroll service and experiment with a distinctive scheduling approach. Competitors could buy the payroll service too. They might find it harder to copy the agreements between managers that let workers move across locations. That distinction points toward the debate we'll take up next.\n\nTry pricing the two decisions separately. What would you pay to run payroll dependably for another year? How much extra would you risk to learn whether flexible shifts reduce turnover? The second amount could be quite small at first.\n\nWhen you read Carr, give his case its strongest form. Identify the exact part of the technology that rivals can acquire on similar terms. Explain why being early would or wouldn't matter. Name the damage a failure could cause. Then decide which part of the investment deserves careful standardization and which part still deserves an experiment. A good response to Carr can fit into a purchasing decision a manager actually faces.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "the-rebuttals",
+      "title": "The rebuttals, and what happened next",
+      "concept": "[2003 Harvard Business Review letters responding to Carr (PDF)](https://www.johnseelybrown.com/Web_Letters.pdf) challenged Carr’s conclusion. Compare access to equipment with the routines that turn access into a result. Prominent winners alone cannot establish cause.\n\nImagine two retailers rent the same servers. One uses them to test delivery promises against warehouse capacity. The other accepts every order that comes in. A difference in cancellations might reflect those decisions, the mix of customers or where the warehouses sit. To isolate the effect, compare similar locations before and after changing the promise rule, including locations where the change disappointed.",
+      "example": {
+        "title": "A bookseller’s opportunity cost",
+        "body": "A fictional bookseller spends $200,000 recreating reliable storage it could rent for $30,000 over the same period. With identical service, that ties up $170,000 it could test elsewhere. [Amazon’s S3 storage pricing and service FAQ](https://aws.amazon.com/s3/faqs/) explains how customers pay for storage. Operating that infrastructure is part of what Amazon sells."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict which layer a rival could readily acquire, then check the company evidence.",
+        "items": [
+          {
+            "label": "Amazon",
+            "content": "A customer can rent storage. Selling that service to other firms requires the provider to run infrastructure at scale. See the S3 source above."
+          },
+          {
+            "label": "Netflix",
+            "content": "Rivals can rent computing. Reproducing [Netflix’s 2016 approach to testing service changes with members](https://netflixtechblog.com/its-all-a-bout-testing-the-netflix-experimentation-platform-4e1ca458c15) also requires participants and reliable measurement."
+          },
+          {
+            "label": "Walmart",
+            "content": "Ordering software is available widely. Reproducing [Walmart’s fiscal 2027 store fulfillment network](https://corporate.walmart.com/news/2026/05/21/walmart-releases-q1-fy27-earnings) requires inventory, locations and coordinated work."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What is the strongest evidence for Carr in the Netflix example?",
+          "options": [
+            "Competitors can rent the same computing capacity",
+            "Netflix pays less per streaming start",
+            "Netflix tests changes with viewers",
+            "Members respond to viewing suggestions"
+          ],
+          "answer": 0,
+          "rationale": "Comparable access supports commoditization. Lower costs show value for one firm. Experiments and viewer responses concern how Netflix uses the input."
+        },
+        {
+          "question": "Why study failed competitors alongside industry winners?",
+          "options": [
+            "To calculate a winner’s investment return",
+            "To hold each firm’s management constant",
+            "To isolate the effect of market share",
+            "To see if similar bets also failed"
+          ],
+          "answer": 3,
+          "rationale": "Including failures exposes survivorship bias. It supplies neither a winner’s cash flows nor controls for management quality or market share."
+        }
+      ],
+      "narration": "Suppose you have the only refrigerated truck in town. Restaurants will pay you to deliver fresh seafood. A year later, three rivals lease the same truck. Carr has a pretty convincing explanation for what just happened to your equipment advantage. But one restaurant still insists on doing business with you. Why?\n\nMaybe your driver knows which restaurants have a loading dock and which ones need a hand carrying boxes down a narrow staircase. Maybe you've arranged to collect empty crates on the return trip. You can charge less because you earn money in both directions. Anyone can lease a truck. Recreating a profitable route with customers at both ends takes work.\n\nThe responses to Carr in Harvard Business Review in two thousand three raised a version of this objection. Among the critics were Harvard professors Warren McFarlan and Richard Nolan. They challenged the idea that the spread of technology had settled the question of competitive advantage. The equipment available at a point in time tells you only part of what businesses can do with it.\n\nLet's give both sides a chance to explain what happened over the following two decades. We'll look at three companies. For each one, separate the service another company can buy from the ability that company would still have to develop.\n\nStart with Amazon. A small company can rent storage from Amazon Web Services. It can pay for what it uses instead of buying enough equipment for the busiest day of the year. That's a strong example of computing becoming a utility, a service available on demand. Now switch seats. For Amazon, making that capacity available to other companies became a business in its own right. What looks ordinary to the customer can require considerable skill to produce at scale.\n\nImagine you're a regional bookseller competing for attention online. You could spend years building your own general purpose storage service to match Amazon's technical independence. Suppose your existing provider already meets your needs and your customers keep asking for better recommendations from local staff. What would your investment displace? Every engineer assigned to storage is someone you can't assign to connecting readers with staff recommendations. That's the cost of the opportunity you give up.\n\nNext consider Netflix. The company moved much of its computing to a cloud provider other businesses could use. It also built ways to test changes to its service with different groups of members. A rival could rent similar machines. Could it immediately tell which changes would help its own viewers find a show and keep coming back? It would need enough viewers, a reliable experiment and people willing to change direction when results surprise them.\n\nFinally consider Walmart. Plenty of retailers can buy software for managing orders. Walmart can combine digital ordering with physical stores close to customers. Think about what has to happen for that combination to work. The inventory record has to be accurate. Someone has to find the item while shoppers are still taking items off the shelves. A driver has to reach the right door. A competitor who copies the checkout screen still has to solve all three problems.\n\nDo these examples prove that technology caused these companies to succeed? Let's slow down. Amazon, Netflix and Walmart are easy to remember precisely because they're prominent. If we only study companies that survived, we miss companies that made similar bets and disappeared. That's called survivorship bias. It can make risky bets look much safer in hindsight than they appeared to the people making them.\n\nWe also have to ask which way the relationship runs. Maybe an investment made a business more profitable. Maybe a profitable business could afford to invest more. Both could be happening at once. A success story gives us a possible explanation to investigate. To test it, look for a comparison where something important stayed the same while the technology or the way people used it changed.\n\nFor the bookseller, try the recommendation service in a few similar stores. Keep track of how many customers buy a recommended title and whether they come back. Compare that with stores that continue their usual practice. If the stores volunteering for the trial already have the most enthusiastic staff, take that into account before claiming the software made the difference.\n\nWhere does this leave the debate? Carr gives you a reason to question paying a premium for equipment other firms can easily obtain. His critics give you a reason to investigate what a particular organization can accomplish with that equipment. You can accept both observations and still have a difficult budget choice.\n\nGo back to the seafood route. If a rival copies your return trip tomorrow, does your advantage disappear? What would you have to learn or change to stay ahead? Ask the same question about a digital business. The answer may depend on how quickly the company can discover its next improvement while everyone else is copying the last one.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "commodity-or-differentiator",
+      "title": "Commodity or differentiator?",
+      "concept": "A **strategic necessity** keeps you competitive. A **differentiator** changes customers’ choices or costs in a way rivals struggle to match. Specify the market and time period.\n\nUse a specific rival as your reference point. If customers return after you fix delivery errors, you may have regained the ability to compete. If they pay more because you alone can reliably deliver before a plant reopens, you have a stronger claim to advantage. Check how long the lead might last. A rival with a different delivery method could match the result without copying your system.",
+      "example": {
+        "title": "Same customer software, different economics",
+        "body": "A fictional office supplier consolidates contact lists to match rivals. A pump company connects the same software to years of unusual failure observations. If earlier repairs win renewals that competitors cannot match, the second use could differentiate."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What would a rival need?",
+        "prompt": "Classify these hypothetical uses at named companies. Assume the stated competitive conditions hold.",
+        "categories": [
+          "Strategic necessity",
+          "Differentiator"
+        ],
+        "items": [
+          {
+            "text": "Netflix alone predicts which layout improves renewals using years of trials",
+            "category": "Differentiator"
+          },
+          {
+            "text": "Amazon runs payroll as accurately as every rival",
+            "category": "Strategic necessity"
+          },
+          {
+            "text": "Netflix buys standard office email available to all",
+            "category": "Strategic necessity"
+          },
+          {
+            "text": "Amazon operates a delivery route rivals cannot match on cost",
+            "category": "Differentiator"
+          },
+          {
+            "text": "Walmart issues receipts under a common retail standard",
+            "category": "Strategic necessity"
+          },
+          {
+            "text": "Walmart offers profitable pickup coverage rivals cannot reproduce locally",
+            "category": "Differentiator"
+          }
+        ],
+        "rationale": "Payroll, receipts and email meet common expectations. Distinctive learning, lower route cost and local coverage create an advantage under the stated assumptions."
+      },
+      "check": [
+        {
+          "question": "A firm catches up to rivals on delivery accuracy and wins back customers. What changed?",
+          "options": [
+            "It established a durable delivery lead",
+            "It won back business by matching rivals",
+            "It gained exclusive access to customer data",
+            "It earned no return because rivals matched it"
+          ],
+          "answer": 1,
+          "rationale": "Winning back customers has value. Matching accuracy establishes neither superiority nor exclusive data. A firm can earn a return by closing a gap."
+        },
+        {
+          "question": "Which fact most weakens the pump company’s claim?",
+          "options": [
+            "A rival purchases the same contact software",
+            "An equivalent sensor is widely sold",
+            "Repair histories take years to assemble",
+            "Customers pay to avoid emergency stops"
+          ],
+          "answer": 1,
+          "rationale": "A sensor can substitute for the warning. Contact software lacks the failure history, long collection times hinder copying and willingness to pay supports value."
+        }
+      ],
+      "narration": "A hotel guest arrives at midnight. Her room key works, the room is clean and the charge on her card is correct. Would she mention the accuracy of the billing system in a glowing review? Probably not. Now imagine the hotel charges her three times and takes a month to correct it. What might she mention then?\n\nThat's the peculiar economics of a strategic necessity. A necessity is something you need to meet the standard for competing in a market. Doing it well gets you into the game. Falling short can cost you the customer. A differentiator gives a customer a reason to choose you or gives you a cost advantage that rivals struggle to match.\n\nA commodity is a good or service that buyers can obtain from multiple sources with little meaningful difference for the intended use. Notice the last few words. A service can be interchangeable for one buyer and unsuitable for another. And a necessity needn't be cheap. Keeping thousands of hotel bills accurate across different currencies can be a serious undertaking.\n\nLet's work through an example using customer relationship management software. People often call it a C R M. It's a system for keeping track of customers, conversations and follow-up work. Two fictional companies buy exactly the same subscription. Both send their salespeople to the same training course. Even their screens look alike.\n\nThe first company sells standard office supplies. Salespeople used to keep contact details in private spreadsheets. When someone left, colleagues had trouble finding the right person at each account. The new system puts those contacts in one place. Orders stop falling through the cracks. Competitors already do this. The company has made a valuable investment that brings it up to the market standard. We call that competitive parity.\n\nThe second company maintains industrial pumps. Its technicians have spent years recording the sounds and operating conditions they observe before a pump fails. The company connects those records to customer histories. When a technician notices a particular pattern, the account manager can offer a planned repair during a scheduled shutdown. Customers avoid an emergency stop in production. They start renewing service agreements at a higher rate.\n\nWhich part would a competitor need to copy? Buying the software is easy. Accumulating observations linked to actual failures takes time. Teaching technicians to record the same sound consistently takes practice. Persuading plant managers to share their shutdown schedules takes trust. Together those things might protect an advantage. We still need to find out how long that protection lasts.\n\nNow change one fact. The pump manufacturer starts selling a monitoring service that gives every maintenance firm the same warning, earlier and more accurately. Does the second company's advantage survive? Some of it may. A trusted relationship can matter when a plant manager has to approve an expensive repair. But the warning itself may now be a basic expectation. Yesterday's differentiator can become today's necessity.\n\nThat's why the comparison needs a date and a specific group of rivals. If you operate a hotel near a convention center, your guests may be comparing you with three nearby hotels. An innovation at a luxury resort on another continent might be interesting without affecting whether those guests stay with you next month. A change at the hotel across the street could matter immediately.\n\nTry a second distinction. An advantage can show up even when customers have no idea how the company achieved it. Suppose a hotel assigns rooms so housekeeping staff spend less time moving equipment between floors. Guests see equally clean rooms. The hotel gets more rooms ready before check-in without adding a shift. If nearby hotels can't easily reproduce that result, the cost difference can matter as much as a visible premium service.\n\nHow should this change a budget conversation? For a necessity, define the level of performance you must meet and find a dependable way to meet it over time. Ask what happens if you fall below that level. For a differentiator, identify the group of customers or costs that should change and estimate how long rivals will need to catch up. Set a date to revisit that estimate.\n\nBe suspicious when a proposal calls every feature strategic. Ask the sponsor to describe what a rival would have to do on Monday morning to match it. If the entire answer is to call the same salesperson, you have a pretty strong case for ordinary procurement. If the answer involves years of observations and a change in how customers cooperate, you've found something worth investigating.\n\nYou can also ask a customer who recently switched suppliers what finally prompted the switch. Their answer might reveal a basic requirement you overlooked or a difference you thought mattered much more than it did.\n\nFor the next activity, classify the use described in each example. A company name alone won't decide the answer. Even a business famous for innovation needs ordinary systems that quietly do their jobs every day.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "when-it-is-an-advantage",
+      "title": "When IT can be an advantage",
+      "concept": "Use [OpenStax’s four VRIO questions](https://openstax.org/books/principles-management/pages/8-5-the-internal-environment) to ask whether a resource creates value, is rare, resists imitation and has organizational support. Look for ways competitors could substitute a different method.\n\nStart with a decision the resource improves. Ask who else can make that decision equally well and what it would cost them to catch up. Then follow the information to the employee who has to act. A valuable warning can go unused because a dispatcher lacks authority. A favorable assessment supports further investigation. It cannot guarantee that customers will pay or that rivals will stand still.",
+      "diagram": {
+        "title": "The VRIO test for an IT resource",
+        "source": "flowchart TD\n  V{Valuable?} -->|No| D[Disadvantage]\n  V -->|Yes| R{Rare?}\n  R -->|No| P[Parity]\n  R -->|Yes| I{Hard to imitate?}\n  I -->|No| T[Temporary advantage]\n  I -->|Yes| O{Organized to use it?}\n  O -->|No| U[Unused advantage]\n  O -->|Yes| S[Sustained advantage]",
+        "steps": [
+          {
+            "text": "Value comes first. A costly resource without value can leave the firm at a disadvantage.",
+            "highlight": [
+              "V",
+              "D"
+            ]
+          },
+          {
+            "text": "Follow value to rarity. A useful but common resource leads to parity.",
+            "highlight": [
+              "V",
+              "R",
+              "P"
+            ]
+          },
+          {
+            "text": "Follow value and rarity to imitation. An easy copy makes the lead temporary.",
+            "highlight": [
+              "V",
+              "R",
+              "I",
+              "T"
+            ]
+          },
+          {
+            "text": "After value, rarity and difficult imitation, organization separates unused potential from a sustained advantage.",
+            "highlight": [
+              "V",
+              "R",
+              "I",
+              "O",
+              "U",
+              "S"
+            ]
+          }
+        ],
+        "description": "Start with value. No value leads to disadvantage. If valuable, ask about rarity. A common resource leads to parity. If rare, ask whether imitation is difficult. Easy imitation leads to temporary advantage. If copying is difficult, ask whether the firm is organized to use the resource. No leads to unused advantage. Yes supports sustained advantage."
+      },
+      "example": {
+        "title": "A warning nobody can act on",
+        "body": "A buyer verifies that exclusive repair records predict failures better than other available methods. No rival can quickly match them. Dispatchers cannot send help until the equipment stops. The missing piece is authority to act on a warning."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Identify the limiting condition",
+        "prompt": "A unique route model cuts mileage in trials. Rivals need years to match it. Dispatchers must follow the old route by contract. What is the best diagnosis?",
+        "options": [
+          {
+            "text": "The contract blocks use of the better route plan.",
+            "correct": true,
+            "feedback": "The firm lacks the authority to put the result into practice."
+          },
+          {
+            "text": "The trial shows no economic value until rollout.",
+            "correct": false,
+            "feedback": "The trial demonstrated a potential saving."
+          },
+          {
+            "text": "The common road network implies competitive parity.",
+            "correct": false,
+            "feedback": "The evidence rules out an equivalent rival capability."
+          },
+          {
+            "text": "The long copying delay guarantees lasting returns.",
+            "correct": false,
+            "feedback": "A delay protects potential value only if the company can use the model."
+          }
+        ],
+        "rationale": "The resource clears value, rarity and imitation tests. The contract prevents the organization from capturing the saving."
+      },
+      "check": [
+        {
+          "question": "A firm earns more with a rare routing model today. Rivals can reproduce the result next month. What does VRIO suggest?",
+          "options": [
+            "Competitive parity today",
+            "Unused advantage",
+            "Sustained advantage",
+            "Temporary advantage"
+          ],
+          "answer": 3,
+          "rationale": "The lead exists now, so parity is premature. Easy imitation limits its duration. Nothing suggests an internal barrier to use."
+        },
+        {
+          "question": "A dataset is unique. Every competitor reaches the same decision as accurately using public records. What should the buyer question?",
+          "options": [
+            "Cost of building the original archive",
+            "Ability to retain the current technicians",
+            "Rarity of the useful capability",
+            "Accuracy of the firm’s own predictions"
+          ],
+          "answer": 2,
+          "rationale": "Public substitutes give rivals the same capability. Collection cost and staffing do not restore scarcity. Equal accuracy gives no evidence the predictions are wrong."
+        }
+      ],
+      "narration": "You're looking at an acquisition. The seller says its most valuable asset is a database of machine failures. The seller wants a premium because the records go back twenty years. You're allowed four questions before deciding whether to pay for the data. What would you ask?\n\nOne way to organize your questions comes from the resource-based view of strategy. A resource is something a business can draw on, such as a contract, a skill, a reputation or a body of information. The resource-based view asks how differences in what firms control can explain differences in their performance. We'll use a version of that idea called V R I O. The letters stand for value, rarity, difficulty of imitation and organization.\n\nBegin with value. What decision can we make better with the records? The seller suggests we can predict pump failures. Ask to see what was known before a failure occurred. A beautifully documented explanation written after the machine stopped might be useless for predicting the next failure. Ask whether the older machines in the records resemble the ones your customers operate today.\n\nSuppose the seller demonstrates that a warning would let you schedule repairs before an expensive shutdown. The value to the customer looks promising. Find out whether some of that benefit can reach your company through a service fee, lower warranty costs or renewals. A customer can capture nearly all the savings if competing suppliers drive the price down.\n\nSecond, ask about rarity. How many relevant competitors have something that could support the same decision? The exact database might be unique. But if each rival has equally useful records from its own customers, your ability to predict a failure may be common. A resource can be valuable and widely held. In that case you might need it simply to keep up.\n\nThird, ask how hard it would be to imitate the result. A rival might need years to collect matching records. That sounds encouraging. But a rival could install a new sensor that spots the same failure pattern next week. You need to think about substitutes, which are different ways to deliver a comparable result. Copying the old records is only one route.\n\nSuppose there is no cheap substitute. The records depend on technicians who learned over many years how to distinguish harmless vibrations from early signs of damage. Even the seller has trouble explaining how those judgments are made. This makes imitation harder. It also creates a problem for you as the buyer. What happens if those technicians leave the day after the sale?\n\nThat brings us to organization. Can your company actually capture the value? Who is allowed to use the records after the acquisition? Who reviews a warning at two in the morning? Can a dispatcher reserve a crew before someone approves a purchase order? Does the account manager earn more from preventing a failure or from selling an expensive emergency repair?\n\nImagine the dispatcher has no authority to send anyone until a pump stops. The data might be valuable, rare and hard to imitate. You're still about to pay a premium for an advantage your business can't use. You could make the acquisition conditional on a change to service contracts and a successful trial with a customer. The fourth question has changed the terms of the deal.\n\nWalk the four questions in order. A resource that costs money without improving any relevant outcome can leave you worse off. A valuable resource available to everyone can put you on equal footing. A rare resource that others can quickly reproduce can give you a temporary lead. A resource that clears those hurdles but sits unused represents potential. If you can put it to work as well, you have a case for a lasting advantage.\n\nLasting means long enough to matter for the investment. It doesn't mean forever. A two-year lead might be worth a great deal for a service that pays for itself in six months. It looks much less attractive for equipment that takes eight years to pay back. Record how long you expect the difference to last and what could shorten that period.\n\nOne final caution. This framework can make an attractive story look more certain than it is. Write down one piece of evidence that could change each answer. For value, test predictions on recent machines. For rarity, compare rival offers. For imitation, look for a cheaper sensor. For organization, follow a warning from the first signal all the way to a completed repair.\n\nAsk a colleague who opposed the purchase to choose the hardest test. You may learn something your negotiating team missed.\n\nWhen you finish, return to the seller's opening claim. Twenty years describes the age of the records. Your four questions tell you whether owning them could change a decision, whether others can do the same, and whether your people can turn that difference into a business result. That's a much stronger basis for deciding what to pay.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "it-plus-people",
+      "title": "Advantage comes from IT plus people and process",
+      "concept": "Complementary assets are resources that make one another more productive. [Ray, Muhanna and Barney’s 2007 study of shared IT understanding](https://experts.umn.edu/en/publications/competing-with-it-the-role-of-shared-it-business-understanding/) examines how business and IT colleagues can make better use of technology together.\n\nWatch a claim move from the first report to an accepted repair. A claims manager knows when delay matters. A developer knows which facts the system has at that moment. Together they may find that a rule depends on an inspection that happens days later. Changing the question asked at first contact could be more useful than buying faster routing software.",
+      "example": {
+        "title": "The storm queue",
+        "body": "Two fictional insurers route urgent claims equally fast. Only one authorizes staff to arrange immediate help. Measure time until a supplier accepts the job. A quick transfer can hide a long wait."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Both firms bought identical tools. Predict the missing complement in each weaker result.",
+        "items": [
+          {
+            "label": "New alerts, same repair delays",
+            "content": "The team that improved reserved a repair crew for alerts. The other team had no capacity to respond."
+          },
+          {
+            "label": "Same customer history, different renewal rates",
+            "content": "The stronger team assigned an account owner to contact customers before renewal. Visibility alone left ownership unclear."
+          },
+          {
+            "label": "Same stock forecast, different shortages",
+            "content": "One buyer could change orders before the supplier cut-off. The other needed approval after that deadline."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Two similar teams use the same routing software. Which trial best tests whether approval authority delays help?",
+          "options": [
+            "Vary approval limits and track accepted repairs",
+            "Change routing and approval limits together",
+            "Track referrals after buying faster software",
+            "Compare license use before and after training"
+          ],
+          "answer": 0,
+          "rationale": "Varying authority alone isolates the proposed constraint. Simultaneous changes blur cause. Referrals and license use measure activity before help arrives."
+        },
+        {
+          "question": "A rule requires an inspection result that arrives two days after an urgent decision. What should the team do first?",
+          "options": [
+            "Speed up execution of the rule",
+            "Make the late result a required intake field",
+            "Route every case to one queue",
+            "Find a signal available at first contact"
+          ],
+          "answer": 3,
+          "rationale": "A timely signal can guide triage. Faster calculation cannot supply missing facts. Requiring the result delays intake, and treating every case alike loses prioritization."
+        }
+      ],
+      "narration": "Two insurers buy the same software to route claims after a storm. The software reads the information a customer provides and sends each claim to a team. One insurer gets customers help sooner. At the other, claims move from one inbox to another while customers keep calling. You have one afternoon to find out why. Where do you start?\n\nI'd sit beside the person who receives the first claim. Ask what happens when a customer says a tree came through the roof and water is still coming in. Listen carefully to what the employee needs to know before arranging help. Then follow that claim until someone actually agrees to do something for the customer.\n\nAt the first insurer, an employee can authorize temporary protection for the roof within a defined limit. The supplier list shows who is taking work in the area. The team has agreed on what to do if no supplier responds within an hour. The routing software gets a request to someone who can act on it.\n\nAt the second insurer, the same employee has to ask a supervisor. The supervisor is covering three offices. The supplier list was last updated before the storm. Every team meets its target for forwarding a request within ten minutes. The customer still has water coming into the house.\n\nThe difference illustrates complementary assets. These are things that become more useful when you put them together. A current supplier list, trained staff, clear authority and a routing system can be worth considerably more together than any one is worth alone. If you budget for only the software, you're assuming the other pieces already exist.\n\nThere's a particular complement worth looking for in your own organization. In a two thousand seven article, Gautam Ray, Waleed Muhanna and Jay Barney examined the importance of shared understanding between business and technology people. Think about what each side knows in our storm example. The claims manager understands which delays increase damage. The software team understands what information arrives when a customer first reports a loss. The decision depends on both.\n\nSuppose the manager asks for every urgent claim to go to a priority queue. A queue is simply a line of work waiting for attention. The developer asks how to identify an urgent claim. The manager says to use the inspection result. The developer explains that the inspection usually happens two days after the first call. They've just discovered that the proposed rule can't solve the problem at the moment it matters.\n\nTogether they agree to ask whether water is still entering the building. That information is available immediately. It isn't perfect. Some customers won't know the answer. The team needs a way to handle uncertainty, especially if reaching the damaged building would be dangerous. Now they have a much more useful design conversation about what a person should do when the information is missing.\n\nHow would you know whether the change helped? Start the clock when the customer first reports the problem. Stop it when a qualified supplier accepts the request. Look at the typical wait and the customers who wait longest. If routine cases get faster while severe cases get stuck, an average can make the change look better than it feels to the people most affected.\n\nThen ask about side effects. If the new question sends half the claims to the priority team, the line may get so long that genuinely urgent work slows down. Check how frequently the team has to send a claim back and which other work is waiting longer. A local improvement can move the bottleneck, the point that limits how much the whole system can finish.\n\nHere's a useful exercise for a manager who doesn't write software. Draw a line down a sheet of paper. On one side write what the employee needs to decide. On the other write what the system knows at that instant. Leave a blank wherever a necessary fact is missing. Then ask who could supply the fact and what authority the employee needs to use it.\n\nTry doing that with the person who handles the most difficult cases. They often know which exceptions consume a whole afternoon. They also know which shortcuts keep the business moving and which ones merely hide delays from a performance report. Their examples can change what you decide to buy.\n\nA supervisor may tell you that urgent claims already get immediate attention. Ask to watch one arrive during a shift change. The handoff can reveal a gap that nobody remembers during a meeting.\n\nAt the end of your afternoon, the second insurer asks whether to replace the software. You now have a cheaper experiment to propose. Give one team clear authority within a limit, update its supplier information and track time to accepted help. Keep the routing software the same. If customers get help sooner, you've identified a missing complement. If they don't, follow the next claim. There may be another constraint you haven't seen yet.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "three-worlds",
+      "title": "McAfee's three worlds of IT",
+      "concept": "[McAfee’s 2006 article on the three worlds of IT, in the course pack](https://store.hbr.org/product/mastering-the-three-worlds-of-information-technology/R0611J) separates individual task support, voluntary collaboration and coordinated processes. The diagram shows them side by side, not as steps. All three can coexist.\n\nAsk who must participate for the tool to help. An engineer can run a simulation independently, so coaching may be enough. A discussion needs knowledgeable colleagues willing to contribute. A shared production system may need every department to use the same effective date. These situations call for different management decisions even when one employee encounters all three in a single afternoon.",
+      "diagram": {
+        "title": "Three worlds of IT",
+        "source": "flowchart TD\n  IT[Kinds of IT work] --- F[Function IT]\n  IT --- N[Network IT]\n  IT --- E[Enterprise IT]",
+        "steps": [
+          {
+            "text": "Function IT helps an individual perform a task.",
+            "highlight": [
+              "IT",
+              "F"
+            ]
+          },
+          {
+            "text": "Network IT helps people exchange ideas and coordinate voluntarily.",
+            "highlight": [
+              "IT",
+              "N"
+            ]
+          },
+          {
+            "text": "Enterprise IT connects roles through common rules and records.",
+            "highlight": [
+              "IT",
+              "E"
+            ]
+          }
+        ],
+        "description": "Three parallel kinds of IT work, side by side under one heading; none leads to another. Function IT supports individual tasks. Network IT supports collaboration. Enterprise IT coordinates shared processes."
+      },
+      "example": {
+        "title": "One oven, three uses",
+        "body": "An engineer models heat loss independently. Technicians exchange hinge photos to find a cause. A shared system enforces an approved replacement date across production and purchasing. The manager’s work shifts from coaching to connecting people to settling rules."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Which kind of coordination?",
+        "prompt": "Classify each use by what must happen for the benefit to appear.",
+        "categories": [
+          "Function IT",
+          "Network IT",
+          "Enterprise IT"
+        ],
+        "items": [
+          {
+            "text": "Purchasing and production must use one approved part number",
+            "category": "Enterprise IT"
+          },
+          {
+            "text": "An engineer compares designs independently",
+            "category": "Function IT"
+          },
+          {
+            "text": "Sales staff exchange negotiation tips voluntarily",
+            "category": "Network IT"
+          },
+          {
+            "text": "An analyst independently models a discount",
+            "category": "Function IT"
+          },
+          {
+            "text": "Technicians invite ideas in a shared forum",
+            "category": "Network IT"
+          },
+          {
+            "text": "A refund requires the same approval record across finance and service",
+            "category": "Enterprise IT"
+          }
+        ],
+        "rationale": "Individual modeling supports a task. Voluntary conversations connect contributors. Shared part numbers and refund approvals coordinate binding steps across teams."
+      },
+      "check": [
+        {
+          "question": "A forum is empty because experienced technicians have no time to contribute. Which response fits?",
+          "options": [
+            "Offer refresher training on the interface",
+            "Set a weekly posting target for new hires",
+            "Protect time for experts to answer questions",
+            "Expand access to additional departments"
+          ],
+          "answer": 2,
+          "rationale": "The constraint is expert time. Training addresses skill, quotas add demand and more access alone leaves existing experts unavailable."
+        },
+        {
+          "question": "Two departments use conflicting dates for a design change. Which intervention fits enterprise IT?",
+          "options": [
+            "Let each unit set its own date",
+            "Assign one owner for the effective date",
+            "Compare dates at an informal meeting",
+            "Train both groups on entering date fields"
+          ],
+          "answer": 1,
+          "rationale": "A shared decision owner resolves the conflict. Local dates preserve it, discussion alone cannot settle authority and data entry training addresses a different issue."
+        }
+      ],
+      "narration": "A manager walks into a meeting and says, we need better adoption. Adoption means people actually using a technology in their work. Before you agree to send another reminder or schedule a training session, find out what kind of work the technology is supposed to change. The same adoption campaign can be helpful in one setting and actively harmful in another.\n\nIn two thousand six, Andrew McAfee described three worlds of information technology. He called them function IT, network IT and enterprise IT. The distinction gives managers a way to decide where people need freedom to experiment and where they need to agree on a common way of working.\n\nLet's spend a day at a fictional manufacturer of commercial ovens. In the morning an engineer is trying to reduce the amount of heat that escapes when someone opens the door. She uses a simulation program to compare different designs before building a prototype. A simulation is a model that lets you try something without making the physical change first.\n\nThat's function IT. The tool helps an individual perform a particular task. The engineer can get value from it even if nobody in sales or shipping opens the program. A manager can help by getting her access to the right software, giving her time to learn it and arranging for someone experienced to check the assumptions behind her model.\n\nImagine requiring every employee in the company to run three simulations a week to increase adoption. The number would go up. The ovens would probably be no better. A useful measure might be how often the first physical prototype meets the heat target or how many expensive prototypes the team needs before a design is ready.\n\nAt lunch, a field technician posts a photo of a cracked hinge in a shared workspace. Another technician recognizes a similar failure in an older model. An engineer asks for a measurement. Someone in purchasing remembers that the supplier changed materials last winter. Nobody planned the exact order of that conversation.\n\nThat's network IT. It lets people connect and contribute without prescribing every step of their work. Its usefulness depends on who participates and how they respond. The first technician could sit in a perfectly configured workspace all day and get no value if the people who recognize the problem never show up.\n\nWhat can the manager do? Invite a few experienced technicians to answer questions. Give them time to do it. Make it safe for someone to raise a problem before knowing the cause. Agree on what customer information must stay out of the conversation. Then check whether technicians in different regions are solving repeat problems faster. Counting messages alone can reward a very noisy workspace.\n\nIn the afternoon the manufacturer decides to change the hinge. Engineering must approve a new part number. Purchasing must order the new part. Production needs to know which ovens should get it. Service teams need to know which replacement fits an older oven. If each department invents a different effective date, the company can ship a product it can't support.\n\nThat's enterprise IT. The system helps coordinate work across roles by defining common information and enforcing parts of a shared process. A manager needs to decide who can approve the change, how exceptions will work and when old instructions stop being valid. Teams may have to give up a local preference so the entire process works.\n\nThink about the difference between the photo conversation and the approved part number. You want people to suggest several explanations for a crack. You probably don't want three unofficial part numbers circulating on the factory floor. In one setting, variation helps people learn. In the other, variation can cause costly mistakes.\n\nThese three worlds aren't steps on a ladder. The engineer doesn't graduate from simulation to conversation to an enterprise system. She might use all three before dinner and return to the simulation tomorrow. Think of three branches from the same question. What kind of coordination does the work require? Choose the branch that fits the task in front of you.\n\nWhen you're unsure how to classify something, ask what has to happen before the user gets the benefit. Can one person do better work independently? Does someone else have to join a conversation? Do several departments have to accept the same rule before the outcome improves?\n\nA helpful clue is the first person who notices failure. Is it the engineer working alone, the technician waiting for advice or the factory receiving conflicting instructions?\n\nNow you can respond to the manager who wants better adoption. Which employees need more skill? Which connections between people are missing? Which agreements about the work remain unsettled? A training session can help an engineer learn a simulation. It can't settle a dispute between engineering and purchasing about who can approve a change. Knowing the difference can save a great deal of time and a surprising amount of frustration.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "three-worlds-today",
+      "title": "The three worlds today",
+      "concept": "Classify the work performed with a tool. Software as a service describes how an application is supplied. The authority granted to its output determines much of the management task.\n\nFollow a draft as it moves through a company. An individual can check a private suggestion against an order. A team needs to challenge a summary that misstates an agreement. Once the output can trigger a refund, several departments need a binding approval rule. Put a check where a mistake first becomes expensive and make sure the reviewer can see the original evidence.",
+      "example": {
+        "title": "From suggestion to refund",
+        "body": "A representative edits a proposed email. Colleagues use a summary to debate delivery. A connected order system later initiates refunds after approval. Each step needs a different check, even if one supplier provides all three."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict the world and the manager’s first responsibility in each hypothetical use.",
+        "items": [
+          {
+            "label": "A coding assistant drafts a function for one programmer",
+            "content": "Function IT. Give the programmer time and tests to verify behavior."
+          },
+          {
+            "label": "A collaboration suite summarizes competing warehouse suggestions",
+            "content": "Network IT. Include affected shifts and let contributors correct the summary."
+          },
+          {
+            "label": "A service platform releases a replacement after mandatory checks",
+            "content": "Enterprise IT. Assign approval rights and prevent duplicate shipments."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "An assistant moves from drafting private notes to creating binding orders for two departments. What changed most?",
+          "options": [
+            "Shared approval and exception rules",
+            "Individual drafting and editing skills",
+            "Participation in voluntary discussions",
+            "The choice of software subscription"
+          ],
+          "answer": 0,
+          "rationale": "Binding orders change shared records. Editing and discussion help people communicate, while licensing governs access. None settles who may commit inventory."
+        }
+      ],
+      "narration": "A software supplier offers your company an artificial intelligence assistant. It can draft messages, summarize conversations and suggest a response to a customer. The supplier wants to know how many people need access. Your chief executive has a different question. Who gets to decide what the assistant is allowed to do?\n\nLet's follow one customer complaint through three possible uses of the same assistant. A customer ordered a replacement oven hinge. The wrong part arrived. The customer wants a refund and needs the right part before a restaurant opens on Friday. The company has approved a secure environment for this exercise, and we'll use fictional details.\n\nFirst, a service representative asks the assistant to turn a rough explanation into a clear email. Generative artificial intelligence is software that produces new material, such as a passage of text, based on patterns it has learned and the instructions and information it receives. A fluent answer can include a detail that nobody supplied. That matters when you're about to promise a delivery date.\n\nThe representative reviews the draft against the actual order, removes a promise of overnight delivery and sends the corrected message. This is largely function IT. One person is using a tool to improve a task. The manager needs to teach that person how to recognize an unsupported claim and where to check it. Measure the time to produce an accurate answer, including the time spent correcting the draft.\n\nNow put the assistant inside a shared conversation. The warehouse reports that it has the part. A driver mentions a road closure. A sales manager suggests a pickup point. The assistant summarizes the options so a colleague on the next shift can join the discussion without reading forty messages.\n\nHere the value depends on contributions from different people. That's network IT. A perfectly written summary can still leave out a key fact if nobody invited the driver. It can also turn a tentative suggestion into something that sounds like an agreement. A practical management rule is to let people trace an important statement back to the original message and ask the person responsible to confirm it.\n\nFinally, imagine the company connects the assistant to its order system. It extracts the part number, checks whether the return qualifies, creates a replacement order and starts a refund once a supervisor approves. The warehouse, finance department and service desk now depend on a common record. We've moved into enterprise IT.\n\nA mistake here can change inventory and move money. The manager needs to know what happens if the same complaint arrives by phone and email. Can the system issue two refunds? What if a supervisor approves the replacement just as the customer cancels? Which record wins? Those questions require agreement across departments before anyone can decide whether the automation is ready.\n\nNotice what stayed the same through this example. The supplier, subscription and underlying language model could all be identical. What changed was the authority we gave the output and the number of people who depended on it. That makes classifying an entire product by its brand a poor guide to managing it.\n\nYou'll also hear terms that describe how a tool is delivered. Software as a service means a provider runs the application and customers access it over a network, often through a subscription. A collaboration suite bundles ways to communicate and share work. A platform gives other people or systems a foundation on which to build additional services. Those descriptions can overlap with any of McAfee's three worlds.\n\nFor instance, a subscription spreadsheet can help one analyst estimate costs. A shared version can help several people debate assumptions. A protected spreadsheet that every division must complete before finance releases a budget can become part of a common process. The packaging tells you surprisingly little about which management problem you'll face.\n\nTry drawing a line at the first point where an error becomes expensive to undo. In a private draft, that point might be when the representative sends the email. In a shared conversation, it could be when a manager treats the summary as a commitment. In the order system, it might be when money leaves the company or a scarce replacement part gets assigned to the wrong customer.\n\nPlace responsibility for checking the work close to that line. Give the person doing the checking the original evidence and enough time to use it. If all they can do is approve a polished paragraph without seeing the order, you've built a weak check.\n\nYou could also test the review itself. Give the reviewer a fictional draft with an incorrect date and see whether they catch it.\n\nWhen the supplier calls back about access, start with one use and one team. Describe what the assistant may do, what stays with a person and what you will observe before expanding access. That answer gives you a much better basis for buying licenses than a list of everyone who occasionally writes an email.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "the-cloud-test",
+      "title": "Test case: did cloud make IT a commodity?",
+      "concept": "**Elasticity** lets a buyer change capacity with demand. Common access supports Carr’s argument. Making a service reliable under pressure can still distinguish firms.\n\nCalculate the cost of covering your busiest period, then compare it with the cost of expanding only when traffic rises. Include the price of moving data and the staff time needed to manage capacity. If packing a parcel takes longer than processing an order, renting more computing power can increase the number of promises you break. Test the entire delivery process.",
+      "example": {
+        "title": "Netflix measures a unit cost",
+        "body": "[Netflix’s 2016 cloud migration retrospective](https://about.netflix.com/en/news/completing-the-netflix-cloud-migration) reports lower cloud cost per streaming start. The company also invested in ways to keep service available when components fail. Rivals can rent machines more readily than they can reproduce tested recovery practices.\n\n**Illustrative retailer costs**\n\n- Fixed capacity at $1 per unit-month costs 50 × 12 × $1 = $600.\n- Flexible use totals 10 × 10 + 50 × 2 = 200 unit-months. At $2 each, that costs $400.\n- The $200 saving disappears if transition and operating costs add $200. A unit-month means using one unit of capacity for one month."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Separate the layers",
+        "prompt": "A retailer can rent capacity from several providers. Only its warehouse teams know how to promise delivery during a holiday rush. Which investment case is strongest?",
+        "options": [
+          {
+            "text": "Use server speed to promise a delivery date.",
+            "correct": false,
+            "feedback": "A fast site says little about warehouse throughput."
+          },
+          {
+            "text": "Reserve dedicated machines to protect holiday fulfillment capacity.",
+            "correct": false,
+            "feedback": "Dedicated machines reserve computing capacity, leaving the packing limit unresolved."
+          },
+          {
+            "text": "Rent capacity and check delivery promises against packing limits.",
+            "correct": true,
+            "feedback": "This separates an available input from a distinctive operating capability."
+          },
+          {
+            "text": "Pay for faster hosting and base delivery estimates on checkout speed.",
+            "correct": false,
+            "feedback": "A faster checkout can accept more orders than staff can pack."
+          }
+        ],
+        "rationale": "A customer values an accurate delivery date. The scarce knowledge concerns what the warehouse can deliver."
+      },
+      "check": [
+        {
+          "question": "A fixed plan reserves 40 units for 12 months at $1 per unit-month. Flexible use totals 180 unit-months at $2 each. How much does switching save before migration costs?",
+          "options": [
+            "$120",
+            "$360",
+            "$240",
+            "$60"
+          ],
+          "answer": 0,
+          "rationale": "Fixed costs $480 and flexible costs $360, so switching saves $120. The $360 is the flexible bill, not the saving; $240 and $60 come from mixing up rates or units."
+        },
+        {
+          "question": "The computing bill doubles while successful starts quadruple. How does cost per successful start change?",
+          "options": [
+            "It doubles",
+            "It falls by a quarter",
+            "It stays flat",
+            "It falls by half"
+          ],
+          "answer": 3,
+          "rationale": "Dividing twice the bill by four times the starts gives one half. Doubling ignores volume. A quarter reduction or flat cost would require smaller volume growth."
+        }
+      ],
+      "narration": "A retailer sells almost as many toys in December as it does in several ordinary months combined. Its website slows down every holiday season. The finance team has a familiar objection to buying more computers. What will all those extra machines do in February?\n\nThis is the appeal of cloud computing. A provider makes computing resources available over a network. Customers can obtain processing power, storage and other services as they need them. In a public cloud, a provider offers services to many customers. Public describes who can buy the service. It doesn't mean that a customer's business records are open to everyone.\n\nThink of a store adding checkout lanes on a busy Saturday. If you can open more lanes when the line grows and close them when the rush ends, you can handle a peak without paying for the same capacity every hour of the year. In computing, that ability to expand and contract with demand is called elasticity.\n\nHere's a simplified comparison. Suppose the retailer needs ten units of processing capacity in each of ten ordinary months and fifty units in each of two busy months. If it holds fifty units all year, that's six hundred unit months of capacity. With perfect flexibility it would use a hundred unit months during ordinary months and another hundred in the busy months. Two hundred in total.\n\nSuppose the fixed rate is one dollar per unit per month. That's six hundred dollars for the year. At two dollars per unit per month, flexible service costs four hundred dollars. You save two hundred dollars. At four dollars instead, flexible service costs eight hundred dollars. Flexibility has a price. How much you should pay depends on the shape of demand.\n\nReal comparisons also need to include the work of moving the application, running two systems during the transition, transferring data and training staff. If a team forgets to release resources after the holidays, the provider may keep charging. Renting makes an expense easier to start. Someone still has to make it stop.\n\nCarr would recognize something important here. A new retailer can obtain computing power that once required a large investment before the first sale. A rival can buy the same service. Owning enough machines to survive December becomes a weaker source of distinction when both companies can rent them at short notice.\n\nNow look at what Netflix reported about its move to the cloud. In a retrospective published in twenty sixteen, the company explained that cost savings weren't the main reason for its move. It did report that the cloud cost per streaming start ended up much lower than the comparable cost in its own data center. A streaming start is an occasion when someone begins playing something.\n\nWhy measure cost per start? Imagine your total computing bill doubles while customers start four times as many streams. The cost per start has fallen by half. A manager looking only at the bill might conclude that spending was out of control. A manager looking only at cost per start could overlook a rise in failed attempts. You need to understand both the volume and the quality of what you're counting.\n\nNetflix also described designing its service to keep working when individual components fail. One technique is redundancy, having another component available to take over. Another is graceful degradation. That means allowing a less important feature to work less well for a while so a customer can still do the thing that matters most.\n\nImagine a service that can still play a movie when personalized suggestions are unavailable. Someone has to decide which feature can give way, build the alternative behavior and test what happens under pressure. A provider can sell you extra machines. It can't decide which part of the customer experience your customers would most hate to lose.\n\nReturn to the toy retailer. The website can now accept ten times as much traffic. Unfortunately, the warehouse can pack only the usual number of parcels. The retailer accepts orders it can't deliver before the holiday. Have we solved the business problem? We may have just moved it into a building with a loading dock.\n\nA more promising investment might connect delivery promises to actual packing capacity. That requires knowledge of the warehouse, carrier schedules and the dates customers care about. A rival can rent the same computing service. It may take longer to coordinate those decisions across its own operation.\n\nFor the next holiday season, try a rehearsal that continues until a package reaches a delivery truck. Measure the promises you could actually keep.\n\nWhen someone tells you the cloud has made IT a commodity, ask for the boundary of the claim. At the level of a unit of storage, the case can be strong. At the level of a reliable promise to a parent ordering a gift in December, you still have a great deal of management work to explain.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "when-it-is-the-business",
+      "title": "When IT is the business: platforms and data",
+      "concept": "A **cross-side network effect** arises when participation by one group changes the value another group receives. Data can improve matching if it is relevant and hard to replace.\n\nAt an airport, additional riders can attract drivers. More available cars can shorten waits and bring riders back. But too many drivers chasing the same fares can push earnings down and prompt drivers to leave. Check pickup times and driver waits together, in the same location and hour. A national count of downloads can hide an unreliable local service.",
+      "example": {
+        "title": "Why location matters",
+        "body": "[Uber’s marketplace guide describes how it balances supply and demand](https://www.uber.com/us/en/marketplace/open-marketplace/marketplace-health/) and signals about demand. Extra available drivers may reduce waits at a particular airport. Drivers in a different city add little to that pickup. Test the local outcome."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict whether the information protects an advantage. Ask who else can obtain an equivalent signal.",
+        "items": [
+          {
+            "label": "A public schedule anyone can download",
+            "content": "Weak protection. Every dispatcher can get the schedule at the same time."
+          },
+          {
+            "label": "Exclusive current pickup outcomes at a newly opened terminal",
+            "content": "Potential protection if the outcomes improve estimates and rivals lack substitutes. Recheck after rivals accumulate trips."
+          },
+          {
+            "label": "Ten years of traffic before a permanent road closure",
+            "content": "Weak for the changed route. Fresh observations on the new road may beat the larger archive."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Which change demonstrates a cross-side effect?",
+          "options": [
+            "Drivers compete for trips",
+            "More drivers cut wait times for riders",
+            "Returning riders receive personal discounts",
+            "A map update reduces loading time"
+          ],
+          "answer": 1,
+          "rationale": "Drivers affect riders across groups. Competition among drivers occurs within one group. Discounts and faster software can work without any change in participation."
+        },
+        {
+          "question": "Which observation weakens a claim that more data will win customers?",
+          "options": [
+            "Customers switch after inaccurate estimates",
+            "Fresh records reveal a new road closure",
+            "Rivals lack recent pickup observations",
+            "Better estimates leave bookings unchanged"
+          ],
+          "answer": 3,
+          "rationale": "Extra precision that changes no decisions weakens the sales claim. Switching suggests accuracy matters. Fresh or exclusive records may strengthen an information advantage."
+        }
+      ],
+      "narration": "You land in an unfamiliar city after a late flight. There are two ride apps on your phone. One has a beautifully designed map and no available driver for forty minutes. The other can get a car to you in six. Which app do you open first the next time you land there?\n\nA digital platform helps different groups find one another and interact. In a ride marketplace those groups include riders looking for trips and drivers looking for work. The software matters, but a copy of the software without a working market would have left you at the airport.\n\nA network effect occurs when participation by some users changes the value other users get from a service. In this example, having more available drivers near the airport can shorten the wait for riders. Having more riders looking for trips can make it worthwhile for drivers to come to the airport. Because the benefit travels between two different groups, we call it a cross-side network effect.\n\nLet's make the logic concrete. Imagine four drivers finish trips near an airport each hour. Most leave because they rarely find a passenger for the return journey. A service starts matching them to arriving passengers before they drive away. If drivers consistently find a return fare, more may choose to stay nearby. Shorter waits may attract additional riders. That is a possible reinforcing cycle.\n\nWhat limits the cycle? Consider what happens if fifty drivers arrive for four fares. A driver may wait too long to make the trip worthwhile. Some will leave. Extra participants on the same side can compete with one another. You need to examine what happens to both sides of the market before celebrating a larger total number of users.\n\nUber describes tools that give drivers information about expected demand at different times. Think about the management problem behind such a tool. An accurate prediction could help a driver decide when to work. If every driver reacts to exactly the same signal, the supply of cars may change enough to make the original prediction less useful. A forecast can influence the behavior it's trying to predict.\n\nNow distinguish the network from the data it generates. A trip creates information about where someone requested a ride, how long matching took and whether a driver completed the trip. With appropriate permission and care, a platform can use patterns in past trips to estimate a pickup time. A better estimate may help a customer choose whether to wait or find another way home.\n\nDoes owning the most trip records guarantee the best estimate? A million trips in another city may tell you very little about an airport that changed its pickup arrangements yesterday. A smaller competitor working closely with the airport may know about a new construction detour before the largest service has enough recent trips to detect it.\n\nThere's also a point at which additional observations add very little. If one estimate is accurate to within thirty seconds and another to within twenty seconds, would that change your choice of service? Maybe the bigger obstacle is finding the designated pickup area. A clear sign could help more than another year of historical data.\n\nConsider how easily people can use more than one platform. A rider can compare two apps before booking. A driver may be able to find work through several services. Economists sometimes call this using multiple platforms multihoming. If switching is easy, a new competitor can sometimes attract users without persuading them to leave the established service completely.\n\nGeography matters too. Thousands of drivers in Chicago don't shorten your wait in Cincinnati tonight. Ask where and when participants need to be present for the benefit to exist. For a marketplace in used restaurant equipment, the relevant boundary might be how far buyers are willing to ship a heavy oven. For an online tutoring service it might be language, subject and time zone.\n\nYou're now ready to test a claim you'll hear from companies looking for investment. They say that every new customer makes their product better. Ask them to walk you through the next customer. What useful information or opportunity does that person add? Who receives the benefit? Does the benefit change a decision? Could another company get a similar result by another route?\n\nTry reversing the argument as well. If one driver leaves a crowded market, do the remaining drivers earn more without riders waiting any longer? That observation would suggest the platform has enough supply in that particular hour.\n\nFor our late flight, a useful measure would be the share of arriving riders who can get a completed pickup within a promised time, alongside the time drivers wait for paid work. Track those measures in one place and one period. If both improve and a new entrant struggles to match them, you have a stronger case for a platform advantage than a global count of downloads could ever give you.",
+      "activityMinutes": 2,
+      "diagram": {
+        "title": "When participation helps and when it hurts",
+        "source": "flowchart TD\n  R[More riders] --> D[More available drivers]\n  D --> W[Shorter pickup waits]\n  W --> R\n  D -->|Excess supply| C[Longer driver waits]\n  C --> L[Drivers leave]\n  L --> F[Fewer available drivers]",
+        "description": "More riders can attract more drivers. More available drivers can shorten pickup waits and attract riders, completing a reinforcing loop. If drivers outnumber available fares, drivers wait longer for paid trips. Some may leave, reducing supply.",
+        "steps": [
+          {
+            "highlight": [
+              "R",
+              "D"
+            ],
+            "text": "More riders can attract more drivers by raising the chance of finding a fare."
+          },
+          {
+            "highlight": [
+              "R",
+              "D",
+              "W"
+            ],
+            "text": "More drivers can shorten pickup waits, attracting more riders and completing the loop."
+          },
+          {
+            "highlight": [
+              "D",
+              "C",
+              "L",
+              "F"
+            ],
+            "text": "Excess supply lengthens driver waits. Drivers may leave, reducing the number available."
+          }
+        ]
+      }
+    },
+    {
+      "id": "how-firms-see-it",
+      "title": "Cost center, partner or product?",
+      "concept": "A **cost center** manages service cost. A **business partner** helps a business unit deliver priorities. A **product team** keeps improving an outcome after launch. Different parts of a firm can use different arrangements.\n\nAsk who can change a service after launch. A laptop team might minimize cost while meeting a replacement deadline. A finance partner might deliver a requested report. A pickup team might keep improving the wait at a store. Choose a measure that reveals costs passed along to another department or to the customer. A faster pickup means little if the ready message arrives a day late.",
+      "example": {
+        "title": "Who owns pickup after launch?",
+        "body": "[CIO’s 2020 account of Target’s product teams](https://www.cio.com/article/201459/targets-new-tech-operating-model-hits-the-mark.html) describes its shift from project handoffs toward product teams. In a fictional application, a continuing pickup team can change when ready messages go out and measure waits after launch. A one-time messaging project may have already closed."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Listen to the funding request",
+        "prompt": "Which view best fits each executive statement?",
+        "categories": [
+          "Cost center",
+          "Business partner",
+          "Product"
+        ],
+        "items": [
+          {
+            "text": "Help merchandising scope its requested seasonal project.",
+            "category": "Business partner"
+          },
+          {
+            "text": "Fund a continuing returns team accountable for repeat contacts.",
+            "category": "Product"
+          },
+          {
+            "text": "Meet the laptop replacement standard at the lowest total cost.",
+            "category": "Cost center"
+          },
+          {
+            "text": "Keep the pickup team together and review customer wait times quarterly.",
+            "category": "Product"
+          },
+          {
+            "text": "Assign a technology lead to deliver the finance director’s reporting project.",
+            "category": "Business partner"
+          },
+          {
+            "text": "Reduce support expense per location within agreed service limits.",
+            "category": "Cost center"
+          }
+        ],
+        "rationale": "Cost targets govern laptops and support. A sponsor requests seasonal and reporting projects. Continuing teams own pickup and returns results."
+      },
+      "check": [
+        {
+          "question": "Which funding choice best supports product ownership?",
+          "options": [
+            "Fund a team against continuing pickup results",
+            "Pay the supplier at launch",
+            "Allocate funds by requests delivered each quarter",
+            "Renew support at the lowest price"
+          ],
+          "answer": 0,
+          "rationale": "Ongoing outcome funding supports learning after launch. A launch payment rewards delivery, request counts reward output and unit pricing rewards cost control."
+        },
+        {
+          "question": "A pickup team improves waits by sending every notification a day later. What should leadership also measure?",
+          "options": [
+            "Average time at the pickup counter",
+            "Time from order to ready message",
+            "Share of staff using the pickup app",
+            "Number of notifications sent per hour"
+          ],
+          "answer": 1,
+          "rationale": "The first interval captures delay shifted onto shoppers at home. Counter time misses it. Adoption and message volume do not measure that wait."
+        }
+      ],
+      "narration": "A customer orders a drill online and drives to the store to pick it up. The app says it's ready. The employee behind the counter can't find it. After twenty minutes the customer gives up and asks for a refund. Who in the company owns that result?\n\nYou could ask the technology department. They say the app was available all day. Store operations says every employee followed the instructions on the screen. The project manager says the pickup feature was delivered on time and within budget. All three statements could be true. The customer still went home without a drill.\n\nHow a company describes its technology organization influences which of those statements gets rewarded. Let's look at three common ways of running the work. We'll call them the cost center, the business partner and the product view. A company can use all three for different parts of its operation.\n\nA cost center is a unit whose expenses managers track and control. Imagine you're responsible for supplying laptops to store managers. You can set a standard for how quickly a broken machine must be replaced and ask how to meet that standard at a reasonable cost. You might negotiate a common contract, reduce the number of models and train a small support team to handle the most frequent problems.\n\nThat arrangement can work very well. The danger appears when the only measure is the department's own spending. A cheaper replacement contract that leaves a manager without a computer for a week may shift costs into every store. Good cost management includes the consequences for the people using the service.\n\nIn the business partner view, a technology leader works with a business unit to understand demand and deliver improvements. The store operations director might ask for a way to notify shoppers when their orders are ready. A technology partner helps clarify the request, compare alternatives and secure people and funding for a project. The project has an agreed end and a specific deliverable.\n\nThis arrangement helps when a department has a clear problem and needs someone to translate it into a workable solution. But what if the real problem crosses several departments? The notification project might end the day messages begin going out. Who keeps investigating when a message says ready but the drill is missing?\n\nIn the product view, a continuing team is responsible for an experience or capability over time. The product in this case is store pickup. The team might include someone who understands store operations, a designer, software engineers and a person who can analyze customer behavior. They share responsibility for improving the service after it launches.\n\nFunding changes with that responsibility. Instead of asking for a new project every time something goes wrong, the team receives capacity for a period and agrees on results to pursue. Leadership can review progress and move funding if the results don't justify the cost. Continued funding should come with continued scrutiny.\n\nTarget provides a real example of this shift. In an account published by CIO, technology leader Mike McNamara described a move away from passing business requirements into a sequence of projects. Target organized technology work around products and brought technical capability closer to the business. The historical example tells us about a change in how work was organized. Our missing drill is a fictional problem for thinking through its implications.\n\nWhat would a pickup team do tomorrow morning? It might observe employees preparing orders. Suppose it discovers that the system sends the ready message as soon as a worker finds an item on the shelf. The worker may still have twelve other items to collect before reaching the pickup counter. A small change could delay the message until the item is scanned into a numbered storage location.\n\nHow should we measure the result? Look at the share of customers who leave with the right item within five minutes of arriving. Also track how long it takes from placing the order to receiving the ready message. Otherwise the team could appear to improve performance by waiting an extra day before inviting anyone to the store.\n\nThe staffing choice matters as well. A short project can borrow specialists and release them at the end. A continuing team benefits from people who remember why a decision was made and can see how it worked out. Keeping that knowledge has a cost. You should expect to hear what the team has learned and what it plans to change.\n\nFor store pickup, a useful review might include a store employee walking the leadership team through the last three refunds. Those stories can explain a shift in the numbers.\n\nWhen you hear an executive say technology needs to be more strategic, ask a specific question. Who will still own the customer's experience three months after launch, what can they change and what result will determine whether they keep the funding? The answer tells you more than the title on an organization chart.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "the-cio-today",
+      "title": "The CIO's job today",
+      "concept": "The chief information officer connects operational reliability, investment and change. [Foundry’s 2026 State of the CIO study (summary page; the full report asks you to register)](https://foundryco.com/tools-for-marketers/research-state-of-the-cio/) describes work with business leaders on AI opportunities and oversight. A reporting line alone cannot settle who may commit funds.\n\nSeparate advice from authority. A security leader can identify exposure, a data leader can assess reliability and an engineering leader can explain feasibility. Someone still needs the authority to change the underlying business policy. Check the written delegation and escalation route before a supplier configures a rule. Companies with similar executive titles can assign very different decision rights.",
+      "example": {
+        "title": "A CIO with a continuity problem",
+        "body": "[Jamie Wolff’s 2026 interview about modernization at NNSA](https://www.mckinsey.com/industries/public-sector/our-insights/modernizing-for-the-mission-an-interview-with-jamie-wolff) connects modernization at the National Nuclear Security Administration to infrastructure, data and talent. A replacement budget should account for how staff will carry out the mission during transition."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Who has authority?",
+        "prompt": "The service director owns refund limits under a written delegation. Which person can approve a new automated refund rule within that delegation?",
+        "options": [
+          {
+            "text": "The security chief after verifying access controls.",
+            "correct": false,
+            "feedback": "Security evaluates exposure, but the delegation assigns financial authority elsewhere."
+          },
+          {
+            "text": "The service director within the delegated limit.",
+            "correct": true,
+            "feedback": "The delegation places this policy decision with service."
+          },
+          {
+            "text": "The data chief after validating the order history.",
+            "correct": false,
+            "feedback": "Data quality and spending authority are different decisions."
+          },
+          {
+            "text": "The supplier after it passes the acceptance tests.",
+            "correct": false,
+            "feedback": "A supplier contract does not transfer the company’s refund authority here."
+          }
+        ],
+        "rationale": "Start with the delegated business decision and identify the specialists whose review it needs."
+      },
+      "check": [
+        {
+          "question": "Which specialist should lead the assessment of unauthorized access to customer records?",
+          "options": [
+            "Chief technology officer",
+            "Chief data officer",
+            "Chief information security officer",
+            "Director of customer service"
+          ],
+          "answer": 2,
+          "rationale": "Security leads the exposure assessment. Engineering can implement controls, data leadership can classify records and service leaders can explain customer impact."
+        },
+        {
+          "question": "Two firms give their CTOs different duties. What best establishes who can authorize a release?",
+          "options": [
+            "Ownership of the engineering budget",
+            "Seniority on the project team",
+            "A signed delegation of release authority",
+            "Responsibility for production support"
+          ],
+          "answer": 2,
+          "rationale": "Delegation assigns permission. Funding, seniority and support duties may influence a release without conferring authority to approve it."
+        }
+      ],
+      "narration": "It's eight in the morning. A warehouse can't print shipping labels. At nine, the finance director wants to know why the technology budget is growing faster than sales. At ten, the chief executive wants a recommendation on using artificial intelligence in customer service. Which meeting should the chief information officer attend?\n\nA chief information officer, usually called the C I O, is a senior executive responsible for how an organization uses information and technology. The exact job varies. In some companies the role concentrates on internal operations. In others it includes digital products customers use every day. The executive has to make sure today's business can run while helping the organization decide what it needs to be able to do next.\n\nConsider the label problem. If the warehouse has a tested manual procedure, someone is leading the response and the team expects to recover shortly, the chief information officer may need only a brief update. If the company is about to miss deliveries to its largest customer and nobody has authority to reroute shipments, the same printer problem has become an executive decision.\n\nThe finance meeting matters because spending can rise for very different reasons. Maybe the company acquired another business and now supports two sets of applications. Maybe a supplier raised prices. Maybe more customers are using a profitable online service. A useful executive can separate those causes and explain which costs will disappear, which will continue and which should grow if the business succeeds.\n\nThen there's the question about artificial intelligence. Foundry's twenty twenty-six State of the CIO research describes technology leaders spending time with business colleagues on possible uses of artificial intelligence, learning about emerging technologies and shaping how the organization will manage them. A survey reports what respondents say about their work. It doesn't give us a universal calendar for every technology executive.\n\nFor a different setting, consider an October twenty twenty-six interview with Jamie Wolff, chief information officer of the United States National Nuclear Security Administration. Wolff discussed modernizing infrastructure, data and workforce skills together. Imagine replacing an aging system while the people who understand its unusual behavior are preparing to retire. Buying the replacement may be the easiest decision. Preserving the ability to carry out the mission during the change is a harder one.\n\nWho helps with those decisions? A chief technology officer, or C T O, may guide engineering choices and how products are built. A chief data officer, or C D O, may set expectations for the meaning, quality and appropriate use of information. Some organizations use the same initials for a chief digital officer, so check the actual job description.\n\nA chief information security officer, or C I S O, leads work on protecting information and systems and communicating security risk. A chief AI officer may coordinate how the company selects, evaluates and oversees uses of artificial intelligence. One person may cover several of these responsibilities. A smaller company may assign them to managers without any of these titles.\n\nWhere do they report? A company might put technology and data leaders under the chief information officer. Another might have a product technology leader reporting directly to the chief executive and a security leader with a separate route to a risk committee. Before you assume who can approve something, find out what decisions the organization has actually delegated.\n\nTry it with the customer service assistant. The head of service wants shorter waits. The data leader knows which records are reliable. The security leader can identify where sensitive information might be exposed. The technology leader knows how to connect the assistant to the order system. The finance team can estimate the cost of operating it. Who decides whether to let it offer a customer money?\n\nThat last question concerns authority to make a financial commitment. Look for the person who already owns the refund policy and find out what limits apply. If the proposed service exceeds those limits, take the decision to someone authorized to change them. Being the person who built the tool doesn't automatically give you authority to change company policy.\n\nAn effective chief information officer can make that conversation happen before the supplier starts work. Ask for a named owner of the business result, a person responsible for technical operation and a clear route for raising concerns. Ask what happens when those people disagree under time pressure. You want an answer while the meeting is calm.\n\nOne useful question for the executive team is who acts in your place if the same three problems arrive while you are traveling.\n\nBack to the calendar. Which meeting should the executive attend? Look for the decision that cannot safely wait and cannot be made by the people already in the room. A well-run response to the label outage might free the executive to challenge an expensive proposal. A poorly prepared response might consume the entire day. How leaders organize routine decisions determines how much time they have left for the future.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "measuring-value",
+      "title": "Measuring IT value is hard",
+      "concept": "The **productivity paradox** describes a gap between visible technology use and measured output per input. [The 2018 NBER paper on the productivity J-curve](https://www.nber.org/papers/w25148) explains how hard-to-measure investments can delay gains.\n\nTraining and redesign consume time immediately. Better service may appear later, especially if approvals still constrain output. Record a baseline and a date when a specific improvement should be visible. Compare lasting resolutions per paid hour with a similar team and track errors alongside speed. A dip followed by recovery is one possible path. A persistent decline deserves investigation even if adoption is high.\n\nRead the illustrative curve from left to right. At 100, output per paid hour matches the starting level. At 88 it is 12% lower. At 114 it is 14% higher. These are invented values for comparison, not a forecast.",
+      "example": {
+        "title": "Do members stay?",
+        "body": "[Netflix’s 2016 experimentation article describes tests](https://netflixtechblog.com/its-all-a-bout-testing-the-netflix-experimentation-platform-4e1ca458c15) tracking viewing hours and retention. A change that increases viewing today might reduce renewals later. Compare randomly assigned groups over a period that includes a renewal opportunity."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Pick a measure worth funding",
+        "prompt": "An assistant should help a fixed team resolve more customer issues accurately. What should determine expansion?",
+        "options": [
+          {
+            "text": "Drafts per paid hour and the share approved without edits.",
+            "correct": false,
+            "feedback": "Drafts may need extensive corrections."
+          },
+          {
+            "text": "Median first-response time and total messages per shift.",
+            "correct": false,
+            "feedback": "Quick initial replies can leave an issue unresolved."
+          },
+          {
+            "text": "Cases closed per agent and the cost of each software license.",
+            "correct": false,
+            "feedback": "Closure counts can include repeat visits. License costs omit review work."
+          },
+          {
+            "text": "Lasting resolutions per paid hour and serious error rates.",
+            "correct": true,
+            "feedback": "Define lasting as no repeat contact within seven days. Counting paid hours includes review time, and error tracking guards against rushed closures."
+          }
+        ],
+        "rationale": "A useful measure counts the customer outcome and includes the scarce input. Monitor harms that a speed target might hide."
+      },
+      "check": [
+        {
+          "question": "Experienced staff spend the first month training colleagues. Why might measured productivity dip?",
+          "options": [
+            "Training uses paid hours before gains arrive",
+            "The tool has permanently reduced capacity",
+            "Customer demand must have fallen sharply",
+            "Each case must now require more rework"
+          ],
+          "answer": 0,
+          "rationale": "Training temporarily takes experts away from production. A dip by itself establishes neither lasting damage, lower demand nor more rework."
+        },
+        {
+          "question": "Why randomly assign comparable teams to a trial?",
+          "options": [
+            "Guarantee an identical case mix",
+            "Limit selection bias in the comparison",
+            "Remove the effect of learning time",
+            "Prove the result applies to other firms"
+          ],
+          "answer": 1,
+          "rationale": "Randomization reduces systematic selection differences. Chance imbalance remains, training effects still count and transfer to another setting requires evidence."
+        }
+      ],
+      "narration": "A company gives every service representative a tool that drafts customer replies. During the demonstration it writes an answer in ten seconds. Three months later the service director reports that the department handles exactly as many cases per employee as before. Did the investment fail?\n\nThis is a small version of a much older puzzle. In nineteen eighty-seven, economist Robert Solow drew attention to the gap between the visible spread of computers and the productivity gains people expected to see in economic statistics. The puzzle became known as the productivity paradox. Productivity is the amount of useful output we get for a given amount of input. Even that simple definition leaves us with a choice about what counts as useful output.\n\nLet's look at the service team. A representative used to spend six minutes writing a reply and four minutes looking up the order. With the new assistant, the draft takes almost no time. But the representative still spends four minutes finding the order and now spends three minutes checking the draft. Call that seven minutes in total instead of ten.\n\nIf writing replies were the only thing holding the team back, we'd expect more completed cases. But suppose every refund needs a supervisor's approval. The supervisor can handle eighty cases per day and was already receiving eighty. Faster drafts can create a longer line at the supervisor's desk without changing the number of customers helped by the end of the day.\n\nThere's another possibility. The team now spends more time on the difficult cases and gets them right the first time. The daily count looks flat. Fewer customers have to write back. If the department counts every reply as a unit of output, an improvement that eliminates needless replies can actually make measured productivity look worse. Try counting customer problems resolved without another contact within seven days.\n\nA third possibility is timing. In the first month, experienced employees stop taking calls to help colleagues learn the system. Managers rewrite guidance. Someone builds a collection of examples that show when the assistant tends to make mistakes. The company pays for that work now. Much of the benefit may arrive later.\n\nEconomists Erik Brynjolfsson, Daniel Rock and Chad Syverson describe a pattern called the productivity J curve. Picture a line that dips before it climbs. Organizations invest in things such as skills and new work practices that can be difficult to measure as assets. Those investments use resources today and may support higher output in later periods. The dip is a possible explanation for disappointing early results. It isn't a guarantee that a climb will follow.\n\nHow can a manager distinguish a genuine delay from a bad investment? Make a prediction before you begin. For example, during the first month we expect training time to rise. By month two we expect review time to fall. By month three we expect more customers to get a lasting resolution. If review time is still rising in month three, investigate before buying another thousand licenses.\n\nNow you need a comparison. What would have happened without the change? Economists call that unobserved alternative the counterfactual. We can't take the same customer through two different versions of yesterday. We can sometimes assign comparable groups to different experiences and observe the difference.\n\nNetflix has described using experiments called A B tests. One group receives one version of a service. Another receives a different version. Random assignment helps prevent the most enthusiastic users from all ending up in the group that gets the new feature. Netflix described tracking measures such as hours streamed and retention, meaning whether members stay with the service.\n\nWhy track both? A design could increase viewing this weekend while making customers less satisfied over time. The business needs a way to detect that trade. An experiment also needs to run long enough for the outcome of interest to occur. You can't learn much about renewal from customers who haven't yet had a chance to renew.\n\nFor our service team, consider introducing the assistant to randomly selected teams if the teams can work independently. Compare lasting resolutions per paid hour and check for serious errors. Make sure both groups receive a similar mix of cases. Include training and review time. Decide ahead of time how large an improvement would justify the ongoing expense.\n\nYou may discover that the assistant improves quality without reducing costs. That can still be valuable. You may discover that it shifts work onto supervisors. That's a reason to change the process. Or you may discover that it adds little once careful review is included. That's a reason to reconsider the purchase.\n\nWill generative AI produce the same pattern economists observed with earlier technologies? That's an open question. You don't have to settle it to run a better trial next month. Define the customer result, count the resources it takes and give yourself a credible comparison.",
+      "activityMinutes": 2,
+      "diagram": {
+        "title": "A possible productivity J-curve using invented values",
+        "source": "xychart-beta\n  x-axis [Baseline, Training, Redesign, Recovery, Later]\n  y-axis \"Output per hour index\" 80 --> 120\n  line [100, 88, 92, 100, 114]",
+        "description": "Illustration only. The horizontal axis follows five stages. The vertical axis measures output per paid hour on an index from 80 to 120. Starting at 100, productivity falls to 88 during training, rises to 92 during redesign, returns to 100 at recovery and reaches 114 later. This hypothetical path ends 14 percent above baseline. A real investment may never recover."
+      }
+    },
+    {
+      "id": "when-it-destroys-value",
+      "title": "When IT destroys value",
+      "concept": "Successful data transfer is one milestone. Service readiness requires evidence that customers can finish essential tasks under realistic demand and recover from failures.\n\nReconciliation tells you whether records agree. A transaction test asks whether customers can place, change and cancel orders. A recovery test asks what happens to new work if the switch fails. Set acceptance thresholds before the launch weekend and name the person who can stop the change. Modules 4 and 5 return to the investment risk and the ability to keep serving customers during a disruption.",
+      "example": {
+        "title": "TSB moved the data but customers lost access",
+        "body": "The [UK Financial Conduct Authority’s 2022 findings on TSB](https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings) show that TSB’s April 2018 data migration succeeded but branch, phone, online and mobile services suffered disruption. Regulators fined the bank **£48.65 million** in 2022 for risk management and governance failures including outsourced work. The fine covers only one consequence."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Identify the primary failure in each fictional incident. Consider technology, process and governance.",
+        "items": [
+          {
+            "label": "A server stops accepting connections at a repeatable technical limit",
+            "content": "Technology. Reproduce the limit at peak volume and investigate capacity."
+          },
+          {
+            "label": "Two teams resend the same unconfirmed order under conflicting instructions",
+            "content": "Process. Reconcile the procedures and test how repeats are handled."
+          },
+          {
+            "label": "Several critical tests fail but no one has authority to delay launch",
+            "content": "Governance. Assign a decision owner and agree on stop conditions before launch."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Which test adds the most evidence beyond matching inventory balances?",
+          "options": [
+            "Recheck a larger sample of balances",
+            "Compare supplier and warehouse counts",
+            "Confirm every product code has a new identifier",
+            "Run orders through billing at peak load"
+          ],
+          "answer": 3,
+          "rationale": "A complete order tests service behavior under pressure. The other tests can catch data issues but cannot establish that billing works under demand."
+        },
+        {
+          "question": "Why might switching back to the old system lose orders?",
+          "options": [
+            "New orders exist only on the new platform",
+            "Historical balances matched before launch",
+            "The old platform has a longer recovery time",
+            "The new system processes requests faster"
+          ],
+          "answer": 0,
+          "rationale": "A rollback can omit transactions recorded only after the switch. Prior matches cover history. Recovery time and processing speed alone do not establish missing records."
+        }
+      ],
+      "narration": "At six on Monday morning the migration team announces that every customer record has moved successfully. At eight, customers can't get into their accounts. At nine, the call center is overwhelmed. Was the migration successful?\n\nA migration is a move from one system or operating environment to another. The word can describe something as narrow as copying records or as broad as transferring an entire business service. When people mean different things by that word, an accurate progress report can give executives a dangerously incomplete picture.\n\nConsider what happened at T S B, a British bank, in April twenty eighteen. According to the United Kingdom's Financial Conduct Authority, the bank successfully moved the data to its new platform. Technical problems followed immediately. Customers experienced disruption across branches, telephone services, online banking and mobile banking. The distinction between moving the records and operating the bank mattered to people trying to use their money.\n\nIn December twenty twenty-two, the Financial Conduct Authority and the Prudential Regulation Authority announced combined fines of forty-eight million six hundred and fifty thousand pounds. The regulators identified failures in managing operational risk and in how the work was governed, including the management of outsourced work. Outsourcing means arranging for another organization to perform work on your behalf.\n\nThe fine is a documented consequence. It isn't a complete measure of harm. Think about a customer who can't confirm whether a rent payment went through. Should they try again and risk paying twice? How much time will they spend on the phone? How much confidence will they have in the next message from the bank? Those effects matter even when they're difficult to express as one financial number.\n\nLet's use a fictional distributor to work through the decision before a switch. The distributor is replacing the system that accepts orders and directs warehouse staff. A supplier reports that all customer and inventory records match. The operations director asks whether the team can process a real order from beginning to end under Monday morning demand.\n\nThose are different tests. Checking that balances and records agree is called reconciliation. Testing the entire order means following a request through pricing, reservation, picking, shipping and billing. Testing under load means seeing how the service behaves when many people need it at the same time. Passing one test tells you little about whether you've passed the others.\n\nSuppose an order goes through correctly in a quiet room. When hundreds arrive together, a warehouse message takes several minutes to return. Customers think their orders failed and try again. Now the team has a second problem. It has to distinguish a repeated request from a genuine second order. A delay has become a source of incorrect shipments.\n\nWhat should the executive ask before approving the switch? Start with a small set of things customers must still be able to do. Give each one an observable test. Then agree on what result would cause you to delay and who has authority to make that call. Set those conditions before a weekend of expensive work makes everyone eager to declare success.\n\nThink about recovery as carefully as launch. Rolling back means returning to an earlier system or version. It sounds reassuring until you ask what happens to orders accepted on the new system during the last three hours. If the old system doesn't have those orders, switching back can create a second loss. A recovery plan needs a way to account for work that happened during the transition.\n\nThere are financial pressures too. The company may already have paid millions for the replacement. That money can make delay feel unbearable. Money you can't recover is a sunk cost. The decision in front of you concerns the consequences you can still change. Compare the additional cost of waiting with the damage an unready launch could cause and the evidence another week would produce.\n\nA delay without a specific test can become an expensive habit. If the team asks for another week, ask what uncertainty will be reduced by Friday. A realistic rehearsal with a supplier may be worth the time. Another meeting to review the same progress percentages may tell you very little.\n\nWe'll return to the investment decision in module four and to keeping essential services running in module five. For now, make a habit of translating technical milestones into customer actions. When a team tells you every record arrived, acknowledge what that proves. Then ask whether a customer can place an order, change it, pay for it and get help if something goes wrong.\n\nAt the distributor, ask the warehouse lead to demonstrate one canceled order after the switch. Watch whether the part returns to available inventory and whether the promised refund reaches the customer.\n\nThe person who asks that question doesn't need to diagnose a software defect. They need to understand the service well enough to recognize what a successful day looks like for the people depending on it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "does-genai-matter",
+      "title": "Does generative AI matter?",
+      "concept": "Access to a shared model can become routine. Test whether a particular use changes a decision and whether a rival can reproduce that result. Separate efficiency, revenue, risk and future options.\n\nCompare two companies that can buy the same model. One may have permission to use a history of resolved cases and trained reviewers who can spot errors. Test whether those resources produce better results after review costs. Ask how soon a rival could match the result with a substitute. A high adoption rate can coexist with a poor customer experience, and an early lead can disappear as suppliers improve.",
+      "example": {
+        "title": "Chats and teams measure different things",
+        "body": "[Klarna’s 2024 report on AI chat volumes](https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/) says its assistant handled two thirds of service chats in month one. [Morgan Stanley’s 2024 advisor adoption report](https://www.morganstanley.com/press-releases/ai-at-morgan-stanley-debrief-launch) puts adoption at 98% of advisor teams for its internal assistant. Neither percentage measures profit. Compare resolution quality or guidance accuracy with a baseline.\n\n[May 2025 reporting on Klarna’s customer service hiring (the site may ask you to register)](https://www.emarketer.com/content/klarna-backtracks-ai-customer-service-plans) describes a renewed emphasis on access to human agents after quality concerns. Compare repeat contacts and complaints alongside cost per resolution before deciding which requests to automate."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "How hard to reproduce?",
+        "prompt": "Rank these uses from easiest to hardest for a rival to match. Assume equal net benefits and no effective substitutes. A rival has the same model, can observe published writing and must earn its own permissions. Treat integration as easier than collecting comparable field outcomes.",
+        "items": [
+          "Draft announcements from public facts",
+          "Adapt announcements to a house style using published examples",
+          "Connect answers to internal records with role-based permissions",
+          "Use exclusive field outcomes and expert corrections to recommend repairs"
+        ],
+        "rationale": "A basic draft needs only public facts. Matching a style adds examples. A connected service requires permissions and integration. The repair tool also needs a history of outcomes and expert judgment. A rival with an equivalent dataset could change that ranking."
+      },
+      "check": [
+        {
+          "question": "A rival buys the same model. Which finding best supports a hard-to-copy service advantage?",
+          "options": [
+            "A larger license purchase reduces the unit fee",
+            "More employees try the assistant at least once",
+            "Exclusive corrections improve verified outcomes",
+            "The supplier improves accuracy for all buyers"
+          ],
+          "answer": 2,
+          "rationale": "Exclusive corrections can be hard to reproduce. Lower unit fees need evidence of durable savings. Adoption alone shows exposure and a shared upgrade helps rivals too."
+        },
+        {
+          "question": "Which comparison can test an efficiency claim?",
+          "options": [
+            "Monthly subscription expense across departments",
+            "Number of initial replies generated by each team",
+            "Share of agents who tried the assistant last week",
+            "Cost per lasting resolution including review for matched cases"
+          ],
+          "answer": 3,
+          "rationale": "Include review costs and compare similar completed cases. A subscription omits labor, replies can leave issues open and adoption alone tells us little about output."
+        }
+      ],
+      "narration": "A supplier offers the same generative AI assistant to every company in your industry. Same model. Same price. Same release date. Your chief executive wants to know whether buying it will put you ahead. What would you say if you had thirty seconds?\n\nYou could start with Carr. If a competitor can sign the same contract this afternoon, access to the model looks like a weak source of advantage. The supplier may improve the service for everybody at once. Waiting might let you learn from the mistakes of early buyers. You might also fall behind if customers quickly come to expect the service and you haven't learned how to provide it.\n\nNow take the other side. What if your company can connect the model to information a competitor can't obtain? What if your employees can spot errors that competitors miss? What if the firm has earned permission to act on a customer's behalf in a way that takes years of trust to reproduce? Those are claims about an entire way of working. Each one deserves a test.\n\nConsider two early company reports. In February twenty twenty-four, Klarna, a payments company, reported that its AI assistant handled about two thirds of customer service chats in its first month. In a separate announcement that year, Morgan Stanley reported that ninety-eight percent of its financial advisor teams had adopted an internal assistant that helped them access the firm's knowledge.\n\nBy the following year the picture looked different. In May twenty twenty-five, Klarna's chief executive described how too much emphasis on cost had hurt service quality. The company wanted customers to be able to reach a person. What would you have missed if you had stopped measuring after the first month?\n\nThose two early figures have different denominators. A denominator is the total you're comparing a count against. One company counted chats. The other counted teams. A team could adopt a tool and use it occasionally. A chat could be handled quickly and still leave a customer unhappy. Ranking the companies by those percentages would tell us very little about which investment created more value.\n\nLet's take the customer service example first. An efficiency claim might be that the company can resolve more issues for the same cost. To test it, count the cost of operating the assistant, the employees who handle difficult cases and the time spent correcting mistakes. Divide by the number of problems resolved. Check whether customers have to return with the same issue.\n\nA revenue claim would need different evidence. Perhaps people who receive useful help at a critical moment decide to complete a purchase. You'd want to compare similar customers who had different support experiences. You'd also want to know whether the additional purchases generate enough profit to cover the service.\n\nFor an internal knowledge assistant, a risk reduction claim might be that advisors are less likely to rely on outdated guidance. Test whether answers point to current, authorized material and whether advisors catch unsupported statements. A polished answer based on an old document could raise risk instead. The ease of reading an answer tells you very little about the quality of its evidence.\n\nAn option might arise if the firm has done the hard work of organizing its knowledge and managing who can see each document. The same foundation might support another service later. How much of the work would transfer? Would the firm have permission to use the information for the new purpose? Until you know, treat that future service as a possibility.\n\nNow apply the four resource questions. Is the combined service valuable after review and correction? Is comparable performance rare among the firms customers actually consider? How quickly could a rival reproduce the result using a different supplier? Has the company organized its people and incentives to use the tool responsibly and capture the gain?\n\nImagine the answer to the first three questions is yes, but employees are evaluated entirely on how fast they close a chat. They may close difficult cases before a problem is resolved. A strong technology investment can still fail the organization test. Change the measure and the escalation process before drawing a conclusion about the model.\n\nThere's a reason to be modest about claims of lasting advantage here. Suppliers change quickly. A capability that takes months to build today might be included in a standard subscription next year. On the other hand, a team that learns how to evaluate errors and redesign work may carry that knowledge into the next generation of tools. Both possibilities belong in your analysis.\n\nFor your own argument, choose a precise unit of comparison. You might compare access to a general writing assistant, or you might compare two firms' ability to resolve a specific customer problem. State which one you're discussing. Give the strongest reason a thoughtful rival would disagree. Then name a piece of evidence that would make you change your answer.\n\nIf you can do that in a short response, you've done something useful for a senior decision maker. You've explained where the claim applies, where it could fail and what the company should learn before it commits more money.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: where to spend",
+      "concept": "Riverbend Parts has **$300,000** for three independent $100,000 proposals. Meet the mandatory contract condition first. Rank the rest by first-year net benefit. Break ties by difficulty of imitation.\n\nFor each proposal, record the main source of value, the gain after cost and the obstacle a rival would face. Separate the contractual obligation from the financial ranking. After choosing three, identify the strongest unfunded proposal and the smallest change that would give it a place. The owner’s one-year rule gives this exercise a checkable answer. A longer horizon could change the choices.",
+      "example": {
+        "title": "Friday’s funding meeting",
+        "body": "Expected first-year gains before the common investment cost already reflect uncertainty. Subtract $100,000 once for each quantified proposal.\n\n- **Recovery rehearsal** is the only route to a required hospital contract test.\n- **Failure warnings** contribute $180,000 from exclusive repair histories and trained staff. Rivals need years.\n- **Scanning** avoids $160,000 in overtime and errors. Scanners are widely available.\n- **Routing** saves $180,000 using software competitors can obtain in a week.\n- **Catalog connection** creates an option worth $120,000 in expected avoided development costs.\n- **Email drafting** frees $90,000 of usable time with no proven sales lift."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Fund three and defer three",
+        "prompt": "Rank all six using the owner’s rule. Your first three receive funding. Before checking, identify the primary benefit and the strongest argument for the fourth choice.",
+        "items": [
+          "Recovery rehearsal",
+          "Failure warnings",
+          "Routing",
+          "Scanning",
+          "Catalog connection",
+          "Email drafting"
+        ],
+        "rationale": "Recovery protects the contract. Warnings add revenue and routing improves efficiency. Both net $80,000, but warnings are harder to copy. Scanning nets $60,000, the catalog option $20,000 and drafting loses $10,000. Scanning needs more than $20,000 in additional gain to beat routing outright. A longer horizon could improve the option’s position."
+      },
+      "check": [
+        {
+          "question": "An independent test reduces routing’s estimated gross saving to $150,000. Everything else holds. Which proposal now takes its funded place?",
+          "options": [
+            "Catalog connection",
+            "Scanning",
+            "Email drafting",
+            "Retain routing"
+          ],
+          "answer": 1,
+          "rationale": "Scanning nets $60,000 against routing’s revised $50,000. The catalog nets $20,000 and drafting loses $10,000. Profitable routing still falls below the funding line."
+        }
+      ],
+      "narration": "You're now responsible for the technology budget at Riverbend Parts, a fictional distributor serving repair shops across three states. It's Thursday afternoon. On Friday morning the owner expects you to recommend three investments. Six department heads have each promised that their proposal will pay for itself. You can fund exactly three. Which conversations do you want to have before you walk into that meeting?\n\nStart by getting the rules straight. Each proposal costs a hundred thousand dollars for the first year. You have three hundred thousand dollars and enough people to deliver three proposals. For this exercise the initiatives are independent. A benefit from one doesn't change the benefit from another. The numbers are estimates for the same year and include the expected effect of uncertainty.\n\nThe owner has given you a clear instruction. First meet a binding requirement for keeping a major customer contract. Then rank the remaining proposals by expected first-year net benefit. Net benefit is the gain left after you subtract the cost of the investment. If two proposals tie, prefer the one with stronger evidence that rivals will struggle to match it. You'll have a chance to challenge these instructions after trying them.\n\nHere's the contract issue. A hospital network buys replacement parts from Riverbend. To renew the agreement, Riverbend must demonstrate that it can restore order records after an outage. The current system failed the last rehearsal. A recovery project will let the team repeat the test before the deadline. For this exercise it's the only viable way to meet that condition. Think about why a necessary capability can deserve the first available funding even if every competent rival already has it.\n\nSales wants to offer a service that warns repair shops when a part is likely to fail. Riverbend has years of exclusive repair observations, technicians who can interpret them and account managers ready to sell the service. A paid trial supports an estimate of a hundred and eighty thousand dollars in additional contribution after the extra costs of serving customers, before the investment itself. What would a competitor need in order to match that offer?\n\nWarehouse operations wants barcode scanning. It expects to avoid a hundred and sixty thousand dollars of overtime and shipping errors. The estimate comes from a trial at a second warehouse with similar orders. Any competitor can buy the scanners. Does that fact reduce the amount of overtime Riverbend could avoid?\n\nThe dispatch team wants new routing software. A rival could obtain it in a week. Dispatch estimates a hundred and eighty thousand dollars in fuel and labor savings. Remember the owner's rule for equal financial results. Compare how quickly someone could copy the routing improvement with how quickly they could reproduce years of repair observations.\n\nBusiness development wants a reusable connection to supplier catalogs. A connection like this lets systems exchange product information automatically. A prospective customer may want a special ordering service next year. There's a chance Riverbend will never need it. Finance has already allowed for that uncertainty and estimates a hundred and twenty thousand dollars in expected savings on development work within the first year. Don't apply the probability a second time.\n\nFinally, marketing wants an assistant to draft promotional emails. The team estimates ninety thousand dollars of usable staff time after review. It has no evidence of additional sales yet. A quick demonstration impressed the owner. What would you need to believe about customer response to move this proposal up the list?\n\nBefore checking the order, take a piece of paper and make three columns. In the first, write the main source of value for each proposal. In the second, subtract the common cost from each quantified gain. In the third, note what a rival would have to do to match the result. Mark the contractual requirement separately so you don't invent a dollar value for it.\n\nDraw a line under the first three choices. Look closely at the proposal immediately below the line. Its sponsor may have the hardest question for you tomorrow. How much would one estimate have to change for that proposal to earn a place? A decision is much more useful when you can explain how sensitive it is to a reasonable change in assumptions.\n\nNow step outside the scoring rule. Suppose the hospital grants an extension, or the warehouse trial turns out to have excluded the busiest month. Would you ask for another test? Would you still use a single year to judge an investment that creates opportunities for several years? The exercise has a checkable order because the owner stated a rule. In a real meeting you can challenge the rule itself.\n\nWhen you brief the owner, lead with your choices. Explain the obligation, the financial trade and the one assumption you'd most want to verify. Then tell the sponsor below the line exactly what evidence would get you to reconsider. That's a decision people can act on.",
+      "activityMinutes": 6
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Explain the value in terms of resources saved, sales gained, losses avoided or a future choice made easier. Count each benefit once.",
+      "Separate what a rival can buy from what it must learn to do. Netflix can rent computing power while developing its own experiments.",
+      "Test Carr’s claim against a specific use, a competitor and a time horizon. Identify evidence that would change your verdict."
+    ],
+    "next": "Your to-dos, links and due dates are on the Module 1 page in Canvas.\n\nIn Module 2 you’ll turn a business strategy into IT priorities."
+  },
+  "presence": {
+    "overview": "Start with my welcome and course tour on the Module 1 page in Canvas. Send me a message through Canvas Inbox if you need help. I’ll reply to every introduction this week, and after the write-ups I’ll share what made a strong argument and where the evidence could be sharper."
+  }
+}

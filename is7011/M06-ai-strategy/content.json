@@ -1,0 +1,1268 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M06-ai-strategy",
+    "title": "Where AI belongs",
+    "estimatedMinutes": 134,
+    "overview": "In [McKinsey’s 2025 survey](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025), 88% reported regular AI use somewhere in their organization and 39% reported an enterprise earnings impact. Decide what to predict, what to draft and where human judgment belongs. Test the claims and choose safeguards that fit the consequences.",
+    "objectives": [
+      {
+        "text": "Explain how predictive machine learning and generative AI differ and where each fits.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Classify tasks by the cost of an error and the kind of knowledge they need, to decide where AI fits.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Recommend controls for AI use that are proportionate to the risk.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "ai-everywhere",
+      "title": "AI everywhere, value somewhere",
+      "concept": "In [McKinsey’s 2025 survey](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2025), 88% of respondents reported regular AI use in at least one business function. Only 39% reported any enterprise earnings impact. [Klarna reported faster service in 2024](https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/). [Air Canada owed damages over incorrect chatbot advice in 2024](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/). [Morgan Stanley’s 2024 meeting assistant announcement](https://www.morganstanley.com/press-releases/ai-at-morgan-stanley-debrief-launch) described a useful workflow without establishing a firmwide financial return. Judge a deployment by the work that changes, the consequence of mistakes and the cost of checking the result.",
+      "example": {
+        "title": "What changed in the service queue?",
+        "body": "[Klarna’s first-month report in 2024](https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/) put resolution time below two minutes compared with eleven previously. That is a reported improvement of more than nine minutes per case. Before budgeting savings, check whether customers returned with the same problem and whether the staff schedule changed."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What does the evidence support?",
+        "prompt": "Predict which result each source establishes before revealing the evidence.",
+        "items": [
+          {
+            "label": "Klarna introduces a service assistant",
+            "content": "Reported time improvement. The company compared less than two minutes with eleven. Verify case mix and staffing before projecting savings."
+          },
+          {
+            "label": "Air Canada explains a fare through a chatbot",
+            "content": "Documented harm. A traveler relied on incorrect advice and the tribunal awarded damages."
+          },
+          {
+            "label": "Morgan Stanley prepares advisor follow-up",
+            "content": "A documented workflow. The launch describes consent and advisor editing. A firmwide return requires further evidence."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A service team reports 90% assistant adoption. Which result best supports a claim of operating value?",
+          "options": [
+            "Higher average weekly prompt volume",
+            "A larger share of staff with accounts",
+            "Fewer paid overtime hours at stable quality",
+            "More logins across the busiest shifts"
+          ],
+          "answer": 2,
+          "rationale": "Overtime measures spending while quality guards against shortcuts. Logins, prompts and accounts measure activity."
+        }
+      ],
+      "narration": "A customer calls because a package hasn't arrived. Before she can finish explaining, a service representative has an answer ready. It sounds thoughtful. It includes an apology and a new delivery date. The whole conversation takes two minutes. Would you call that a successful use of artificial intelligence?\n\nI'd like to know where the delivery date came from. If a carrier confirmed the new date and the representative checked it, we may have saved somebody a frustrating wait. If the date just sounded reasonable, we've made a promise that someone else will have to keep. The customer may arrange to be home that day. A very fast answer can create a very expensive problem.\n\nThat's the tension behind the last big decision in this course. Everybody in the executive meeting seems to have tried a tool that impressed them. Now someone has to decide what the company should actually pay for and what it's prepared to let that tool do.\n\nConsider two numbers from a McKinsey survey published in twenty twenty five. Eighty eight percent of respondents said their organizations regularly used artificial intelligence in at least one business function. That could mean a group inside marketing, a service team or another part of the organization. The threshold is use somewhere.\n\nOnly thirty nine percent reported an effect on earnings before interest and taxes across the enterprise. That's a measure of operating performance you might hear called E B I T. Think about the distance between an employee finding a tool helpful and a finance team identifying a change in company earnings. A lot can happen in between.\n\nWe can't subtract those percentages and declare that everyone in the gap lost money. Some organizations are early in a trial. Others may have gains they haven't measured. The people answering a survey are reporting what they know. Nobody has audited each company's income statement for us. Still, the distance between those two questions tells you why you should ask both.\n\nLet's put three organizations beside that survey. Klarna offers payment services. In twenty twenty four it reported that customers using its new assistant were getting matters resolved in under two minutes compared with eleven minutes previously. That's a meaningful change in the time somebody spends trying to get help. It's also a claim from the company that introduced the service.\n\nIf I ran another service center, I'd want to know which kinds of requests went through the assistant. Did it handle simple questions while experienced employees took the hard ones? Did a customer who came back tomorrow count as a second success? Those details determine how much of the result we could reasonably expect here.\n\nNow think about Air Canada. A customer relied on information from a chatbot about getting a reduced fare after travel following a bereavement. The advice conflicted with the airline's policy. A tribunal in British Columbia awarded damages. A difficult personal moment became a dispute about whether a customer could rely on the company's own website.\n\nWe don't need to know the exact technology inside that chatbot to learn from the decision. When a company puts advice in front of a customer, the customer has good reason to believe the company stands behind it. Who approved that advice? How could the customer get a correction before spending money?\n\nFor the third case, Morgan Stanley introduced a tool for financial advisors called Debrief. With client consent, the tool helps capture what happened in a meeting. It prepares notes and a possible email. The advisor can edit the communication and decide whether to send it. You can probably picture the appeal if you've ever finished a long day of meetings with two hours of paperwork waiting.\n\nDoes the announcement tell us what that investment earned the firm? We'd need more. We could time the work after editing, check for missed commitments and see what advisors do with the time they get back. A useful design deserves a fair test even when we don't yet have the answer about its return.\n\nHere's how I'd open the next budget conversation. Ask the sponsor to bring one example of the work before the change and one example afterward. Put the time spent verifying it beside the time spent creating it. Then ask who would notice a serious mistake and how soon they could intervene.\n\nGive the most enthusiastic person in the room a useful role. Ask them to identify the first group of customers who should benefit. Then ask a skeptic to choose a result that would persuade them. If both can agree on the evidence before the trial starts, you'll spend less time debating what the numbers mean afterward.\n\nA sponsor who can answer those questions has given you something worth investigating. A sponsor who brings only a count of people logging in has told you about adoption. By the time we return to Harbor Street, you'll be able to make a decision on a particular task, name the checks that matter and explain to directors what result would justify another dollar.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "predictive-and-generative",
+      "title": "Predictive ML and generative AI",
+      "concept": "Predictive machine learning uses patterns in past examples to estimate an outcome or assign a category. A label is the known answer attached to a training example. Generative AI learns patterns that allow it to produce content such as text, images or code. A single service can combine both capabilities. Ask what output the business needs and how a person could verify it. A useful probability estimate and an accurate written statement require different tests.",
+      "diagram": {
+        "title": "Two kinds of AI, two kinds of output",
+        "source": "flowchart TD\n  AI[AI in the business] --> P[Predictive ML: scores and classifies]\n  AI --> G[Generative AI: creates text, code, images]\n  P --> PE[Example: demand forecast]\n  G --> GE[Example: draft reply]",
+        "steps": [
+          {
+            "text": "Start with the output the business needs from AI.",
+            "highlight": [
+              "AI"
+            ]
+          },
+          {
+            "text": "Predictive machine learning scores or classifies, as in forecasting demand.",
+            "highlight": [
+              "AI",
+              "P",
+              "PE"
+            ]
+          },
+          {
+            "text": "Generative AI creates text, code or images, as in drafting a reply.",
+            "highlight": [
+              "AI",
+              "G",
+              "GE"
+            ]
+          }
+        ],
+        "description": "Start with the output the business needs from AI. Predictive machine learning scores or classifies, as in forecasting demand. Generative AI creates text, code or images, as in drafting a reply."
+      },
+      "example": {
+        "title": "One store, two kinds of output",
+        "body": "A retailer forecasts 140 raincoats for next week and sells 125 with stock available. The absolute error is 15 units. Its writing assistant drafts a description calling the coat waterproof. The specification promises only water resistance. Check forecasts across many weeks and check every material product claim against approved facts."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the primary output",
+        "prompt": "Sort each task by what the team wants to receive.",
+        "categories": [
+          "Predictive ML",
+          "Generative AI"
+        ],
+        "items": [
+          {
+            "text": "Compose a new welcome message.",
+            "category": "Generative AI"
+          },
+          {
+            "text": "Estimate next week’s unit sales.",
+            "category": "Predictive ML"
+          },
+          {
+            "text": "Score the probability of a late delivery.",
+            "category": "Predictive ML"
+          },
+          {
+            "text": "Write a product description from specifications.",
+            "category": "Generative AI"
+          },
+          {
+            "text": "Create draft code for a report.",
+            "category": "Generative AI"
+          },
+          {
+            "text": "Classify an incoming claim by likely severity.",
+            "category": "Predictive ML"
+          },
+          {
+            "text": "Produce a new illustration for an internal draft.",
+            "category": "Generative AI"
+          },
+          {
+            "text": "Estimate which subscribers will cancel.",
+            "category": "Predictive ML"
+          }
+        ],
+        "rationale": "An estimate or classification predicts an outcome. A new passage, image or code sample is generated content. Classifying text still produces a category."
+      },
+      "check": [
+        {
+          "question": "A tool reads a complaint and assigns a probability of cancellation. What should a manager evaluate?",
+          "options": [
+            "Whether predicted rates match actual cancellations",
+            "Whether the system drafts replies quickly",
+            "Whether the response sounds empathetic",
+            "Whether summaries preserve all contract terms"
+          ],
+          "answer": 0,
+          "rationale": "The output is a likelihood. Writing quality and drafting speed test different outputs."
+        },
+        {
+          "question": "Sales hit the stock limit every Friday. Why might training on sales understate demand?",
+          "options": [
+            "Stockouts increase the labeled sales count",
+            "Forecasts require descriptions of every sale",
+            "Weekly observations reveal future promotions",
+            "Unfilled demand is missing from sales"
+          ],
+          "answer": 3,
+          "rationale": "Sales stop when stock runs out. The records omit later customers who wanted to buy."
+        }
+      ],
+      "narration": "A merchandise buyer has two empty boxes on a form. One says how many raincoats should arrive at the store next week. The other asks for a short description to put beside a photograph on the shopping site. Both boxes could be filled with the help of artificial intelligence. Only one needs a sentence.\n\nLet's start with the quantity. Imagine you have several years of weekly sales by store. For each week you can find the price, the promotion schedule, the weather forecast available when you placed the order and the number of coats eventually sold. You have examples of what you knew before making a decision and what happened afterward.\n\nMachine learning is a way of letting a computer learn patterns from examples. The result is a model, a reusable way to turn information into an estimate. In this example, the number sold is the label. It's the answer we know for a past week and would like to estimate for a future one.\n\nThere's a trap hiding in that answer. Suppose the store sold every coat by Wednesday. The sales record shows eighty coats. How many people would have bought one on Thursday if there had been any left? We don't know. If the buyer wants demand, the sales label may understate it. You can improve the mathematics and still be learning the wrong thing.\n\nA good buyer will ask for stock availability alongside sales. She'll also keep some recent weeks out of the examples used to fit the model. That gives her a way to test how well it does on weeks it hasn't already studied. Make sure the information supplied for each test would actually have been available when orders were placed. Giving the model next week's actual rainfall would make a historical test look wonderful.\n\nSuppose the forecast is a hundred forty and the store sells a hundred twenty five with stock left over. We're fifteen units high. Repeat the comparison across stores and weeks. Ask whether we're consistently high in small stores or consistently low during promotions. Those patterns may matter more to a buyer than one average error.\n\nPrediction can also mean choosing a category. A payment team might estimate the chance that a purchase is fraudulent. Someone then decides which purchases warrant an extra check. The estimate and the action are separate. A bank can change the point at which it asks a customer for verification without changing the model that produced the estimate.\n\nNow open the second box on the raincoat form. We need words that will help someone decide whether to buy. A generative system can produce a first draft from a product description, a list of materials and examples of the store's writing style. A language model builds a response by estimating what pieces of text are likely to follow the context it has.\n\nYou might be thinking that predicting the next piece of text sounds like prediction too. It is. The useful distinction for a manager concerns the job we're buying. In one case we want an estimate about the world that we can compare with later observations. In the other we want a piece of communication that someone can use.\n\nA beautifully written sentence might say this raincoat will keep you dry through hours of heavy rain. The manufacturer says the fabric resists light showers. The sentence reads well and makes a claim we can't support. Ask a product specialist to check the claim against the specification. Counting differences between two versions of the prose wouldn't tell us whether the promise is true.\n\nIn a real business the two capabilities often work together. A forecast suggests the downtown store may run short. A writing tool prepares a note asking another store to transfer inventory. Before anything moves, a buyer checks availability and approves the transfer. There are at least three things to inspect here. Was the estimate useful? Did the note state the right quantity? Did the person approving the transfer account for the other store's needs?\n\nTry a quick variation. A manager wants to know how many coats are on the shelf right now. If the store keeps an accurate inventory record, the right first move is to look up that number. Asking a model to guess introduces uncertainty where we already have a record. A writing assistant may help explain the result after the lookup.\n\nThe same distinction applies to responsibility. A buyer might own the cost of excess inventory. A merchandising lead might own the accuracy of product descriptions. A technology team can help both evaluate their tools. When you give the work to the right owners, you also learn which mistakes each person is willing to tolerate and which ones require an immediate change.\n\nThat simple question can change a purchase. Ask what belongs in each box, which part is already known and how you would catch a bad answer. You'll often discover that a request for one impressive product contains several different jobs.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ml-in-the-enterprise",
+      "title": "What machine learning does in companies",
+      "concept": "[Davenport and Ronanki’s 2018 course-pack article; open it from Canvas, since the HBR page needs a subscription](https://hbr.org/2018/01/artificial-intelligence-for-the-real-world) distinguishes process automation, cognitive insight and cognitive engagement. Automation performs a repeatable step. Insight finds a pattern that helps someone decide. Engagement interacts with people. A project may span all three, so name the primary value of each step. Their advice to start with bounded work still helps managers test feasibility. The examples predate today’s generative assistants, and a category alone cannot establish that a current product is safe.",
+      "example": {
+        "title": "Three ways to help a customer",
+        "body": "[Morgan Stanley’s 2024 Debrief](https://www.morganstanley.com/press-releases/ai-at-morgan-stanley-debrief-launch) saves a meeting note into Salesforce, automating record entry. [Visa’s risk models](https://www.visa.com/en-us/products/visa-risk-models-cards) help assess transaction risk, providing insight. [Klarna’s 2024 assistant](https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/) conducts service conversations, illustrating engagement. These are current applications of the categories, separate from the original article’s examples."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Where does the value arise?",
+        "prompt": "Classify the main contribution of each step using Davenport and Ronanki’s categories.",
+        "categories": [
+          "Process automation",
+          "Cognitive insight",
+          "Cognitive engagement"
+        ],
+        "items": [
+          {
+            "text": "Answer a shopper’s follow-up questions conversationally.",
+            "category": "Cognitive engagement"
+          },
+          {
+            "text": "Copy approved totals into the accounting record.",
+            "category": "Process automation"
+          },
+          {
+            "text": "File accepted meeting notes in the client record.",
+            "category": "Process automation"
+          },
+          {
+            "text": "Guide a caller through an interactive return request.",
+            "category": "Cognitive engagement"
+          },
+          {
+            "text": "Flag invoices likely to be duplicates.",
+            "category": "Cognitive insight"
+          },
+          {
+            "text": "Predict which open cases will reopen after closure.",
+            "category": "Cognitive insight"
+          }
+        ],
+        "rationale": "Engagement involves a person in an exchange. Automation completes a defined step. Insight estimates or detects a pattern for someone to evaluate."
+      },
+      "check": [
+        {
+          "question": "A system flags invoices likely to be duplicates for a clerk. What is its primary contribution?",
+          "options": [
+            "Automation of filing confirmed disputes",
+            "Insight for choosing cases to inspect",
+            "Engagement with customers seeking refunds",
+            "Automation of the entire repayment process"
+          ],
+          "answer": 1,
+          "rationale": "A flag informs judgment. The system neither completes the transaction nor interacts with a customer."
+        },
+        {
+          "question": "A supplier calls its project engagement. Which observation best supports that classification?",
+          "options": [
+            "It matches payment totals to invoices",
+            "It guides customers through follow-up questions",
+            "It ranks cases by estimated reopening risk",
+            "It transfers signed forms to an archive"
+          ],
+          "answer": 1,
+          "rationale": "Two-way assistance is engagement. Filing and matching are routine steps. Ranking provides insight."
+        }
+      ],
+      "narration": "A customer disputes a charge. Three teams volunteer to help. One wants to cut the time it takes to open a case. Another wants to identify which claims need a specialist. A third wants to answer customers who ask what's happening. They're all talking about improving the same process. Should they submit one proposal?\n\nI'd let them share a description of the problem. Then I'd give each team a different test of success. You can understand why by going back to a useful piece of work published before the current generation of writing assistants.\n\nThomas Davenport and Rajeev Ronanki looked at how companies were actually using artificial intelligence. In their twenty eighteen article they organized the work into three broad categories. The language sounds a little formal. We'll walk through it from the perspective of the employee handling that disputed charge.\n\nFirst there's process automation. An employee opens the customer's account, copies a transaction number, enters the date, checks that the amount matches and starts a case in another system. If those steps are well defined, software can take over some of that movement. Some steps may need only ordinary rules. You can get real value out of eliminating repetitive work without giving a machine discretion over the outcome.\n\nHow would we test it? Give the team a set of cases that includes a customer with two purchases for the same amount on the same day. Did the right transaction end up in the right case? What happened when the information didn't match? Count how many cases employees had to reopen and repair. Saving a minute at intake is a poor trade if an investigator spends ten minutes untangling the record.\n\nMorgan Stanley provides a current illustration of a bounded step. Its meeting tool saves a note into a system where advisors keep customer information. The note itself involves generating language. Putting it in the right record is a separate piece of work. A manager can examine whether that filing step works even when there are still questions about the quality of the writing.\n\nThe second category is cognitive insight. Here the system helps someone notice something that might otherwise be difficult to see. In payments you might have millions of earlier transactions and a short window in which to decide whether a new one deserves attention. Visa describes risk models that help organizations evaluate transactions. A score gives someone information for a decision.\n\nThink about the people waiting for that decision. If we flag too many legitimate purchases, customers have trouble paying and employees spend their time on unnecessary investigations. If we miss a genuine problem, somebody may lose money. Ask the team how many real problems it finds with the number of investigators actually available. That's a more useful question than how many warning messages it produces.\n\nThe third category is cognitive engagement. The system deals directly with someone through a conversation or another interaction. Klarna's service assistant illustrates that role. In our dispute example a customer asks whether a document arrived. The customer needs an understandable answer and a route to a person if the record is unclear.\n\nImagine the assistant politely explains the dispute process for six paragraphs. The customer asked whether we received a specific document. A response can be correct about the general process and completely miss the reason for the call. Ask customers whether they got the information they needed and check how often they had to contact us again.\n\nLet's go back to the three teams. Which would you fund first? If investigators spend half their day looking for missing transaction numbers, fixing intake could help everyone downstream. If cases are complete but urgent problems sit unnoticed, a better way to prioritize might matter more. If most calls ask the same simple status question and the record is reliable, a limited conversation tool could be worth trying.\n\nThe authors encourage leaders to learn through practical projects with a manageable scope. One reason that still makes sense is that each small project teaches you something about the next one. You may discover that nobody agrees on what a complete case looks like. Solving that problem gives the other teams better material to work with.\n\nHere's a small diagnostic for a project that's struggling. Listen to the complaints. If employees say they're entering the same data twice, look at the handoff between systems. If they say the most urgent cases are buried, examine prioritization. If customers say nobody answers their question, read the exchange from start to finish. One project name can hide three very different problems.\n\nOne caution about using an older article. The names of the categories can travel across generations of technology. A claim about what a product could reliably do years ago needs fresh evidence. Keep the questions about the work. Ask today's supplier to demonstrate today's capability on the cases your employees actually handle.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "genai-strengths-limits",
+      "title": "What generative AI is good and bad at",
+      "concept": "Modern generative systems can draft, summarize, translate and suggest code. They can also invent plausible details, miss exceptions, vary across runs or calculate incorrectly. Retrieval brings relevant records into the material used to generate an answer. It can narrow the gap between a question and current evidence. It cannot guarantee that a document is authoritative or that a summary preserves every condition. Check material claims against the source and use verified calculation tools for arithmetic.",
+      "example": {
+        "title": "A quick draft and an expensive promise",
+        "body": "[A 2023 MIT account of a writing experiment](https://news.mit.edu/2023/study-finds-chatgpt-boosts-worker-productivity-writing-0714) reports a 40% time reduction on selected professional tasks with ChatGPT. Compare the [2024 Air Canada ruling](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/) about incorrect fare advice. The ruling documents the harm of unchecked chatbot output. It does not establish which model produced the advice or measure generative systems generally."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "A deadline and a refund policy",
+        "prompt": "A writing team needs a plain-language explanation of an approved refund. Which approach best preserves the decision?",
+        "options": [
+          {
+            "text": "Estimate eligibility from comparable customer messages.",
+            "correct": false,
+            "feedback": "Precedents may involve different terms."
+          },
+          {
+            "text": "Choose the most consistent of several generated amounts.",
+            "correct": false,
+            "feedback": "Repeated guesses can agree on the same wrong amount."
+          },
+          {
+            "text": "Use the latest general policy for every past transaction.",
+            "correct": false,
+            "feedback": "Earlier purchases may be governed by different terms."
+          },
+          {
+            "text": "Draft from the verified decision, then check every stated condition.",
+            "correct": true,
+            "feedback": "The decision already exists. Compare the explanation with the source before release."
+          }
+        ],
+        "rationale": "Use authoritative eligibility and amount records. Generative assistance helps express the decision."
+      },
+      "check": [
+        {
+          "question": "A generated policy explanation includes a valid link. What remains to verify?",
+          "options": [
+            "How often the link appeared in prior answers",
+            "Whether a second draft uses similar wording",
+            "Whether the policy page was updated this quarter",
+            "Whether the linked exception applies to this sale"
+          ],
+          "answer": 3,
+          "rationale": "A citation can point to an outdated or inapplicable rule. Length and repetition cannot establish applicability."
+        },
+        {
+          "question": "A draft correctly explains a credit but changes the amount. Which redesign directly reduces recurrence?",
+          "options": [
+            "Include examples of common credit values",
+            "Use a longer explanation of the arithmetic",
+            "Insert and verify the approved billing amount",
+            "Generate several amounts and use the median"
+          ],
+          "answer": 2,
+          "rationale": "The authoritative number already exists. Examples and repeated estimates still allow unsupported values."
+        }
+      ],
+      "narration": "A supervisor gives you a customer letter and asks you to shorten it. There's a paragraph about returns, a paragraph about damaged goods and a small sentence at the bottom that says custom orders require approval. A writing assistant comes back with a friendly, clear version that's half as long. How would you decide whether it's better?\n\nMost of us would start by reading the new letter. I'd suggest starting somewhere else. Take a pencil and mark the promises and exceptions in the old one. Now find each of them in the new version. If that little sentence about custom orders disappeared, a customer may be about to make a purchase on the wrong terms.\n\nOne reason people like generative tools is that they can get you past an empty page. Give a tool a rough explanation and ask for a version a new employee could understand. Give it meeting notes and ask for a list of decisions. Ask for a translation to help a colleague get the general idea. A developer can ask for a first draft of a small piece of software and run tests against it.\n\nThere's evidence that this kind of help can matter. In a study described by M I T in twenty twenty three, professionals completed selected writing tasks in substantially less time with ChatGPT. The reported reduction was forty percent. If a comparable task took half an hour, forty percent of thirty minutes would be twelve minutes. You'd have eighteen minutes left in the task. That's an illustration of the percentage, not a forecast for your department.\n\nWhat changes when we move from an experiment to a real customer? The company has obligations that may be scattered across contracts, exceptions and current operating records. A person can ask about an order placed yesterday under a policy that changed today. The answer may depend on which date controls. Writing a convincing paragraph is only part of the work.\n\nA language model can create a detail that fits the surrounding words even when there's no evidence for it. People sometimes call this a hallucination. In a management meeting I prefer to name the actual error. The tool invented an approval. It changed the return window. It attributed a promise to a person who never made it. Those descriptions give somebody a concrete thing to test.\n\nOne way to help is retrieval. Imagine a librarian bringing the relevant pages to your desk before you write. A system can search approved documents and provide selected passages along with a question. That makes information available that may have changed since the model was trained. It also gives a reviewer something to compare with the draft.\n\nWhat if the librarian brings last year's policy? What if a national policy is correct in most places and a regional exception applies here? What if the tool shows you the right page and leaves out the word unless? Finding a source, selecting the right source and faithfully expressing it are separate accomplishments.\n\nThink about the Air Canada fare dispute. A traveler received incorrect information about seeking a fare adjustment after the trip. We can learn from that harm without claiming to know the exact model behind the chatbot. Before letting a tool explain eligibility, I'd want examples where two nearly identical travelers qualify for different treatment. Can the system identify the condition that changes the answer? Can a person intervene before someone buys a ticket?\n\nArithmetic deserves its own check. Suppose a customer is owed a credit on three different invoices, each with a different tax treatment. A language tool might help explain the credit. Have the approved billing system calculate it. Compare the number in the final message to that record. There's little benefit in replacing an established calculation with a fresh guess.\n\nTry asking the same question several ways during a test. A customer might say refund, money back or reverse the charge. Some variation in tone is perfectly acceptable. A change in eligibility because the customer chose a different phrase is a problem. Keep examples of those disagreements for the person responsible for the service.\n\nA good reviewer also looks for missing information. Put a delivery date in a sample order and check that the tool carries it over. Then remove the date and run a second case. Does the assistant ask for clarification, or does it supply a likely day? That second test often tells you more about how the product will behave during a service interruption.\n\nThe most useful boundary is often a sentence long. The assistant may explain an approved decision in simpler words. The person or system authorized to make that decision still supplies the facts. Once you've stated that boundary, you can look at a draft and tell whether the tool has quietly done more than you asked.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "where-ai-fits",
+      "title": "Where AI fits: cost of error and kind of knowledge",
+      "concept": "[Anand and Wu’s 2025 course-pack article; open it from Canvas, since the HBR page needs a subscription](https://hbr.org/2025/11/the-gen-ai-playbook-for-organizations) asks managers to examine the cost of being wrong and whether a task depends on explicit knowledge or tacit judgment. Explicit knowledge can be written down and checked. Tacit knowledge draws on experience and context that resist complete instructions. Use these two dimensions to choose an initial role for AI. The four operating choices below are a classroom application. Change the role when consequences, evidence or review capacity change.",
+      "diagram": {
+        "title": "Sorting tasks by error cost and knowledge type",
+        "source": "flowchart TD\n  T[A task] --> E{Is an error costly?}\n  E -->|low| K1{Explicit or tacit knowledge?}\n  E -->|high| K2{Explicit or tacit knowledge?}\n  K1 -->|explicit| A[Automate]\n  K1 -->|tacit| AS[Assist and spot-check]\n  K2 -->|explicit| R[AI with human review]\n  K2 -->|tacit| H[Keep human-led]",
+        "steps": [
+          {
+            "text": "For one task, ask how costly an error would be.",
+            "highlight": [
+              "T",
+              "E"
+            ]
+          },
+          {
+            "text": "For low cost, automate tested explicit work or assist and spot-check work involving tacit judgment.",
+            "highlight": [
+              "E",
+              "K1",
+              "A",
+              "AS"
+            ]
+          },
+          {
+            "text": "For high cost, require human review of explicit work and keep tacit decisions human-led.",
+            "highlight": [
+              "E",
+              "K2",
+              "R",
+              "H"
+            ]
+          }
+        ],
+        "description": "For one task, ask how costly an error would be. For low cost, automate tested explicit work or assist and spot-check work involving tacit judgment. For high cost, require human review of explicit work and keep tacit decisions human-led."
+      },
+      "example": {
+        "title": "Eight jobs at a distributor",
+        "body": "Illustrative placements for a distributor.\n\n- Low cost, explicit – alphabetize an internal index and format draft item codes. Automate after testing.\n- Low cost, tacit – suggest team names and brainstorm meeting openers. Assist and spot-check.\n- High cost, explicit – draft contract notices and explain verified credits. Require human review.\n- High cost, tacit – negotiate exceptions and allocate scarce goods among distressed customers. Keep people in charge."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the degree of authority",
+        "prompt": "Assume approved inputs and tested tools. Sort by error cost and explicit or tacit knowledge. Automate can include simple rules.",
+        "categories": [
+          "Automate",
+          "Assist and spot-check",
+          "AI with human review",
+          "Keep human-led"
+        ],
+        "items": [
+          {
+            "text": "Draft a costly renewal notice with unambiguous signed terms.",
+            "category": "AI with human review"
+          },
+          {
+            "text": "Sort an internal planning index by written rules.",
+            "category": "Automate"
+          },
+          {
+            "text": "Reformat disposable practice codes to a fixed pattern.",
+            "category": "Automate"
+          },
+          {
+            "text": "Suggest informal team names that fit local humor.",
+            "category": "Assist and spot-check"
+          },
+          {
+            "text": "Explain a binding credit using the signed approval.",
+            "category": "AI with human review"
+          },
+          {
+            "text": "Negotiate an exception with a distressed strategic customer.",
+            "category": "Keep human-led"
+          },
+          {
+            "text": "Resolve a consequential shortage using relationships and discretion.",
+            "category": "Keep human-led"
+          },
+          {
+            "text": "Suggest conversation starters for a private team retreat.",
+            "category": "Assist and spot-check"
+          }
+        ],
+        "rationale": "Cheap explicit work can be automated. Cheap judgment tasks permit sampled assistance. Costly written commitments need verification. Costly discretionary calls stay with people."
+      },
+      "check": [
+        {
+          "question": "An internal draft becomes a binding offer with the same written terms. Which dimension changes most?",
+          "options": [
+            "Cost of an error",
+            "Amount of tacit knowledge",
+            "Availability of written evidence",
+            "Number of underlying policies"
+          ],
+          "answer": 0,
+          "rationale": "External commitment raises consequences even when instructions and knowledge stay constant."
+        },
+        {
+          "question": "Two partners seek scarce supply. Contracts leave discretion and losing either partner is costly. What role fits?",
+          "options": [
+            "Allocate by the most recent message",
+            "Use a rotating sample of completed decisions",
+            "Let a manager weigh verified facts",
+            "Approve the model’s highest confidence choice"
+          ],
+          "answer": 2,
+          "rationale": "High stakes and tacit judgment call for an accountable decision before action. Sampling afterward cannot reverse harm."
+        }
+      ],
+      "narration": "Here's a question that usually produces a lively argument. Should we use artificial intelligence in sales? One person thinks about the time spent typing meeting notes. Another thinks about the moment a customer asks for a concession that could change the economics of a five year relationship. They could disagree for an hour and both be right about the work they have in mind.\n\nBharat Anand and Andy Wu offer a way to make that conversation more productive. Start with the task. Ask what happens if the answer is wrong. Then ask what kind of knowledge a person needs to do it well. These are separate questions. A task can be easy to describe and dangerous to get wrong.\n\nTake a distributor that sells equipment to restaurants. An employee wants an internal list of item names arranged consistently for a planning meeting. The format is written down. Someone who spots an odd entry can correct it before the meeting starts. We're in a corner of the decision where the instructions are clear and mistakes are cheap to repair.\n\nThat's a candidate for automation. We could let a tested process do the job and inspect a sample from time to time. If a simple sorting function already works, use it. Calling something an automation candidate doesn't obligate us to buy a generative product.\n\nNow imagine the sales team wants opening ideas for a gathering of restaurant owners. A good suggestion depends on what this group finds interesting, what people have heard recently and whether humor will land well after a difficult year. A veteran account manager might know all that without being able to write a complete set of rules for it.\n\nThat's tacit knowledge. It lives partly in experience. In a private brainstorming session, the cost of an awkward idea is small. Let the assistant generate options. A person can look through them, take one useful phrase and discard the rest. We'd change our approach if the tool were going to send the invitation directly to every customer.\n\nFor a third task, consider a notice about a contract renewal. The date, notice period and required language are documented. That's explicit knowledge. But a mistake could lock the company into an expensive agreement for another year. Having a clear written answer makes checking possible. It doesn't make the consequence small.\n\nOur classroom approach here is to allow a draft and insist on review before release. Give the reviewer the signed agreement and any amendments. Ask that person to check the recipient, dates and authority to send. If there's a dispute over which provision applies, stop the routine process and get qualified help.\n\nThe fourth task involves a shortage. Two customers need the last available replacement part. One runs several restaurants and buys a lot of equipment. The other is a small business facing a holiday weekend with a broken refrigerator. Both have contracts. The contracts leave some discretion. Who gets the part?\n\nAn assistant might gather facts about delivery times and obligations. Deciding how to use the discretion involves relationships, fairness, alternatives and consequences that may be difficult to express in a complete rule. A costly mistake could affect both businesses for a long time. Keep the decision with an accountable person who can hear the circumstances and explain the choice.\n\nNow change one fact. The distributor adopts a binding allocation rule for emergencies. Has the entire shortage problem become easy to automate? Maybe the task of checking whether a documented condition applies has moved toward explicit knowledge. Determining whether an unusual situation qualifies for an exception may still need judgment. Split the work again.\n\nA second change matters just as much. An internal summary becomes an attachment to a binding offer. No new knowledge is needed to write it. The cost of getting it wrong has increased. Move the review to a point before the offer leaves the company.\n\nThese choices are our practical application of the article's two questions. They're a starting point for an experiment. They won't replace a legal requirement, a contractual restriction or the need to prove that someone can actually catch a mistake.\n\nConsider how often a mistake could be repeated. One odd heading in a private list is cheap to fix. If that same list automatically feeds thousands of personalized messages, a small wording mistake can become a large service problem. When you estimate the cost of error, include the number of people affected before someone can stop the process.\n\nWhen someone asks where a company can gain an advantage, look at what its people know that a rival can't easily reproduce. Maybe the advantage is a service manager's ability to find a fair solution when the written policy runs out. Giving that manager more time for difficult conversations might be worth more than trying to automate the conversation itself.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "use-case-to-pilot",
+      "title": "From use case to pilot",
+      "concept": "A pilot is a limited experiment designed to change a decision. Specify the task, users, comparison group, outcome, data permissions and review rules before exposing customers. Define a condition that pauses the trial immediately and a separate standard for expansion. Include employees who will verify the output and a person authorized to stop the work. A useful pilot can end with a decision to discontinue a product, narrow the task or repair a process before investing further.",
+      "example": {
+        "title": "A one-page pilot charter",
+        "body": "Illustrative four-week trial. Eight agents alternate comparable shifts with and without draft help on routine status inquiries. Check each draft against authorized records. Measure minutes per resolved case including edits and repeat work. Pause on any cross-account exposure. Expand only if time falls at least 15%, material errors do not increase and the service lead confirms coverage. Review rare harms separately."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "From proposal to decision",
+        "prompt": "Reconstruct a limited service trial. Approval requires verified inputs and the decision depends on observed outcomes.",
+        "items": [
+          "Define eligible work and current resolution time.",
+          "Validate the rights and records that work requires.",
+          "Approve the cohort, review duties and stop conditions.",
+          "Observe comparable shifts and record corrections.",
+          "Decide whether to expand, revise or stop."
+        ],
+        "rationale": "Scope determines the data check. Validated inputs support trial approval. Only observed work supports an expansion decision."
+      },
+      "check": [
+        {
+          "question": "A trial closes tickets faster but customers call back twice. Which comparison improves the decision?",
+          "options": [
+            "Average time per initial call",
+            "Time until the first response",
+            "Total effort per resolved issue",
+            "Number of drafts per contact"
+          ],
+          "answer": 2,
+          "rationale": "Include repeat contacts in the work required. First-contact metrics can reward premature closure."
+        },
+        {
+          "question": "Time falls 20%, but an agent sees another account’s data. The trial prohibits cross-account exposure. What follows?",
+          "options": [
+            "Continue until the monthly review",
+            "Expand only to faster agents",
+            "Average the breach across all cases",
+            "Pause and invoke the incident plan"
+          ],
+          "answer": 3,
+          "rationale": "An explicit stop condition overrides performance gains. Exposure needs immediate attention regardless of frequency."
+        }
+      ],
+      "narration": "Halfway through a product demonstration, a vice president leans over and says, let's try this with a few people. That's a promising moment. You have permission to learn something before making a large commitment. But if you leave the room with only a list of volunteers, what will you be able to tell the vice president a month from now?\n\nStart by finishing this sentence. At the end of the trial, we will decide whether to do what? For our service center, the decision is whether to extend a drafting assistant from eight agents to the rest of the team handling routine order questions. We're leaving disputes, compensation and urgent exceptions outside the trial.\n\nWrite a sample question. Has my order shipped? The agent can already look up the answer in an authorized system. The proposed tool will turn the verified status into a short explanation. The agent remains responsible for checking the order number, the current status and any dates before sending the reply.\n\nThe sample exposes a practical issue. If the agent spends most of the call waiting for a slow order screen, a faster way to compose a sentence may do very little. Watch a few people work before buying a trial. Break the elapsed time into finding information, making a decision, communicating and documenting. The opportunity has to be large enough to be worth pursuing.\n\nNow define the comparison. A baseline is what happens under the current process. We could use last December, but the holiday rush created a very different mix of questions. Instead, let's alternate comparable shifts over four weeks. Some shifts use the assistant and some use the ordinary process. Give each agent experience with both and balance the busiest periods.\n\nThis is a practical comparison with limits. People may learn useful phrases from the assistant and carry them into their ordinary shifts. A supplier outage could make one afternoon unusually difficult. Record those events. If the decision is expensive, ask an analyst to help design a stronger comparison and determine how many cases you'll need.\n\nBefore anyone handles a live request, check the data. Can each agent see only the accounts they're entitled to see? What happens when the record is unavailable? Use invented cases to test the boundaries. Include two customers with similar names and a shipment whose date changed this morning. A trial can teach us a lot before real customers are involved.\n\nDecide who has the power to interrupt the work. In our example, if one customer receives another customer's information, the shift leader pauses the trial and calls the people responsible for privacy and incident response. Agents return to the ordinary process. They shouldn't have to wait until the sponsor gets back from a trip.\n\nA stop condition like that serves a different purpose from a target for expansion. Let's say management wants at least a fifteen percent decrease in time per resolved case with no increase in material errors. If the old process takes ten minutes, fifteen percent is a minute and a half. The new process needs to average eight and a half minutes or less after checking and fixing the draft.\n\nWhat if the average is eight minutes but a customer has to call twice to get the right answer? Count the work on both contacts against the resolved case. Otherwise you're rewarding the team for ending conversations and handing problems to the next shift. Have a quality reviewer look at a sample without being told which method produced each answer.\n\nOne more caution. A small trial can miss a rare serious error. Four quiet weeks don't prove that disclosure is impossible. Keep testing difficult cases, look at how the safeguards work and make the next expansion small enough to supervise. The amount of evidence you need depends on what's at stake.\n\nAt the review meeting, give the sponsor three genuine options. Expand within the tested boundary. Revise a specific part of the process and run another limited test. Or stop and put the money somewhere else. If a second trial is proposed, name the question that the extra time will answer.\n\nAsk one agent to walk through a rejected draft before the trial starts. Where will the agent record the problem? How will the team distinguish a missing fact from a clumsy sentence? A short list of reasons makes the review meeting much more useful. Instead of hearing that people disliked the product, you'll know whether better information or a different design might help.\n\nA pilot charter can fit on one page because it records decisions. Someone reading it should be able to tell which work is included, what good performance means, which result would make us pause and who will decide what happens next. That's a much better souvenir from a product demonstration than a handful of temporary licenses.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "build-buy-or-api",
+      "title": "Build, buy or call a model",
+      "concept": "A feature in an existing application may offer the shortest path to adoption. A specialist product may handle an entire workflow. An application programming interface, or API, lets a company connect its own application to a model service. Building or training a model demands additional expertise, evaluation and maintenance. Compare total cost, control of records, ability to change suppliers and the work left for employees. A custom application can use a purchased model without training its own.",
+      "example": {
+        "title": "A meeting tool inside an existing workflow",
+        "body": "[Morgan Stanley announced in 2024](https://www.morganstanley.com/press-releases/ai-at-morgan-stanley-debrief-launch) that its OpenAI-powered Debrief could prepare notes with client consent, surface actions, draft email for an advisor and save a note in Salesforce. This combines an external capability with a specific workflow. The announcement describes the business aim and design. It does not disclose the full economics or contractual terms."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a sourcing route",
+        "prompt": "The approved case product already offers a tested draft feature meeting access and export needs at lowest total cost. Staff cannot maintain integrations. What fits?",
+        "options": [
+          {
+            "text": "Enable the existing feature for a limited group.",
+            "correct": true,
+            "feedback": "It meets requirements and avoids a new integration burden."
+          },
+          {
+            "text": "License a specialist product with a separate agent queue.",
+            "correct": false,
+            "feedback": "A second queue adds work without a demonstrated advantage."
+          },
+          {
+            "text": "Connect a model service through a custom application.",
+            "correct": false,
+            "feedback": "The team lacks the capacity to maintain the connection."
+          },
+          {
+            "text": "Train a model on the company’s own historical cases.",
+            "correct": false,
+            "feedback": "Training adds ongoing evaluation and support without a demonstrated capability gap."
+          }
+        ],
+        "rationale": "Prefer the least burdensome route that passes the actual tests. Reopen sourcing if the feature fails."
+      },
+      "check": [
+        {
+          "question": "An approved feature meets requirements but sends records to a new provider. What should precede activation?",
+          "options": [
+            "Assume the original contract covers all features",
+            "Check the provider’s rights and retention terms",
+            "Rely on the existing number of approved users",
+            "Compare model prices before reviewing access"
+          ],
+          "answer": 1,
+          "rationale": "The data path changed. License counts and pricing cannot establish permission under the new arrangement."
+        },
+        {
+          "question": "An API costs $18,000 annually and needs $65,000 first-year integration. An equivalent subscription costs $76,000 all in. What is the first-year comparison?",
+          "options": [
+            "Subscription costs $7,000 less",
+            "API costs $7,000 less",
+            "API costs $58,000 less",
+            "Subscription costs $11,000 more"
+          ],
+          "answer": 0,
+          "rationale": "The API route totals $83,000. Comparing one cost component with the subscription understates the first-year burden."
+        }
+      ],
+      "narration": "The finance director has four proposals for what looks like the same writing assistant. One costs a few dollars more per employee each month. One carries a six figure subscription. A third lists a tiny price for processing a block of text. The fourth asks for a team of engineers. Are the vendors even selling the same thing?\n\nHere's how I'd put the offers on common ground. Follow one customer request from the moment it arrives until the finished reply is recorded. For each step, write down who supplies the capability, who operates it and who has to fix it when something changes. Now we can see what each proposal includes.\n\nThe first option is a feature in software we already use. Our service agents spend the day inside a case management application. The existing supplier offers a button to draft replies. We may be able to train people quickly because the button appears beside the information they already use. We also have a supplier relationship and a support channel.\n\nBefore turning it on, ask whether the new feature uses the same data arrangements as the rest of the application. Which records can it reach? Does it send information to another provider? Can we limit it to the people in our trial? The fact that we approved the original application doesn't answer those questions about a new feature.\n\nA second option is a specialist product. Maybe it already has a way to review drafts, manage exceptions and report how much editing each response needed. Those capabilities can be valuable if we'd otherwise have to build them. On the other hand, an agent may have to switch screens or a supervisor may need to keep two sets of permissions in step. Include that work in the comparison.\n\nThen there's an application programming interface, usually called an A P I. It's an agreed way for one piece of software to ask another for a service. Our application can gather the approved facts for a particular order and ask an outside model to produce wording. Our team decides what goes on the screen and when an agent can send the reply.\n\nThe price for using the model may look remarkably low. We still have to connect the records, control access, evaluate the results, handle service interruptions and keep the application working when the provider changes something. Someone has to answer the phone if the service slows down on the busiest shopping day of the year. That's part of the price too.\n\nA fourth path is to develop or train a model ourselves. This could be worth exploring when we have unusual data, specialist expertise and a performance need we can't meet in other ways. Ask what evidence shows the model itself is the missing capability. If the problem is getting the right shipment record to the agent, training a new language model might leave the hardest work untouched.\n\nMorgan Stanley's Debrief gives us a concrete way to think about combining capabilities. The firm described using technology from OpenAI in a process that starts with client consent and helps an advisor follow up after a meeting. The advisor can decide what to send. A note can be saved in Salesforce, a system that helps manage customer relationships.\n\nWe can see why fitting the tool into the advisor's work might matter. We can't infer the contract price or the exact terms for retaining information from the public announcement. Treat a named example as a way to improve the questions you ask your own suppliers.\n\nLet's compare two fictional offers. A specialist charges ninety thousand dollars a year including the review screen. A model service would cost twenty thousand for our expected use. Our team estimates eighty thousand to build and operate the missing pieces in year one. Twenty plus eighty is a hundred thousand. The apparent saving has disappeared for the first year. We still need later operating costs before deciding over a longer period.\n\nFinally ask each supplier what we can take with us if we leave. Can we export our test cases, approved response templates and records of decisions in a usable format? What will it cost to check a replacement against the same standard? Try moving a small sample while you still have negotiating power.\n\nThere's a cost to delay as well. If the specialist can start in a month and the custom application takes half a year, estimate the value of the work that could improve during those extra months. Check whether staff will actually be available to adopt the product early. Paying for unused access is a surprisingly easy way to lose an apparent timing advantage.\n\nThe choice you're making is how much of the service you want to own. A realistic comparison makes the work visible on both sides of the contract.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "data-readiness",
+      "title": "Is the data ready?",
+      "concept": "Data readiness largely depends on the job. Predictions need representative examples and trustworthy outcomes. A drafting system that retrieves documents needs current sources, clear ownership and permissions that follow each user. More records can magnify a bad definition or expose information that a person should never see. Review coverage, quality, rights and freshness separately. Treat missing authority as a reason to pause that use. Test repairs on difficult examples before opening access to real customers.",
+      "example": {
+        "title": "Which handbook applies to this order?",
+        "body": "A distributor has current shipping rules and verified customer accounts. Two gaps remain. A regional exception has no effective date, and the proposed search service can return other customers’ contract prices. Ask the policy owner to date and test the exception. Keep live use blocked until authorized access is enforced and independently checked."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Is the input usable?",
+        "prompt": "Ready means verified. Fixable means a named correction before use. Blocker means authority or safe isolation is missing.",
+        "categories": [
+          "Ready",
+          "Fixable",
+          "Blocker"
+        ],
+        "items": [
+          {
+            "text": "The provider has no right to process our contracts.",
+            "category": "Blocker"
+          },
+          {
+            "text": "A policy owner can restore and verify missing effective dates.",
+            "category": "Fixable"
+          },
+          {
+            "text": "A held-out sample covers current stores with verified sales labels.",
+            "category": "Ready"
+          },
+          {
+            "text": "Search exposes one customer’s terms to another account.",
+            "category": "Blocker"
+          },
+          {
+            "text": "Access tests pass on current and historic regional policies.",
+            "category": "Ready"
+          },
+          {
+            "text": "A steward can correct a known batch of duplicate labels.",
+            "category": "Fixable"
+          }
+        ],
+        "rationale": "Authority and isolation are prerequisites. Bounded corrections need retesting. Verified coverage supports only the tested use."
+      },
+      "check": [
+        {
+          "question": "A reopening label includes every thank-you note. What most improves the target?",
+          "options": [
+            "Relabel cases requiring actual follow-up",
+            "Remove all cases with customer replies",
+            "Collect more years using the same rule",
+            "Increase the share of thank-you messages"
+          ],
+          "answer": 0,
+          "rationale": "Define the outcome to match the decision. More examples of the wrong label or deleting genuine problems worsens the evidence."
+        },
+        {
+          "question": "Two policy versions conflict for a past order. What should determine retrieval?",
+          "options": [
+            "The most recently uploaded document",
+            "The policy with the shortest explanation",
+            "Which wording appears most often",
+            "Applicable dates and regional scope"
+          ],
+          "answer": 3,
+          "rationale": "The governing version depends on time and scope. Upload order and wording are unreliable proxies."
+        }
+      ],
+      "narration": "A project manager comes to you with good news. The team has loaded ten years of service records. The assistant can search more than a million documents. The demonstration is tomorrow. What would you ask to see?\n\nI'd bring two ordinary questions. What was our return policy for a custom order placed last month? What price did we promise this particular customer? Both questions have answers somewhere in that impressive collection. The challenge is getting the answer that belongs to this person, for this date, under this agreement.\n\nLet's start with prediction. Suppose the service team wants to forecast which cases are likely to reopen. We'd like to offer a second check before the customer has to call again. What counts as reopening? If a customer sends a thank you message and the software changes the case status to open, do we have evidence of a service failure?\n\nSit down with the people who work the queue. Ask them to look at twenty records and mark which ones genuinely required more work. If two experienced employees disagree, write down why. Maybe one counts a question about a different purchase and the other doesn't. Agree on the outcome before asking a model to learn it.\n\nNext check whether the examples cover the work ahead. Ten years of records may contain very few cases from the new online channel that now generates half of all inquiries. A warehouse added last quarter may have a different delivery schedule. More old examples won't necessarily teach us about a process that barely existed when those records were created.\n\nNow switch to the writing assistant. It searches the handbook and finds two documents about custom orders. One says returns require permission. The other says a customer can return an item within thirty days. Which one applies? We need to know where the order was placed, when each document took effect and whether one rule is an exception to the other.\n\nAsk the person who owns the policy to settle that question. Have them identify the authoritative version, the dates it covers and how future updates will reach the search service. Keep historic versions available where they're needed for older orders. A blanket instruction to delete every old document could make it impossible to explain a valid past commitment.\n\nThe second question about contract price is even more revealing. Suppose two customers buy identical items under different agreements. An employee responsible for one account shouldn't automatically see what the other negotiated. The search service may have broad technical access because it serves many teams. Each individual request still needs to respect the authority of the person making it.\n\nTest that boundary with invented accounts and approved test users. Ask each user to retrieve information they should see and verify that restricted records stay out of the material available for their answer. A polite reminder in a writing instruction is insufficient protection for a confidential agreement. The people responsible for access have to enforce the boundary.\n\nHow do we turn all of this into a decision? I like three practical categories. Ready means we have evidence the data meets the needs of this particular task. Fixable means we know the problem and can name a person and a test that will resolve it before use. A blocker means we currently lack authority or a reliable way to prevent unacceptable harm.\n\nA missing date on the regional exception may be fixable by the owner this afternoon. Access to another customer's pricing is a blocker for the live trial. That doesn't mean everyone has to go home. The team can continue evaluating wording on fictional records while the access problem is addressed. Make sure the sponsor understands which question that limited test can answer.\n\nThere's one more issue that tends to surface after launch. A new version of the handbook goes live on Friday. How long before a representative receives the new answer? Put a time limit on the update and test it. Ask what the assistant should do if the source hasn't refreshed in time. Directing a person to the policy desk may be the safest useful response.\n\nAssign responsibility for retiring material too. When a supplier agreement ends, who checks that search results stop offering its terms for new orders? Ask for evidence from both a newly created request and a historical dispute. We want the former to respect the new agreement and the latter to preserve the record of what we promised at the time. Build that change into the scheduled release check for new policies.\n\nWhen you hear that a project needs a better model, try those two ordinary questions first. If your best employee can't tell which version governs or who may read it, the project has an operating decision to make before it has a technology problem to solve.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "measuring-ai-value",
+      "title": "Measuring AI value",
+      "concept": "Compare equivalent units of completed work with and without assistance. Subtract checking, corrections and repeat work from gross time saved. Track quality and customer outcomes alongside speed. The productivity J-curve introduced earlier describes how training and process changes may depress measured performance before benefits appear. It offers a hypothesis to test, not a guarantee of later gains. Value released capacity separately from cash. A reduction in payroll, overtime or outside spending requires an identifiable operating decision.",
+      "example": {
+        "title": "The time that survived review",
+        "body": "For 600 comparable cases, the current process takes 10 minutes each. Assisted drafting takes 5, review takes 2 and incremental repairs average 1. Gross saving is 600 × 5 = 3,000 minutes. Review and repairs use 600 × 3 = 1,800. Net saving is 1,200 minutes, or 20 hours. Subtract another 6 hours of launch training for 14 hours available this period."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Follow the hours",
+        "prompt": "On 480 cases, baseline work takes 12 minutes each. Drafts take 6, review 3 and repairs 1. Training takes 4 hours. What net time remains this period?",
+        "options": [
+          {
+            "text": "16 hours",
+            "correct": false,
+            "feedback": "This excludes four hours of training."
+          },
+          {
+            "text": "48 hours",
+            "correct": false,
+            "feedback": "That counts only the six minutes saved on drafting."
+          },
+          {
+            "text": "12 hours",
+            "correct": true,
+            "feedback": "Two minutes times 480 is 16 hours. Training leaves 12."
+          },
+          {
+            "text": "20 hours",
+            "correct": false,
+            "feedback": "Training consumes capacity and cannot be added to the saving."
+          }
+        ],
+        "rationale": "Compare complete work. Convert the minute difference to hours before deducting training."
+      },
+      "check": [
+        {
+          "question": "A trial saves 4 minutes on 300 cases before review. Checking adds 2 minutes per case. How much time remains saved?",
+          "options": [
+            "5 hours",
+            "15 hours",
+            "10 hours",
+            "20 hours"
+          ],
+          "answer": 2,
+          "rationale": "Two minutes net times 300 gives 600 minutes or ten hours. Twenty hours ignores checking."
+        },
+        {
+          "question": "A team saves 12 hours and uses them to resolve old tickets. Payroll is unchanged. What benefit is established?",
+          "options": [
+            "Twelve hours of realized payroll savings",
+            "Capacity redirected to a backlog",
+            "An automatic reduction in next year’s budget",
+            "Additional revenue equal to the wage rate"
+          ],
+          "answer": 1,
+          "rationale": "The hours changed tasks. Cash and revenue require separate evidence."
+        }
+      ],
+      "narration": "Your service director is excited. The new assistant has cut drafting time in half. Your finance director is puzzled. The department spent more money this month than last month. Can both people be right?\n\nLet's build an example we can follow all the way to the budget. We have six hundred comparable customer cases. With the current process, each case takes an average of ten minutes from the start of work to a completed response. We're counting employee effort here. A customer may wait longer if a message sits in a queue.\n\nMultiply six hundred by ten. We get six thousand minutes. Divide by sixty minutes in an hour and the current process uses a hundred hours. That's the amount of work we have available to improve. If someone claims this group saved a hundred fifty hours handling these same six hundred cases, we should ask which additional activity they included.\n\nWith assistance, it takes five minutes to produce a draft. That's three thousand minutes for all six hundred cases. Divide by sixty and we get fifty hours. Compared with the original hundred hours, we appear to have gained fifty. This is where the demonstration usually ends.\n\nSit down with the reviewer. The agent needs two minutes to compare the draft with the source and confirm that the customer is entitled to the information. Two minutes times six hundred gives twelve hundred minutes, or twenty hours. We've used twenty of the fifty hours we thought we had.\n\nSome cases need corrections. Suppose one in five requires five additional minutes. A fifth of six hundred is a hundred twenty cases. Five minutes each gives six hundred minutes, or ten hours. Across the whole group, that's an average of one extra minute per case. Only some people needed a correction, but all the work belongs in the comparison.\n\nPut the pieces together. Fifty hours to draft, twenty to check and ten to fix. That's eighty hours against a hundred. We have twenty hours of capacity available. We can confirm the answer a second way. Five plus two plus one gives eight minutes per case. We saved two minutes each on six hundred cases. Twelve hundred minutes divided by sixty is twenty hours.\n\nThe team spent six hours learning the new process this period. That leaves fourteen hours in the launch period. A supervisor may have spent additional time building examples and answering questions. Count that too if you're deciding whether the entire investment paid off. Just be careful to subtract each cost once.\n\nWhat does fourteen hours mean to finance? Suppose the company normally pays for a Saturday shift to work through a backlog. If we can eliminate fourteen overtime hours at forty dollars each, that's five hundred sixty dollars of avoided spending. Check the actual schedule and the payroll record. If Saturday staffing stays the same, we have a different kind of benefit.\n\nMaybe employees finally have time to call customers whose orders are at risk. We could measure whether fewer deliveries are missed. Maybe the queue gets shorter and customers leave fewer calls unanswered. Those outcomes can be worth paying for. Give them a measure of their own instead of labeling them payroll savings.\n\nGo back to the first few weeks. People may have spent so much time learning and checking that the total effort went up. In the first module we looked at a pattern sometimes called a productivity J curve. Investment in new routines can come before measurable gains. If you plot performance over time, the line can dip before it rises.\n\nDon't let the shape of a letter become an excuse for endless spending. Ask what should improve as people learn. Maybe review time should stabilize while the frequency of corrections falls. Check each group of new users over several weeks. If corrections keep increasing because the policy source is unreliable, more practice may have little effect.\n\nThere is a final test for the business case. Did we compare equally good outcomes? If the assisted group closes more cases by telling people to call someone else, include that next person's time. If customers received inaccurate information, report the harm alongside the change in effort. A few hours saved can't make an unacceptable disclosure acceptable.\n\nOne last detail for a growing company. Suppose demand increases next quarter and the same staff can absorb it without a planned contractor. You may have avoided a future expense while spending exactly what you spend now. Show the approved hiring plan and the volume that would have triggered it. Label that benefit as avoided cost so nobody expects this month's spending to fall.\n\nGive finance two lines. One shows the time available after all the work. The other shows the spending or customer outcome that actually changed. Both directors can now explain the result without talking past each other.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "ai-risks",
+      "title": "The main AI risks",
+      "concept": "Wrong answers can create commitments. Bias can concentrate errors on particular groups. Disclosure can expose personal or confidential information. Security failures can give untrusted material influence over an application’s behavior. Intellectual property questions arise when a company supplies protected content or publishes generated work without checking rights. These risks overlap. Identify the affected person, the harm and the evidence that would show a safeguard worked. A high average accuracy rate can hide a serious pattern.",
+      "example": {
+        "title": "Who bears the cost of a mistake?",
+        "body": "[Air Canada’s 2024 chatbot dispute](https://www.americanbar.org/groups/business_law/resources/business-law-today/2024-february/bc-tribunal-confirms-companies-remain-liable-information-provided-ai-chatbot/) illustrates reliance on incorrect advice. In its [2023 Rite Aid action](https://www.ftc.gov/news-events/news/press-releases/2023/12/rite-aid-banned-using-ai-facial-recognition-after-ftc-says-retailer-deployed-technology-without), the US Federal Trade Commission alleged that false facial recognition matches led to harmful treatment of shoppers and that false positives varied across communities. Ask who could contest a result and what evidence staff needed before acting."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Name the primary harm",
+        "prompt": "Classify the clearest problem. Use Security when outside content improperly influences application actions.",
+        "categories": [
+          "Wrong answers",
+          "Bias",
+          "Data leakage",
+          "Security"
+        ],
+        "items": [
+          {
+            "text": "An agent sees another client’s contract.",
+            "category": "Data leakage"
+          },
+          {
+            "text": "A draft states a fabricated delivery date.",
+            "category": "Wrong answers"
+          },
+          {
+            "text": "External material redirects an application beyond approved duties.",
+            "category": "Security"
+          },
+          {
+            "text": "An untrusted instruction changes an application’s intended action.",
+            "category": "Security"
+          },
+          {
+            "text": "A summary reveals private personnel records to a customer.",
+            "category": "Data leakage"
+          },
+          {
+            "text": "Equally qualified applicants from one group face repeated extra rejection.",
+            "category": "Bias"
+          },
+          {
+            "text": "False matches disproportionately burden one community.",
+            "category": "Bias"
+          },
+          {
+            "text": "A reply invents a refund approval.",
+            "category": "Wrong answers"
+          }
+        ],
+        "rationale": "Incorrect facts differ from uneven treatment. Unauthorized visibility is leakage. Untrusted control over behavior is a security issue even before disclosure."
+      },
+      "check": [
+        {
+          "question": "A system reveals a rival’s negotiated price in an otherwise accurate reply. Which failure should the owner investigate first?",
+          "options": [
+            "Poor calibration of demand estimates",
+            "Inconsistent formatting of supplier terms",
+            "An outdated price prediction",
+            "Unauthorized information disclosure"
+          ],
+          "answer": 3,
+          "rationale": "Correct facts can still be confidential. Forecast and presentation fixes leave access unresolved."
+        },
+        {
+          "question": "Overall accuracy improves while false alerts rise for one community. Which review addresses the concern?",
+          "options": [
+            "Track response times across all stores",
+            "Count all successful matches together",
+            "Increase the size of the aggregate report",
+            "Compare error rates and consequences by group"
+          ],
+          "answer": 3,
+          "rationale": "Averages can hide concentrated harm. Examine group outcomes and treatment after alerts."
+        }
+      ],
+      "narration": "A retailer announces that its new system gets ninety nine out of a hundred cases right. That's the entire first page of the report. Before you turn to page two, what would you want to know about the hundredth case?\n\nMaybe the system put a box of cereal under the wrong heading in an internal catalogue. Maybe a shopper was wrongly accused of stealing in front of their children. The accuracy number is identical. The experience of the person on the receiving end couldn't be more different.\n\nLet's work through several ways an apparently useful system can hurt someone. Start with a statement that sounds authoritative and happens to be wrong. In the Air Canada case, information about when a traveler could seek a fare adjustment affected a real purchase. Once the traveler relied on it, correcting the wording on the website couldn't take that moment back.\n\nFor that problem, ask where the commitment enters the conversation. Can the company limit answers about eligibility to verified facts? Can a customer reach someone who can settle a conflict before buying? If an error has already gone out, who can find other people who received the same advice?\n\nA second problem is bias. A system may produce systematically different results for people in different circumstances. Sometimes the difference comes from the examples used to develop it. Sometimes it comes from the conditions in which it's used or the decisions people make after they see a result. Investigate all three.\n\nIn twenty twenty three the United States Federal Trade Commission described allegations about Rite Aid's use of facial recognition. The agency reported that customers experienced consequences after incorrect matches. It also described differences in false positives across stores serving different communities. A false positive here means the system signaled a match when the person wasn't actually the person of interest.\n\nConsider the employee who sees a warning. What are they instructed to do? How much independent evidence is required before anyone approaches a shopper? Is there a practical way to challenge a mistake? If the only number the executive sees is an overall match rate, those questions can disappear from the discussion.\n\nThird, consider confidentiality. A sales employee pastes a draft contract into a writing service to improve the wording. The text includes another company's negotiated pricing and the name of its purchasing manager. Even a flawless rewrite leaves us with a question. Was that service authorized to receive the information in the first place?\n\nA related issue is intellectual property. A department may have permission to read a research report and still need to check whether its license permits supplying the report to an external service. A marketing team may need to establish rights before using generated material in a campaign. Ask the people who manage licenses and legal review to examine the particular use. A subscription receipt alone doesn't settle every question about reuse.\n\nSecurity introduces another problem. A system may read outside material as part of helping an employee. Sometimes that material contains instructions that try to redirect what the system does. You'll hear the term prompt injection. The management issue is whether untrusted content could influence a decision or action beyond the authority we intended to grant.\n\nKeep access limited to what the task requires. Separate reading a document from authority to take a consequential action. Ask for evidence that the application respects those limits when it encounters unexpected material. If the tool's job is to summarize requests, why would it need the authority to approve payments?\n\nFinally, think about what happens when people depend on the tool for months. Can they still operate during an outage? Can a customer get an explanation if the supplier changes the product? A perfectly accurate service on Tuesday can still leave the company unable to work on Wednesday if nobody has planned for interruption.\n\nTry writing one risk in ordinary language. A visitor could be wrongly challenged because staff treat a suggested match as proof. The store manager will require independent verification and review contested incidents. Now you have a person who could be harmed, a mechanism, a responsible owner and an action you can inspect.\n\nImagine a review that counts only complaints submitted through an online form. People who have lost account access may be exactly the people who can't submit the form. Offer an independent route to help and compare what you hear through each channel. The way you collect evidence can hide a serious issue just as effectively as a poorly chosen average. Give the person affected a route to an independent review.\n\nPrioritize those statements by consequence and reach. Pay particular attention to people who have the least ability to discover or correct an error. They may be missing from the complaint statistics precisely because the company never gave them a useful way to challenge what happened.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "proportionate-controls",
+      "title": "Proportionate controls",
+      "concept": "Proportionate controls carefully match oversight to potential harm, reach and reversibility. [NIST’s 2023 AI Risk Management Framework (PDF)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf) organizes work around Govern, Map, Measure and Manage. Use it to assign responsibility, understand context, test outcomes and act on findings. The light, moderate and strict tiers here are internal choices for practice. They do not determine a legal classification. Reassess a use when its audience, information or authority changes, even if the software remains the same.",
+      "diagram": {
+        "title": "Controls grow with risk",
+        "source": "flowchart LR\n  L[Light tier] --> LC[Usage rules and training]\n  M[Moderate tier] --> MC[Owner, testing, disclosure]\n  H[Strict tier] --> HC[Human review, logging, monitoring]",
+        "steps": [
+          {
+            "text": "The light tier calls for usage rules and training.",
+            "highlight": [
+              "L",
+              "LC"
+            ]
+          },
+          {
+            "text": "The moderate tier adds an owner, testing and disclosure.",
+            "highlight": [
+              "M",
+              "MC"
+            ]
+          },
+          {
+            "text": "The strict tier adds human review, logging and ongoing monitoring.",
+            "highlight": [
+              "H",
+              "HC"
+            ]
+          }
+        ],
+        "description": "The light tier calls for usage rules and training. The moderate tier adds an owner, testing and disclosure. The strict tier adds human review, logging and ongoing monitoring. These are internal tiers, not legal categories."
+      },
+      "example": {
+        "title": "One company, three levels of oversight",
+        "body": "A distributor permits internal brainstorming with fictional data under basic usage rules. Its staff handbook assistant has a named owner, source checks, a visible limitation notice and sample audits. Customer credit letters require authorized review before release, protected records of decisions, ongoing monitoring and a fallback. A prohibited use stays blocked regardless of tier."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Allocate review effort",
+        "prompt": "Use the distributor’s internal tiers. Assume permitted uses and increase oversight as consequences rise.",
+        "categories": [
+          "Light",
+          "Moderate",
+          "Strict"
+        ],
+        "items": [
+          {
+            "text": "Prepare binding credit letters for customer release.",
+            "category": "Strict"
+          },
+          {
+            "text": "Brainstorm internal titles with invented facts.",
+            "category": "Light"
+          },
+          {
+            "text": "Generate practice slogans for a private workshop.",
+            "category": "Light"
+          },
+          {
+            "text": "Prepare notices affecting contractual renewal rights.",
+            "category": "Strict"
+          },
+          {
+            "text": "Help staff find routine office procedures with source links.",
+            "category": "Moderate"
+          },
+          {
+            "text": "Draft internal equipment instructions for a supervisor to sample before circulation.",
+            "category": "Moderate"
+          }
+        ],
+        "rationale": "Light rules cover disposable private work. Shared guidance warrants an owner and tests. Binding commitments require accountable verification and monitoring."
+      },
+      "check": [
+        {
+          "question": "A private brainstorming tool begins sending renewal notices. What changed enough to reopen approval?",
+          "options": [
+            "The frequency of private brainstorming",
+            "Its authority to create customer commitments",
+            "The size of the employee training library",
+            "The number of active software licenses"
+          ],
+          "answer": 1,
+          "rationale": "The new external consequence calls for verification and control. Usage measures cannot establish safe release."
+        },
+        {
+          "question": "A test finds incorrect pending-credit letters. Which action best illustrates Manage in the NIST framework?",
+          "options": [
+            "Calculate how often each error occurs",
+            "Define the board’s general risk appetite",
+            "Suspend those drafts and set restart criteria",
+            "List affected customer categories"
+          ],
+          "answer": 2,
+          "rationale": "Acting on findings manages risk. Context, measurement and policy correspond to Map, Measure and Govern."
+        }
+      ],
+      "narration": "Imagine that every time you wanted help finding a title for a team meeting, you had to wait three weeks for a committee. Now imagine that the same company lets a department use an assistant to draft binding customer commitments with no one checking them. Both decisions could come from a policy that never thought carefully about the work.\n\nWe need a way to spend our limited attention where it can prevent harm. Start with the decision rights we discussed earlier in the course. Who owns the customer outcome? Who understands the information being used? Who has authority to approve a change in the way the company makes commitments? Who can stop it?\n\nThe National Institute of Standards and Technology offers a useful structure in its Artificial Intelligence Risk Management Framework. It uses four functions called Govern, Map, Measure and Manage. These are activities a company can revisit as it learns. Let's put them to work for a distributor.\n\nGovern is where we settle expectations and accountability. The distributor decides that only authorized employees can commit the company to a customer credit. It assigns the finance director responsibility for that outcome. It specifies which services employees can use and what information must stay inside approved environments. It creates a way for people to report mistakes without waiting for a quarterly meeting.\n\nMap asks us to understand the setting. A service representative wants to use an assistant to explain why a credit was issued. The customer might rely on that explanation when deciding how much to pay. The draft draws on a billing record and a contract. A mistake could cause a dispute or reveal another customer's terms. We've identified the people, the information and the stakes.\n\nMeasure asks what evidence we have about performance. Give the team examples of full credits, partial credits and credits that were later reversed. Ask whether the explanation matches the current record. Check whether an employee can see the source easily enough to catch an error. Look separately at uncommon cases. A test made entirely of routine refunds may tell us little about the costly mistakes.\n\nManage is where someone acts on the evidence. If the assistant keeps describing pending credits as completed, the director might suspend that category, require employees to use an approved template and arrange a new test after the problem is corrected. Agree on who can reopen the use and what proof they'll require.\n\nWe can use those four questions at several levels of effort. For our classroom example, let's call the levels light, moderate and strict. These are choices about how this company works. NIST doesn't assign our meeting titles and credit letters to those three boxes for us.\n\nLight controls make sense for a private brainstorming exercise with invented information. Teach employees which tool is approved and what they can put into it. Make sure they know who to contact if the purpose changes. We don't need a permanent record of every rejected meeting title.\n\nModerate controls might fit an internal assistant that helps staff locate ordinary office procedures. Give the process an owner. Show people the current document and tell them when to ask for help. Check a sample of answers, especially after policy changes. If someone proposes adding confidential employee cases, reopen the assessment before including them.\n\nStrict controls fit our customer credit example. An authorized person verifies every letter before release. Keep enough evidence to reconstruct the decision, protect that evidence and limit how long it's retained. Monitor customer disputes and correct errors quickly. Maintain a manual route so people can still receive an accurate answer if the tool is unavailable.\n\nThere's a boundary even beyond strict controls. Sometimes we don't have the right to use the information or the proposed practice is prohibited. More signatures won't make it acceptable. Stop that use and ask whether a different task can achieve the business goal within the rules.\n\nThink about the cost of the controls as part of the original investment. If reviewing a generated letter takes longer than completing a reliable template, we may have a perfectly manageable risk and a poor business case. A strong governance process should let management say that plainly.\n\nFollow one policy change through all four functions. Leadership authorizes a new discount. The service team identifies which customers qualify. Reviewers test explanations just above and below the threshold. An operations manager withdraws the old wording when the new terms take effect. Each activity has an owner, and each leaves evidence the next person can use.\n\nThe next time someone asks whether a particular tool is approved, answer with the permitted task, the permitted information and the extent of its authority. Those details help an employee know when they're inside the decision the company actually made and when they need to ask again.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "human-in-the-loop",
+      "title": "When a person must stay in the loop",
+      "concept": "Human review works most reliably when a qualified person can inspect independent evidence, has enough time and can reject an output before harm occurs. Automation bias is the tendency to give a machine’s suggestion too much weight. A signature can coexist with superficial checking. Test review quality with known errors, independent samples and follow-up on complaints. Reserve capacity for exceptions. If the queue exceeds that capacity, limit the incoming work or use a safe alternative.",
+      "example": {
+        "title": "The reviewer who can say no",
+        "body": "Two illustrative trials each included ten deliberately incorrect drafts using fictitious accounts. Reviewers with original invoices and protected checking time caught nine. A rushed team that saw only summaries caught three. The first design still missed one error. Since both time and access changed, the exercise cannot isolate which change mattered most."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Would you require a check?",
+        "prompt": "Predict who should check each output and when.",
+        "items": [
+          {
+            "label": "An internal list of playful workshop names",
+            "content": "A quick selection by the organizer is enough under ordinary usage rules. No independent sign-off is needed."
+          },
+          {
+            "label": "A customer credit letter",
+            "content": "An authorized reviewer must check the approved amount and account before sending. A requested amount can differ from approval."
+          },
+          {
+            "label": "A suggested resolution of a major relationship dispute",
+            "content": "A responsible manager should make the judgment independently. Limit assistance to gathering verified background."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Review takes four minutes and 24 drafts arrive hourly. What happens with one dedicated reviewer?",
+          "options": [
+            "Nine drafts accumulate each hour",
+            "Four drafts accumulate each hour",
+            "Fifteen drafts accumulate each hour",
+            "Six drafts accumulate each hour"
+          ],
+          "answer": 0,
+          "rationale": "Capacity is 60 divided by four or 15. Subtract from 24 to find the backlog increase."
+        },
+        {
+          "question": "A supervisor sees 99% approval. What best distinguishes accuracy from automatic acceptance?",
+          "options": [
+            "Compare the total volume across shifts",
+            "Check whether reviewers catch known errors",
+            "Count how many users opened the tool",
+            "Track the average time spent per review"
+          ],
+          "answer": 1,
+          "rationale": "Known-error exercises test detection directly. Volume and length cannot explain approvals."
+        }
+      ],
+      "narration": "Picture a service representative at four fifty on a Friday afternoon. The screen shows a polished response explaining why a customer will receive a credit. A green button says approve. There are forty more messages waiting. A supervisor has just reminded everyone that the queue needs to be empty before they leave. How much protection did we buy by putting a person in the process?\n\nLet's make the job concrete. The draft promises a credit of eight hundred dollars. The customer requested eight hundred. The actual approved amount was eighty. The representative has to open another application, locate the invoice and find the approval. The writing on the screen looks perfectly reasonable. The easiest action is also the wrong one.\n\nAutomation bias describes the tendency to lean too heavily on a system's recommendation. You may have experienced a small version of it while following directions in a familiar neighborhood. You know the road is closed, yet for a moment you wonder whether the navigation system knows something you don't. In a service queue, that hesitation comes with a clock and a performance target.\n\nWhat would help the representative? Put the authoritative billing entry next to the draft. Make the approved amount and the requested amount clearly distinguishable in words. For a serious decision, consider asking the reviewer to establish the correct result before seeing the suggestion. That way the first number they encounter is less likely to become the answer by default.\n\nGive the person authority to reject the draft. What happens when they do? If rejection requires a manager to unlock the case and takes twenty minutes, employees learn that disagreement is expensive. Make it possible to return to a manual process and record what was wrong without punishing someone for taking the time to protect a customer.\n\nNow calculate the capacity you're promising. Suppose a proper review takes three minutes. An hour has sixty minutes. Sixty divided by three gives twenty reviews an hour if the person does nothing else. At thirty new drafts an hour, ten will accumulate every hour. After four hours there are forty waiting. A policy requiring review hasn't created the time to do it.\n\nYou could add another qualified reviewer, narrow the kinds of work accepted or reduce the number of drafts produced. You could improve the way evidence is presented and then measure whether careful review actually gets faster. Quietly allowing approvals to go through when the queue gets long would defeat the reason for the review.\n\nHow do you know whether people catch errors? Build a safe practice exercise with invented records. Include a credit that was requested but never approved, a second invoice with a similar number and a customer whose agreement changed. Ask reviewers to work under realistic conditions. Keep these cases separate from customer communications so an exercise can never create a real commitment.\n\nImagine ten drafts contain known mistakes. One group catches nine and another catches three. We have a difference worth understanding. Did one group have more time? Did they see better evidence? Were they more experienced? If several conditions changed, run another exercise before claiming which one caused the improvement.\n\nOne number I'd treat cautiously is the percentage of drafts approved. A high percentage could mean excellent output. It could mean people stopped reading. A low percentage might reflect a difficult case mix or a reviewer who improves the wording even when the facts are correct. Look at the underlying records and the seriousness of errors that got through.\n\nIn the highest consequence cases, ask whether the assistant belongs earlier in the process. It might organize documents and identify missing information for a person who makes the decision independently. That's a different job from proposing a decision and asking a busy person to disagree with it.\n\nThere's a lesson here about leadership. People respond to the performance measures and working conditions we give them. If we say accuracy comes first and reward only the number of approvals per hour, we've told the team which message to believe.\n\nTry one final observation during a busy shift. Watch what happens to the first case that the employee can't resolve independently. How long does it take to reach someone with greater authority? Does the employee keep control of the conversation while waiting? Can the customer choose to come back later without starting from scratch? Review is a service in its own right, with a queue, a response time and an owner. A plan for exceptions is just as important as the routine approval path.\n\nBefore accepting the phrase human in the loop, ask to watch one difficult case. Find the source, observe the reviewer making a judgment and follow a rejection to a satisfactory outcome. That demonstration tells you whether a person has a meaningful role in protecting the customer.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "ai-rules",
+      "title": "The rules are arriving",
+      "concept": "Start with an inventory of actual uses, affected people, locations, suppliers and decisions. The [European Commission’s 2026 AI Act timeline](https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai) distinguishes prohibited practices, literacy duties, general-purpose models and high-risk systems. In the US, distinguish [2025 federal agency guidance (PDF)](https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf), [Colorado’s 2026 legislation](https://coag.gov/ai/) and sector obligations such as [credit decision notices under Regulation B (2026 commentary)](https://www.consumerfinance.gov/rules-policy/regulations/1002/2026-06-30/interp-9/). Ask qualified counsel to verify scope, current dates and responsibilities before launch. A vendor’s product label cannot determine every customer’s obligations.",
+      "example": {
+        "title": "The feature nobody put on the inventory",
+        "body": "An illustrative US employer finds a meeting assistant, a recruiting tool that ranks candidates and a dormant scoring feature in a benefits system. Record which features are active. Prioritize hiring review by geography, human discretion and effect on applicants. Keep the dormant feature disabled until approved. Colorado’s attorney general lists January 1, 2027 for the revised automated decision law."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The hidden feature",
+        "prompt": "A US employer discovers candidate ranking inside existing software. Which first action best prepares it to assess obligations?",
+        "options": [
+          {
+            "text": "Apply federal agency guidance to every company office.",
+            "correct": false,
+            "feedback": "Agency rules have specific scope. First establish which entities and uses are involved."
+          },
+          {
+            "text": "Adopt the supplier’s default risk classification across regions.",
+            "correct": false,
+            "feedback": "The actual decision and jurisdiction matter beyond product labels."
+          },
+          {
+            "text": "Schedule review at the next annual purchasing renewal.",
+            "correct": false,
+            "feedback": "An active feature already affects people. Waiting can leave obligations unexamined."
+          },
+          {
+            "text": "Document who is ranked, where, by which tool and with what effect.",
+            "correct": true,
+            "feedback": "This gives counsel the facts needed to evaluate scope and timing."
+          }
+        ],
+        "rationale": "Map real use and involve counsel promptly. Purchasing dates and labels alone miss affected people."
+      },
+      "check": [
+        {
+          "question": "A business reads federal guidance addressed to government agencies. What first determines its relevance?",
+          "options": [
+            "The supplier’s global release date",
+            "The size of the company’s training set",
+            "Whether a competing retailer follows it",
+            "Covered entities and applicable contracts"
+          ],
+          "answer": 3,
+          "rationale": "Scope and contractual duties drive applicability. Peer choices and release dates cannot settle it."
+        },
+        {
+          "question": "A credit tool suggests a convincing reason different from the actual decision factor. What should a lender do before providing required reasons?",
+          "options": [
+            "Verify the factors actually used",
+            "Choose the easiest reason to understand",
+            "Use the most common reason for similar cases",
+            "Select the most consistent generated explanation"
+          ],
+          "answer": 0,
+          "rationale": "Where specific reasons are required they must reflect the decision. Fluency and frequency cannot replace evidence."
+        }
+      ],
+      "narration": "You ask a room full of managers how many artificial intelligence systems the company uses. The purchasing director finds three contracts. The technology director finds a dozen applications. The recruiting team says it hasn't bought anything new but turned on a feature that ranks job candidates last week. Which answer should you bring to counsel?\n\nBring the recruiting example first. A contract count won't tell a lawyer what happens to an applicant. A description of the work might. An existing application receives information about a person, generates a ranking and influences who gets an interview. We need to know where those people are, what role the ranking plays and whether anyone can reconsider it.\n\nThis is a management approach to a moving legal landscape. We'll use official guidance available in twenty twenty six. Before making a real decision, have qualified counsel check the current text, the relevant dates and your organization's role. An announcement about a future change and a binding obligation can require different action today.\n\nConsider the European Union's Artificial Intelligence Act. The European Commission describes a risk based approach. Some practices are prohibited. Certain uses carry more extensive requirements because of their potential effects. There are also responsibilities related to transparency and to providers of models designed for many purposes. A company developing a product and a company putting it to work may have different duties.\n\nThere isn't one start date that answers every question. The Act entered into force on August first, twenty twenty four. Think of that as the legal beginning of a timetable. The Commission identifies February second, twenty twenty five for prohibited practices and obligations concerning artificial intelligence literacy. Literacy here concerns the knowledge and skills people need to use these systems responsibly in context.\n\nThe Commission lists August second, twenty twenty five for governance rules and obligations concerning general purpose models. General application followed on August second, twenty twenty six, with exceptions. A manager who waited for that general date before thinking about staff preparation could have overlooked an earlier duty.\n\nThe Commission also reports changes to the schedule for high risk systems. Its timeline gives December second, twenty twenty seven for specified sensitive uses in Annex Three and August second, twenty twenty eight for high risk systems embedded in regulated products under Annex One. An annex is a detailed part of the legal text. Ask counsel to confirm the final measure and classification before relying on a transition period.\n\nWhat about a company based in the United States? Start with who the rule addresses. In twenty twenty five the federal Office of Management and Budget issued guidance on federal agencies' use of artificial intelligence. A regional retailer shouldn't take a requirement written for federal agencies and automatically apply it to every store. If it supplies an agency, its contracts deserve a separate look.\n\nStates matter as well. Colorado's attorney general describes a law signed in May twenty twenty six that replaced earlier provisions concerning automated decisions. The state gives January first, twenty twenty seven as the effective date for the revised law. A company relying on an old summary could be planning around the wrong requirements. Bring counsel a description of any use that influences a consequential decision about an individual.\n\nExisting sector rules can matter even where a product is new. In credit, consider the requirement to provide specific reasons when a statement of reasons is required for an adverse action. An adverse action can include a denial of credit. The federal commentary explains that the reasons have to reflect the factors actually considered. A fluent explanation invented after the decision could sound helpful and still misrepresent what happened.\n\nWhat can a manager do this week? Pick a process such as recruiting. Ask the people doing the work to demonstrate which features are enabled. Record the supplier, the information entering the tool, the result, the affected people and where they are located. Identify who makes the final decision and what record would allow the company to explain it.\n\nCompare that account with purchasing records. Ask suppliers to notify you when a change could expand the role of the feature. Give someone responsibility for revisiting the inventory before renewal and whenever a previously optional feature becomes active.\n\nGive that inventory a practical maintenance rule. Whenever someone asks to turn on a feature that changes who sees information or how a decision is made, revisit the entry. Keep the date of the last legal assessment and the person who can explain the current process. Those two details save time when an earlier interpretation needs to be checked.\n\nYou don't need to memorize a calendar of laws to make a useful contribution. You need to recognize which change in the work deserves attention, get the right evidence to an adviser and leave enough time to change the plan before people are affected.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "judging-hype",
+      "title": "Judging hype: the blockchain lesson",
+      "concept": "Blockchain is a way to maintain a shared history of records across participants. TradeLens, introduced by Maersk and IBM in 2018, aimed to improve information exchange in shipping. [IBM reported major carrier integrations in 2021](https://newsroom.ibm.com/2021-06-24-Hapag-Lloyd-and-Ocean-Network-Express-Complete-TradeLens-Integration%2C-Join-Rapidly-Expanding-Shipping-Ecosystem-to-Further-Enhance-Trade-Digitization). [Maersk’s 2022 withdrawal announcement](https://www.maersk.com/news/articles/2022/11/29/maersk-and-ibm-to-discontinue-tradelens/) cited insufficient industry collaboration and commercial viability. The assumption that a shared ledger will itself attract broad enterprise participation has aged poorly. Test whether each necessary participant benefits enough to change behavior before committing capital to a network.",
+      "example": {
+        "title": "The platform that needed its rivals",
+        "body": "Hapag-Lloyd and Ocean Network Express joined the TradeLens effort. Those integrations established participation by particular carriers. On November 29, 2022, Maersk and IBM announced discontinuation and targeted the end of the first quarter of 2023 for taking the service offline. A network can win real partners and still fall short of the participation its economics require."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "A shipping platform seeks investment",
+        "prompt": "Which question most directly tests the commercial obstacle Maersk described?",
+        "options": [
+          {
+            "text": "What share of records can the ledger process each day?",
+            "correct": false,
+            "feedback": "Capacity matters only when enough parties provide information."
+          },
+          {
+            "text": "How many recognized carriers appear on the partner page?",
+            "correct": false,
+            "feedback": "Logos can conceal incomplete routes."
+          },
+          {
+            "text": "Who will contribute complete data at sustainable cost?",
+            "correct": true,
+            "feedback": "This tests the collaboration needed for commercial viability."
+          },
+          {
+            "text": "How quickly can a terminal retrieve an existing record?",
+            "correct": false,
+            "feedback": "Retrieval speed cannot ensure the next event is contributed."
+          }
+        ],
+        "rationale": "Assess end-to-end participation and incentives. Integration alone leaves the network economics open."
+      },
+      "check": [
+        {
+          "question": "Eight routes have connected carriers but only three have all required participants. How many routes could retire manual paperwork on this evidence?",
+          "options": [
+            "At most three",
+            "All eight routes",
+            "At least five",
+            "Exactly five"
+          ],
+          "answer": 0,
+          "rationale": "Only three meet the participation requirement. Even those need operating verification."
+        },
+        {
+          "question": "Partners pay to enter data while another firm receives the benefits. Which change addresses the adoption barrier?",
+          "options": [
+            "Increase technical processing capacity",
+            "Shorten the platform’s release cycle",
+            "Share savings with contributors",
+            "Add more fields to the shared record"
+          ],
+          "answer": 2,
+          "rationale": "Sharing value can change willingness to participate. Technical throughput cannot pay a partner’s costs."
+        }
+      ],
+      "narration": "A container is sitting at a port. The cargo owner wants to know whether it can leave. The shipping line has one record, the terminal has another and somebody is waiting for a document from a freight forwarder. Everyone can describe the cost of waiting. Why wouldn't they all want to share one reliable history of the shipment?\n\nThat question helps explain the appeal of TradeLens. Maersk and IBM introduced the initiative in twenty eighteen. The idea was to make shipping information available across organizations that needed to coordinate. One of the technologies behind the effort was blockchain.\n\nFor our purposes, think of a ledger as a record of events. A shared ledger gives participants a way to work from a common history under agreed rules. A blockchain links groups of records so participants can check the continuity of that history. You don't need to understand the underlying mathematics to ask the most important business question. Who will contribute the next event?\n\nImagine a terminal operator scanning a container at the gate. Someone paid for the equipment. Someone trained the employee. Someone has to handle an incorrect entry and respond when two companies disagree. The shared history can be extremely useful to a retailer thousands of miles away. The cost of creating a timely entry may fall on someone else.\n\nNow put yourself in the position of a shipping company competing with one of the founders of a platform. Before connecting your business, you'd probably ask who sets the fees, who can see commercial information and what happens if the rules change. You might want a voice in those decisions. You might want to know how much it would cost to leave.\n\nThese are plausible questions for any participant. We shouldn't pretend to know the private motives of each company involved in TradeLens. We do have public evidence that major organizations participated. In twenty twenty one IBM reported that Hapag Lloyd and Ocean Network Express had completed integration. That's a real accomplishment. Bringing competing firms onto a shared service requires work.\n\nIn November of twenty twenty two, Maersk and IBM announced that they would discontinue TradeLens. They said the degree of industry collaboration needed for commercial viability hadn't been achieved. Their stated intention was to take the platform offline by the end of the first quarter of twenty twenty three. Keep the decision date separate from the planned end of service.\n\nWhat should we conclude? A working connection to a large partner doesn't settle whether the entire network can cover its costs. The usefulness of a network often depends on who else participates. Economists call that a network effect. The value to one member changes when other members join or leave.\n\nLet's put numbers on a fictional version. A retailer ships along ten routes. Eight routes have a carrier connected to the platform. Only three have a connected terminal and a forwarder willing to supply the required documents as well. If the retailer needs a complete history before it can retire the old process, how many routes are candidates? Three at most.\n\nSuppose those three routes handle only ten percent of volume. Counting logos on a partner page gives a very different impression from counting shipments that can actually move without duplicate paperwork. The retailer may have to keep paying for the old process on almost every transaction while also paying for the new one.\n\nWhat would I ask before investing? Choose one route with enough volume to matter. Name every participant whose information is necessary. Ask each what they gain, what they must spend and what authority they'll have over changes. Then run actual shipments through a limited trial and count how often somebody still has to make a phone call.\n\nNow carry that reasoning into an artificial intelligence proposal. A service company wants a shared assistant that answers questions using information from suppliers. The model can produce wonderful answers when the information is current. Which supplier will maintain it? Who benefits when a price changes promptly? Who pays when an outdated entry leads to a dispute?\n\nThe fashionable technology changes. The question about incentives stays useful. A common record may be worth building where participants have a reason to contribute and a fair way to resolve differences. Treat the claim that choosing an impressive technology will create those incentives on its own with considerable skepticism.\n\nOne more question belongs in the agreement. What happens to historic records when the platform closes? A shipping dispute may last longer than the service that carried the documents. Ask each party how it would obtain an accepted copy and who would pay for keeping the records available. The end of a network can create work for every former member.\n\nWhen a sponsor shows you the list of partners, ask to see one complete transaction. Find the participant with the least reason to cooperate. Their decision may matter more to your investment than the most impressive feature in the demonstration.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "testing-claims",
+      "title": "Testing an AI vendor's claims",
+      "concept": "Evaluate a prospective vendor claim against a defined baseline, representative local cases, required changes in people’s work and a priced exit. Ask for raw counts and the period measured. Check whether the supplier selected the easiest examples or excluded unsuccessful attempts. Include review time, rework and support in the economics. Write acceptance criteria before the demonstration so a polished example cannot quietly change the standard. A limited trial should preserve the option to walk away.",
+      "diagram": {
+        "title": "Four questions for any AI claim",
+        "source": "flowchart TD\n  C[Vendor claim] --> B[Compared with what baseline?]\n  C --> D[Tested on whose data?]\n  C --> W[Who has to change how they work?]\n  C --> X[What does it cost to leave?]",
+        "steps": [
+          {
+            "text": "Compare the vendor claim to the current baseline.",
+            "highlight": [
+              "C",
+              "B"
+            ]
+          },
+          {
+            "text": "Ask whose data the test used.",
+            "highlight": [
+              "C",
+              "D"
+            ]
+          },
+          {
+            "text": "Identify the people who must change their work.",
+            "highlight": [
+              "C",
+              "W"
+            ]
+          },
+          {
+            "text": "Check what it costs to leave the product.",
+            "highlight": [
+              "C",
+              "X"
+            ]
+          }
+        ],
+        "description": "Compare the vendor claim to the current baseline. Ask whose data the test used. Identify the people who must change their work. Check what it costs to leave the product."
+      },
+      "example": {
+        "title": "Three promises in a sales presentation",
+        "body": "A fictional supplier promises 40% faster resolution, effortless adoption and flexibility. For speed, time completed cases against the current process with corrections included. For adoption, observe a new employee handle an exception and record coaching time. For flexibility, export a sample of saved work, load it elsewhere and price the transition. Record each result against a threshold set before testing."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What can a buyer inspect?",
+        "prompt": "Evidence means a checkable result for the proposed use. Marketing means an unsupported promise.",
+        "categories": [
+          "Evidence",
+          "Marketing"
+        ],
+        "items": [
+          {
+            "text": "Teams will adopt it effortlessly.",
+            "category": "Marketing"
+          },
+          {
+            "text": "The model delivers unrivaled value across industries.",
+            "category": "Marketing"
+          },
+          {
+            "text": "Timed logs show 80 matched cases including corrections.",
+            "category": "Evidence"
+          },
+          {
+            "text": "Switching providers will be painless.",
+            "category": "Marketing"
+          },
+          {
+            "text": "Our analyst reconstructed ten exported cases in the replacement system.",
+            "category": "Evidence"
+          },
+          {
+            "text": "A blinded review found four material errors in 120 local drafts.",
+            "category": "Evidence"
+          }
+        ],
+        "rationale": "Local observations with counts or repeatable tests support limited claims. Broad promises require a comparison and an observable test."
+      },
+      "check": [
+        {
+          "question": "A supplier compares five minutes with a nine-minute blank start. Your template takes six and the new process adds three minutes of review. What changes locally?",
+          "options": [
+            "Two minutes slower",
+            "One minute faster",
+            "Four minutes faster",
+            "Three minutes slower"
+          ],
+          "answer": 0,
+          "rationale": "Five plus three is eight against six today. The blank start is irrelevant locally."
+        },
+        {
+          "question": "Cancellation is free. What best tests the remaining exit risk?",
+          "options": [
+            "Count the remaining subscription months",
+            "Read the supplier’s adoption forecast",
+            "Compare monthly prices across competitors",
+            "Reconstruct cases from a sample export"
+          ],
+          "answer": 3,
+          "rationale": "Portability requires usable records. A zero cancellation charge leaves migration work uncertain."
+        }
+      ],
+      "narration": "You're twenty minutes into a product demonstration. The presenter opens a long customer message, clicks once and produces a clear answer. A slide promises forty percent faster resolution. The sales team offers a discount if you sign before the end of the month. What would give you enough confidence to spend the money?\n\nStart with the grammar of the claim. Faster than what? A person typing from an empty screen? An experienced employee using an approved template? The customer's current process including a slow search for account details? The comparison can change the size of the apparent gain without changing the product at all.\n\nSuppose the demonstration compares ten minutes from an empty screen with six minutes using the assistant. Four minutes saved out of ten gives forty percent less time. Your people already use a template that takes seven minutes. Now the difference is one minute out of seven, or about fourteen percent. If verifying the new answer takes another two minutes, you're up to eight minutes against seven.\n\nAsk for the exact start and finish of the timer. Did the supplier measure time until a draft appeared or time until the customer had a verified resolution? Were customers who had to call again included? Ask how many attempts failed to produce a usable answer and what happened to those cases in the calculation.\n\nNext, who chose the examples? A demonstration is a reasonable place to show what a product can do under favorable conditions. A purchasing decision deserves a different test. Have your team assemble a representative set of permitted cases. Include normal requests in realistic proportions and a separate set of difficult exceptions that you can't afford to miss.\n\nKeep some cases back so the supplier hasn't already tuned the demonstration to them. Agree in advance on what counts as a correct answer. Ask qualified reviewers to evaluate the results without knowing which method produced each one when that's practical. If two reviewers disagree, resolve the disagreement and record why. That can reveal an unclear policy on your side.\n\nThe second claim is that adoption will be effortless. Go find the people whose routines will change. A representative may have to read two screens instead of one. A supervisor may need to sample responses at the end of every shift. A policy team may have to publish updates in a new format. Ask each person to show you how they would do the job on a busy day.\n\nOne good exercise is to include a new employee and an experienced employee. Watch each handle the same exception. An experienced person may recognize an error almost immediately. The new employee may accept it because the response sounds more confident than they feel. Price the coaching and review capacity required for both groups.\n\nThe third claim is flexibility. The salesperson says you can cancel at any time. That answers a question about the contract. It leaves an operating question open. If you cancel on Friday, how will your people find their approved explanations, prior decisions and test cases on Monday?\n\nAsk for a sample export. Give it to someone who didn't build the demonstration and ask them to reconstruct a case. Can they tell which policy was used, what the assistant proposed and what the employee actually sent? Can the information move to another approved environment without a costly cleanup? Ask for the price and time required to complete the move.\n\nSome of that information may need to be deleted when the relationship ends. Find out who is responsible for returning or removing it and what evidence you'll receive. Involve the people who manage records and contracts before setting retention requirements.\n\nNow bring the three claims back to the buying committee. For each, describe what you tested, what happened and which uncertainty remains. Maybe the product passed routine questions but struggled on regional exceptions. A limited purchase for routine work may make sense if you can reliably keep the exceptions outside it.\n\nNegotiate a way to repeat your acceptance test when the underlying service changes. A supplier may improve performance on its overall customer base and accidentally reduce accuracy on the particular forms you use. Keep a versioned set of examples, the expected decisions and a record of the last result. Assign someone to review material changes before you extend the service to another department or language. That gives the next buyer a useful starting point at renewal time.\n\nDecide what would make you walk away before the discount expires. If the only way to meet the time target is to remove a review that protects customers, the lower price won't solve the problem. If a supplier can demonstrate real improvement against your current process and help you leave safely, you have a much stronger basis for negotiating a commitment.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ai-and-work",
+      "title": "AI and the workforce",
+      "concept": "A [2025 study of 5,172 support agents (abstract; the full paper may need library access)](https://academic.oup.com/qje/article/140/2/889/7990658) found an average 15% increase in issues resolved per hour with AI assistance. Less experienced workers benefited more. The most skilled and experienced workers saw small speed gains and small quality declines. These results concern a particular service setting. A typical customer support job includes many tasks, including developing expertise and helping colleagues. Review changes by task and experience level before changing staffing plans, training or performance targets.",
+      "example": {
+        "title": "Who gains from a suggested answer?",
+        "body": "Suppose a team resolves 20 issues per hour. A 15% improvement would add 3 for 23 per hour under comparable conditions. That arithmetic illustrates throughput, the volume finished per unit of time. It says little about the coaching needed to handle difficult cases or whether a different team should expect the same gain."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What changes first?",
+        "prompt": "Choose a task likely to change and one responsibility to retain, then compare.",
+        "items": [
+          {
+            "label": "A new service agent",
+            "content": "Suggested explanations may shorten searches. Have the agent practice verifying exceptions independently."
+          },
+          {
+            "label": "A senior specialist",
+            "content": "Routine wording may take less time while coaching and difficult judgments grow. Monitor quality by case mix."
+          },
+          {
+            "label": "A supervisor",
+            "content": "Summaries can help find themes. The supervisor still decides what evidence warrants changing a policy."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A team resolves 40 cases per hour. If throughput rises 15%, what rate follows?",
+          "options": [
+            "44 cases per hour",
+            "55 cases per hour",
+            "46 cases per hour",
+            "34 cases per hour"
+          ],
+          "answer": 2,
+          "rationale": "Fifteen percent of 40 is six. Add six, not fifteen cases, to the original rate."
+        },
+        {
+          "question": "Junior agents improve while senior quality slips. Which action best follows?",
+          "options": [
+            "Separate results by experience and coach exceptions",
+            "Project the junior gain across the workforce",
+            "End senior quality reviews to regain time",
+            "Apply one average speed target to every agent"
+          ],
+          "answer": 0,
+          "rationale": "The responses differ. One target or extrapolation conceals the quality decline."
+        }
+      ],
+      "narration": "Imagine two people sitting a few desks apart. One has been handling customer questions for three weeks. The other has spent eight years finding exceptions that the service handbook doesn't cover. You give them the same assistant. Would you expect the same improvement?\n\nThe newer employee gets a draft that names a useful document and suggests a way to explain a complicated procedure. That might have taken a ten minute conversation with a supervisor yesterday. The experienced employee reads the same suggestion, recognizes a regional exception and spends a minute rewriting an answer she could have given immediately.\n\nA study published in the Quarterly Journal of Economics in twenty twenty five gives us evidence about differences like these. Erik Brynjolfsson, Danielle Li and Lindsey Raymond studied more than five thousand customer support agents as a generative assistant became available. Their measure of productivity was the number of issues resolved per hour. On average, access to assistance raised that measure by about fifteen percent.\n\nListen to the unit. If a group was resolving twenty issues an hour, fifteen percent of twenty is three. A group experiencing the average change would resolve twenty three in the same time. That's a rate of completed work. It doesn't tell you that every conversation became fifteen percent shorter.\n\nIn fact, suppose we have exactly an hour of work and no idle time. At twenty issues an hour we spend three minutes per issue. At twenty three, divide sixty by twenty three and you get about two point six minutes. The reduction is about four tenths of a minute, roughly thirteen percent of the original three. A change in a rate and a change in time per unit are related, but the percentages differ.\n\nThe more important finding for a leader may be the variation. Less experienced agents benefited substantially. For people with the strongest skills and most experience, the authors found small improvements in speed alongside small declines in quality. You could miss both stories by applying a single target to everyone.\n\nWhy might a new employee gain more? Think about knowledge that used to travel through informal coaching. An experienced colleague knows how to explain a confusing screen, which question to ask first and when a customer needs reassurance. Suggested responses may make some of those patterns available to a beginner. That's one possible explanation to investigate in your own setting.\n\nNow consider the next generation of experts. If a new employee accepts a suggested answer every time, how will they learn to recognize the unusual case where it fails? A manager needs a plan for developing judgment. That can involve practice cases, conversations about exceptions and regular opportunities to solve a problem before seeing the suggestion.\n\nTry a coaching exercise. Give the employee a customer message, the relevant record and a few minutes to decide what matters. Then show the draft. Ask which claims they can support and which ones they would change. Reward a well explained disagreement. You want an employee who can spot a convincing mistake even when the customer is impatient.\n\nThe experienced employee deserves attention too. She may be doing more of the hardest work because routine cases now move quickly. Her number of completed cases could fall while her contribution to the team rises. Track the mix of work, the time spent coaching others and the errors she prevents. Otherwise you may penalize the person keeping the new process safe.\n\nWhat about jobs? Start by listing the tasks that fill a shift. Some are likely to shrink. Others may grow. Someone has to maintain the knowledge source, investigate bad suggestions and decide which new cases are safe to include. Demand may change if customers find the service easier to use. A productivity study in one setting can't settle how many jobs your organization will need next year.\n\nBefore changing a staffing plan, look at the hours when people actually need help. A small saving spread across dozens of shifts may improve response times without freeing an entire position. A consistent reduction in a particular queue might let you move a trained employee to a backlog. Those are different operating decisions.\n\nGive employees a way to report a suggestion that taught them something and a suggestion that nearly led them astray. Compare those examples during coaching. An experienced colleague can explain the local context behind an exception, and a newer colleague can show where the instructions were hard to follow. That turns a trial into an opportunity to improve the underlying training.\n\nI'd ask the team to bring back three results after a trial. Show me how new employees perform on their own after several weeks. Show me what happened to quality on difficult cases. And show me where the hours went. Those results connect productivity to the kind of workforce the company will need long after the first successful demonstration.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: Harbor Street's AI question",
+      "concept": "Harbor Street’s $200,000 drafting pilot uses two team-months and targets 20% less handling time on remaining status calls. A person must check every reply. Start with the volume after any portal improvement. Separate the value of time released from cash savings, then account for rollout timing. Compare the pilot with the next best use of the team. A defensible decision specifies what can be tested safely now, what requires stronger safeguards and what evidence would change the priority.",
+      "example": {
+        "title": "Harbor Street’s remaining calls",
+        "body": "At full rollout, a hypothetical 30% portal reduction removes 15,000 of 50,000 annual calls. That leaves 35,000 × $6 = $210,000 of staff time. A verified 20% net reduction would release $42,000 of annual capacity. The $1.85 million continuity plan leaves $150,000 and two months. The pilot fits the time but needs $50,000 more or a changed portfolio. Neither result is guaranteed."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Where should Harbor Street start?",
+        "prompt": "Assume feasibility testing has its own approved time. Pilot now uses fictional material only. Strict review requires separate funding, permissions and a person checking every reply. Not yet means the proposed authority is unsafe.",
+        "categories": [
+          "Pilot now",
+          "Pilot with strict review",
+          "Not yet"
+        ],
+        "items": [
+          {
+            "text": "Let an assistant promise a delivery during a visibility outage.",
+            "category": "Not yet"
+          },
+          {
+            "text": "Draft a live reply from an authorized carrier record for agent verification.",
+            "category": "Pilot with strict review"
+          },
+          {
+            "text": "Try alternate wording for fictional training cases.",
+            "category": "Pilot now"
+          },
+          {
+            "text": "Prepare a live status explanation from checked depot records for approval.",
+            "category": "Pilot with strict review"
+          },
+          {
+            "text": "Generate practice questions using invented clinic orders.",
+            "category": "Pilot now"
+          },
+          {
+            "text": "Allow independent substitutions for urgently needed supplies.",
+            "category": "Not yet"
+          }
+        ],
+        "rationale": "Synthetic practice tests wording only. Live drafts require a funded scope and verification. Missing status and high-stakes discretion preclude autonomous promises."
+      },
+      "check": [
+        {
+          "question": "After a portal repair removes 30% of 50,000 calls, what annual staff-time value could a further 10% handling reduction release at $6 per remaining call?",
+          "options": [
+            "$21,000 of capacity",
+            "$30,000 of cash",
+            "$52,500 of capacity",
+            "$21,000 of cash"
+          ],
+          "answer": 0,
+          "rationale": "35,000 remaining calls times $6 times 10% gives $21,000. It is capacity, not cash: the brief provides no spending reduction."
+        }
+      ],
+      "narration": "A Harbor Street director asks why the company still pays people to answer fifty thousand order status calls a year. Surely an assistant could do that. You're the new chief information officer. You have a few minutes to answer before the board votes on a two million dollar plan. Where do you begin?\n\nI'd begin with the clinic that called last Tuesday. The trucks were moving, but service staff couldn't see which orders had gone out. A writing tool could have produced a very polished response. What fact could it have added about the location of a particular shipment? Unless we have a reliable independent record, the honest answer is very little.\n\nSeparate three jobs. First, retrieve an order status that the employee has permission to see. Second, explain the verified status in words a clinic can use. Third, decide what to promise a clinic that needs an urgent exception. The first depends on reliable operations. The second might be a useful drafting task. The third can involve consequences and judgment we should keep with an experienced person.\n\nThe project brief gives us a specific proposal. Two hundred thousand dollars and two months of the team's time for a drafting pilot. Every reply gets checked by a person. The target is a twenty percent reduction in handling time on calls that remain. Those last two words change the business case.\n\nToday the team handles fifty thousand calls at six dollars of staff time each. Multiply and you get three hundred thousand dollars a year. If every call stayed and we actually cut total handling time by a fifth, we'd release capacity valued at sixty thousand dollars over a full year. That's a scenario with no change in call volume.\n\nNow imagine the company first repairs the stock information on its portal. The target is thirty percent fewer calls. Thirty percent of fifty thousand is fifteen thousand. Subtract those calls and we have thirty five thousand remaining. At six dollars each, the remaining annual effort is worth two hundred ten thousand dollars.\n\nApply twenty percent to that smaller amount. A tenth is twenty one thousand. Twice that is forty two thousand dollars of potential annual capacity. If we kept the original sixty thousand in the calculation, we'd be counting eighteen thousand dollars of effort on calls we already expect to disappear.\n\nThose are full year figures after rollout. If the change operates for only half a year and calls arrive evenly, the forty two thousand becomes twenty one thousand for that period. A small pilot covering only part of the queue would release less. Check whether review and correction time are already included in the twenty percent. Nothing in the brief promises a reduction in somebody's paycheck.\n\nNow test the budget. Our earlier continuity example reserved three hundred thousand dollars for extending support, three hundred fifty thousand for recovery and a million two hundred thousand to start moving one depot. That's a million eight hundred fifty thousand dollars and ten months of team effort. The portal repair isn't part of that combination. Keep the two scenarios separate.\n\nWe have two months left and a hundred fifty thousand dollars. The pilot fits the time. We're short fifty thousand dollars. A director who wants to include it has to hear what we'd change, what protection we'd give up or what alternative scope we could actually deliver. Don't quietly spend money the board hasn't authorized.\n\nMy recommendation under that continuity plan would be to defer the full purchase. I'd invite the service lead to propose a limited exercise using invented cases, with any staff time explicitly accounted for before approval. Test routine wording, missing status and a request involving another clinic's information. Never use patient data. Keep negotiated prices and contact details out of material that doesn't require them.\n\nWhat would change my mind? A credible cost for a smaller trial, a real gap in the portfolio, verified time saved after review and a clear use for those hours. I'd require a person to compare every proposed reply with an authorized record. If information crosses accounts, pause immediately. If status is unavailable, send the question to someone who can investigate instead of guessing.\n\nAnother executive might prioritize the portal and a controlled trial over the depot move. That person owes the board an equally careful explanation of support coverage and the remaining risk. There can be more than one defensible sequence.\n\nIf directors ask what progress looks like while the pilot waits, give them a concrete test. Can a service representative find a reliable order status during a recovery exercise and explain it to a clinic? Improving that answer helps customers today. It also gives any future assistant a better source to work from.\n\nAcross this course we've asked what creates value, what has to change, who decides, what the investment costs and what happens when things break. Bring all five questions to the next impressive demonstration. The most useful answer a technology leader can give is a specific decision about a piece of work, the evidence behind it and the conditions under which that decision should change.",
+      "activityMinutes": 4
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Test forecasts against observed outcomes and generated content against trusted sources.",
+      "Use the cost of error and the knowledge a task requires to decide what authority to give AI.",
+      "Match controls to consequences and verify that people can detect and stop costly errors."
+    ],
+    "next": "Visit the Module 6 page in Canvas for the remaining work and final board briefing. There is no new module next week."
+  },
+  "presence": {
+    "overview": "Find Ask the CIO on the Module 6 page in Canvas. Brett uses your questions for the optional live session and posts a captioned recording and transcript."
+  }
+}

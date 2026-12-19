@@ -1,0 +1,1261 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M05-cyber-risk-and-resilience",
+    "title": "When things break: cyber risk and resilience",
+    "estimatedMinutes": 134,
+    "overview": "A [faulty CrowdStrike update](https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/) interrupted work at airlines, hospitals and banks in July 2024. What would keep your business running? Trace the consequences, identify the decisions that changed an outage and use a framework to decide what to fund.",
+    "objectives": [
+      {
+        "text": "Explain cyber and operational risk in terms of likelihood, impact and exposure.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Analyze an incident timeline to find the decisions that changed the outcome.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Prioritize resilience investments using a recognized framework.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "when-things-break",
+      "title": "When things break",
+      "concept": "A disruption becomes a business event when someone loses the ability to deliver a promise. After a faulty security update, [Delta estimated a $380 million revenue impact](https://www.sec.gov/Archives/edgar/data/27904/000168316824005369/delta_8k.htm). Following ransomware at Change Healthcare, [UnitedHealth reported $2.2 billion in direct response costs for 2024 (2024 Form 10-K, a long SEC filing)](https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm). A supplier configuration failure left [Cloudflare customers facing errors for hours in November 2025](https://blog.cloudflare.com/18-november-2025-outage/). Revenue, response spending and lost service time describe different losses. Resilience means continuing essential work through disruption and restoring trustworthy service afterward, whatever the cause.",
+      "example": {
+        "title": "One update, thousands of canceled flights",
+        "body": "On July 19, 2024, [CrowdStrike distributed faulty security content for Windows](https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/). [Microsoft estimated 8.5 million affected devices](https://blogs.microsoft.com/blog/2024/07/20/helping-our-customers-through-the-crowdstrike-outage/). Banks, hospitals and airlines faced interruptions. [Delta reported roughly 7,000 cancellations over five days](https://www.sec.gov/Archives/edgar/data/27904/000168316824005369/delta_8k.htm). A device count tells a buyer little about how long it takes to get people home."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Attack or operating failure?",
+        "prompt": "Predict the cause from each clue, then compare it with the investigation.",
+        "items": [
+          {
+            "label": "Airline computers crash after receiving new security content",
+            "content": "Operational failure. CrowdStrike traced the crashes to faulty content. A security product can interrupt operations without an attack."
+          },
+          {
+            "label": "A claims processor receives a criminal demand after data theft",
+            "content": "Attack. Change Healthcare faced ransomware. Operations still had to help providers waiting for payment."
+          },
+          {
+            "label": "Internet services return errors after a permissions change",
+            "content": "Operational failure. Cloudflare initially considered an attack, then traced the disruption to a configuration problem."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A retailer’s checkout is down after a supplier change. What should the first operating update establish?",
+          "options": [
+            "How many engineers joined the incident call",
+            "How much annual support costs per site",
+            "Which orders can still be accepted safely",
+            "Which vendor team approved the release"
+          ],
+          "answer": 2,
+          "rationale": "Safe order handling guides current decisions. Approval history, staffing and contract price cannot tell a cashier what to do."
+        }
+      ],
+      "narration": "Imagine your flight disappears from the departure board. Your bag has already gone downstairs. A gate agent takes out a phone and starts calling people. You can still buy a ticket on the airline's website. Would you describe that airline as available?\n\nI would want to know what you're trying to do. If you're shopping for a trip next spring, maybe everything works. If you're trying to get home tonight, a working shopping cart is beside the point. That's the distinction I want you to carry into an executive meeting about technology. Start with the promise someone made to a customer. Trace what has to work for that promise to hold.\n\nTake a departure. We need a plane in the right place. We need a crew qualified to fly it and still within the hours they're allowed to work. We have to know who's on board. Moving the plane changes what we can do at another airport this evening. Even if we get every computer working by lunch, we've got a different problem from the one we had at breakfast. People and equipment are out of position.\n\nIn July of twenty twenty four, a company called CrowdStrike distributed an update to software that helps defend computers against threats. Something went wrong with the update. Windows machines crashed. Microsoft put the number affected at about eight and a half million. That's a startling number. But if you were running an airline that morning, a much smaller number might have mattered more. How many people on duty can still assign a crew?\n\nDelta later told investors it had canceled around seven thousand flights in five days. It estimated an effect on revenue of three hundred eighty million dollars. Listen carefully to the word revenue. If a flight doesn't operate, there may be expenses you avoid. There may also be new expenses for hotels and transportation. We can't take that revenue figure and call it the change in profit.\n\nNow take a very different event. Change Healthcare helps transactions move between organizations that deliver care and organizations that pay for it. In twenty twenty four it suffered a ransomware attack. That's an incident in which criminals try to extract payment by interfering with access to information or threatening to expose it. Think about a practice that sees patients today and depends on payment for care delivered last month to cover payroll on Friday.\n\nUnitedHealth Group, the parent company, reported about two point two billion dollars in direct response costs for the year. That figure tells you something about the burden on the company. It won't tell you how much time a particular practice spent on the phone checking claims. The same event can have costs on several different sets of books.\n\nFor a third example, consider Cloudflare. It provides services that sit between people using the internet and organizations serving them. In November of twenty twenty five a change inside Cloudflare caused requests to fail across many customers. We'll come back to the company's own account of that day. For now, imagine owning a store that depends on the service. Your employees made no changes. Your stock is fine. Your customer gets an error at checkout.\n\nWhat do these three situations have in common? In each one, somebody outside the technology department has to decide what to keep doing while the facts are still coming in. Do we keep selling seats? Do we advance money to a practice? Do we invite customers to place orders by phone when we can't tell which orders already went through?\n\nHere's a way to start. Pick one promise, one clock and one person. The promise might be that orders accepted by noon ship today. The clock might be the time left before the last carrier pickup. The person is whoever can authorize paying for an extra truck or calling customers to offer another delivery date. Put those three details in the first update to management.\n\nThen separate the work into two conversations. In one, specialists investigate the cause and limit harm. In the other, operations decides how to serve people safely with what still works. The conversations need to share facts. If specialists discover that order records are unreliable, the person promising shipments has to hear that right away. And if operations knows that one more hour will cost a whole shipping day, that changes the priorities for recovery.\n\nTry changing just the time of day in that shipping example. A ninety minute interruption at seven in the morning might disappear into the ordinary work of the shift. The same interruption at eleven thirty crosses the cutoff. If a leader asks for the average length of an outage, offer to show when the outages occur as well. The clock on the loading dock changes the cost.\n\nA company can be excellent at keeping intruders out and still have a terrible afternoon after an ordinary change. We're going to put you in the chair of the person who has to prepare for both. By the end, you'll have a way to describe what's at stake, read a record of decisions and argue for which improvements should get money first.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "risk-in-business-terms",
+      "title": "Risk in business terms",
+      "concept": "**Likelihood** estimates how often a defined event might happen in a stated period. **Impact** describes the consequences if it happens. **Exposure** describes how much business relies on the affected resource. A risk register records such scenarios, the business owner authorized to act, the evidence and the next decision. Technical severity helps specialists prioritize repairs. A manager also needs a service measure or a financial consequence and a reason to believe the event could happen here.",
+      "diagram": {
+        "title": "Three parts of a business risk",
+        "source": "flowchart LR\n  L[Likelihood] --> R[Business risk]\n  I[Impact] --> R\n  E[Exposure] --> R\n  R --> O[Owner and response]",
+        "steps": [
+          {
+            "text": "Likelihood contributes the chance of disruption to the business risk.",
+            "highlight": [
+              "L",
+              "R"
+            ]
+          },
+          {
+            "text": "Impact adds the consequence if disruption happens.",
+            "highlight": [
+              "I",
+              "R"
+            ]
+          },
+          {
+            "text": "Exposure adds the share of work that depends on the resource.",
+            "highlight": [
+              "E",
+              "R"
+            ]
+          },
+          {
+            "text": "Together they inform the owner’s choice of response.",
+            "highlight": [
+              "R",
+              "O"
+            ]
+          }
+        ],
+        "description": "Likelihood contributes the chance of disruption to the business risk. Impact adds the consequence if disruption happens. Exposure adds the share of work that depends on the resource. Together they inform the owner’s choice of response."
+      },
+      "example": {
+        "title": "The dispatch server has lost support",
+        "body": "Finding – the vendor no longer repairs our dispatch software. Risk – over the next quarter a fault could interrupt dispatch at eight of ten depots. Two recent crashes suggest recurrence is possible, with frequency uncertain. Missing pickup would delay 600 orders a day. The distribution director will test manual dispatch before renewing the carrier commitment."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Read the risk register",
+        "prompt": "Sort each statement by the question it answers about a dispatch failure.",
+        "categories": [
+          "Likelihood",
+          "Impact",
+          "Exposure"
+        ],
+        "items": [
+          {
+            "text": "A missed pickup delays 600 orders.",
+            "category": "Impact"
+          },
+          {
+            "text": "Emergency freight would cost $8,000.",
+            "category": "Impact"
+          },
+          {
+            "text": "Three comparable failures in a year suggest recurrence.",
+            "category": "Likelihood"
+          },
+          {
+            "text": "Six depots rely on one printer service.",
+            "category": "Exposure"
+          },
+          {
+            "text": "Half of sales pass through the affected sites.",
+            "category": "Exposure"
+          },
+          {
+            "text": "A repeat next week is unlikely after the repair.",
+            "category": "Likelihood"
+          }
+        ],
+        "rationale": "Consequences describe harm. Past frequency informs likelihood. Exposure counts what depends on the service before a failure occurs."
+      },
+      "check": [
+        {
+          "question": "A shared application serves nine branches. What additional fact best measures exposure?",
+          "options": [
+            "Share of transactions using those branches",
+            "Time needed to clear a backlog",
+            "Estimated overtime for a weekend failure",
+            "Expected frequency of branch interruptions"
+          ],
+          "answer": 0,
+          "rationale": "Volume describes dependence. Overtime and delays measure consequences, while frequency informs likelihood."
+        },
+        {
+          "question": "A fault would delay 400 orders across affected depots. Why question a second adjustment for depot share?",
+          "options": [
+            "The adjustment belongs in the outage duration",
+            "The percentage measures expected recurrence",
+            "All depots have identical shipping volumes",
+            "Those orders already reflect the exposed sites"
+          ],
+          "answer": 3,
+          "rationale": "The count already excludes other sites. Applying the share twice understates the consequence and says nothing about recurrence."
+        }
+      ],
+      "narration": "A manager brings a red square to a budget meeting. Inside it are the words critical server. She's asking for a quarter of a million dollars. Across the table another manager has a red square for payroll. There is enough money for one request. How do you choose?\n\nFirst I'd ask each manager to finish a sentence. If this thing fails on a busy day, who has to stop doing what? It sounds almost too simple. Try it with dispatch. The screen that assigns loads freezes. Are trucks unable to move, or do drivers lose the convenience of seeing their next assignment early? Those are different requests for money.\n\nSuppose we learn that eight of ten depots depend on that screen to print the paperwork a carrier needs. The other two can print locally. We've learned something about exposure. We can count sites, but we can do better. Ask for yesterday's shipping volume. Maybe the two independent depots are huge. Eight out of ten locations could represent less than half of all shipments.\n\nNow ask what happens at the eight sites. A supervisor says they can use yesterday's paperwork for recurring loads and call the carrier for exceptions. Someone tries it on a Tuesday and finds that six hundred orders would miss the last pickup. That's impact expressed in a unit the operations team understands. We could also ask how many customers would qualify for a credit under their contracts.\n\nWatch for a subtle mistake here. Somebody may want to take the six hundred delayed orders and multiply by eighty percent because eight sites depend on the system. But the supervisor already counted only the orders at those eight sites. Applying the fraction again makes the problem look smaller for no good reason. Always ask which population is already inside the estimate.\n\nThe harder conversation is often about likelihood. We know the supplier stopped providing fixes. We have records of two crashes. Did those crashes happen in a week or over the life of the product? Did they share a cause that we already addressed? Did either one last long enough to miss a truck? An event worth counting has to be defined consistently.\n\nI'd be comfortable writing that another disruption in the coming quarter is plausible and that our estimate is uncertain. I'd be uncomfortable claiming a twenty percent chance just because twenty percent sounds suitably cautious. Tell the committee what would improve the estimate. In this case we can look at incident records and ask the team to distinguish a frozen screen at one desk from a loss of dispatch across the network.\n\nLet's put some money against a second, fictional example. A payroll interruption would require an emergency processing service that costs forty thousand dollars each time. Finance believes there's a one in four chance of needing it once this year and no chance of needing it twice. Under those assumptions the expected expense is ten thousand dollars. That's forty thousand times one quarter. It's an average across many years like this one.\n\nHow much cash might you need on the day payroll fails? The entire forty thousand. If the provider insists on advance payment, showing them your average won't help. Averages are useful in comparing recurring choices. They can hide a cash requirement or a consequence the company has promised employees it will never accept.\n\nNow return to the two red squares. Who owns each decision? A technician may be responsible for replacing a server. The distribution director can decide to change pickup arrangements and accept a different level of delivery risk. The payroll leader can arrange an emergency service and secure advance authority to spend. A useful record names somebody with actual power over the consequence.\n\nAsk both owners to describe what they can do this month even if the capital request loses. Maybe dispatch can arrange an extra pickup on high volume days. Maybe payroll can rehearse the emergency process using sample records. These alternatives tell us how much additional protection we're buying with the large request.\n\nThere's a useful question for the owner of the payroll risk. If we authorize the emergency service today, what risk remains? Perhaps the provider can process payments but requires a file nobody can produce during the disruption. Ask for one successful transfer with sample records before lowering the estimate in the register. A signed agreement and a demonstrated ability deserve separate entries.\n\nFinally give the record an expiration date. When a new depot opens or a carrier changes the pickup time, yesterday's estimate may be wrong. Put a person and a review date beside the assumption most likely to change. If you're chairing that budget meeting, you can now compare a delay measured in orders with a cash obligation measured in dollars. You'll still need judgment about which promise matters more. At least everyone in the room can tell you what that judgment would mean for real people.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "threat-landscape",
+      "title": "What actually goes wrong",
+      "concept": "[Verizon’s 2026 Data Breach Investigations Report findings](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds) put exploitation of software vulnerabilities ahead of stolen login details as a way in. Phishing uses deceptive messages to trick people into taking an action. A third party can bring risk through a trusted connection. Human error can expose data without any attacker breaking in. Ransomware describes a form of extortion that can follow several entry routes. These patterns overlap. Use industry observations to challenge local assumptions about coverage.",
+      "example": {
+        "title": "Two percentages with different meanings",
+        "body": "In the [2026 DBIR](https://www.verizon.com/about/news/breach-industry-wide-dbir-finds), exploitation accounted for 31% of initial access and third parties were involved in 48% of breaches. A supplier’s vulnerable application could feature in both measures. Adding 31 and 48 would confuse entry method with involvement. Ask which supplier applications handle your own sensitive records."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Name the strongest clue",
+        "prompt": "Use the most direct finding. Separate a compromised provider from an account used at our own company.",
+        "categories": [
+          "Stolen credentials",
+          "Third-party compromise",
+          "Human error"
+        ],
+        "items": [
+          {
+            "text": "A clerk addresses a report to the wrong customer.",
+            "category": "Human error"
+          },
+          {
+            "text": "An intruder at the payroll provider exposes our records.",
+            "category": "Third-party compromise"
+          },
+          {
+            "text": "Someone uses a cashier’s stolen password to sign in here.",
+            "category": "Stolen credentials"
+          },
+          {
+            "text": "Our records leak through an incident inside a contractor’s service.",
+            "category": "Third-party compromise"
+          },
+          {
+            "text": "A manager accidentally publishes a confidential roster.",
+            "category": "Human error"
+          },
+          {
+            "text": "An outsider logs in here with copied employee account details.",
+            "category": "Stolen credentials"
+          }
+        ],
+        "rationale": "A mistake can disclose data directly. For deliberate events, distinguish evidence of a stolen login here from compromise at a provider."
+      },
+      "check": [
+        {
+          "question": "A supplier flaw exposes employee records. How should analysts use two overlapping breach statistics?",
+          "options": [
+            "Use the larger share as the annual probability",
+            "Record the route and supplier role separately",
+            "Subtract the smaller share to isolate suppliers",
+            "Add both shares to estimate local exposure"
+          ],
+          "answer": 1,
+          "rationale": "One case can fit both categories. Arithmetic on the headlines cannot identify overlap or predict local frequency."
+        },
+        {
+          "question": "A benefits clerk sends records to a similarly named client by mistake. Which change best addresses the observed mechanism?",
+          "options": [
+            "Expand monitoring of external sign-ins",
+            "Confirm recipients before release",
+            "Increase the frequency of recovery tests",
+            "Shorten the password renewal interval"
+          ],
+          "answer": 1,
+          "rationale": "A recipient check interrupts this error. Login and restoration controls address different failure modes."
+        }
+      ],
+      "narration": "Suppose your finance chief forwards a headline about the most common cause of a breach and asks whether you should shift the whole training budget into software maintenance. You have ten minutes before the next meeting. What can you responsibly say?\n\nBegin with the source. Verizon collects incident information from many contributors and publishes an annual Data Breach Investigations Report. You'll hear people call it the D B I R. An incident can interfere with a service or threaten information. A breach in this report involves confirmed disclosure of data to someone who shouldn't have it. A company that can't take orders for two hours has had an incident. Whether anyone saw protected information is a separate question.\n\nIn the twenty twenty six report, exploitation of vulnerabilities took the lead over the use of stolen credentials as a way to get in. A vulnerability is a weakness in a product or system. Exploitation means someone took advantage of that weakness. Credentials are the things you use to establish who you are when you sign in. A password is a familiar example.\n\nAbout thirty one percent of initial access involved exploitation. Let's translate that carefully. Imagine you're sorting reports by how an intruder first got access. You're looking at one category in that sorting exercise. You haven't measured the odds that your company will have a breach next year. You haven't learned how expensive each incident was. You certainly haven't learned that thirty one cents of every security dollar should go to the same program.\n\nNow take another finding. Third parties were involved in forty eight percent of breaches. A third party might be a company that processes your payroll or provides software you rely on. You're asking a different question about the records now. Whose systems or relationships were involved? Something can happen at a supplier and involve a weakness in software at the same time.\n\nThink of a stack of index cards. Each card represents one event. Give a card a stamp for the route in and another stamp if a supplier was involved. Count the stamps and you may have more stamps than cards. That's why a pie chart made from these headlines would mislead a board.\n\nWhere do people come in? Imagine an employee gets a message that appears to come from a benefits provider. It asks the employee to confirm account information. That's an example of phishing, an attempt to deceive someone. If stolen sign in details are subsequently used, the analyst may record a credential problem too. The label depends on the question you're asking.\n\nCompare that with an employee sending an accurate spreadsheet to the wrong customer by mistake. Nobody had to steal anything for information to be disclosed. A second check on the recipient might be much more useful here than another class on recognizing suspicious messages. Treating every human contribution as a training failure limits what you can improve.\n\nRansomware adds another layer. It tells you about what criminals are trying to achieve once they have leverage. It doesn't tell you which door was involved. An executive who hears that a competitor suffered ransomware should ask what made the disruption expensive and what helped the competitor continue operating. Those questions can be answered even while investigators are still working on how the incident began.\n\nSo what do you tell finance? I'd say the report gives us a good reason to check how quickly we address serious weaknesses in products that outsiders can reach. I'd ask for a list of those products, the people who own them and the age of unresolved findings. Include products operated on our behalf. A contract can put maintenance in someone else's hands while leaving us accountable to our customers.\n\nThen I'd ask for local evidence about the proposed cut. What has our training actually changed? Have employees reported suspicious requests in time for someone to act? Do we have an independent check when a supplier asks us to change payment details? Would eliminating training also eliminate the only way a new employee learns about that check?\n\nOne more check on that headline. Ask whose experiences are missing from the report. Some organizations never discover an incident. Others discover one and don't share it with a contributor. A large collection can reveal important patterns while still differing from the mix of suppliers, customers and systems in your own operation. Treat the report as a reason to look closely.\n\nA useful answer in ten minutes might be that you'll bring back two samples next week. One sample follows a serious software warning to a verified repair. The other follows a suspicious payment request to a verified decision. Those samples will tell you where the process breaks. You can compare the cost of repairing each gap against what the business stands to lose. That's a much better use of an industry report than letting a headline make your budget decision.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "crowdstrike-2024",
+      "title": "Case: the CrowdStrike outage",
+      "concept": "[On July 19, 2024, CrowdStrike sent a faulty update](https://www.crowdstrike.com/en-us/blog/falcon-content-update-preliminary-post-incident-report/) through a channel designed to distribute new threat information quickly. Many Windows devices running the same security software could receive it together. Reverting the content stopped further exposure while affected computers still needed attention. [Yahalom’s 2025 course-pack article (open it from Canvas; the HBR page needs a subscription)](https://hbr.org/2025/01/what-the-2024-crowdstrike-glitch-can-teach-us-about-cyber-risk) asks managers to follow risk through business dependencies and communicate what disruption means. Buyers can ask how changes reach them, who can interrupt distribution and how operations will recover if staff lose their tools.",
+      "example": {
+        "title": "Two airlines on the same Friday",
+        "body": "[Travel Weekly’s airline comparison](https://www.travelweekly.com/Travel-News/Airline-News/Why-CrowdStrike-crash-hit-Delta-harder) reports that American had largely recovered by Friday evening. [Delta’s filing](https://www.sec.gov/Archives/edgar/data/27904/000168316824005369/delta_8k.htm) describes five days of disruption. Different outcomes give buyers a question to investigate. Which business processes will still need repair after devices restart? The comparison alone cannot isolate the effect of any particular control."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "A buyer’s renewal decision",
+        "prompt": "A retailer wants fast protection but cannot tolerate every register failing together. Which renewal condition addresses both concerns?",
+        "options": [
+          {
+            "text": "Require restoration credits for simultaneous register failures.",
+            "correct": false,
+            "feedback": "Credits help allocate cost after harm occurs. They leave the distribution pattern unchanged."
+          },
+          {
+            "text": "Require phased delivery with a tested stop rule.",
+            "correct": true,
+            "feedback": "A limited group provides early evidence while preserving a route to quick expansion."
+          },
+          {
+            "text": "Require annual certification of the supplier’s testing policy.",
+            "correct": false,
+            "feedback": "Certification can show a process exists without demonstrating a stop in time."
+          },
+          {
+            "text": "Require the same rapid update deadline for every outlet.",
+            "correct": false,
+            "feedback": "This protects speed at the cost of exposing all stores together."
+          }
+        ],
+        "rationale": "The buyer needs demonstrated control over how far a faulty change travels while keeping a path for urgent protection."
+      },
+      "check": [
+        {
+          "question": "An update is withdrawn by noon. Branches reopen at four. Which evidence best explains the gap?",
+          "options": [
+            "The number of supplier update releases",
+            "The date of the annual product review",
+            "The fee for same-day support coverage",
+            "Local repair and workflow restart times"
+          ],
+          "answer": 3,
+          "rationale": "Withdrawal stops further distribution. Local work and operating dependencies determine when service resumes."
+        },
+        {
+          "question": "One airline recovers faster than another. What should an analyst examine before attributing the gap to staffing?",
+          "options": [
+            "Average ticket revenue during the quarter",
+            "Each airline’s customer-satisfaction ranking",
+            "Affected systems and crew scheduling constraints",
+            "Each airline’s total IT budget"
+          ],
+          "answer": 2,
+          "rationale": "The scope of damage and operational complexity can affect recovery independently of staffing. Budget size and satisfaction rankings don't show what broke or what had to be rebuilt."
+        }
+      ],
+      "narration": "Picture yourself in charge of buying software that protects employees' computers. A supplier offers to push out new information on threats very quickly. That's attractive. If the company learns about a new danger in the morning, you don't want your people waiting until next month's maintenance window for protection.\n\nNow change your seat. You're running airport operations. The same supplier can change the behavior of machines at every gate in your network while you're boarding the first flights of the day. How quickly would you like to find out if the change has a problem? How many gates would you be willing to risk before you find out?\n\nBoth answers make sense. That's what makes the CrowdStrike incident worth studying. The same distribution mechanism that gave customers protection at speed carried a fault across a very large group of machines. A decision about timing turned into a decision about how much business could be disrupted together.\n\nCrowdStrike's preliminary account distinguishes the software installed on a machine from the fresh information it receives to recognize threats. Think about a person at a reception desk who receives a new list of things to watch for. The person hasn't changed jobs. But what comes across that desk can still affect how the job gets done. Buyers who ask only about major releases may miss changes that happen between releases.\n\nAccording to the company's review, the faulty content went out at four oh nine in the morning on the international clock known as coordinated universal time. It was reverted at five twenty seven. From four oh nine to five oh nine is an hour. Add eighteen minutes and you get seventy eight minutes. Does that mean customers lost seventy eight minutes of service?\n\nConsider a computer that can no longer finish starting up. A corrected update is available somewhere else. How does the computer receive it? Someone may have to intervene locally. Now imagine the people qualified to help are concentrated in a few cities and the machines are spread across hundreds of locations. A central correction and a local recovery have very different schedules.\n\nThen there's the operating schedule. A crew that missed its connection in the morning may still be in the wrong city at night. A replacement crew might be available, but somebody has to match it to a plane and confirm the assignment. If the system that keeps track of crews is struggling under a huge number of changes, each hour can generate more work for the next shift.\n\nTravel Weekly compared airline recoveries. American had much of its operation back that evening. Delta faced disruption across several days. It's tempting to say we know which company had better technology. Slow down. To explain that difference we'd need to know which equipment was affected, how the airlines scheduled people and how much spare capacity they had. A difference in results gives us a line of inquiry.\n\nIn his Harvard Business Review article, Yahalom encourages leaders to connect technology dependencies to the outcomes the company is trying to protect. One way to use that idea is to put a buyer and an operator together for a demonstration before signing a renewal.\n\nI'd give the supplier a scenario. A routine content change leaves half the computers in our busiest location unavailable. Show us how we'd find out. Show us who can stop the next group from receiving the change. What can we do ourselves? What requires your team? Where would we find the instructions if the machine we normally use to open support requests was down?\n\nThen I'd turn to our operations leader. Suppose the supplier does everything it promises. Can you get a working device to each critical station? Which station comes first? How do you get the list of locations to the people doing repairs? When will somebody check whether passengers can actually board?\n\nAsk for the results of a timed rehearsal. Maybe the quickest improvement is to move a few spare devices closer to the people who need them. Maybe a contract needs a different support arrangement. Maybe we need a way to test frequent changes with one group before exposing the whole operation. Each answer changes what we buy.\n\nOne useful rehearsal starts with an empty desk. Send the usual coordinator out of the room and ask the deputy to find a current support number, reach an authorized contact and explain which stations have priority. Time the exercise. A five minute delay repeated at fifty locations can tie up the very people a supplier needs to guide everyone else through recovery.\n\nKeep the two clocks separate when you brief your boss. Report when the supplier stopped distributing the problem and when your people could keep their promise again. The distance between those times is where a buyer can often make a practical difference.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "concentration-risk",
+      "title": "When everyone uses the same supplier",
+      "concept": "Concentration risk arises when apparently separate services depend on the same resource. A single point of failure is something whose loss can stop the entire process. Trace the primary route and the fallback through suppliers, identity checks, people and records. Contracts can require disclosure, support and participation in tests. They cannot create independent capacity by themselves. A practical test removes the shared resource and checks whether the alternate route can finish real work at the required volume.",
+      "example": {
+        "title": "The two couriers share a door",
+        "body": "A distributor uses North Courier and South Express. Both require one company sign-in service to book loads. Both collect labels from one printing service. Losing either stops both routes. A tested emergency booking desk with independent identity checks and carrier-issued labels could cover urgent loads. Check throughput before promising full coverage."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find an independent route",
+        "prompt": "Both couriers depend on one sign-in service and one label service. Which investment protects urgent loads against losing either shared service?",
+        "options": [
+          {
+            "text": "Test a separate label route at peak volume.",
+            "correct": true,
+            "feedback": "This exercises a path around both dependencies and checks capacity."
+          },
+          {
+            "text": "Reserve extra pickups with both existing carriers.",
+            "correct": false,
+            "feedback": "Extra trucks still need bookings and labels."
+          },
+          {
+            "text": "Add a second printer using the shared label service.",
+            "correct": false,
+            "feedback": "Hardware redundancy leaves label generation exposed."
+          },
+          {
+            "text": "Buy priority support for the common sign-in provider.",
+            "correct": false,
+            "feedback": "Faster support may reduce delay but leaves a shared dependency and the label risk."
+          }
+        ],
+        "rationale": "Trace the alternate route to an accepted load. An independent credential check alone cannot produce the required label."
+      },
+      "check": [
+        {
+          "question": "Two payroll firms use a common approval service. Which drill tests independence?",
+          "options": [
+            "Pay a sample batch without that service",
+            "Compare both firms’ normal processing times",
+            "Run both firms using normal approvals",
+            "Validate the primary provider’s support roster"
+          ],
+          "answer": 0,
+          "rationale": "Removing the common approval path tests the dependency. Ordinary performance can hide a shared failure."
+        },
+        {
+          "question": "A desk promises ten bookings per hour for three hours. Urgent demand is 38. What gap remains?",
+          "options": [
+            "Twenty-eight bookings",
+            "Thirteen bookings",
+            "Eight bookings",
+            "Thirty bookings"
+          ],
+          "answer": 2,
+          "rationale": "Ten times three gives capacity of 30. Subtract from 38 to find eight uncovered bookings."
+        }
+      ],
+      "narration": "A purchasing director tells you the company has eliminated dependence on a single carrier. She has two contracts, two price schedules and two account managers. She even split last month's shipments evenly between them. Would you sign off on that statement?\n\nAsk her to book a pickup with the second carrier. Watch what she does. She opens a company portal, signs in with her employee account, chooses a shipment and clicks South Express. A printer on the other side of the room produces a label. Somebody attaches it to the carton. We now know more about the backup plan than we learned from reading both contracts.\n\nRepeat the exercise with the first carrier. The driver arriving at the dock wears a different uniform. Everything leading up to the driver's arrival looks remarkably similar. If North Courier runs out of trucks, South Express might be a wonderful alternative. If the company can't sign people in, neither carrier gets a request.\n\nThis is why I like to name the failure before I ask whether we have a backup. A second truck protects against a shortage of trucks. It offers little help with a loss of booking access. Each alternative earns its place by covering a particular problem.\n\nDraw the paths on a piece of paper. Start at the point where a packer has a sealed carton. End when a carrier accepts responsibility for it. Ask a person who actually does the job to talk you through the steps. Under each step write what has to be available. Include services you don't directly pay for and people who know how to make exceptions.\n\nIn our example, circle the common sign in service. Circle the shared label service too. Now try taking each away in turn. Can a carrier accept a telephone booking from an authorized supervisor? How will it verify that person's authority? Can the driver bring a label that both sides will recognize later? A workaround that ships goods to an unverified address trades one problem for another.\n\nNotice what's happened to the purchasing conversation. Instead of asking for a second copy of every system, we can ask the carrier to provide a very specific emergency service. We can put the hours of coverage, the identity checks and the minimum number of bookings in the agreement. We can price a rehearsal during our busy season.\n\nA contract can also make hidden relationships easier to see. Ask each carrier which outside companies operate its dispatch desk and whether those arrangements can change without notice. A supplier hired by your supplier is sometimes called a fourth party. If both carriers use the same dispatch provider, you may have uncovered another shared dependency. Find out how far that dependence extends before paying for a second arrangement.\n\nLet's test the economics. Say the emergency desk can book twelve loads an hour. We have two hours before pickup. Twelve times two gives us twenty four loads. On a typical afternoon we ship sixty loads. We can cover forty percent of normal volume. Should we reject the offer?\n\nAsk the service manager how many of those sixty loads have to leave today. If eighteen go to customers who can't wait and the rest have a day of slack, twenty four may be a fine starting point. If forty contain time sensitive goods, we're sixteen short. Now the buyer has a specific capacity gap to discuss with the carrier.\n\nI'd also ask what happens when the supplier's other customers are calling at the same time. The desk might process twelve of our loads on a quiet Tuesday and only two during a regional failure. Ask whether capacity is reserved, shared or simply available to whoever calls first. Put that distinction into the next exercise.\n\nFinally, follow one emergency load into tomorrow. Does the portal show it as shipped? Can customer service locate it? Will the restored system accidentally request another pickup? The fallback needs a way back into normal operations. Otherwise the people who save the day today may create a week of cleanup for someone else.\n\nHere's a distinction to take to finance. You may pay a monthly fee simply to reserve emergency capacity and another fee each time you use it. The first belongs in the ordinary cost of readiness. The second belongs in your estimate of what an interruption will cost. Include both when comparing offers with different pricing arrangements.\n\nWhen you present your recommendation, name the failures that remain. You might say we can survive loss of either carrier and can handle urgent orders during a brief loss of sign in service. We still depend on a single loading dock. That's an honest picture of the protection we're buying. Management can decide whether the cost of another dock is justified by the business that would otherwise stop.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "nist-csf",
+      "title": "A common framework: NIST CSF 2.0",
+      "concept": "The [NIST Cybersecurity Framework 2.0](https://www.nist.gov/news-events/news/2024/02/nist-releases-version-20-landmark-cybersecurity-framework) added **Govern** in 2024. It connects strategy, oversight and decision rights to five other functions. **Identify** establishes what is at risk. **Protect** puts safeguards in place. **Detect** discovers potential trouble. **Respond** manages the incident. **Recover** restores affected operations. The functions operate together. Compare evidence of current performance with the outcomes a critical service needs. Use the gaps to assign responsibility and funding. Completing a checklist alone says little about actual readiness.",
+      "diagram": {
+        "title": "NIST CSF 2.0: Govern sits across the other five",
+        "source": "flowchart TD\n  G[Govern] --> ID[Identify]\n  G --> PR[Protect]\n  G --> DE[Detect]\n  G --> RS[Respond]\n  G --> RC[Recover]",
+        "steps": [
+          {
+            "text": "Govern sets expectations across the five other functions.",
+            "highlight": [
+              "G"
+            ]
+          },
+          {
+            "text": "It directs what to Identify and how to Protect it.",
+            "highlight": [
+              "G",
+              "ID",
+              "PR"
+            ]
+          },
+          {
+            "text": "It sets expectations for what to Detect.",
+            "highlight": [
+              "G",
+              "DE"
+            ]
+          },
+          {
+            "text": "It assigns authority to Respond and defines what it means to Recover.",
+            "highlight": [
+              "G",
+              "RS",
+              "RC"
+            ]
+          }
+        ],
+        "description": "Govern sets expectations across the five other functions. It directs what to Identify and how to Protect it. It sets expectations for what to Detect. It assigns authority to Respond and defines what it means to Recover."
+      },
+      "example": {
+        "title": "Six judgments about a parts distributor",
+        "body": "Illustrative dispatch review, using local ratings rather than official scores.\n\n- Govern – weak, no owner for missed pickups.\n- Identify – partial, carrier dependencies missing.\n- Protect – strong, access restrictions verified.\n- Detect – partial, overnight alerts untested.\n- Respond – strong, deputies led a drill.\n- Recover – weak, restored labels failed carrier acceptance."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Which function leads?",
+        "prompt": "Sort by the main outcome. Identify and Respond are outside this particular sample.",
+        "categories": [
+          "Govern",
+          "Protect",
+          "Detect",
+          "Recover"
+        ],
+        "items": [
+          {
+            "text": "Directors set limits for supplier risk.",
+            "category": "Govern"
+          },
+          {
+            "text": "A supervisor restricts address changes to authorized staff.",
+            "category": "Protect"
+          },
+          {
+            "text": "The depot verifies restored orders against receipts.",
+            "category": "Recover"
+          },
+          {
+            "text": "Leadership assigns authority for risk exceptions.",
+            "category": "Govern"
+          },
+          {
+            "text": "Monitoring flags unusual address changes.",
+            "category": "Detect"
+          },
+          {
+            "text": "Employees must use a second sign-in factor.",
+            "category": "Protect"
+          },
+          {
+            "text": "A carrier accepts a test shipment after restoration.",
+            "category": "Recover"
+          },
+          {
+            "text": "An analyst spots unexpected account activity.",
+            "category": "Detect"
+          }
+        ],
+        "rationale": "Authority belongs to Govern. Safeguards belong to Protect. Finding anomalies serves Detect. Verifying resumed service supports Recover."
+      },
+      "check": [
+        {
+          "question": "Nobody can authorize an emergency exception across divisions. Which improvement best fits Govern?",
+          "options": [
+            "Monitor access outside business hours",
+            "Map all dependent business services",
+            "Delegate authority across units",
+            "Test the backup approval application"
+          ],
+          "answer": 2,
+          "rationale": "Authority addresses the decision gap. Mapping, restoration and monitoring serve other functions."
+        },
+        {
+          "question": "A distributor detects corrupted labels promptly but restored labels fail carrier checks. Where should the next exercise concentrate?",
+          "options": [
+            "Protect, restricting access to labels",
+            "Identify, cataloguing printers by site",
+            "Detect, shortening warning intervals",
+            "Recover, testing carrier acceptance"
+          ],
+          "answer": 3,
+          "rationale": "The observed failure is returning to usable service. Earlier warnings alone leave that gap."
+        }
+      ],
+      "narration": "Think back to the question of who gets to decide. Suppose a business unit wants to accept a risk because a deadline matters. The technology leader disagrees because the risk extends to other units. Whose signature counts? If your security plan begins with a list of tools, you may get all the way to the end without ever settling that question.\n\nThe United States National Institute of Standards and Technology, usually called NIST, offers a useful structure for this conversation. In twenty twenty four it released version two of its Cybersecurity Framework. A framework gives people a common way to organize questions. This one describes outcomes organizations can work toward. Companies have room to choose how to achieve them.\n\nThe change I want a general manager to remember is the addition of a function called Govern. Think of a function here as a family of related responsibilities. Govern asks how the organization sets direction, assigns authority and checks whether its approach to risk works. That includes what it expects from suppliers.\n\nLet's run a parts distributor through all six functions. Our customer is a repair shop waiting for a part before it can return a vehicle to its owner. Our promise is that an urgent order placed in time will leave on the evening truck.\n\nUnder Govern, ask who can decide to spend extra money to keep that promise. Who can accept a delay when the alternative would expose customer information? If two depots compete for the same emergency capacity, who settles it? Get the actual decision makers in the room. A title printed on a chart helps only if the person recognizes the responsibility.\n\nThe next function is Identify. What's involved in getting that part onto the truck? We need the order, the location of the part, a valid shipping label and a carrier that will accept it. We need to know which of those things share a service and which could be disrupted together. If our inventory lists computers but leaves out the carrier connection, we have work to do.\n\nProtect is where we put safeguards around the work. For example, only certain employees should be able to change a delivery address after a customer pays. Ask a supervisor to show you a recent review of those permissions. What did the company do when someone moved to a different job? Evidence of a correction tells you more than a policy document alone.\n\nDetect is about noticing when something may be wrong. Suppose somebody changes thirty addresses in a few minutes. Who sees that unusual pattern? Does anyone still see it on a Sunday evening? An alert that goes to an empty office might be working exactly as designed and still leave the company in trouble.\n\nRespond covers how we handle a suspected incident. Someone may need to pause affected shipments, involve specialists and tell the repair shops what's happening. Who has authority to hold the truck? How quickly can we distinguish a legitimate customer update from a situation that requires investigation?\n\nRecover asks whether we can get the work back to a state we trust. Imagine the label printer starts working again. The first label has yesterday's address. The second is a copy of one already used. Until we can establish which labels are valid and which parts have actually gone out, we haven't recovered the service the shop depends on.\n\nThese responsibilities overlap. While one person investigates address changes, somebody else can prepare a clean set of records for comparison. While a supervisor tests the restored process, leadership can review whether the rules for holding shipments still make sense. Govern influences every one of those choices.\n\nNow give each function a short assessment. For this exercise we'll use strong, partial or weak. Those labels are ours. Require a piece of evidence beside every judgment. Strong might mean a recent exercise met the agreed target. Partial might mean the daytime team succeeded and nobody has tested the evening shift. Weak might mean an actual trial failed.\n\nResist the temptation to average the six labels into one grade. A distributor with five strong results can still fail every repair shop if the sixth result means it can't produce valid labels. Instead, write down the outcome you require, the evidence you have today and the smallest action that would close the important gap.\n\nTry giving two managers the same piece of evidence. A supervisor shows a list of people who received an alert. One manager says that proves the team can respond. The other asks who actually picked up the phone. Both are interested in the same event, but receipt of a warning and action on a warning belong to different questions in the framework.\n\nThat's how a general manager can use a technical framework in a funding discussion. You can ask which customer promise a proposed purchase improves, who owns that improvement and what demonstration will convince you that it worked.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ransomware-anatomy",
+      "title": "How a ransomware attack unfolds",
+      "concept": "A ransomware incident can combine denial of service with theft of information. Investigators may find signs of unauthorized entry, wider access, copying of records, encryption that makes files unreadable and a demand backed by threats. Some incidents skip steps or unfold in a different order. [The FBI’s ransomware guidance](https://www.fbi.gov/how-we-can-help-you/common-frauds-and-scams/ransomware) emphasizes prevention, backups and reporting. Managers should ask what evidence supports each finding, what harm is still possible and who can protect people while technical teams investigate.",
+      "example": {
+        "title": "A library open without its usual services",
+        "body": "[The British Library’s incident review (PDF)](https://www.bl.uk/files/v5dwkion/production/99206a2d1e9f07b35712b78f7d75fbb09560c08d.pdf/british-library-cyber-incident-review-8-march-2024.pdf) describes the October 28, 2023 attack, theft of roughly 600 GB of material and subsequent publication of stolen data. Buildings stayed open. A searchable catalogue returned on January 15, 2024, with limitations. Access to a building, access to a catalogue and protection of personal information follow different timelines."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Reconstruct the incident",
+        "prompt": "Order this simplified case by event time. The review confirmed a readable copy left before the files locked. The demand described the locked files. Other incidents can differ.",
+        "items": [
+          "Unauthorized account entry",
+          "Wider permissions obtained",
+          "Private records copied",
+          "Working files made unreadable",
+          "Demand threatening disclosure"
+        ],
+        "rationale": "The wider permissions explain access to the records. The demand cites the loss of access. Other incidents can involve theft alone, and discovery order can differ."
+      },
+      "check": [
+        {
+          "question": "Private records were copied, but services remain online. What risk still demands attention?",
+          "options": [
+            "Loss of the entire live application",
+            "Threatened disclosure of the records",
+            "Confirmed destruction of backup copies",
+            "Failure of every user account"
+          ],
+          "answer": 1,
+          "rationale": "Copying creates a confidentiality concern. It establishes none of the other failures."
+        },
+        {
+          "question": "A demand arrives on Friday and investigators find earlier copying on Monday’s logs. What belongs in the chronology?",
+          "options": [
+            "Separate event time from discovery time",
+            "Treat the earliest finding as confirmed entry",
+            "Date every event to the first demand",
+            "Use the briefing date for earlier activity"
+          ],
+          "answer": 0,
+          "rationale": "Evidence can surface later. The earliest observed event may follow the actual entry."
+        }
+      ],
+      "narration": "Imagine you direct a research library. It's a Saturday. The building is open. Readers can come inside and speak to staff. But the people at the desk can't use the normal catalogue to find what readers need. Meanwhile, employees are asking whether somebody has a copy of their personal information. Which problem do you tell your team to solve?\n\nBoth deserve attention. They call for different evidence and different people. That's a central feature of many ransomware incidents. One kind of pressure comes from losing the ability to use something. Another comes from the possibility that someone else can use information they were never entitled to have.\n\nThe British Library published a detailed account after the attack it experienced in October of twenty twenty three. It's a useful example because the library describes consequences that continued well beyond the first news reports. Its sites could welcome visitors while important digital services were still unavailable. A searchable version of its catalogue came back in January with limits on what readers could do.\n\nLet's walk through the kinds of findings you might hear in a briefing. We'll use a simplified example to interpret the language. The actual library investigation has its own record. Don't assume every event in our example happened there.\n\nThe first finding might be evidence that somebody entered an account without permission. Specialists call that initial access. As a manager, ask whether the team can confirm that a particular person used the account. A record with an employee's name tells you which account was involved. It doesn't establish that the employee performed the action. Give investigators room to verify the difference before drawing a conclusion about a colleague.\n\nThe next finding might concern privilege. Privilege means the authority to do things such as change records or manage other accounts. Someone with wider privileges can affect more of the organization. Ask which services may now be involved and whether the response team has authority to restrict questionable access. If restricting it will interrupt a critical operation, bring the owner of that operation into the decision quickly.\n\nThen you may hear about information leaving the organization. Investigators might see unusual movement of records and need time to establish what was copied. Ask what kinds of information could be involved. A list of published book titles and a file containing private employment records create very different obligations. Get the privacy team involved early enough to assess potential harm and any deadlines.\n\nA fourth finding might be encryption. In ordinary business, encryption helps keep information private by making it unreadable without the right key. During an incident, criminals may use that same basic property to deny the owner access. A recovery team will want to know which copies remain trustworthy and how long restoring a useful service would take.\n\nFinally there may be a demand. Extortion means trying to force a decision through a threat. That threat could involve continued disruption, publication of private material or both. Criminals can threaten disclosure even when every business system still works. Don't wait for a demand before you start protecting people.\n\nThose findings make a convenient story when we line them up. Real investigations can run in the opposite direction. You might notice unreadable records first, discover that information was copied weeks earlier and still have questions about the original entry months later. Keep a record of when something happened and when the team learned about it. Those are separate facts.\n\nThe British Library estimated that roughly six hundred gigabytes of material had been copied. That's a measure of volume. It doesn't tell an employee whether a particular document was involved. Imagine being the person waiting for that answer. A helpful update would say what kinds of records are being reviewed, how to get support and when the next update will come.\n\nAt the same time, readers need practical guidance. Can they search for an item? Can they request it? Can someone retrieve it? Giving each service its own status lets people decide whether to make a trip. Simply announcing that the library is open leaves them guessing.\n\nOne further question belongs on the calendar. When regular access returns, which temporary arrangements must end? A department might have collected requests by hand for weeks. Someone needs to account for those records, protect any personal information and decide what must be retained. Returning to ordinary work includes taking responsibility for the information created during the interruption.\n\nIn an executive meeting, I'd keep two questions visible throughout. What work can people safely resume today? What continuing harm might people face even after that work resumes? Assign an owner and a next update to each. If a successful restoration causes everyone to leave the room before the second question is answered, you've closed the incident too early for the people whose information is at stake.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "to-pay-or-not",
+      "title": "To pay or not to pay",
+      "concept": "[The FBI discourages ransom payments](https://www.fbi.gov/how-we-can-help-you/common-frauds-and-scams/ransomware). Payment alone cannot guarantee recovery or deletion of copied records. [US Treasury’s 2021 sanctions advisory](https://ofac.treasury.gov/recent-actions/20210921) warns of potential liability associated with facilitating payments. Involve qualified counsel and law enforcement promptly. Establish legal constraints, urgent harms, tested recovery alternatives and decision authority before evaluating the business consequences. Keep protective work underway regardless of any demand. A decision record should capture the information available at the time and the uncertainties that remained.",
+      "example": {
+        "title": "A payment and a refusal",
+        "body": "[UnitedHealth paid following the Change Healthcare attack (Reuters; may ask you to register)](https://www.reuters.com/technology/cybersecurity/unitedhealth-issues-breach-notification-change-healthcare-hack-2024-06-20/) and still faced [substantial recovery work and cost, per UnitedHealth’s 2024 Form 10-K](https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm). [The British Library refused to pay (review PDF)](https://www.bl.uk/files/v5dwkion/production/99206a2d1e9f07b35712b78f7d75fbb09560c08d.pdf/british-library-cyber-incident-review-8-march-2024.pdf) and stolen material was released. These cases show continuing obligations in either situation. They cannot establish what would have happened had either organization chosen differently."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What changes the decision?",
+        "prompt": "Choose the issue that deserves immediate attention before revealing each response.",
+        "items": [
+          {
+            "label": "Counsel flags a possible sanctions restriction",
+            "content": "Get qualified legal assessment and involve authorities promptly. Business urgency cannot override a legal prohibition."
+          },
+          {
+            "label": "A restore succeeded but employment records were copied",
+            "content": "Continue privacy assessment and support affected people. Recovery of access cannot recall a copy."
+          },
+          {
+            "label": "An urgent clinic service has no tested fallback",
+            "content": "Bring care leaders into emergency continuity decisions now. A criminal’s promise is unreliable evidence of when care can resume."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A recovery exercise succeeds after a demand. Which issue still needs a separate decision?",
+          "options": [
+            "How to help people whose data was copied",
+            "Whether to retain the current backup vendor",
+            "Whether to shorten future restore drills",
+            "How to price extra storage for recovery"
+          ],
+          "answer": 0,
+          "rationale": "Restoration cannot retrieve disclosed information. Recovery budgets and future drills cannot address that privacy harm."
+        },
+        {
+          "question": "An insurer confirms coverage while counsel investigates sanctions. What should leadership conclude?",
+          "options": [
+            "Coverage transfers the decision to insurance",
+            "The coverage decision resolves compliance",
+            "The financial limit determines legal authority",
+            "Coverage leaves legal constraints unresolved"
+          ],
+          "answer": 3,
+          "rationale": "Insurance addresses financial terms. Counsel must assess legal constraints independently."
+        }
+      ],
+      "narration": "A senior executive asks you a blunt question. If we could get the business back tomorrow, wouldn't that be worth almost any amount of money? Listen for the hidden assumption. Who has established that the business could be back tomorrow?\n\nWhen a criminal makes a demand, there's a temptation to put two figures on a whiteboard. One is the cost of downtime. The other is the demand. It's a familiar purchasing comparison, and it's badly incomplete. We're dealing with an unreliable claim about a result, possible legal restrictions and people who could still be harmed even if our operations resume.\n\nStart with who needs to be involved. The incident leader coordinates the response. Operations describes the work that's stopped and the alternatives available. The recovery team reports what it has actually tested. Privacy specialists assess who may have been affected. Counsel considers the law in the relevant jurisdictions. Senior leadership needs to know who is authorized to make consequential decisions and which ones require further oversight.\n\nThe F B I discourages paying a ransom. A payment can encourage further crime, and there's no assurance that you'll regain access. The United States Treasury's Office of Foreign Assets Control has also warned about potential sanctions consequences. Sanctions are legal restrictions that can prohibit dealings with certain parties. A business leader can't vote those restrictions away because a delay is expensive.\n\nBring in qualified legal help and contact appropriate authorities promptly. Establish which obligations apply to your circumstances. If you carry insurance, have the responsible person check notice requirements and available response support. An insurer's view of coverage doesn't settle what the law allows. Keep those questions separate.\n\nNow turn to immediate harm. Imagine that clinics depend on a service to verify whether patients can obtain medication. A delay for one person might be inconvenient. For another it could threaten their health. Get the people qualified to assess that danger into the conversation. What emergency arrangements can maintain care while the investigation continues? Who can authorize those arrangements across the affected locations?\n\nThe recovery lead says there's a good backup. Ask what good means today. Has a sample been restored in a safe environment? Can the applications read the records? Are the people who understand the exceptions available? Is there a supplier whose help we need before we can process the first real transaction?\n\nSuppose the answer is that the team can read yesterday's records and hasn't tested today's activity. That's valuable progress. It doesn't support a promise to serve every customer by morning. Give management a range and a milestone that will narrow it. For instance, a supervisor will try a representative set of cases and report which ones can be processed safely.\n\nConsider the experience of UnitedHealth Group after the Change Healthcare incident. The company paid a ransom. It still had to deal with disruption, investigate information exposure and support the return of critical services. Its annual filing describes extensive response costs. Payment did not conclude the company's responsibilities.\n\nThe British Library refused to pay after its attack. Information was published and restoration took sustained effort. A reader might be tempted to put these stories side by side and declare a winner. But the organizations had different services, legal environments, resources and harms. We don't have a second version of either event in which the same people made the other decision.\n\nWhat can we learn? In both cases people needed help that could begin without knowing the outcome of a demand. Someone could organize support, communicate service limits, verify available records and prepare for a lengthy recovery. Those actions are within the organization's control.\n\nThink back to decision rights. If the person authorized to approve extraordinary spending is traveling, who can act? If directors need to meet urgently, how will they receive reliable information? A serious incident is a poor time to discover that everyone assumed someone else would convene the meeting.\n\nI'd ask the person keeping the decision record to capture four things in plain language. What harm are we trying to prevent? What constraints have our advisers identified? Which recovery options have we verified? Who made the decision with what information? Include the time of the next review, because important facts may change.\n\nA useful rehearsal includes a moment when an assumption collapses. Suppose the recovery team discovers its fastest estimate left out verification by a supplier. Ask who will revise the forecast, who will explain the change to people relying on it and which temporary services need extending. That's a much better test of leadership than asking everyone to repeat a policy.\n\nSooner or later someone will ask whether the organization made the right call. A fair review starts with what people knew when they had to act. Give that future reviewer enough evidence to distinguish a difficult judgment made responsibly from a confident guess made under pressure.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "backup-and-recovery",
+      "title": "Backups, RTO and RPO",
+      "concept": "A [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective), or RTO, sets the allowed duration of disruption. A [recovery point objective](https://csrc.nist.gov/glossary/term/Recovery_Point_Objective), or RPO, sets how far back in time restored data may fall behind the disruption. Business owners set both using the consequences of delay and missing work. Immutable copies resist alteration or deletion during their retention period. A timed exercise must still demonstrate that staff can retrieve a clean copy, restore service and account for transactions near the interruption.",
+      "example": {
+        "title": "Three services, three prices",
+        "body": "Illustrative annual costs for tested service tiers. Orders need a 60-minute RTO and 15-minute RPO at $48,000. Payroll outside close needs four hours and one hour at $18,000. Training records need 24 hours and one day at $3,000. Total $69,000. At a 10:00 order outage, service is due by 11:00 and data must reach at least 9:45."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Buy a tested recovery tier",
+        "prompt": "Orders must resume within 60 minutes with at most 15 minutes missing. Which tested annual tier meets both at least cost? Times show outage then data gap.",
+        "options": [
+          {
+            "text": "$24,000 for 50 and 25 minutes",
+            "correct": false,
+            "feedback": "The service returns within an hour but 25 minutes exceeds the data limit."
+          },
+          {
+            "text": "$30,000 for 70 and 10 minutes",
+            "correct": false,
+            "feedback": "The records are recent enough but the service misses by ten minutes."
+          },
+          {
+            "text": "$48,000 for 30 and 5 minutes",
+            "correct": false,
+            "feedback": "Both pass, but the extra margin costs $12,000 above another passing offer."
+          },
+          {
+            "text": "$36,000 for 55 and 15 minutes",
+            "correct": true,
+            "feedback": "The outage is below 60 and the gap equals the permitted maximum."
+          }
+        ],
+        "rationale": "Apply both limits first. Compare prices only among tiers that pass both tests."
+      },
+      "check": [
+        {
+          "question": "Service stops at 14:00. Records reach 13:50 and work resumes at 15:10. Limits are 60 and 15 minutes respectively for outage and missing history. Which result follows?",
+          "options": [
+            "Both objectives are missed",
+            "Both objectives are achieved",
+            "Only the data target passes",
+            "Only the service target passes"
+          ],
+          "answer": 2,
+          "rationale": "The outage is 70 minutes. The record gap is ten. Check each against its own limit."
+        },
+        {
+          "question": "A protected backup completes at 08:55 and contains records through 08:35. Service fails at 09:00. What gap should the team test?",
+          "options": [
+            "5 minutes",
+            "25 minutes",
+            "20 minutes",
+            "30 minutes"
+          ],
+          "answer": 1,
+          "rationale": "Count from the last covered transaction to disruption. Completion time describes the copying process."
+        }
+      ],
+      "narration": "Here's a short conversation that can save you an expensive misunderstanding. A supplier tells you it can recover in an hour. Ask whether that means you'll be working an hour from now or you'll be working with records that are an hour old. It could mean either. You need both answers.\n\nLet's set up a clock. At ten on Tuesday morning the order service stops. The shipping supervisor says the team can keep packing for an hour using work already printed. After that, people will stand idle and the afternoon pickup will be at risk. The business sets a recovery time objective of sixty minutes. You'll hear that shortened to R T O.\n\nAdd sixty minutes to ten o'clock. By eleven, a person on the shipping floor needs to be able to receive a valid new order and prepare it for shipment. That's our finish line. If the technology team gets the equipment running at ten fifty five and a supervisor needs fifteen more minutes to verify orders, we finish at eleven ten. We missed by ten minutes.\n\nNow look backward from ten o'clock. The customer service team can reconstruct about fifteen minutes of orders using independent confirmations. Any more than that and they can't confidently tell customers which orders went through. We set a recovery point objective, or R P O, of fifteen minutes. Subtract fifteen minutes from ten. Our restored information must reach at least nine forty five.\n\nImagine the newest usable copy goes through nine forty two. From nine forty two to ten is eighteen minutes. Eighteen exceeds fifteen by three. Even if we're up and running at ten thirty, we've missed the data target. We were fast enough and still left too much information in doubt.\n\nReverse the situation. We have records through nine fifty eight, but the company that runs our sign in service can't get anyone connected until noon. We've limited the potential gap in records to two minutes. The interruption is two hours. We met one objective and missed the other again.\n\nWhy would anyone settle for losing even a minute? Maintaining very recent copies, available equipment and trained staff can be expensive. Ask the people using the service what they would actually do with a gap. A single missing order for an urgently needed item could matter more than a day's worth of changes to a training catalogue. Some transactions may require a separate record that survives even a very short interruption.\n\nConsider three illustrative annual prices. We might spend forty eight thousand dollars to protect orders, eighteen thousand for payroll and three thousand for training records. That's sixty nine thousand dollars altogether. Buying the order tier three times would cost a hundred forty four thousand. The difference is seventy five thousand dollars a year. Before treating it as savings, check that the less expensive choices really cover the work.\n\nPayroll is a good example. On a normal Tuesday the payroll team may tolerate four hours of disruption. Just before the bank's submission deadline, four hours could mean missing payday. Ask about exceptional periods. You may need a different arrangement for a few hours each month, or an earlier submission schedule that creates breathing room.\n\nNow let's talk about the word immutable. A backup is a separate copy kept for recovery. An immutable backup is designed so it can't be changed or deleted during a defined period. That helps when the working records are damaged. It can also preserve a beautiful copy of yesterday's mistake. The property tells us about protection against changes after the copy was made. It says little about the quality of what went into it.\n\nA useful exercise starts with somebody declaring the normal service unavailable. Start the timer then. Have the team locate a suitable copy, restore it somewhere safe and let a user follow an order from acceptance to the shipping desk. Include an order that was partway through when the service stopped. Ask the supervisor to explain how they'd keep it from shipping twice.\n\nRecord the newest transaction you can trust and the moment the supervisor accepts the service. Compare both with the targets. Then ask how many people and supplier calls the exercise required. If the only person who knew how to finish was helping as a favor on a day off, you've found a staffing issue worth fixing.\n\nTry one last variation. The backup job starts at nine forty and finishes at nine fifty. Which time matters? Ask what point in the transaction history the copy represents. A completion notice at nine fifty might describe records captured ten minutes earlier. Trace a known order through the restored copy before deciding whether the fifteen minute objective was met.\n\nWhen you hear a recovery promise from now on, ask for two clock readings and the name of the person who verified the work. That turns a reassuring promise into a result you can evaluate.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "incident-timeline",
+      "title": "Reading an incident timeline",
+      "concept": "An incident timeline separates symptoms, detection, escalation to people with authority, containment, communication and verified recovery. Identify the decision, what responders knew then and the result that followed. Distinguish a partial workaround from a full return to service. A simplified sequence helps organize the record even though communication and recovery often overlap. Use consistent time zones and scope. Where a review omits a customer notice or an escalation time, record the gap and request corroborating evidence.",
+      "diagram": {
+        "title": "The phases of an incident",
+        "source": "flowchart LR\n  D[Detect] --> E[Escalate]\n  E --> C[Contain]\n  C --> T[Tell customers and regulators]\n  T --> R[Recover]\n  R --> L[Learn]",
+        "steps": [
+          {
+            "text": "Detection triggers escalation to someone authorized to act.",
+            "highlight": [
+              "D",
+              "E"
+            ]
+          },
+          {
+            "text": "Escalation supports decisions to contain harm.",
+            "highlight": [
+              "E",
+              "C"
+            ]
+          },
+          {
+            "text": "Containment informs notices to customers and, when required, regulators. Communication can begin earlier.",
+            "highlight": [
+              "C",
+              "T"
+            ]
+          },
+          {
+            "text": "Continue updates during recovery and use the results to learn. These activities may overlap.",
+            "highlight": [
+              "T",
+              "R",
+              "L"
+            ]
+          }
+        ],
+        "description": "Detection triggers escalation to someone authorized to act. Escalation supports decisions to contain harm. Containment informs notices to customers and, when required, regulators. Communication can begin earlier. Continue updates during recovery and use the results to learn. These activities may overlap."
+      },
+      "example": {
+        "title": "Which clock stopped at 14:30?",
+        "body": "[Cloudflare’s November 18, 2025 review](https://blog.cloudflare.com/18-november-2025-outage/), using its detailed table in UTC. Customer errors at 11:28, investigation at 11:32, a bypass for selected services at 13:05, automatic file distribution stopped and a good copy tested at 14:24. Main impact resolved at 14:30, all services restored at 17:06. The bypass narrowed harm. Restoring valid information addressed the wider failure."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find the turning point",
+        "prompt": "Which action most directly interrupted the recurring source of Cloudflare’s broad customer errors?",
+        "options": [
+          {
+            "text": "Halt file distribution and restore a tested copy.",
+            "correct": true,
+            "feedback": "This prevents another bad copy replacing the correction."
+          },
+          {
+            "text": "Investigate an apparent attack on internet services.",
+            "correct": false,
+            "feedback": "That was a reasonable hypothesis but did not correct the file."
+          },
+          {
+            "text": "Route selected services around the affected path.",
+            "correct": false,
+            "feedback": "This brought targeted relief while the wider issue continued."
+          },
+          {
+            "text": "Confirm the final return of all affected services.",
+            "correct": false,
+            "feedback": "Verification marks a result after the corrective action."
+          }
+        ],
+        "rationale": "The broad failure involved repeated distribution. A targeted bypass mattered earlier for a smaller group."
+      },
+      "check": [
+        {
+          "question": "Using Cloudflare’s detailed table, how long elapsed from 11:28 to main relief at 14:30?",
+          "options": [
+            "178 minutes",
+            "205 minutes",
+            "338 minutes",
+            "182 minutes"
+          ],
+          "answer": 3,
+          "rationale": "Three hours plus two minutes is 182. The later full-service milestone gives 338."
+        },
+        {
+          "question": "A timeline shows investigation at 11:32 but omits executive notification. How should the reviewer handle escalation?",
+          "options": [
+            "Infer escalation from the first repair",
+            "Use the final public update time",
+            "Use the investigation start as notice",
+            "Request the actual escalation record"
+          ],
+          "answer": 3,
+          "rationale": "Investigation, repair and publication cannot establish when someone with authority learned of the event."
+        }
+      ],
+      "narration": "You have two people in a room telling you how long an outage lasted. One says about three hours. The other says closer to six. They're both reading from the same company report. Before you call one of them wrong, ask each to name the start and finish of their clock.\n\nLet's work with the report Cloudflare published after its November eighteenth outage in twenty twenty five. Cloudflare handles internet traffic for many customers. Part of its work involves distinguishing automated requests, sometimes called bots, from other traffic. A file used to help make those judgments grew unexpectedly after a change to permissions in a database. The process building the file began including duplicate information. Software handling requests couldn't cope with the result.\n\nThe effect for someone trying to reach a customer site could be an error instead of the page they needed. Cloudflare initially considered whether an attack was under way. Its eventual explanation pointed to an internal change. That distinction will matter when we consider what leaders should say in the first hour.\n\nUse the detailed table in the review for our calculations. All the times are on the same international clock. The table places a database change at eleven oh five. That's a useful point for the investigation. We shouldn't automatically treat it as the moment customers lost service. A change can occur before its effects reach anybody.\n\nThe opening account describes trouble around eleven twenty. The detailed timeline records customer errors at eleven twenty eight. We'll use eleven twenty eight because we've chosen that particular customer measure. If your own records show trouble earlier, keep them. A supplier's clock may differ from what your business experienced.\n\nThe investigation entry is at eleven thirty two. Subtract twenty eight from thirty two. Four minutes separate those two entries. That tells us something about the beginning of the response. It doesn't tell us when a senior executive heard about the disruption or when a customer received a useful message. We'd need other records to answer those questions.\n\nAt five minutes past one in the afternoon, the team had a way to route some work around the affected path. Two services benefited, including one involved in access. Think about that decision from a customer's perspective. If the route you need starts working again, a partial fix can matter enormously. If you depend on a different route, an announcement of improvement may be hard to reconcile with what you're experiencing.\n\nBy one thirty seven the investigation was focused on getting a good version of the file back in place. At two twenty four the team stopped the automatic flow of files and tested a version known to work. Why does the automatic flow matter? Imagine replacing an incorrect price sheet at a store while someone keeps sending the incorrect one back out to every register. Getting the right sheet once won't keep it there.\n\nThe company places resolution of the main impact at two thirty in the afternoon. Let's subtract. Eleven twenty eight to two twenty eight is three hours, or a hundred eighty minutes. Add two minutes. That's a hundred eighty two minutes to the major recovery milestone.\n\nThe entry for all services restored is five oh six. From eleven twenty eight to four twenty eight is five hours. Add thirty eight minutes to reach five oh six. We get three hundred thirty eight minutes. Subtract the first result and there's a hundred fifty six minutes between those two milestones. We can't assume every customer was down for that entire period.\n\nWhich decision mattered most? If we're asking about the broad failure, stopping repeated distribution and getting a valid file back into use has a clear connection to the cause. If we're asking about the first relief for a particular service, the earlier bypass deserves attention. A good answer specifies whose outcome we're judging.\n\nBefore you close the review, look for the pieces you can't time. Ask for the incident leader's record of escalation and the actual messages sent to affected customers. Compare the time a message went out with the time it reached the person who needed it. A draft sitting in an approval queue didn't help anybody decide whether to try again.\n\nIf two records disagree, keep both original entries. A service desk may record the first call it answered while an automated monitor records the first error it saw. Comparing them can uncover a delay in reporting or a difference in the customers sampled. Choosing the earlier time without asking what it measures can create a very convincing false conclusion.\n\nKeep that habit when you encounter another timeline. For each turning point, write what changed for someone outside the response team. The result may be less impressive than a long log of activity. It will be much easier to use when you have to decide what to improve.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "first-hour",
+      "title": "Decisions in the first hour",
+      "concept": "A serious incident needs one coordinator, an operations owner and people assigned to technical response, communications and record keeping. Protect evidence while specialists limit ongoing damage. Involve counsel and the privacy team promptly to assess obligations. Send verified guidance through a working channel with a time for the next update. Avoid speculative causes and irreversible cleanup without expert review. [NIST’s 2025 incident response guidance](https://www.nist.gov/news-events/news/2025/04/nist-revises-sp-800-61-incident-response-recommendations-and-considerations) connects preparation and response to the wider work of managing risk.",
+      "example": {
+        "title": "The first update while facts are scarce",
+        "body": "Sample first-hour plan, with tasks running in parallel.\n\n- First 10 minutes – name a lead and deputy, open a decision log and verify customer symptoms.\n- By minute 25 – coordinate containment and evidence preservation, confirm a safe fallback and involve counsel.\n- By minute 40 – issue verified instructions through an independent channel.\n- By minute 60 – check results and update even if the cause remains unknown."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Run the first hour",
+        "prompt": "Classify these decisions for a live incident. Now means begin in the first hour. Within the day means follow-up once immediate protection is underway.",
+        "categories": [
+          "Now",
+          "Within the day",
+          "Avoid"
+        ],
+        "items": [
+          {
+            "text": "Announce the suspected cause as confirmed.",
+            "category": "Avoid"
+          },
+          {
+            "text": "Assign a lead and protect relevant records.",
+            "category": "Now"
+          },
+          {
+            "text": "Review the completed first shift’s handoff after relief arrives.",
+            "category": "Within the day"
+          },
+          {
+            "text": "Assess notice obligations with counsel.",
+            "category": "Now"
+          },
+          {
+            "text": "Erase affected equipment before specialists assess evidence.",
+            "category": "Avoid"
+          },
+          {
+            "text": "Consolidate the shift’s decision notes for a later review.",
+            "category": "Within the day"
+          }
+        ],
+        "rationale": "Begin coordination, preservation and notice assessment immediately. Organize follow-up after initial action. Premature claims and destructive cleanup can create additional harm."
+      },
+      "check": [
+        {
+          "question": "A cause remains unknown at the promised update time. What should customers receive?",
+          "options": [
+            "A technical log of ongoing investigations",
+            "Verified symptoms, guidance and next update",
+            "A revised estimate after diagnosis ends",
+            "The most likely explanation from the call"
+          ],
+          "answer": 1,
+          "rationale": "Customers need timely action they can take. A theory risks misinformation and silence breaks the commitment."
+        },
+        {
+          "question": "A response lead is also the only available specialist for urgent diagnosis. What should the executive do?",
+          "options": [
+            "Route all customer calls to the specialist",
+            "Suspend operating decisions until diagnosis",
+            "Assign coordination to a qualified deputy",
+            "Have the specialist chair every briefing"
+          ],
+          "answer": 2,
+          "rationale": "Separate coordination keeps both tasks moving. Concentrating requests on the specialist delays diagnosis."
+        }
+      ],
+      "narration": "It's eight fifteen on Monday morning. A supervisor reports that customers are seeing confirmation messages for orders the warehouse can't find. Two minutes later someone posts a theory about an attack in a shared conversation. The sales director wants to know whether to shut the website. You're the most senior person on the call. What do you say first?\n\nI'd start by making clear who's running the response. Pick a person who can coordinate work and make decisions within an understood limit. Name a deputy. If the best technical investigator is also trying to answer every question from sales, you'll slow down both jobs. Give the investigator room to investigate.\n\nNext, get one reliable account of the symptom. Ask customer service for a verified example, handled through an appropriate private channel. Ask the warehouse to check whether the order is missing or merely delayed. Keep sensitive customer information out of a large conference call. Someone should start a record with times, observations, decisions and the name of each person responsible for a follow up.\n\nThere's an important distinction between an observation and an explanation. A buyer received a confirmation and a clerk couldn't find a matching order. That's what we know. Somebody stole orders is a theory. So is the theory that everything will catch up in ten minutes. If the person keeping the record writes either as fact, it can distort every choice that follows.\n\nBy now there are several jobs that need to happen together. Specialists need to preserve relevant records and determine what they can safely limit. The operations owner needs to weigh the consequences of continuing to take orders. Counsel and privacy staff need enough information to assess possible obligations. A communications lead needs to prepare useful instructions for customers and employees.\n\nSuppose the warehouse can still fulfill orders placed before eight. Would you stop every shipment? First ask how confident the supervisor is that earlier orders are correct. If the team can verify them independently, continuing that work may reduce harm. If addresses are in doubt, the same decision might send merchandise to the wrong people. Let the evidence determine the boundary.\n\nSomebody suggests wiping the affected machines and starting over. A clean start has emotional appeal when people are watching the clock. It may also destroy information needed to understand which customers were affected. Have qualified responders weigh preservation against any urgent need to stop harm. Give them authority to act quickly within a plan and record the tradeoff.\n\nNow it's eight forty five. We still don't know the cause. What would help a buyer? Try this message. Some orders placed since eight may be delayed even if you received a confirmation. Please keep your confirmation and avoid placing a second order. Our service desk can check urgent requests. We'll update you by nine fifteen Eastern time.\n\nBefore sending that, make sure the service desk can actually do the check. Confirm the time range. Check whether the normal customer message page is available. A message that requires a customer to sign in through the broken service won't help. Have an accessible alternative ready, including a way for people who can't use the phone to reach you.\n\nA useful first hour plan gives people times to check back. The times in our example are planning choices. They don't replace legal deadlines or a faster response when safety is at stake. If harm is increasing quickly, interrupt the schedule and escalate immediately.\n\nAt nine fifteen the lead should be able to answer a handful of questions. Are new uncertain orders still accumulating? Have we protected the records we'll need? Which work can continue? What have we told people? Which decision requires more authority than we currently have?\n\nIf the only new information is that the team has ruled out a suspected cause, keep your promise to update anyway. Tell customers whether the earlier instructions still apply and when they'll hear more. Silence leaves them to decide for themselves whether it's safe to try again.\n\nThere's a simple way to keep a large call useful. Have each person report a new observation, a decision needed or a commitment with a time. Give technical specialists a separate place to work through detailed questions. If the lead hears three estimates for recovery, ask each speaker which service and which test of success they mean before publishing any estimate.\n\nLater that day, arrange relief for people who have been working continuously. Have the incoming lead repeat back the outstanding decisions, the next customer commitment and the conditions for restarting normal work. Many incidents outlast the first group of responders. The quality of that handoff can determine whether the next group builds on what you've learned or spends an hour discovering it again.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "measuring-resilience",
+      "title": "Measuring resilience",
+      "concept": "[DORA’s software delivery measures](https://dora.dev/guides/dora-metrics/) include the important measure **change fail rate**, the share of deployments needing immediate intervention, and **failed deployment recovery time**, the time to recover from those failures. A deployment puts a change into use. Track broader service interruptions separately. [The 2025 DORA report](https://dora.dev/research/2025/dora-report/) describes AI as amplifying organizational strengths and weaknesses. Look for reliable improvement within a service as delivery changes. Compare similar work over time and check customer consequences before declaring success.",
+      "example": {
+        "title": "Forty deployments, two interventions",
+        "body": "Forty production deployments included two requiring urgent correction. Divide 2 by 40 to get 0.05, then multiply by 100 for 5%. Recovery took 20 and 40 minutes. Add to get 60 and divide by 2 for a 30-minute mean. A separate 90-minute utility outage belongs in the service record. Including it here would change the question."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Who meets both operating limits?",
+        "prompt": "Comparable services require at most 5% failed deployments and every recovery within 30 minutes. Which result qualifies?",
+        "options": [
+          {
+            "text": "One failure in 25, restored in 35 minutes",
+            "correct": false,
+            "feedback": "Four percent passes, but 35 minutes exceeds the limit."
+          },
+          {
+            "text": "Two failures in 30, both restored in 20 minutes",
+            "correct": false,
+            "feedback": "Two divided by 30 is about 6.7%, over the limit."
+          },
+          {
+            "text": "Two in 40, restored in 20 and 30 minutes",
+            "correct": true,
+            "feedback": "Five percent is allowed and neither recovery exceeds 30 minutes."
+          },
+          {
+            "text": "One in 15, restored in 10 minutes",
+            "correct": false,
+            "feedback": "Quick recovery cannot offset a rate of roughly 6.7%."
+          }
+        ],
+        "rationale": "Check the deployment denominator and each recovery. A good average may hide an individual miss."
+      },
+      "check": [
+        {
+          "question": "Three of 60 deployments need intervention. Separate power loss closes the service. What is the change fail rate?",
+          "options": [
+            "5.0%",
+            "6.7%",
+            "3.0%",
+            "5.3%"
+          ],
+          "answer": 0,
+          "rationale": "Three divided by 60 is 5%. The power loss adds neither a deployment nor a failed change."
+        },
+        {
+          "question": "Two recovery times average 20 minutes against a 25-minute limit per incident. What determines compliance?",
+          "options": [
+            "The count of completed changes",
+            "Each individual recovery duration",
+            "Total monthly deployment volume",
+            "The monthly average alone"
+          ],
+          "answer": 1,
+          "rationale": "Ten and thirty average twenty but include a miss. The limit applies separately."
+        }
+      ],
+      "narration": "Two teams are asking for a bigger share of next year's budget. One tells you it had only two failed changes last month. The other had four. Who did better?\n\nYou already know the first question to ask. How many opportunities did each team have to fail? If one team made ten changes and the other made two hundred, those raw counts tell a very different story from the one you might have heard at first.\n\nLet's use the language of DORA, the research program originally known as DevOps Research and Assessment. DevOps refers to people who develop software and people who operate it working together to deliver and run a service. DORA has studied how teams get changes into use and how reliably that process works.\n\nA deployment is an occasion when a team puts a change into the environment that serves real users. Imagine we run the checkout service for a chain of stores. We count forty deployments during April. Two require immediate help. In one, we return to the previous version. In the other, a team puts out an urgent correction. Both count under our definition even though the responses differ.\n\nHere's the calculation. Put two failed deployments on top and forty total deployments underneath. Two divided by forty is five hundredths. Multiply by a hundred to express that as a percentage. Five percent of deployments needed immediate intervention. That's our change fail rate. You may also hear people call it the change failure rate.\n\nWhat if the first failed deployment generated three hundred calls? We still count one failed deployment. The calls matter enormously for customer service staffing and understanding harm. We're asking a different question in this measure. How often does putting a change into use require urgent repair?\n\nNow measure how long the trouble lasted. For our first failure, the service is disrupted at ten and verified back at ten twenty. Twenty minutes. For the second, the trouble begins at three ten in the afternoon and ends at three fifty. Forty minutes. Add twenty and forty to get sixty. Divide by the two episodes and the average is thirty minutes.\n\nDORA calls the underlying duration failed deployment recovery time. We're using a simple average to summarize our two observations. Keep the individual times too. A store with a half hour limit will want to know that one recovery exceeded it. An average exactly on the target can hide a miss.\n\nIn older conversations you'll hear a broader phrase, time to restore service. Ask what incidents the speaker includes. Suppose an electricity interruption closes the stores for ninety minutes on a day when our team makes no changes. It belongs in a report about customers' ability to buy things. It doesn't help us estimate the recovery time for a failed software deployment. Keep both records and label them.\n\nThe current DORA guidance also considers how frequently teams deploy, how long a change takes to reach production and the share of deployments devoted to unplanned rework after problems. Those measures help us interpret a change in reliability. A team might lower the number of failures by letting requests pile up for months. Customers waiting for an important correction may have little to celebrate.\n\nThe twenty twenty five DORA report looks at software development with artificial intelligence. One useful finding for a manager is that these tools can magnify existing strengths and weaknesses. Imagine a team producing changes much faster while the same two people struggle to review them. Ask what happened to waiting time, urgent rework and recovery as output increased.\n\nSo what would good performance look like here? Suppose checkout can tolerate fifteen minutes of disruption before stores start losing sales. Both of our recoveries were too slow. A next step might be to rehearse a faster return to the previous version and test it on the same service. We can then track whether more recoveries fit inside that fifteen minute window while useful changes keep moving.\n\nAvoid turning a small sample into a league table. With forty deployments, just one more failure would move our rate from five percent to seven and a half percent. That's a noticeable difference from one event. Look at several periods, check that definitions stayed stable and ask what changed in the work.\n\nLet's go back to the two teams. Two failures out of ten deployments gives twenty percent. Four out of two hundred gives two percent. The team with twice as many failures has one tenth the failure rate. We'd still want to know whether its four failures took minutes or days to repair before deciding where another person would help most.\n\nWhen a team brings you a percentage, ask them to show you the events behind it. A good measure should lead you to a specific improvement you can try and a result you'll know how to recognize.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "fast-safe-change",
+      "title": "Fast, safe change",
+      "concept": "Small changes simplify review. A staged rollout exposes a limited group first and expands only when agreed measures stay healthy. An automatic rollback returns to a working version when a stop condition is met. A feature flag lets an operator switch behavior for selected users without distributing new software. Distinguish preventing defects from limiting their reach. From Brett’s bookshelf, [The DevOps Handbook (optional book)](https://itrevolution.com/product/the-devops-handbook-second-edition/) explores delivery practices and [The Phoenix Project (optional book)](https://itrevolution.com/product/the-phoenix-project/) follows the operational consequences of competing priorities.",
+      "diagram": {
+        "title": "A staged rollout",
+        "source": "flowchart LR\n  B[Build the change] --> C[Small first group]\n  C --> M{Healthy?}\n  M -->|yes| W[Wider rollout]\n  M -->|no| R[Roll back]",
+        "steps": [
+          {
+            "text": "Build a change and release it to a small first group.",
+            "highlight": [
+              "B",
+              "C"
+            ]
+          },
+          {
+            "text": "Check whether representative transactions meet health criteria.",
+            "highlight": [
+              "C",
+              "M"
+            ]
+          },
+          {
+            "text": "A healthy result permits wider rollout.",
+            "highlight": [
+              "M",
+              "W"
+            ]
+          },
+          {
+            "text": "A failed check leads to rollback instead of expansion.",
+            "highlight": [
+              "M",
+              "R"
+            ]
+          }
+        ],
+        "description": "Build a change and release it to a small first group. Check whether representative transactions meet health criteria. A healthy result permits wider rollout. A failed check leads to rollback instead of expansion."
+      },
+      "example": {
+        "title": "Stop at the first five stores",
+        "body": "A chain plans groups of 5, 25 and 70 stores. The first five include old and new registers. One verified duplicate receipt triggers a stop. Store three produces two receipts for a single payment, so the operator restores the previous behavior, checks payment records and holds the other 95 stores. The team still needs to establish whether anyone paid twice."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Prevention or containment?",
+        "prompt": "Classify by primary benefit. Blast radius means how far harm spreads after a defect reaches users.",
+        "categories": [
+          "Fewer failures",
+          "Smaller blast radius"
+        ],
+        "items": [
+          {
+            "text": "Check split payments before release.",
+            "category": "Fewer failures"
+          },
+          {
+            "text": "Limit a new receipt to two stores.",
+            "category": "Smaller blast radius"
+          },
+          {
+            "text": "Switch off a faulty feature for affected stores.",
+            "category": "Smaller blast radius"
+          },
+          {
+            "text": "Review the small change for calculation errors.",
+            "category": "Fewer failures"
+          },
+          {
+            "text": "Test older registers in a lab before launch.",
+            "category": "Fewer failures"
+          },
+          {
+            "text": "Suspend expansion when the first store reports duplicate charges.",
+            "category": "Smaller blast radius"
+          }
+        ],
+        "rationale": "Review and advance testing keep faults out. Limited exposure and fast reversal reduce harm after a fault escapes."
+      },
+      "check": [
+        {
+          "question": "Five pilot stores report no defects. None processed the changed payment type. What next?",
+          "options": [
+            "Treat all five stores as successful tests",
+            "End monitoring after the scheduled hour",
+            "Expand based on the absence of reported errors",
+            "Observe representative payments before expanding"
+          ],
+          "answer": 3,
+          "rationale": "The changed behavior has yet to run. Quiet time provides little evidence about its safety."
+        },
+        {
+          "question": "A flag stops new duplicate receipts. Which action addresses earlier customer harm?",
+          "options": [
+            "Reconcile affected payments",
+            "Remove the temporary feature setting",
+            "Reduce the next group’s size",
+            "Review future release permissions"
+          ],
+          "answer": 0,
+          "rationale": "Earlier transactions may still be wrong. Future rollout controls cannot answer whether anyone paid twice."
+        }
+      ],
+      "narration": "Suppose you own a hundred stores. You want to change the way the register prints a receipt when someone uses a gift card. A customer should be able to tell how much money remains on the card. You'd like the change in place before the holidays. The team says it can send the change to every store tonight. What would you want to know before you agree?\n\nFirst, how much else is going out with it? If we're changing the receipt, the return policy and the calculation of sales tax in one package, we've given ourselves a puzzle when something goes wrong. A small change is often easier for another person to inspect. It's easier to explain what should happen and easier to tell what might need to be undone.\n\nAsk a store manager for examples. What happens when someone uses the last cent on a card? What happens when they split a purchase between a card and cash? Does the receipt still make sense after a return? Trying those cases before a real customer arrives reduces the chance of a faulty change reaching the store.\n\nNow suppose those checks pass. We still have uncertainty. Some stores run older registers. Some have a different printer. One location gets a rush of customers just after the nearby factory changes shifts. Pick a handful of stores that will tell you something about those differences. Five nearly identical stores next to headquarters may be easy to visit and poor representatives of the chain.\n\nThat's the idea behind a staged rollout. We put the change into use for a limited group, watch the result and decide whether to include more people. Sometimes you'll hear that first group called a canary. The important feature is that its experience can stop the next step.\n\nDecide in advance what would cause a stop. We'll use a single confirmed duplicate receipt for a single payment. That's a strict rule because customers might believe they've been charged twice. We also want evidence that enough gift card transactions actually happened. An hour without complaints in five empty stores tells us very little.\n\nAt the third store a cashier gets two receipts. We pause. Ninety five stores haven't received the change. Someone examines payment records to determine whether a second charge occurred. Someone else gives the cashier language to explain what we know and how to get help. A decision about software has created a customer service obligation in minutes.\n\nHow do we get back to the previous behavior? One option is a feature flag. Think of a setting that tells the register which receipt format to use. The team can put the new capability in place while leaving it turned off. It can then enable the format for selected stores and switch it off again if a problem appears.\n\nAnother option is a rollback. That means returning to an earlier working version. With an automatic rollback, the system starts that return when a defined signal crosses a limit. Ask the team to demonstrate the return before promising it will work. A previous version may be unable to read records created by a newer one. Turning off tomorrow's duplicate receipt won't correct a payment already taken today.\n\nNow imagine applying the principle to the CrowdStrike disruption. If a representative group had experienced the fault and the next distribution had been held until the group proved healthy, fewer machines could have received the faulty content. That's a conditional claim. It depends on including the affected kind of machine, observing a useful signal and having authority to stop distribution in time.\n\nFor a security product, waiting carries a cost too. A delay in getting useful protection to everyone can expose people to a different danger. Ask the supplier how it balances urgency with the need to observe real results. An emergency path might use a shorter observation period and closer supervision. Someone still needs to own the decision.\n\nNotice the distinction between finding a mistake early in review and limiting the number of stores touched by a mistake that survives review. We want both. In a budget meeting I'd ask which problem is more expensive today. Are we discovering basic mistakes every week? Or does one rare failure close every store?\n\nOne practical detail often gets lost after a successful launch. Who will remove the temporary switch when the team no longer needs the old receipt? Every retained setting gives future testers another combination to consider. Put an owner and a review date beside the flag while everyone still remembers why it exists and what would make it safe to retire.\n\nIf we can answer that, we can make a sensible investment in faster delivery. Give the team a way to learn from a small group while it still has time to act. Speed becomes useful when evidence can change the decision to continue.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "prioritizing-resilience",
+      "title": "Prioritizing resilience investments",
+      "concept": "Use framework gaps to generate investment options. Rank them by the service at stake, the evidence of harm, the cost and the time until protection works. Fund the minimum combination that meets the urgent business need. Make later spending conditional on a test result or a change in exposure. Remember shared dependencies and scarce staff. A low rating on a less important service can wait while a partial capability on a critical service deserves immediate attention.",
+      "example": {
+        "title": "A $60,000 decision before peak season",
+        "body": "Five fictional bids. Dispatch needs verified recovery and overnight detection before peak. A $40,000 restore exercise with repairs and $20,000 overnight monitoring consume $60,000 now. Next consider a $35,000 backup carrier desk after a volume study and $15,000 in supplier mapping for expansion. A $50,000 training-site rebuild can wait because staff have current offline materials."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Allocate the next dollar",
+        "prompt": "Now covers the two urgent dispatch gaps within $60,000. Next covers capacity and expansion before new sites open. Later covers work with a tested substitute. Two training bids are alternatives.",
+        "categories": [
+          "Now",
+          "Next",
+          "Later"
+        ],
+        "items": [
+          {
+            "text": "Rebuild the training site despite current offline copies.",
+            "category": "Later"
+          },
+          {
+            "text": "Spend $20,000 to reach a night dispatcher.",
+            "category": "Now"
+          },
+          {
+            "text": "Spend $40,000 to restore and verify shipping labels.",
+            "category": "Now"
+          },
+          {
+            "text": "Reserve a carrier desk after proving its capacity.",
+            "category": "Next"
+          },
+          {
+            "text": "Replace the training site with another hosted service.",
+            "category": "Later"
+          },
+          {
+            "text": "Map suppliers before expansion contracts are chosen.",
+            "category": "Next"
+          }
+        ],
+        "rationale": "Both urgent fixes fit together. Resolve unknown capacity and expansion dependencies next. Either training alternative can wait while the fallback works."
+      },
+      "check": [
+        {
+          "question": "A critical warehouse has a partial restore rating. A training site rated weak has a tested substitute. What should drive priority?",
+          "options": [
+            "Remaining disruption to essential work",
+            "The lowest rating across all services",
+            "The number of open audit findings per service",
+            "The least expensive proposal submitted"
+          ],
+          "answer": 0,
+          "rationale": "A tested alternative changes the consequence. Ratings and prices alone miss that difference."
+        },
+        {
+          "question": "A proposed repair arrives after the seasonal peak. What should management compare first?",
+          "options": [
+            "The next annual maintenance price",
+            "Long-run hardware depreciation",
+            "Interim coverage during the peak",
+            "The vendor’s long-term product roadmap"
+          ],
+          "answer": 2,
+          "rationale": "The immediate gap is time without coverage. Long-run costs matter after the current risk is addressed."
+        }
+      ],
+      "narration": "You have sixty thousand dollars left before peak shipping season. Five proposals are on your desk. Every proposal addresses a real weakness. Every manager has a story about what could go wrong. You can make a decision today or send everyone back for more analysis and risk missing the season. Where do you start?\n\nI'd start with the consequence we're unwilling to accept. Our distributor promises to get urgent repair parts onto a truck before dawn. If something fails overnight, the first shift needs to know in time to intervene. And if somebody restores the service, we need confidence that the labels on the cartons are valid. We've already seen a failed exercise in which restored labels were rejected.\n\nThat gives us two outcomes. Notice trouble while there's still time to act. Produce labels a carrier will accept after a disruption. We can use Detect and Recover from the NIST framework to organize the evidence. The names help us find the right questions. They don't decide the spending order.\n\nThe first bid is forty thousand dollars. The team will repeat a recovery exercise, repair the label problem and demonstrate a successful shipment with the carrier. Read the scope carefully. If the price covered only another demonstration of the failure we already know about, I'd ask for a different offer. I want a result somebody on the dock can verify.\n\nThe second bid is twenty thousand dollars for overnight monitoring and a person to take action. Ask what happens at two in the morning. A signal goes to an employee on duty. That person confirms the problem and contacts the dispatcher who can change the pickup plan. Test that whole conversation. A dashboard updated every minute is of limited use if nobody can act until breakfast.\n\nForty plus twenty takes the full sixty thousand. Why buy both? Imagine we restore service in half an hour but discover the outage three hours after it starts. Or imagine we know about it in seconds but every attempt to print a valid label fails. The improvements work together. Buying only one may still leave us unable to meet the promise.\n\nThe third proposal is a backup desk at a carrier for thirty five thousand dollars. I like the idea. I don't yet know how many urgent loads the desk can accept when other companies are also in trouble. Before we commit money, ask operations for the distribution of urgent loads by hour and the carrier for a capacity commitment. Put a date on that follow up so the proposal gets a real decision.\n\nThe fourth is fifteen thousand for a more complete map of the suppliers involved in an upcoming expansion. We already understand the route used for tonight's urgent shipments. The new sites open later. Schedule that map before selecting their suppliers, while the information can still change the choice. Waiting until all the contracts are signed would reduce its value.\n\nThe final request is fifty thousand dollars to rebuild the employee training site. The site has a weak recovery rating. But every depot has an up to date copy of the required materials and can record attendance locally. We have a tested alternative. Let the site wait and set a reminder to reconsider if the materials change or the local process stops working.\n\nAsk what could overturn our ranking. Suppose the overnight service provider needs twelve weeks to start and peak begins in three. Now the promise we thought we were buying won't arrive in time. We might arrange temporary staff coverage and put the remaining money toward a limited carrier exercise. Timing is part of the value of the purchase.\n\nThere's another check before approval. Do both funded proposals need the same senior dispatcher on the same night? If so, the dollar total fits and the work may still fail. Put names and dates beside the commitments. Get agreement from the person whose regular work will move.\n\nAt the end of the meeting, read the decision back in operating language. Before the season begins we'll demonstrate that a night shift can recognize trouble, reach an authorized person and produce a shipment the carrier accepts after restoration. We'll return with evidence about emergency capacity before deciding on the carrier desk.\n\nBefore leaving that meeting, decide what happens if the repair costs less than expected. Does the dispatcher have authority to apply the difference to emergency booking capacity? Or must it return to the reserve? A quick agreement now keeps a useful saving from turning into an accidental commitment that nobody compared with the next most important proposal.\n\nNow everyone knows what success looks like, including the three managers whose proposals didn't get funded today. Each has a reason, an opportunity to bring back different evidence and a clear understanding of which customer commitment drove the choice.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "board-oversight",
+      "title": "What boards need on cyber",
+      "concept": "Boards oversee risk appetite, accountability and the evidence that critical services can withstand disruption. [Proudfoot and Madnick’s 2026 course-pack article (open it from Canvas; the HBR page needs a subscription)](https://hbr.org/2026/04/boards-are-falling-short-on-cybersecurity) highlights gaps in expertise and the danger of confusing compliance with operational security, including when directors discuss AI. Under the [SEC’s 2023 disclosure rule](https://www.sec.gov/resources-small-businesses/small-business-compliance-guides/cybersecurity-risk-management-strategy-governance-incident-disclosure), covered US domestic registrants generally file a Form 8-K within four business days after determining a cybersecurity incident is material. Assess materiality without unreasonable delay after discovery and consult counsel about applicability, exceptions and other obligations.",
+      "example": {
+        "title": "A decision directors can make",
+        "body": "Illustrative board report. Two of eight depots lack an independent booking route. The last recovery took 85 minutes against a 60-minute limit. One of three night drills reached an authorized dispatcher on time. Approve up to $60,000 from the reserve for recovery repairs and night coverage. The operations director will bring a timed carrier-acceptance test to the next meeting."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The board has five minutes",
+        "prompt": "Directors must decide whether to release reserves for dispatch. Which item gives the strongest basis for that decision?",
+        "options": [
+          {
+            "text": "A year of overnight warning volumes broken down by depot and shift",
+            "correct": false,
+            "feedback": "Volume leaves the consequence and funding choice unclear."
+          },
+          {
+            "text": "A signed assessment of compliance with the current supplier policy",
+            "correct": false,
+            "feedback": "Compliance cannot demonstrate actual dispatch performance."
+          },
+          {
+            "text": "A comparison of support spending with similarly sized distributors",
+            "correct": false,
+            "feedback": "Peer spending gives context without showing the local gap."
+          },
+          {
+            "text": "An 85-minute recovery against 60 and a priced repair with a retest",
+            "correct": true,
+            "feedback": "This connects an observed miss to spending and a way to check results."
+          }
+        ],
+        "rationale": "Oversight needs a material consequence, an actionable choice and evidence the board can request afterward."
+      },
+      "check": [
+        {
+          "question": "A covered US domestic registrant discovers an incident Monday and determines materiality Wednesday. Under the general SEC rule, what starts the four-business-day filing clock?",
+          "options": [
+            "The next scheduled director meeting",
+            "Wednesday’s materiality determination",
+            "Completion of the technical investigation",
+            "Monday’s initial discovery of trouble"
+          ],
+          "answer": 1,
+          "rationale": "The determination starts this clock and must itself occur without unreasonable delay. Other obligations may differ."
+        },
+        {
+          "question": "Directors hear that every employee completed training. Which follow-up tests performance?",
+          "options": [
+            "Who approved this year’s learning budget?",
+            "Which vendor hosted the training?",
+            "How long was the assigned course?",
+            "What happened during a realistic drill?"
+          ],
+          "answer": 3,
+          "rationale": "A drill can reveal behavior. Attendance, duration and purchasing describe inputs."
+        }
+      ],
+      "narration": "A board receives a report saying the company blocked a million suspicious events, completed its annual review and trained ninety nine percent of employees. A director asks whether the company could deliver orders tomorrow if its largest supplier went offline tonight. There's a long silence. What's missing from the report?\n\nThe numbers describe activity. Some of that work may be essential. But the director wants evidence about an outcome and a decision about how much uncertainty the company can tolerate. That's where oversight begins.\n\nA board sets expectations for the risks the organization is willing to take in pursuing its goals. You'll hear that called risk appetite. Management turns those expectations into limits and actions. For instance, the board might say it expects continuity for urgent shipments even during a major supplier interruption. Management can propose how many hours of delay are acceptable and what it will cost to meet that standard.\n\nIn their Harvard Business Review article, Proudfoot and Madnick examine why cybersecurity can still get inadequate attention at the board level. A board may spend time on the topic and lack the expertise to challenge what it hears. Evidence that the company has satisfied a requirement can become a substitute for asking how its defenses perform. New discussions about artificial intelligence can move ahead without enough attention to the risks that come with them.\n\nImagine management proposes an assistant that summarizes customer records for service agents. The board doesn't need to select a technical product. It can ask whose information will be available, what evidence shows that restrictions work and who can suspend the service if a summary reveals information to the wrong person. Those questions connect a growth proposal to oversight while the organization can still change the design.\n\nLet's build a short report for our distributor. Open with the promise at risk. Urgent orders may miss the morning truck during a disruption. Then give directors a small number of measures that change what they should do.\n\nTwo out of eight depots lack an independent booking route. That's a measure of exposure. Our last recovery took eighty five minutes against a limit of sixty. Subtract sixty and we're twenty five minutes over. In three night exercises, only one reached a person with authority in time. That last result suggests a reason why buying faster equipment alone might disappoint us.\n\nNow make a request within the board's authority. Suppose releasing reserves requires director approval. Ask for up to sixty thousand dollars to correct recovery problems and provide night coverage. Identify the operations director as responsible for demonstrating an accepted shipment after a timed exercise. Say when directors will see the evidence and what decision returns to them if the test fails.\n\nThere's another reason to get clear facts to leadership promptly. Some organizations have obligations to disclose important incidents to investors. In the United States, the Securities and Exchange Commission adopted cybersecurity disclosure rules in twenty twenty three. We'll focus on a common situation for a domestic company subject to the relevant reporting requirements.\n\nMateriality asks whether information would matter to a reasonable investor in the context of the information available. Consider both numbers and circumstances. A short interruption may have lasting consequences for customer relationships or legal exposure. The amount on the first invoice won't necessarily settle the issue.\n\nUnder the rule, a covered company generally has four business days to file the relevant current report, called Form eight K, after determining that a cybersecurity incident is material. The determination itself must be made without unreasonable delay following discovery. Those are two distinct obligations. Nobody gets permission to postpone the assessment until the investigation is convenient.\n\nSuppose a company discovers a potential incident on Monday and determines on Wednesday that it's material. In a simple week without holidays, Thursday is the first business day after that determination. Friday is the second. Monday is the third. Tuesday is the fourth. That's an illustration of the general calculation. Qualified counsel needs to evaluate actual circumstances, any narrowly available delays and other clocks that may already be running.\n\nAvoid assuming every service outage is a reportable cybersecurity incident. Avoid the opposite assumption that a service coming back ends the inquiry. Have the right people document the facts, assess obligations promptly and keep decision makers informed.\n\nGive directors one piece of history as well. If the last three exercises took ninety, eighty and eighty five minutes, the latest result looks like a persistent gap. If the previous exercise took six hours, eighty five minutes shows substantial improvement. The limit is still sixty. Both the progress and the remaining exposure belong in the conversation.\n\nA useful board packet lets a director ask a sharp follow up. If we approve this money, what will we be able to demonstrate at our next meeting that we couldn't demonstrate today? If nobody can answer, improve the request before you add another chart.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "morning-after",
+      "title": "The morning-after board briefing",
+      "concept": "Lead with a sentence about what happened to customers. Bound the impact with verified times and distinguish the main recovery from remaining effects. Explain what is working, what remains unknown and who will verify it. Ask for one decision directors have authority to make, including the cost of delay or action. Promise a specific next report. For a historical exercise, separate facts from the published record and recommendations made in the imagined role of the chief information officer.",
+      "example": {
+        "title": "A rehearsal for November 19, 2025",
+        "body": "Illustrative CIO briefing based on [Cloudflare’s incident review](https://blog.cloudflare.com/18-november-2025-outage/). Yesterday a configuration error interrupted customer requests. Our timeline records customer errors at 11:28 UTC and main relief at 14:30. All services were restored at 17:06. We are still assessing what failed transactions cost customers. Please authorize a temporary shift of launch staff to test distribution safeguards, accepting a possible launch delay. Tomorrow I’ll report verified customer effects and the test schedule. The staffing request and follow-up are hypothetical."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Edit the briefing",
+        "prompt": "Predict what directors would challenge, then reveal a more precise sentence based on the public timeline.",
+        "items": [
+          {
+            "label": "Everyone was offline for almost six hours.",
+            "content": "Scope is overstated. Customer errors appear at 11:28 UTC and main relief at 14:30, with all services restored by 17:06."
+          },
+          {
+            "label": "We fixed everything by 14:30.",
+            "content": "The first milestone hides later effects. Main impact ended at 14:30 UTC and full service returned at 17:06."
+          },
+          {
+            "label": "Please support our reliability work.",
+            "content": "Support is vague. In this rehearsal, approve moving launch staff to safeguard testing despite a possible schedule delay."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A report lists full restoration at 17:06. What can a CIO state without further customer data?",
+          "options": [
+            "All earlier orders were reconciled then",
+            "Every buyer lost the entire interval",
+            "The provider reported full restoration then",
+            "Every failed request became a lost sale"
+          ],
+          "answer": 2,
+          "rationale": "Provider recovery is documented. Sales, individual downtime and reconciliation require separate evidence."
+        },
+        {
+          "question": "A board controls reserve funding. Which closing sentence creates an actionable decision?",
+          "options": [
+            "Authorize $40,000 for a verified restore test",
+            "Our next report will include incident costs",
+            "We are reviewing several possible repairs",
+            "Please keep supporting our continuity efforts"
+          ],
+          "answer": 0,
+          "rationale": "An amount and a defined result let directors act. The other sentences offer sentiment or updates."
+        }
+      ],
+      "narration": "It's the next morning. You've been up most of the night. You've learned more than you ever wanted to know about a file used to process internet requests. The chair of the board gives you the floor. You have about a minute before the first question. What belongs in that minute?\n\nLet's take the role of a chief information officer at Cloudflare after the November outage. We'll use the company's published review for facts. We'll invent a possible decision for directors to consider. Nothing in this exercise tells us what anyone at the company actually said in a board meeting.\n\nHere's an opening I'd avoid. Yesterday we experienced an anomaly involving changes in the way our systems handle a particular kind of request. Count the words you've spent before anyone knows what happened to a customer. Now try this. Yesterday a change inside our network caused customers to receive errors when people tried to use their services.\n\nThat version gives the listener a place to start. It accepts responsibility for the part we understand. It leaves room to explain why the change had such wide effects. It doesn't blame the person who made the change or imply that someone intended the disruption.\n\nNext, how much harm can we document? We have a detailed timeline reporting customer errors at eleven twenty eight on the international clock. The main impact was resolved at two thirty that afternoon. Some effects lasted until five oh six. Those are useful facts. Choose a consistent time zone and make it clear which milestone each time represents.\n\nA director asks whether that means every customer lost almost six hours of business. The answer is that the timeline describes the incident across services. To estimate lost business we'd need evidence about which transactions failed, which customers retried successfully and which opportunities were lost. A request that failed twice and then succeeded could appear as two errors and one completed sale.\n\nMake the missing evidence specific. Say who will compare customer reports with service records and when they will return. If the company has no access to a merchant's sales records, acknowledge that limit. You can report the errors you observed without pretending to know the value of every shopping cart.\n\nNow separate current service from future risk. All services were reported restored. That statement is compatible with having important work left to prevent a recurrence. Think of a store reopening after a water leak. You can let people in while you're still deciding whether other stores have the same plumbing problem. Directors need both pieces of information.\n\nWhat do we need from this board? In our exercise, imagine the directors previously committed the company to a launch schedule. Management wants to move some of the people preparing that launch onto testing safer ways to distribute changes. The shift might delay the launch. We're asking the board to accept a change to a priority it previously approved.\n\nNotice what makes that a decision. A director can say yes or no. A yes comes with an opportunity cost. A no means we need another way to get testing done or we accept a longer period of uncertainty. If our chief operating officer already had full authority to make the shift, we'd simply report the action and bring a different question to the board.\n\nClose with a promise small enough to keep. Tomorrow we can report the cases we've verified and the schedule for testing changes. We may need much longer to estimate commercial harm. Set different expectations for those two results. A promised update is valuable even when it contains a carefully explained unknown.\n\nNow read your opening aloud. At a conversational pace a hundred and fifty words will occupy about a minute. Give some of that time back to your listeners by removing the names of internal systems they don't need. Keep the customer, the clock and the decision. If a sentence explains the same thing as the one before it, choose the clearer one.\n\nFinally, anticipate the first challenge. A director may ask why the team initially considered an attack. You can explain that the symptoms supported several possibilities and the investigation later identified a change within the company. No need to pretend that everyone understood the cause from the start.\n\nPractice answering a skeptical follow up in a single breath. How do we know the correction worked? We observed requests succeeding again and continued monitoring until the remaining services recovered. What would make us confident about the next change? A controlled exercise in which a bad file is caught before it reaches the wider network. Those answers require different evidence.\n\nYour job in that minute is to leave the board able to act responsibly. If directors can repeat the customer consequence, distinguish recovery from unfinished work and describe the tradeoff they're accepting, you've given them something more useful than a tour of yesterday's conference calls.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: Harbor Street's resilience plan",
+      "concept": "Harbor Street Medical Supply serves 240 clinics. During a four-hour outage trucks kept moving while staff lost order visibility. Duplicate reconciliation took two days. The 16-year-old system loses supplier support in 18 months. Use Govern to place decision rights, Identify to trace supplier dependencies and Recover to test service and data targets. Treat the estimated $120,000 cost of a similar event as a scenario. Recurrence is unknown. A shorter outage alone cannot guarantee proportionate savings.",
+      "example": {
+        "title": "What can one team protect this year?",
+        "body": "Illustrative continuation of the project brief. Reserve support by month 6 ($300,000, one team-month), improve recovery ($350,000, two) and conditionally migrate one depot ($1.2 million, seven). Total $1.85 million and ten team-months. Test a 60-minute RTO and proposed 15-minute RPO with the supplier and depot. Confirm how orders reach carriers. A second phase ($900,000, six months) still needs a separate decision."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a Harbor Street plan",
+        "prompt": "Use the three-action continuity plan. Classify two gates on the same depot investment separately but count its $1.2 million once. Keep the year within $2 million and 12 team-months.",
+        "categories": [
+          "Fund now",
+          "Fund with conditions",
+          "Defer"
+        ],
+        "items": [
+          {
+            "text": "Release depot funds after verifying exchange of order status.",
+            "category": "Fund with conditions"
+          },
+          {
+            "text": "Permit the depot switch after a safe return is demonstrated.",
+            "category": "Fund with conditions"
+          },
+          {
+            "text": "Add the $450,000 portal repair to this plan.",
+            "category": "Defer"
+          },
+          {
+            "text": "Add the $200,000 assistant pilot to this plan.",
+            "category": "Defer"
+          },
+          {
+            "text": "Reserve the support extension before the offer expires.",
+            "category": "Fund now"
+          },
+          {
+            "text": "Fund a recovery rehearsal with a separate duplicate test.",
+            "category": "Fund now"
+          }
+        ],
+        "rationale": "Support and recovery cost $650,000 and three months. The conditional depot adds $1.2 million and seven. The remaining $150,000 cannot cover either addition."
+      },
+      "check": [
+        {
+          "question": "Harbor Street's recovery project aims to cut a four-hour order-system outage to one hour. Why shouldn't the business case assume the $120,000 disruption cost falls by 75%?",
+          "options": [
+            "Cleanup and credits need not shrink with the outage",
+            "The $120,000 already includes the recovery project",
+            "Four hours to one is a 25% cut, not 75%",
+            "Recovery time can't be measured in hours"
+          ],
+          "answer": 0,
+          "rationale": "Cost doesn't scale evenly with outage minutes: last time, reconciling duplicate orders took two days, and customer credits may persist, so test reconciliation separately. The cut is 75% of the time, the project isn't part of the outage cost, and RTO is a time measure."
+        }
+      ],
+      "narration": "Let's go back to Harbor Street Medical Supply. You're responsible for technology at a company serving two hundred forty clinics. Last Tuesday the order system disappeared from the service team's screens for four hours. Trucks kept going. People who answered the phones couldn't tell a clinic what was happening to its order. It took two days to sort out duplicates.\n\nPicture yourself taking one of those calls. A clinic needs supplies for tomorrow and wants to know whether it should order again. If you say yes, you may send a second shipment. If you say no, you may leave people waiting for a shipment that was never booked. What information would let you give a safe answer?\n\nI'd want a record that an order was accepted, a way to distinguish it from another order and confirmation from the depot about whether it shipped. Ask the supplier of the order system which records will be available during recovery. Ask the depot how it will record shipments while the screens are down. Find out how the carrier will confirm acceptance. Those are questions to investigate in our fictional company.\n\nStart with the recovery proposal in the project brief. The goal is to bring four hours of disruption down to one. Suppose service stops at nine on the morning of a rehearsal. Add sixty minutes. By ten, a service representative should be able to verify a clinic's order and explain its status. A working sign in screen won't satisfy that test.\n\nWe need a second target for records. Let's propose fifteen minutes for discussion. Subtract fifteen minutes from nine and we get eight forty five. Can staff reconstruct every order after that point using independent records? How many orders arrive during the busiest fifteen minutes? If we can't reliably reconstruct them, we may need a tighter target or an additional way to record acceptance. The brief doesn't promise that fifteen minutes is safe.\n\nKeep a third clock for the duplicate problem. Give the team a set of overlapping orders and shipments. Count how many remain unresolved when visibility returns. Time how long it takes to clear them. Ask a clinic service manager to verify that each valid order was filled once. A faster screen and a smaller cleanup backlog are separate achievements.\n\nNow open the budget. Two million dollars covers new work including the first year of operating costs. One team has twelve months. The supplier's support ends in eighteen months. By month six we can reserve an extra year for three hundred thousand dollars and one month of team effort. That would take coverage through month thirty. It buys time without repairing last Tuesday's problem.\n\nAdd three hundred fifty thousand dollars and two months for recovery work. We're at six hundred fifty thousand dollars and three months. That leaves a million three hundred fifty thousand dollars and nine months. We could reserve a million two hundred thousand dollars and seven months to move one depot to a replacement system.\n\nThe combined plan uses a million eight hundred fifty thousand dollars and ten months. We have a hundred fifty thousand dollars and two months left. The proposed artificial intelligence pilot takes two months but costs two hundred thousand dollars. We're fifty thousand dollars short. The portal improvement needs four hundred fifty thousand and three months. It exceeds both remaining limits.\n\nI'd put conditions on the depot move. Before releasing the reserved money, ask for evidence that the new depot can exchange accurate order status with the old system. Before live use, demonstrate that we can stop the move safely if shipments get out of balance. Those are two decisions about one funded proposal. Count the money once.\n\nMoving one depot leaves the rest of the business on the current system. The next phase needs another nine hundred thousand dollars and six months of team capacity. Bring that decision back early enough to complete and verify the work before extended support expires. A reservation this year doesn't authorize spending next year.\n\nWhat about the hundred twenty thousand dollars a similar outage could cost? We don't know how often it will happen. We also don't know how much of the cost came from four hours without visibility and how much came from two days of cleanup. Promising to save three quarters of the total because we cut three hours would be a guess.\n\nHere's a condition that would make me reconsider the sequence. If the supplier can't commit to supporting both versions during the depot trial, the proposed transition may create a new interruption. Ask for a joint exercise with the supplier before spending the reserved amount. Keep the extension decision on its own schedule so a delayed pilot doesn't cost us the offer.\n\nWhen the board asks what its money buys, give it a demonstration. Let a representative answer a clinic's question during the rehearsal. Trace the order onto one truck and back into one accurate record. That's evidence the company can keep a promise when something breaks.",
+      "activityMinutes": 4
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Name what depends on the service, how likely disruption is and what customers stand to lose.",
+      "Connect each decision to a change in customer experience and distinguish partial relief from full restoration.",
+      "Use framework gaps and timed exercises to choose the improvements that protect critical work within budget."
+    ],
+    "next": "Visit the Module 5 page in Canvas for next steps before our final module on where AI belongs."
+  },
+  "presence": {
+    "overview": "Find Brett’s account of an incident he handled on the Module 5 page in Canvas."
+  }
+}

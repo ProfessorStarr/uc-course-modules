@@ -1,0 +1,1147 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M01-relational-foundations",
+    "title": "From a business conversation to a data model",
+    "estimatedMinutes": 128,
+    "overview": "A card payment, a refill and a registration all depend on trustworthy records. What happens when two teams keep different versions of the same promise? Investigate a wholesale coffee order, repair a fragile spreadsheet design and draw your first entity relationship diagram.",
+    "objectives": [
+      {
+        "text": "Describe the stages of the database development lifecycle and where design fits.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Explain the insert, update and delete anomalies that relational design prevents.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Identify entities, attributes and identifiers in a business narrative.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Read and draw basic ER diagrams in crow's foot notation, including one-to-one, one-to-many and many-to-many relationships, in Lucidchart.",
+        "bloom": "Apply"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "welcome",
+      "title": "Welcome: how this course works",
+      "concept": "I'm Brett Starr. In a project meeting I want to know which decision depends on a fact and who can correct it. We'll take that question from a business conversation to a working database. Practice with Porchlight today. The Alumni Foundation anchors later demonstrations, and Riverbend Veterinary Clinic carries the design into assignments. Start each week in Canvas, work through the module and submit by the following Sunday. Use Canvas for dates and help, and the syllabus for policies. Start in Lucidchart. PostgreSQL on Supabase begins in M04.",
+      "example": {
+        "title": "An interview demonstration",
+        "body": "By week six you can show a hiring manager a disputed shipment, trace its business rule through a diagram and a working table, and run a query that isolates the affected orders. Explain one choice that kept unrelated shipments out of your answer."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Plan the first week",
+        "prompt": "Predict the answer before opening each question.",
+        "items": [
+          {
+            "label": "Where do I check deadlines?",
+            "content": "Open the current Canvas module and its graded items. Check the syllabus for course policies."
+          },
+          {
+            "label": "What should I install?",
+            "content": "Start in a browser with a free Lucid student account. Wait for the M04 Supabase guide for database setup."
+          },
+          {
+            "label": "How much time should I reserve?",
+            "content": "Plan about two hours and a quarter here plus roughly 90 minutes outside M01. Check the weekly Canvas checklist and syllabus as workloads change."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "You finished the practice checks. Where can you confirm what still needs submitting and when?",
+          "options": [
+            "The interactive lesson summary",
+            "The syllabus policy section alone",
+            "The current Canvas graded items",
+            "The opening video transcript"
+          ],
+          "answer": 2,
+          "rationale": "Canvas pairs submissions with deadlines. The syllabus explains policy, and the video and lesson help you prepare without recording a graded submission."
+        }
+      ],
+      "narration": "Welcome to Database Systems. I'm Brett Starr. Let me put you in the chair I want you to occupy for the next few weeks. You have just joined a project. The person who hired you puts a laptop on the conference table, spins it around, and shows you a spreadsheet. There are colored tabs across the bottom. Two of those tabs have the word final in their names. She asks a perfectly reasonable question. Could your team turn this into a database?\n\nYou can say yes and spend the afternoon copying column headings. Or you can ask her to show you what happened yesterday when someone called with a problem. I would take the second approach. Watch where her cursor goes. She looks up a number on one tab, checks a note on another, and calls somebody in shipping before she gives the caller an answer. You just saw a whole business process that wasn't apparent in the column headings. That's a terrific place to start a design conversation.\n\nHere's the question we'll keep coming back to. How do we get from that conversation to a database that actually works when the person who built the spreadsheet goes on vacation? You need to know what happened, which rules people applied, and what evidence they used to make a decision. Eventually you also need to be able to write the instructions a computer can follow. We're going to do both parts of that job.\n\nOur practice company today is Porchlight Coffee Roasters. It's fictional. A neighborhood cafe calls Porchlight and says, please send the usual. If you're handling the call, what would you want in front of you? Take a moment and say your answer out loud. Maybe you pictured the last shipment. Maybe you pictured a standing arrangement. Those can be quite different. Last Friday the cafe hosted a festival and tripled its usual order. Which quantity would you send today? A design decision just became a customer service decision.\n\nKeep a little record of moments like that as you go. I like three headings on a piece of paper. What I heard. What I assumed. What I still need to ask. Put the customer's words in the first space. Put your interpretation in the second. Try to write something in the third that a manager could answer without knowing anything about computers. That habit will pay off long after you've forgotten the exact location of a button in a drawing program.\n\nYou'll get to try the reasoning on different businesses. You'll encounter a university Alumni Foundation early, do your own reading of its situation, and later work with a much fuller design in the lessons. Riverbend Veterinary Clinic gives you another setting for applying what you know on assignments. If you can walk away from the coffee example and make a sound decision at a clinic, you've learned something useful. Memorizing the picture of a coffee company wouldn't get you very far there.\n\nStart each week in Canvas. Watch my short introduction, look over the checklist, and then work through the lesson in sittings that fit your schedule. The little questions here give you room to try an idea and change your mind. Make a prediction before you reveal an explanation. If you guessed correctly, see whether you can explain why another reasonable person might pick a different answer. That's a much better test of understanding than recognizing a familiar phrase.\n\nPlan a little over two hours for this guided experience and roughly another hour and a half for the first week's outside work. You can start the assignment while the examples are fresh. The usual deadline falls on Sunday in the following week. That means you'll often be finishing one set of work while starting another. Check the actual Canvas items for deadlines and submissions. Read the syllabus for policies, including when assistance is permitted, and use the help channels listed there when something gets in your way.\n\nWe're going to draw in Lucidchart using a student account. You can work in your browser. Save the database setup for module four, when we'll use PostgreSQL through Supabase. You'll take a design, give it real tables, load example records, and see what happens when somebody tries to put something in that breaks a rule. By the last teaching week you'll be answering business questions with your own queries and thinking about who should be allowed to see the results.\n\nBefore we move on, think about what you'd want to show a prospective employer. Suppose the interviewer asks why you made a particular choice. You could open the finished diagram, point to a single line, and explain the actual conversation that would justify drawing it differently. Then you could demonstrate the effect on a result someone cares about. That's the standard I'd like you to aim for. Start small. Write down what you would ask the cafe manager before you agree to send the usual.\n\nIf you're new to databases, that question is enough preparation for the next step. If you've built several, try finding two reasonable answers that lead to different designs.",
+      "activityMinutes": 1
+    },
+    {
+      "id": "data-runs-the-business",
+      "title": "Why databases run the business",
+      "concept": "A system of record settles which transactions count. A registration, refill or payment may pass through several applications. A relational database can check references and coordinate writes, but the team still needs to verify each transfer. Compare distinct identifiers sent, accepted and rejected before acting on totals.",
+      "example": {
+        "title": "A reporting gap in England",
+        "body": "In 2020 [The Guardian reported a likely Excel capacity problem](https://www.theguardian.com/politics/2020/oct/05/how-excel-may-have-caused-loss-of-16000-covid-tests-in-england) during a transfer. [Public Health England’s incident statement](https://www.gov.uk/government/news/phe-statement-on-delayed-reporting-of-covid-19-cases) documents 15,841 cases missing from daily figures and delays reaching contact tracing. Individuals still received results. [Parliament’s October 2020 discussion](https://hansard.parliament.uk/Lords/2020-10-06/debates/25F379CA-8AD2-4B4C-BF40-1A91E9BB14F4/details) examines the spreadsheet issue."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Locate the failure",
+        "prompt": "Which explanation fits individual notifications arriving while aggregate reporting missed cases?",
+        "options": [
+          {
+            "text": "Labs failed to collect the samples.",
+            "correct": false,
+            "feedback": "Individual results reached people."
+          },
+          {
+            "text": "A file exceeded a transfer limit.",
+            "correct": true,
+            "feedback": "The reporting route could drop records already present upstream."
+          },
+          {
+            "text": "The dashboard rounded all totals.",
+            "correct": false,
+            "feedback": "Rounding would not delay individual tracing referrals."
+          },
+          {
+            "text": "Duplicate notifications inflated the lab count.",
+            "correct": false,
+            "feedback": "The investigation identified omitted records during loading."
+          }
+        ],
+        "rationale": "Follow one completed result through both routes. The split localizes the problem to downstream transfer."
+      },
+      "check": [
+        {
+          "question": "Which design most directly prevents an order from citing a nonexistent shop across several applications?",
+          "options": [
+            "A protected worksheet listing shop names",
+            "A nightly reconciliation of unmatched codes",
+            "A dropdown in the sales form",
+            "A foreign key on the shop ID"
+          ],
+          "answer": 3,
+          "rationale": "The foreign key checks every ordinary write. A dropdown covers one route, a protected list leaves references unchecked and a nightly report detects problems after entry."
+        }
+      ],
+      "narration": "Imagine that you register for the last available seat in a course. You see a confirmation on your phone. A minute later a friend tries to register and gets exactly the same confirmation. You both show up. There's one chair. Which screen would you trust? The hard part of that question is that both screens could have been perfectly accurate descriptions of what each person saw at the instant they opened the page.\n\nSomewhere behind the screens there has to be a decision about who actually got that seat. We call the authoritative place to settle that kind of question a system of record. There can be plenty of useful copies of the result. Your calendar can show the meeting. A professor can download a roster. A planning office can count enrollments. You still need a way to settle a disagreement among those copies. Ask which record the registrar would use to correct the others.\n\nA surprising amount of business analysis starts with a question about a verb. What does registered mean? A student might have selected a section, asked for permission, received approval, or completed enrollment. A count that includes all four situations will give the person ordering chairs a very different answer. Even a beautifully designed dashboard can be accurate to the last decimal place and still cause an expensive mistake if the word above the number is ambiguous.\n\nTry a similar thought experiment at Porchlight. A cafe submits a request for coffee. A sales rep accepts it. A worker prepares the bags. A driver picks them up. The owner calls to ask how much business came in today. Which event would you count? Now the dispatcher asks how many deliveries are left. Would you use that same event? You can hear why one column called done might leave both people unhappy. A useful database lets us preserve distinctions that people will need later.\n\nWe also have to get those events from one place to another. Think about the trip from a point of sale application to an overnight report. Someone exports a file. Another process opens it, changes the layout, and sends it along. The receiving system counts what arrived. If part of the file disappears before the receiving system sees it, every calculation there can be correct while the overall answer is wrong. That's a particularly difficult problem because nothing on the final screen has to look broken.\n\nThere's a real public health example in the reading on this screen. Results were being reported through a process with a limit on the size of the data it could handle. Some records didn't reach the next step when they should have. The people who had received their individual results and the people trying to act on the combined information were seeing different parts of the same process. Receiving an individual notification wasn't proof that all the necessary reporting had happened.\n\nImagine you're responsible for tomorrow morning's transfer. You can afford one call before you let the team use the report. Who would you call and what would you ask? I'd want someone on the sending side to tell me how many distinct records they intended to send. Then I'd compare that with the number accepted and the number explicitly rejected. If the numbers don't balance, somebody needs to know before the report becomes the basis for a decision.\n\nEven a matching count leaves a possibility open. Take five index cards, each marked with a different letter. Make a copy of the first card and swap it for the last card. Count them again. There are still five. A check of the individual letters catches what a simple count missed. In a business process those letters stand for identifiers. We'll spend some time today on how to choose them. They give us a way to trace a particular event through several steps.\n\nWhere does that leave spreadsheets? I use them for exploring an idea, playing with alternatives, or checking whether an answer makes sense. The question is what happens when the next person treats that exploration as an official record and starts making changes. If shipping needs to act immediately on a cancellation that sales just entered, I'd like both groups to work from a shared set of rules with a clear point at which the cancellation takes effect.\n\nPick a transaction you completed recently. Leave any personal details out of your notes. Draw three small boxes for the place you initiated it, the place the decision became official, and the place you later saw the result. If you can't identify that middle box, write a question mark. That's the best question to take to a project team. Who can tell me that this really happened, and how would I check that the next person received the same information?\n\nFor example, a receipt number might let you trace one purchase from the register to a daily deposit. What would you ask for if the receipt and deposit disagreed?",
+      "activityMinutes": 2
+    },
+    {
+      "id": "spreadsheet-anomalies",
+      "title": "When the spreadsheet stops working: three anomalies",
+      "concept": "A row about one purchase also stores the shop’s current details. An **insert anomaly** blocks a new fact until an unrelated fact exists. An **update anomaly** leaves conflicting copies after a change. A **delete anomaly** destroys a fact that should survive. A flat database table can suffer all three. M03 formalizes the repair through normalization.",
+      "example": {
+        "title": "Porchlight’s single-roast order sheet",
+        "body": "Porchlight ships from two roasteries. Each row requires an order and records the current cafe address and rep.\n\n| Cafe | Address | Order | Roast | Rep |\n| --- | --- | --- | --- | --- |\n| Kite | 8 Elm | A11 | Dawn | Jo |\n| Juniper | 4 Oak | A12 | Lake | Sam |\n| Kite | 8 Elm | A13 | Lake | Jo |\n| Canal | 9 Ash | A14 | Dawn | Jo |\n| Juniper | 4 Oak | A15 | Dusk | Sam |\n| Kite | 8 Elm | A16 | Dusk | Jo |\n\nInsert a new cafe before its first sale and the required order is missing. Move Kite on A11 alone and A13 and A16 disagree. Delete mistaken A14 and Canal’s only address vanishes."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What went wrong?",
+        "prompt": "Classify by the action that exposes the problem.",
+        "categories": [
+          "Update anomaly",
+          "Insert anomaly",
+          "Delete anomaly"
+        ],
+        "items": [
+          {
+            "text": "A rep needs a fictitious sale to appear.",
+            "category": "Insert anomaly"
+          },
+          {
+            "text": "Only one copy of a renamed cafe changes.",
+            "category": "Update anomaly"
+          },
+          {
+            "text": "Removing the last sale erases a rep’s phone.",
+            "category": "Delete anomaly"
+          },
+          {
+            "text": "Two current territories disagree after reassignment.",
+            "category": "Update anomaly"
+          },
+          {
+            "text": "A roast cannot be listed until purchased.",
+            "category": "Insert anomaly"
+          },
+          {
+            "text": "Purging a test delivery removes the only gate code.",
+            "category": "Delete anomaly"
+          }
+        ],
+        "rationale": "The rep and roast cannot enter independently. The name and territory changes leave stale copies. Removing a sale or delivery takes a phone or gate code with it."
+      },
+      "check": [
+        {
+          "question": "A gym cannot register a coach until someone books a lesson. What failed?",
+          "options": [
+            "Inserting a coach record",
+            "Updating a repeated rate",
+            "Deletion of an old booking",
+            "Choosing a unique coach code"
+          ],
+          "answer": 0,
+          "rationale": "The coach depends on a future booking. No existing rate changed or booking disappeared, and even a unique code leaves that dependency intact."
+        },
+        {
+          "question": "A warehouse changes its current phone once. Why do some packing slips still show the old number?",
+          "options": [
+            "The new phone is a text field",
+            "The warehouse serves several towns",
+            "Copies were edited independently",
+            "Many slips reference one warehouse row"
+          ],
+          "answer": 2,
+          "rationale": "Independent copies can diverge. A shared reference would retrieve one current value. The format and towns do not require separate copies."
+        }
+      ],
+      "narration": "Take a look at the order sheet and imagine covering the column headings with your hand. Could you tell me what one row means? Someone might call this a list of cafes. Someone else might call it an order history. Both see information they use every day. For this exercise each row represents one order for a single roast. Keep that last assumption in mind. We'll let a customer buy several different products together a little later.\n\nFind the cafe that appears more than once. Trace across those rows with your finger. Some facts ought to be different each time. The customer may choose different beans. The purchase gets its own number. Other facts appear because the person packing the shipment needs to know where to send it. We're going to treat the address on this particular sheet as the current contact address. The word current is doing important work here.\n\nSuppose the owner moves across the street over the weekend. A rep finds the first row for the cafe and types the new address. The change looks fine. Now someone sorts the sheet by roast and looks up the same cafe using another row. The old address is still there. Which one is right? Sorting can't tell you. The layout has made one business change depend on finding and editing several cells. That's an update anomaly. A careful employee might get them all today. The design gives tomorrow's employee the same opportunity to miss one.\n\nWould a global search and replace fix it? Imagine that two businesses occupy the same building and only one moved. Or imagine that someone abbreviated the word street on one row. You've just given yourself a second job, figuring out which copies of a fact were meant to agree. We'll see a way to avoid creating those copies in the first place. For now remember that repetition matters when several entries are supposed to describe the very same fact.\n\nNow set the move aside. A new shop signs an agreement with Porchlight on Monday. Its first purchase will happen when the kitchen inspection is complete. The sales manager wants the new shop on the account list today. Where would you put it? The sheet requires an order number on every row. You could make one up, leave a hole, or keep the new account on a sticky note. Each workaround tells you something. You can't record a perfectly legitimate fact without also providing an unrelated fact that doesn't exist yet. That's an insert anomaly.\n\nThink about what happens to a count of orders if you invent one just to hold a place. Even an order for zero dollars might show up in the number of customers who bought this month. Somebody in marketing could decide the opening campaign was a success. The effect of a small workaround can travel quite a distance from the person who made it.\n\nFor the third problem, look for a cafe with just one row. Suppose that order was entered in error and the team removes the row. They meant to discard one purchase. What else did they just lose? If this was the only place the cafe's details were recorded, the contact information went with it. That's a delete anomaly. We might have very good reasons to keep a cancellation history in a real application. We're using removal here to expose the accidental dependence between facts.\n\nLet's try a harder variation. The owner wants to know where a particular bag was actually delivered last winter. Would you go back and replace every destination on an old shipment when the cafe moves? I certainly hope you wouldn't. The address used on that delivery is a historical observation. The current contact address is a different fact, even when the text happens to match. That difference is why we start with the business question before we decide what to clean up.\n\nHere's a test you can run with a team in a few minutes. Pick one thing the business wants to remember. Ask whether it can arrive before a purchase, change without another purchase, and survive the removal of a purchase. If the business says yes but the layout says no, circle the place where the two disagree. You've found an argument for separating records that a manager can understand.\n\nWe'll give this reasoning a formal treatment when we study normalization. Today I want you to be able to tell the story of a failure precisely. Tell me the action the employee intended, the other fact that action put at risk, and how the layout tied them together. If all you say is that the spreadsheet had duplicates, I still don't know what to fix. If you tell me you lost the only current address when you removed an erroneous order, I can start sketching a better home for that address.\n\nOne more useful distinction is that deleting the last copy of a fact on purpose is ordinary maintenance. Losing it by accident while removing something else is the warning sign.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "relational-model",
+      "title": "Tables, rows and keys: the relational model",
+      "concept": "In the relational model, describe one kind of fact per table, one instance per row and one property per column. Choose a primary key to identify each row. A foreign key references a unique key in another table. [E. F. Codd’s 1970 paper (IBM Research, full text may require library access)](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks) separated logical relationships from storage choices. That independence helps designs survive changes in hardware and query techniques.",
+      "diagram": {
+        "title": "Porchlight's flat sheet split into three related tables",
+        "source": "erDiagram\n  SALES_REP ||..o{ CAFE : manages\n  CAFE ||..o{ CAFE_ORDER : places\n  SALES_REP {\n    int rep_id PK\n    string rep_name\n  }\n  CAFE {\n    int cafe_id PK\n    string cafe_name\n    string address\n    int rep_id FK\n  }\n  CAFE_ORDER {\n    int order_id PK\n    date order_date\n    int cafe_id FK\n  }",
+        "steps": [
+          {
+            "text": "**CAFE** holds one row per cafe, identified by cafe_id.",
+            "highlight": [
+              "CAFE"
+            ]
+          },
+          {
+            "text": "**SALES_REP** is its own table; each cafe points to its rep through rep_id.",
+            "highlight": [
+              "CAFE",
+              "SALES_REP"
+            ]
+          },
+          {
+            "text": "**CAFE_ORDER** holds one row per order and points to the cafe that placed it.",
+            "highlight": [
+              "CAFE",
+              "CAFE_ORDER"
+            ]
+          }
+        ],
+        "description": "Entity-relationship diagram of Porchlight's flat order sheet split into three tables.\n\n- SALES_REP: rep_id (primary key), rep_name.\n- CAFE: cafe_id (primary key), cafe_name, address, rep_id (foreign key to SALES_REP).\n- CAFE_ORDER: order_id (primary key), order_date, cafe_id (foreign key to CAFE).\n\nRelationships, both non-identifying:\n- Each sales rep manages zero or many cafes; each cafe is managed by exactly one sales rep.\n- Each cafe places zero or many orders; each order is placed by exactly one cafe."
+      },
+      "example": {
+        "title": "Follow order A13",
+        "body": "SALES_REP has key rep_id, R7 for Jo. CAFE has key cafe_id, C8 for Kite at 8 Elm, and references R7. CAFE_ORDER has key order_id, A13 on Monday, and references C8. A rep manages zero or many cafes. Each cafe currently requires one rep. A cafe places zero or many orders. Each order belongs to one cafe. Follow A13 to C8 to R7. This first model covers assigned accounts."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Change one fact",
+        "prompt": "Predict which records must change.",
+        "items": [
+          {
+            "label": "Kite moves",
+            "content": "Change the current address on C8 once. The purchases still point to C8."
+          },
+          {
+            "label": "A rep joins before winning a cafe",
+            "content": "Add a SALES_REP row. No cafe reference has to exist yet."
+          },
+          {
+            "label": "The only purchase is cancelled",
+            "content": "Record cancellation on the purchase. Even removing a mistaken purchase leaves the cafe intact."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A buyer changes her display name. What does a primary key guarantee on its own?",
+          "options": [
+            "Each name stays unique",
+            "Every row has a distinct, nonempty key",
+            "The same person cannot be entered twice",
+            "The key can never change"
+          ],
+          "answer": 1,
+          "rationale": "A primary key requires uniqueness and presence. It neither freezes values nor identifies duplicate people under different keys or imposes uniqueness on names."
+        },
+        {
+          "question": "A shop changes spelling. Which join still traces earlier invoices to the right account?",
+          "options": [
+            "Match display names",
+            "Match postal codes and sale dates",
+            "Pair rows by their position in each file",
+            "Match the invoice’s shop reference to the shop key"
+          ],
+          "answer": 3,
+          "rationale": "The stable reference survives a rename. Names change, codes and dates can coincide, and sorting can change positions."
+        }
+      ],
+      "narration": "Let's rebuild the sheet without opening any software. Take three pieces of paper. At the top of the first write something you could finish as a sentence. Each entry on this page describes one cafe we serve. On the next page each entry describes one purchase a cafe placed. On the third each entry describes one person responsible for sales accounts. These sentences are surprisingly useful. If you can't finish one without saying the word and several times, pay attention to what you're combining.\n\nGive the first cafe a short number. I'll call it cafe seventeen. Write its name and its current address next to that number. Now turn to the purchases page and write down a purchase number, the day it came in, and seventeen. Put your finger on seventeen. What does it mean here? It's a reference. To find the current name, go to the page where seventeen identifies a cafe. That sounds like extra work until you consider how many purchases that customer might make over a decade.\n\nThe computer is very good at following a rule like match the cafe number on these two pages. We call that operation a join when we bring matching rows together in a query. You can try one by hand right now. Start with a particular purchase. Find its cafe number. Find the matching entry on the cafe page. Now look for the number of the rep responsible for that account and follow it to the sales page. You just answered a question about a purchase using information from three places.\n\nNotice a distinction between the numbers you just used. A cafe number identifies one entry on the cafe page. On the purchases page that same number might appear hundreds of times. We want that repetition. It's how we say those purchases came from the same place. What we wanted to avoid was maintaining hundreds of separate statements about the current spelling of the cafe's name. Repeating a reference and repeating a changeable description have different consequences.\n\nIn database language we'll choose a primary key for each table. Its value must be present, and it must distinguish the row from every other row in that table. We can declare a foreign key wherever a reference has to match a known entry. Suppose a tired operator types seventy instead of seventeen. If there is no cafe seventy, the rule can stop that reference. If seventy happens to be a perfectly good cafe, we still need a human or another check to catch the mistake. Integrity rules have limits.\n\nTry moving the cafe now. Which page do you reach for? Only the first one needs a new current address. Tomorrow's report can follow the same numbers and show the updated information. Can you hire a rep who has yet to make a sale? Give that person a record on the third page and stop there. Can you remove a purchase entered twice? Check that you've picked the duplicate and remove the extra purchase. The cafe has its own place to live.\n\nThere's an assumption in this first version worth calling out. We're saying every cafe on file already has a rep. Look at the line connecting them. A rep can be waiting for accounts, but a cafe has to point to somebody. Later I'm going to bring you a request from the people who open accounts before territories are assigned. Keep this drawing handy. Being able to explain exactly what has to change is part of the skill we're working on.\n\nThe big intellectual move behind the relational approach was to let people describe information and ask for combinations of facts without dictating a route through the hardware. Think about the paper exercise. I could alphabetize the pages, put them in a different drawer, or make an index to find a number quickly. Your question about who manages a customer's account would still make sense. That separation has allowed physical storage techniques to change enormously while the basic reasoning remains useful.\n\nOne last point about the word table. A page in a spreadsheet can have a subtotal halfway down, a blank line for visual relief, and a note in the margin. In our design every row has to keep the promise we wrote at the top. A subtotal describes a group of purchases. It belongs in a result we calculate when we need it. Write a sentence for the page where you would store a new roast. Then decide whether the number of cafes that ordered it last month could change without anything about the roast changing. If so, you've just distinguished a stored description from a question you can answer by following references.\n\nIf your answer depends on a date range, try the question again next month. The same roast might now have a completely different count. A reliable design lets us change the question without editing the description of the product.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "other-data-models",
+      "title": "Relational and its alternatives",
+      "concept": "Use relational constraints for connected transactions, documents for varying nested records, key-value lookup for exact tokens, wide-column partitions for predictable range reads, graphs for paths and vector search for similar descriptions. A company can combine approaches or use one engine for several. PostgreSQL led the [2026 Stack Overflow survey’s admired database measure](https://survey.stackoverflow.co/2026/technology/data/da-database), which measures interest in continued use among users, not market share.",
+      "example": {
+        "title": "A checkout decision changed",
+        "body": "[Shopify Engineering’s 2026 account of inventory reservations](https://shopify.engineering/scaling-inventory-reservations) describes using Redis for temporary holds alongside MySQL inventory data, then moving holds into MySQL. Two stores served different needs until coordinating them became part of the problem."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Pick a starting model",
+        "prompt": "Choose the most direct fit among the four choices for the dominant operation.",
+        "categories": [
+          "Relational",
+          "Document",
+          "Key-value",
+          "Graph"
+        ],
+        "items": [
+          {
+            "text": "Post both sides of a balanced transfer together",
+            "category": "Relational"
+          },
+          {
+            "text": "Fetch a session by exact token",
+            "category": "Key-value"
+          },
+          {
+            "text": "Trace supplier paths of unknown depth",
+            "category": "Graph"
+          },
+          {
+            "text": "Enforce valid invoice references during payment",
+            "category": "Relational"
+          },
+          {
+            "text": "Retrieve one whole catalog entry with variable nested details",
+            "category": "Document"
+          },
+          {
+            "text": "Find shared connections across successive referrals",
+            "category": "Graph"
+          },
+          {
+            "text": "Return a cached answer for an exact request hash",
+            "category": "Key-value"
+          },
+          {
+            "text": "Store a survey response with nested optional groups",
+            "category": "Document"
+          }
+        ],
+        "rationale": "Transfers and invoices need cross-record rules. Tokens and hashes name a single value. Suppliers and referrals involve paths. Catalog entries and survey responses travel as variable nested units."
+      },
+      "check": [
+        {
+          "question": "Why favor a relational engine for a clinic’s official billing ledger?",
+          "options": [
+            "Each visit has a long narrative",
+            "Staff search symptoms by similarity",
+            "Several linked changes must commit together",
+            "The interface often fetches a single cached page"
+          ],
+          "answer": 2,
+          "rationale": "Transactions and references protect linked changes. Narratives favor documents, similarity suggests vectors and a cached page calls for a lookup."
+        }
+      ],
+      "narration": "A manager hands you a request for a faster database. The first thing I'd like to know is what someone was trying to do while they waited. Looking up a shipping label by its exact number is a very different task from looking for three coffees that taste something like the one a customer bought on vacation. There's no prize for picking a favorite technology before you can describe the work.\n\nConsider the person taking an order at Porchlight. She has to check that the account exists, reserve what the warehouse can actually ship, and record a commitment that accounting can reconcile. Several facts change together. If any one of the changes fails, there's a real risk of promising the same coffee twice. A relational engine with well defined transactions and checks is a strong starting point here. We know a good deal about what a valid order looks like, and we want those rules applied every time.\n\nNow follow the customer back to the website. A returning visitor wants to see the contents of a shopping basket. The application already has a long random token that identifies this particular session. Given that token, retrieve the associated contents. That is a natural fit for a key and a value. Imagine a coat check. Hand over the ticket and receive the item. Asking the attendant for every brown coat with a zipper is quite a different operation. The ticket system wasn't organized around that question.\n\nAnother team is collecting product descriptions. One supplier sends a list of growing regions and a short story. Another includes a nested set of tasting notes and a photograph reference for each season. If the usual job is to retrieve and display the whole description, we might organize each one as a document. We can still validate its contents. The advantage is that related material travels together and the internal details can vary. If every little change requires us to update thousands of embedded copies, we'd want to revisit that decision.\n\nNext the facilities group connects sensors to the equipment at both roasting sites. Readings arrive all day. A technician typically asks for one machine's readings over a particular interval. A wide column design can distribute records using a partition key and arrange related readings for efficient access within that partition. Think about how you'd spread the work if one machine produced more observations than all the others put together. The choice of partition matters just as much as the name of the product.\n\nHere's a different investigation. A supplier reports a problem with a batch. Which shipments could contain beans from it? Which cafes received them? Do any of those cafes supply other shops? When the number and types of connections you need to follow keep changing, it can be useful to make the connections themselves easy to explore. A graph lets us think in terms of points and links and paths between them. You can follow paths in a relational system too. The question is which operations dominate your day.\n\nWhat about that customer trying to remember a coffee from vacation? We can turn descriptions into lists of numbers that capture aspects of their meaning. Those lists are vectors. Searching for nearby vectors can bring back descriptions with similar language or characteristics even when the words aren't identical. The result is a set of promising candidates. A similarity score doesn't prove two products are identical, and I'd certainly check actual inventory before offering one for sale.\n\nYou may be picturing a room full of servers, one for every question. Slow down. Several of these capabilities can live inside a single product. For example, we can store documents in PostgreSQL. Every additional service gives somebody another set of backups, access rules, monitoring decisions, and failure scenarios to manage. A team should have a pretty good reason to pay that cost. A familiar tool that meets the need can be a very sound choice.\n\nLook at the engineering example beside this lesson. Pay attention to the circumstances that led a team to move responsibility for a particular operation. If your takeaway is that one technology always wins, you've lost the most useful part of their experience. Workloads evolve, and a design that did a job well yesterday can become expensive to coordinate tomorrow.\n\nFor practice, write down the input you already have, the answer you need, and what goes wrong if that answer is a few seconds old. Yesterday's product recommendations might still be useful. Yesterday's answer about the last available bag could create a promise you can't keep. Use that contrast to explain why the same company could make several sensible storage decisions. When you see the activity, choose the approach that most directly serves the stated request and think of one change in the request that would make you reconsider.\n\nWhen colleagues propose an additional service, ask them to bring one representative request and explain how they would measure an improvement. That makes a technology discussion much easier to evaluate.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "what-a-dbms-does",
+      "title": "What a database management system does for you",
+      "concept": "A database management system (DBMS) stores records, interprets Structured Query Language (SQL), enforces integrity, coordinates concurrent users, controls access and supports recovery. ACID means atomicity, consistency, isolation and durability. M04 tests these transaction properties. PostgreSQL is open source and available through our managed lab. Oracle Database, SQL Server and MySQL are other relational engines.",
+      "example": {
+        "title": "A failed checkout",
+        "body": "Reserve a bag, add the order and record a payment reference in one database transaction. If the last insert fails, roll back the group so the bag remains available. A bank authorization lives outside that transaction and needs separate reconciliation."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The last bag",
+        "prompt": "Both clerks read one remaining bag and write zero. Which control directly stops both from confirming?",
+        "options": [
+          {
+            "text": "Read the balance again just before writing zero.",
+            "correct": false,
+            "feedback": "Another sale can still intervene between the read and write."
+          },
+          {
+            "text": "Put each clerk’s read and write in a default transaction.",
+            "correct": false,
+            "feedback": "A transaction alone may allow both readers to see the same stock before either updates it."
+          },
+          {
+            "text": "Confirm only if an atomic reservation succeeds.",
+            "correct": true,
+            "feedback": "The reservation checks stock and reduces it as one coordinated operation."
+          },
+          {
+            "text": "Reject any update that would leave inventory below zero.",
+            "correct": false,
+            "feedback": "Both writes set zero, so the balance check passes."
+          }
+        ],
+        "rationale": "The availability test and reservation need to act together under concurrency. A valid final balance alone can hide two promises."
+      },
+      "check": [
+        {
+          "question": "An auditor may view invoices but cannot change them. Which DBMS responsibility enforces that distinction?",
+          "options": [
+            "Authorization",
+            "Crash recovery",
+            "Transaction isolation",
+            "Referential integrity"
+          ],
+          "answer": 0,
+          "rationale": "Privileges restrict actions. Recovery restores state, isolation coordinates transactions and references check related keys."
+        }
+      ],
+      "narration": "You're standing in a small warehouse with a bag of coffee in your hand. The website says there's one left. A customer calls the sales desk at exactly the moment somebody else clicks buy. Both employees, the human on the phone and the application handling the website, see the same quantity. How many promises should Porchlight make? Everybody agrees on the answer. The interesting problem is how to make sure the two paths into the business respect it.\n\nLet's do it the dangerous way first. The website reads one. The sales desk reads one. Each decides there's enough. Each subtracts one from the number it saw and writes zero. Look at the final inventory balance. It seems perfectly reasonable. Now look at the two confirmations. We owe two bags and we've got one. A rule that refuses a negative balance wouldn't catch this particular mistake because neither writer tried to store a negative number.\n\nA database management system gives us ways to coordinate those actions. We might ask it to reduce the quantity only if there is enough left at the moment the change takes effect. Then we check whether we actually changed a row before confirming the sale. Another design might protect the row while a transaction makes a decision. The other request might wait, find nothing available, or need to try again. We'll get much more precise about isolation when we start building in module four.\n\nFollow the successful request a little further. We need a record of the order, a change in available inventory, and a local entry describing the payment. Imagine a power interruption after the first change. We'd like the database to know where one piece of work starts and ends. That's what a transaction gives us. We can commit the group when everything succeeds or roll it back if a necessary step fails. Remember that we're talking about changes under the control of this database.\n\nSuppose the customer's bank already authorized a charge. Can rolling back our local changes reach across the internet and undo the bank's decision? No. Somebody has to design a way to reconcile those outcomes, release an authorization when appropriate, and handle a repeated message without collecting the same payment twice. Draw a little circle around the things our database controls. It's one of the most useful drawings you can make when a project involves several organizations.\n\nYou'll hear four properties grouped together under the word acid. Atomicity is about the group succeeding or failing together. Consistency means a valid change respects the rules we've given the system. Isolation concerns what overlapping work can observe and how it can interact. Durability means a committed change survives failures covered by the system's guarantees. Think of those as questions you can ask of a design. Which operations go together? What rules apply? Who else is working? What has to survive?\n\nThere are other responsibilities even on days when nobody is racing for the last bag. Somebody has to organize the data on storage, keep track of where to find it, and decide how to answer a request efficiently. When we write a query in the language called SQL, we'll describe a result. The engine may decide to look through a table or use a structure that helps it locate matching entries quickly. You can inspect those decisions later when a query takes too long.\n\nNow picture a new employee who needs to see packing instructions. Does that person also need permission to change prices? We can give a role specific privileges and make that distinction explicit. If an authorized person accidentally changes all the prices, permissions alone are little comfort. Recovery requires planning, backups, and practice restoring the information. I'd rather watch a team successfully restore a test system than hear that a green check appeared next to a backup job.\n\nThere are several mature products you could encounter on a project. Oracle Database, Microsoft SQL Server, and MySQL will all sound familiar to some of you. We're using PostgreSQL because you can practice with an open source relational engine, learn portable ideas, and get to a working environment through a browser with Supabase. A managed environment takes some administration off your plate. You still decide which promises the tables have to keep.\n\nGo back to those two buyers. Tell the story from each person's point of view and stop at the first moment the second buyer needs a different answer. Which part of the system has enough information to enforce that decision for every sales channel? If you can point to it and say what the application must do when no inventory was reserved, you're ready to reason about concurrency well before you write your first transaction.\n\nHere's a useful follow up for the team building the checkout screen. If the database refuses the second request, does the customer get a helpful explanation or a confirmation anyway? A good database rule still needs an application that listens to the result.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "development-lifecycle",
+      "title": "From business rules to a working database",
+      "concept": "Business rules describe allowed events. Conceptual diagrams test their meaning with users (M01–M02). Logical design maps tables and checks dependencies through normalization (M03). Physical design implements those rules in a specific engine (M04). Operation tests, monitors and revises them as users query the data (M05–M06). A late change can involve data repair, deployment and retraining.",
+      "diagram": {
+        "title": "The database development lifecycle",
+        "source": "flowchart LR\n  R[Business rules] --> C[Conceptual model]\n  C --> L[Logical model]\n  L --> P[Physical model]\n  P --> O[Operation]",
+        "steps": [
+          {
+            "text": "**Business rules**: what the organization says must be true about its data (M01, M02).",
+            "highlight": [
+              "R"
+            ]
+          },
+          {
+            "text": "**Conceptual model**: rules become an ER diagram (M01, M02).",
+            "highlight": [
+              "R",
+              "C"
+            ]
+          },
+          {
+            "text": "**Logical model**: the diagram becomes normalized relations (M03).",
+            "highlight": [
+              "C",
+              "L"
+            ]
+          },
+          {
+            "text": "**Physical model**: relations become tables, constraints and SQL in PostgreSQL (M04).",
+            "highlight": [
+              "L",
+              "P"
+            ]
+          },
+          {
+            "text": "**Operation**: people query and change the data (M05, M06).",
+            "highlight": [
+              "P",
+              "O"
+            ]
+          }
+        ],
+        "description": "Flowchart of the database development lifecycle, left to right: Business rules (M01 and M02) lead to the Conceptual model, an ER diagram (M01 and M02), which leads to the Logical model, normalized relations (M03), which leads to the Physical model, tables, constraints and SQL in PostgreSQL (M04), which leads to Operation, querying and changing the data (M05 and M06)."
+      },
+      "example": {
+        "title": "One owner for each assigned account",
+        "body": "Rule — every cafe has exactly one sales rep. Concept — one rep manages zero or many cafes and each cafe has one rep. Logical — CAFE carries a required rep_id referencing SALES_REP. Physical — inside CREATE TABLE use `rep_id integer NOT NULL REFERENCES sales_rep(rep_id)`. Test an unknown rep and a missing rep. Both should fail under this initial rule."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Reconstruct the review",
+        "prompt": "Arrange the work so each decision has the evidence it needs.",
+        "items": [
+          "Gather business rules",
+          "Draw the conceptual model",
+          "Build the logical model",
+          "Normalize and verify",
+          "Implement the physical model",
+          "Operate and change"
+        ],
+        "rationale": "Rules guide the picture, the picture guides the tables, and dependency checks precede implementation. Operational feedback can reopen a rule."
+      },
+      "check": [
+        {
+          "question": "A signed design lists relations and candidate keys but leaves storage and engine choices open. Which artifact is it?",
+          "options": [
+            "A process interview",
+            "A logical data model",
+            "A deployment script",
+            "A conceptual sketch"
+          ],
+          "answer": 1,
+          "rationale": "The logical schema specifies relations and keys. Interviews capture requirements, a conceptual sketch shows business meaning and deployment targets a product."
+        }
+      ],
+      "narration": "We're going to follow one sentence from a meeting all the way into a working database. A sales director tells you that every cafe has exactly one sales rep. Before you draw anything, write that sentence down as you heard it. Now ask the director to imagine a rep taking a week off. Does the person who answers the phone become the new owner of the account? The director laughs and says of course not. Good. You've learned that ownership and answering a call are different responsibilities.\n\nKeep going. Can a rep be responsible for several cafes? Yes. Can we put a new employee in the system on the morning before the first assignment? Yes again. Can we open a cafe account without assigning it to someone? The director says the form won't let the team do that. For the moment we'll accept that answer. Notice that the director described today's form. We'll want to check whether the form reflects a lasting policy or just the way somebody built a screen.\n\nThis is the requirements part of the job. You're collecting claims you can test. Ask for examples that should be allowed and examples that should be refused. In this case a new rep with an empty portfolio should be allowed. A cafe assigned to two current owners should be refused. Put those examples next to the original sentence. They'll be useful when people start disagreeing about what a line means.\n\nAt the conceptual stage we draw a picture the director can read with us. Put a box for the cafe on one side and a box for the sales rep on the other. Connect them with a phrase about managing an account. Add marks that capture the answers we just heard. You can review the picture by asking the director to picture a particular shop and tell you how many names might appear under current owner. Then turn around and ask about the list a particular rep would see.\n\nAt the logical stage we need to decide how to represent that idea in records. A rep has an identifying number. Each cafe holds a reference to one such number. If we put a single cafe number on the employee record instead, what happens when that employee wins a second account? You'd have to replace the first number or start inventing extra spaces. That's a practical reason to care about the direction of the relationship.\n\nThere's a further question about which descriptions belong together. Suppose we also store the rep's current office extension on every cafe record. You recognize the risk when the rep changes desks. We'll use normalization to examine those dependencies in a disciplined way. It gives us a chance to check the proposed tables before we invest time in writing all the instructions to create them. That's a major part of our third module.\n\nThe physical stage brings us to the product that will actually run the design. Look at the short piece of SQL on the screen. Read the parts as ordinary promises. This space holds a whole number. It can't be empty. The number has to occur in the list of authorized reps. The combination matters. A reference by itself can allow an empty value, and a requirement to fill in a number by itself doesn't tell us whether that person exists.\n\nOnce it's running, try those examples from the meeting. Add an employee with no accounts. Open a cafe with a valid owner. Try a number that belongs to nobody. Try leaving the space empty. Check that the successes and the refusals agree with the rules. Then ask the person handling exceptions what happened the last time sales reorganized its territories. That's how operation can send us back to discovery.\n\nThink about the cost of learning something late. Changing a sentence in your notes takes seconds. Changing the same decision after launch might involve a revised form, new checks, a change to a report, a plan for the old records, and training for the people who answer calls. You can't discover everything in advance. You can make an effort to surface the decisions that would be particularly expensive to reverse.\n\nIn the opening modules we'll work on conversations and pictures. We'll turn those pictures into reliable collections of facts, build them in the fourth module, and exercise them through queries and operational decisions in the last two. Don't treat the arrows in the lifecycle picture as a prohibition on going back. When a query exposes an assumption that nobody can defend, go back to the sentence that started it. If that sentence is still accurate, fix the implementation. If it was wrong, take the new rule back through the design with the people affected.\n\nA simple way to preserve that connection is to give each test a name a sales manager would recognize. New rep with no accounts tells a reviewer quite a bit more than test seven. Keep those examples when the design changes.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "who-designs",
+      "title": "Who designs databases, and why it matters to you",
+      "concept": "A business analyst elicits exceptions. A modeler or data architect represents shared meaning. A database administrator (DBA) manages access, recovery and operation. Developers implement behavior, and analysts test what reports actually count. An MS-IS graduate who can read a line both ways can challenge an expensive assumption in any of these roles.",
+      "example": {
+        "title": "The Monday intake list",
+        "body": "Sales sees only assigned cafes. Intake must save a new cafe before allocating a rep. Reading the original mandatory line exposes that gap before build. The team expands the scope to intake, so later diagrams allow zero or one current rep per cafe. Check for an owner separately before confirming a sale."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Read the job posting",
+        "prompt": "Predict the skill each hiring manager needs.",
+        "items": [
+          {
+            "label": "Interview staff about exceptions",
+            "content": "A business analyst turns conflicting accounts into examples and testable rules."
+          },
+          {
+            "label": "Reconcile shop identifiers across systems",
+            "content": "A data architect defines what counts as the same shop and maps the references."
+          },
+          {
+            "label": "Explain a sudden jump in account counts",
+            "content": "A reporting analyst checks whether the new count includes shops awaiting assignment."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Who would typically lead a timed restore rehearsal after a storage migration?",
+          "options": [
+            "Business analyst",
+            "Application developer",
+            "Reporting analyst",
+            "Database administrator"
+          ],
+          "answer": 3,
+          "rationale": "The DBA owns database recovery procedures. Developers test app behavior, analysts verify figures and business analysts clarify acceptable disruption."
+        }
+      ],
+      "narration": "Let's hold a design review. I'll play a few of the people in the room. You're the person with a marker. Your job is to listen for the moment when the group starts using one word to mean two things. The sales director we just met says every account has an owner. A supervisor who handles new customers says she has a list of shops waiting for an owner every Monday. The developer says the system rejects a blank owner. Who's wrong?\n\nResist the urge to vote. Ask each person to show you one example, with the details disguised. The director pulls up the list used to calculate commissions. The supervisor shows a separate intake log. The developer opens the order entry screen. You now have three pieces of evidence about three different moments in the life of an account. Everybody could be giving you an accurate description of the work they see.\n\nHere is where a business analyst earns a seat at the table. Ask when the organization first needs to remember a cafe and what must happen before it can place a paid order. In our fictional meeting, the supervisor needs to record a shop as soon as it calls. The director cares that someone owns the account before the first sale. The group agrees to let a cafe wait for an assignment. It can have at most one current rep. An active sale still needs a responsible person.\n\nCircle that change. In the earlier picture every cafe had a rep. From here on, when we include the intake period in a picture, a cafe can have zero or one. That's a change in what the picture covers. Somebody should write down who agreed to it, what happens to a waiting account, and what has to be checked when the account starts ordering. The fact that an empty reference is permitted during intake doesn't enforce the rule about activating the account.\n\nThe data modeler gets involved in showing the consequences. Can the diagram express the possibility that the shop is waiting? Do we need to remember previous owners or only the current assignment? If the commission report cares about who owned the account at the time of a sale, a single current reference may no longer be sufficient. An architect might ask how the same shop is identified in billing and delivery so that the departments can recognize one another's records.\n\nNow the application developer has a concrete problem. The intake screen should let a supervisor save the shop. The sales process should explain what's missing if somebody tries to confirm an order too early. What about orders that come in through a file instead of the screen? Ask the developer to trace that route too. A check in one form can give a team false confidence when another path bypasses it entirely.\n\nThe database administrator will ask how to introduce the change safely. Can the team adjust an existing rule while people are entering orders? Who needs permission to make assignments? How will we recover if the change goes badly? In a small organization the person who wrote the form might also handle these responsibilities. In a large one you may have several specialists. Either way, somebody needs to own the operational questions.\n\nInvite the reporting analyst to answer one more question. How many cafes do we have? The answer could jump on the morning we start recording prospects. Nothing about actual sales changed. A careful analyst would put the old definition next to the new one, identify which accounts are now included, and explain the difference before publishing a growth chart. If we skip that conversation, leadership might celebrate an improvement that came entirely from a change in record keeping.\n\nWhere do you fit as a graduate of an information systems program? You might do any of these jobs. One of the most valuable contributions you can make across all of them is translating a complaint into a testable example. You can walk into a room without authority over a single person there and ask someone to show what should happen to a shop that called today and hasn't been assigned yet.\n\nTry writing the last line of the meeting notes. Include the decision about waiting accounts, the person who can settle an exception, and a way to tell whether the change worked. If all you have is a reminder to update the database, the next team will have to discover the issue again. Give them a story they can actually test, including the moment when an acceptable blank would become a problem.\n\nI'd also ask one person who wasn't in the meeting to read the decision back to us. If that person concludes that a shop can place an order before receiving a rep, we need to tighten our wording. A fresh reader is an inexpensive way to find an expensive misunderstanding.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "meet-the-alumni-foundation",
+      "title": "Meet the Alumni Foundation",
+      "concept": "The Alumni Foundation connects support from graduates, other individuals and businesses with university departments and scholarship funding. You will interpret its story independently before we normalize, build and query a fuller model. Somewhere in the records a scholarship has funding beyond its award. Which business definitions would you need before calling that an error?",
+      "example": {
+        "title": "Before the dean calls",
+        "body": "Two offices send totals. The director asks whether another contribution would exceed the intended award. Neither sheet explains the overlap. Ask what counts as available support and how the offices recognize the same activity before adding their totals."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Questions for the director",
+        "prompt": "Predict the missing connection behind each request.",
+        "items": [
+          {
+            "label": "How much came in by department this year?",
+            "content": "The timing and intended destination have to describe the same activity."
+          },
+          {
+            "label": "Can we announce that the goal is met?",
+            "content": "The qualifying support must be tied to the goal under the same counting rule."
+          },
+          {
+            "label": "Why do office totals exceed the university total?",
+            "content": "Check for shared credit by tracing each reported amount back to its origin."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Two summaries have accurate totals but no way to recognize overlap. What prevents a reliable combined count?",
+          "options": [
+            "The offices use different internal codes with a crosswalk",
+            "Events lack a shared identifier",
+            "Each office includes its own subtotals",
+            "The offices close their books on separate systems"
+          ],
+          "answer": 1,
+          "rationale": "Without a common identifier or equivalent match, overlap is unknown. A crosswalk can reconcile local codes. Subtotals and separate systems alone do not prevent matching."
+        }
+      ],
+      "narration": "For a few minutes, leave the coffee business and come into a meeting at a university. The director of a foundation has promised the dean an answer before a call this afternoon. She wants to know whether there is still room to direct more support toward a particular scholarship. Two people have done the arithmetic. One says there's plenty of room. The other says we've already gone past the amount that can be awarded. The director looks at you. Where would you begin?\n\nI'd ask both people to walk me through their reasoning using an imaginary example. There's a temptation to open a spreadsheet immediately and start looking for a bad formula. Sometimes you will find one. But a perfectly good calculation can give you a misleading result if you start with different definitions of what counts. Before I compare the answers, I'd like to know which question each person thought they were answering.\n\nThink about the difference between someone saying they plan to help and the university being able to put that help to use today. If you're planning a campaign, you may care a great deal about intentions. If you're about to make a commitment to a student, you may need a narrower definition of what's available. Both views can be useful. The trouble starts when somebody passes one number across a table and the next person uses it to answer the other question.\n\nThe foundation works with people who attended the university, other individuals, and businesses in the community. Support can go to different parts of the university, and some of it helps pay for scholarships. A conversation that begins with how much came in can quickly turn into how much can we use for this particular purpose. Listen for the difference. You don't have to know anything about university fundraising to appreciate why that second question takes more work.\n\nTry this with a piece of paper. Draw a line down the middle. On the left write what the director needs to decide before the call. On the right write a question you would ask to make sure you understand the decision. Keep the language ordinary enough that the director could answer without asking you to explain a database term. If your question gets an immediate yes, try asking for a circumstance that would change the answer.\n\nFor example, the phrase this year can sound completely unambiguous until you put a finance employee next to a person planning the academic calendar. A third person might mean the last twelve months. Give them an example right on a boundary. Ask whether something that happened on the evening before a new term began would count. People who struggle to state a general policy can often tell you exactly how they would treat a concrete situation.\n\nThere is another hazard when several offices send summaries. Suppose two directors each have a good reason to mention the same contribution in a presentation about their work. Can the university add those two presentations together to calculate its overall result? You'd want to know how much overlap there was. That's a question about how people give credit. The answer can be quite different from a question about how much money actually changed hands.\n\nSomewhere in the example we'll use later there's a scholarship with more funding applied to it than the amount of its award. I'm telling you that now because I want you to remember the director's call when we eventually sit down to write a query. At that point you should be able to do more than find an unusual number. You should be able to explain what makes it unusual and which interpretation you used to get there.\n\nYou'll have an opportunity to do your own first reading of the foundation story in Canvas. I'm deliberately leaving the drawing to you. We'll come back to a fuller version when we study how to organize information, then build a working database and ask questions of it. Your first pass is a chance to notice what seems obvious to you and what you have to infer. Keep the questions you couldn't settle. They're useful evidence of how your thinking develops.\n\nBefore returning to Porchlight, practice how you would respond to the director if you had ten seconds left in that meeting. Can you tell her what you need to verify and why it matters for the call? Avoid promising that a new system will magically produce a single right answer. Give her a decision she can make about the way the business works. Then we'll have a reason to build something that remembers that decision consistently.\n\nOne possible response is that you need to confirm which commitments the office is allowed to count before recommending additional support. That gives the director a specific question to settle with the team, and gives you a reason to hold off on publishing a number.",
+      "activityMinutes": 1
+    },
+    {
+      "id": "finding-entities",
+      "title": "Finding entities in a business narrative",
+      "concept": "Underline nouns and mark repeated actions. Can the business distinguish several instances, describe each and find one again? Keep those candidates. Test whether a word merely describes something else, names a role, labels a report or refers to the application. State what evidence would change your answer.",
+      "example": {
+        "title": "The morning call list",
+        "body": "Porchlight Coffee Roasters supplies independent cafes from two roasteries. Each cafe has a trading name and a delivery address. A sales rep manages several cafes and follows up when a buyer misses a regular purchase. Each morning the system generates a call list for the rep. Nobody saves yesterday’s list. A cafe can place several orders on the same day, and staff must retrieve each order separately to correct mistakes. A roastery produces several roasts. Each roast carries a label and a description. A rep sometimes acts as the shift lead during a busy afternoon. The business keeps no history of that duty. The sales manager wants to find every cafe that ordered a particular roast during the previous month.\n\nEntities — cafe, rep, order, roastery and roast each need separate histories or identities. Attributes — name, address, label and description describe those instances. Neither — the system is the boundary, the call list is generated and shift lead is a temporary role. Buyer and manager describe participants whose own records have not been requested."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Repair shop intake",
+        "prompt": "A shop tracks individual bikes by serial number and each repair by opening date and quoted price. It tracks mechanics by name. The app prints an unsaved queue. Greeter is a rotating duty nobody records. Sort the terms.",
+        "categories": [
+          "Entity",
+          "Attribute",
+          "Neither"
+        ],
+        "items": [
+          {
+            "text": "Bike",
+            "category": "Entity"
+          },
+          {
+            "text": "Serial number",
+            "category": "Attribute"
+          },
+          {
+            "text": "Queue printout",
+            "category": "Neither"
+          },
+          {
+            "text": "Quoted price",
+            "category": "Attribute"
+          },
+          {
+            "text": "Repair",
+            "category": "Entity"
+          },
+          {
+            "text": "Opening date",
+            "category": "Attribute"
+          },
+          {
+            "text": "App",
+            "category": "Neither"
+          },
+          {
+            "text": "Mechanic",
+            "category": "Entity"
+          },
+          {
+            "text": "Mechanic name",
+            "category": "Attribute"
+          },
+          {
+            "text": "Greeter duty",
+            "category": "Neither"
+          }
+        ],
+        "rationale": "Bikes, repairs and mechanics need identities. Serial number, price, date and name describe them. The queue is output, the app is the boundary and the duty has no history."
+      },
+      "check": [
+        {
+          "question": "A parcel service records inspections and access restrictions for each shared loading dock. How should it represent the dock?",
+          "options": [
+            "A line in each recipient address",
+            "A shipment status",
+            "An entity with its own identity",
+            "A daily list grouped by location"
+          ],
+          "answer": 2,
+          "rationale": "The dock has independent inspections shared by many recipients. An address repeats facts, a status describes progress and a list is output."
+        },
+        {
+          "question": "Why leave a freshly calculated backlog report out of the stored entities?",
+          "options": [
+            "No issued version needs a history",
+            "The report draws from two tables",
+            "Its totals depend on the reporting period",
+            "Each run uses the same query definition"
+          ],
+          "answer": 0,
+          "rationale": "The office needs only the current answer. A retained snapshot could also combine tables, use dates or rerun the same query."
+        }
+      ],
+      "narration": "I'm going to read you a request from a manager at Porchlight. I need a list of cafes that haven't ordered lately so the sales team can call them. If you were taught to find every noun and put a box around it, you might already have a crowded drawing. We've got a list, cafes, a team, and maybe calls. And the really interesting thing, an order, came through as a verb. Let's slow down and see what we actually have to remember.\n\nStart with a particular cafe. Could we point to another one of the same kind? Certainly. Could we have two shops with similar names and still need to tell them apart? Absolutely. What would the company want to remember about each one even on a day when nobody buys anything? A current address would be helpful. We have a strong candidate for an entity. That's a kind of thing the business needs to distinguish and keep information about.\n\nThe particular cafe on the corner is an instance. Think about the difference between saying that our company serves cafes and saying that one specific shop just moved. The first statement helps you name a kind of thing. The second tells you something happened to a particular example. A good way to check your understanding is to see whether you can point to two distinct examples and explain how a person in the business would recognize each.\n\nNow look at the order hidden in that verb. Ask the manager whether a shop can buy twice in the same afternoon. Yes. Would anyone ever have to find just the first purchase because something went wrong with it? Yes again. That's evidence we care about individual events. A purchase doesn't have to be a physical object you can hold in your hand to deserve a place in the model.\n\nWhat about the word list? The manager tells you that every morning the application should show the latest results and that nobody needs yesterday's version. Under those rules the list is an answer to a question. We can produce it from information we already keep. Suppose instead a regulator required an exact copy of what the manager saw when she made a decision. Now we might have to remember each issued version independently. The noun hasn't changed. The requirement has.\n\nLet's try the sales team. Does Porchlight maintain several teams, each with its own territory, budget, and membership changes? Or is that simply how the manager refers to everyone who sells coffee? If it's just a convenient phrase, I wouldn't rush to create a new record for it. I would ask whether the business needs to track each rep separately, and we've already heard enough about account assignments to suspect that it does.\n\nTake a look at the address. For a shop with one current contact location, an address can be a description of the shop. Now imagine a delivery service that tracks access instructions, loading restrictions, and inspection visits for a building shared by many shops. Would you give the building its own identity in that business? Probably. The same word can play a different part when you change the questions the design has to answer.\n\nHere's how I want you to work through the short story on the screen. Underline the things that look promising. Put a small mark next to any action that might happen repeatedly. Then pick one candidate and finish this sentence. We need to recognize a particular one of these again because somebody will eventually ask us to do what? If you can't finish the sentence, you may be looking at a label, a description, or something outside the job.\n\nTry the opposite test as well. Cross out your candidate and imagine reconstructing the manager's requested list tomorrow morning. If you've crossed out the only evidence that a particular cafe bought something yesterday, you're in trouble. If you've crossed out a heading that simply says weekly summary, you may have lost very little. That exercise connects the picture back to the work it has to support.\n\nWhen you're unsure, write a short assumption instead of pretending the answer is obvious. I can have a productive conversation with someone who says we assume one current address per shop. I have a much harder time reviewing a diagram when I can't tell whether the designer considered multiple locations at all. Practice putting your assumption next to the decision it affects. You'll be surprised at how quickly a vague disagreement turns into a question that somebody in the business can actually answer.\n\nFor example, ask whether a cafe that has yet to buy anything belongs on the call list. One answer requires you to remember a business before its first purchase. The other may let you start from purchase history. Either way, the manager has just helped you decide what evidence matters.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "attributes",
+      "title": "Attributes: the facts we keep",
+      "concept": "A simple value is used whole. A composite description has meaningful parts. A multivalued property repeats for one instance and may require a related collection. A derived result follows from other facts. Ask separately what must be known at entry and what may be absent. Give each stored field one clear meaning.",
+      "example": {
+        "title": "Describing CAFE",
+        "body": "Trading name is simple and required. Split a composite address into street, city and postal code for routing. Optional phone numbers are multivalued, so keep one contact entry per number and purpose. Derive days since last sale from completed orders, reporting no history separately."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Inspect a dispatch form",
+        "prompt": "Choose the defining feature highlighted in each description.",
+        "categories": [
+          "Simple",
+          "Composite",
+          "Multivalued",
+          "Derived"
+        ],
+        "items": [
+          {
+            "text": "Destination broken into city and street",
+            "category": "Composite"
+          },
+          {
+            "text": "A single route label used whole",
+            "category": "Simple"
+          },
+          {
+            "text": "Charge calculated from rate times weight",
+            "category": "Derived"
+          },
+          {
+            "text": "Several phone numbers per stop",
+            "category": "Multivalued"
+          },
+          {
+            "text": "One yes or no lift requirement",
+            "category": "Simple"
+          },
+          {
+            "text": "All certifications held by a driver",
+            "category": "Multivalued"
+          },
+          {
+            "text": "A window separated into start and end",
+            "category": "Composite"
+          },
+          {
+            "text": "Elapsed time calculated from scans",
+            "category": "Derived"
+          }
+        ],
+        "rationale": "Destination and window have parts. Label and flag are atomic. Charge and duration are computed. Phones and certifications repeat independently."
+      },
+      "check": [
+        {
+          "question": "A dashboard recalculates remaining capacity from seats and reservations. How should the model describe that figure?",
+          "options": [
+            "A required observation at registration",
+            "A repeating set of values",
+            "A composite seat description",
+            "An attribute derived from counts"
+          ],
+          "answer": 3,
+          "rationale": "The result follows from other records. It is one calculation, not an observation, collection or description with meaningful parts."
+        }
+      ],
+      "narration": "Picture a delivery driver standing outside a locked building. The instructions on the phone read, use side entrance, call before nine, ask for Pat, alternate number on file. All of that is sitting in one place labeled address. A human being can probably figure out what to do. Now the dispatcher wants a list of every delivery in a particular postal code that requires a call before arrival. How much of that list could you produce reliably from what the driver sees?\n\nAn attribute gives us a way to describe an instance with enough precision to do something useful. Start with the question you need to answer. If dispatch groups stops by postal code, I'd like to be able to get the code without searching through a paragraph of directions. If we print a friendly label for the driver, we can put several pieces together again. How something looks on a screen doesn't have to dictate how we keep it.\n\nLet's put the cafe's name on the board. In our example we use the whole trading name as a single label. Nobody needs to ask for the third word of a name or sort by the last word. For our purposes it is simple. Now write the mailing address underneath. There's a street, a city, a region, and a postal code. We have meaningful parts we might use independently. That's why we describe the address as composite at this stage.\n\nNotice that the number of spaces in the value tells you very little. A shop with a long name can still have one simple name. A short code can contain several meaningful parts. Ask whether anyone needs to work with a part separately before you decide how far to break something down. It's easy to make a form miserable to use by forcing people to supply pieces that have no meaning for them.\n\nNow the shop manager asks us to keep a daytime phone, a number for the kitchen, and another one for weekend emergencies. We could put commas between them in a single field. Try asking the database which shops have the same emergency number. What happens if one employee puts the emergency number first and another puts it last? How would you remove just one number without disturbing the others?\n\nWe have a property that can occur several times for one shop. That's what we mean by multivalued. A useful next step is to imagine a separate collection of contact entries. Each entry can have a number, a purpose, and a connection to the shop. Now the fourth phone can arrive without adding another column. We can also distinguish the purpose of a number from its position in a list. We've uncovered more structure by paying attention to an awkward value.\n\nA different kind of question comes from sales. How many days has it been since the last completed order? If you write the answer down today and nobody buys anything overnight, will that number be correct tomorrow? Time alone can make it wrong. We can derive the answer from the relevant purchase history and the day we're asking. Decide how to treat a shop that has never purchased. Saying zero days makes it look like the shop bought something today.\n\nRequired and optional are separate decisions. A current trading name might be necessary before we create the account. Instructions for entering a building might be optional. If there's a blank in that second space, do we know there's no special instruction, or have we never asked? That's worth settling if a failed delivery is expensive. You can sometimes make the distinction explicit by recording whether the team has confirmed the information.\n\nLook at the examples again and try describing one property along two dimensions. You could have an optional address whose pieces matter independently. You could have a required contact method with several possible entries. The labels help you ask different questions about the same design. They aren't four competing software settings that you can select and forget.\n\nFor a final exercise, think about a special handling note on an individual shipment. Would you want that instruction to follow the shop forever? Imagine the note says use the back door during construction. If you attach it to the shop, the driver could see it long after the construction ends. If you attach it only to a shipment, the next driver might need to be told again. Ask how long the instruction applies and who can retire it. That conversation helps you choose both the right description and the right thing to describe.\n\nIf the manager says the instruction expires on a known day, ask who checks it before assigning the route. Now you have a useful reason to capture an expiration date separately. A small decision about a single field can change what the dispatcher is able to do tomorrow.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "identifiers",
+      "title": "Identifiers and keys",
+      "concept": "A candidate key uniquely identifies a row with no unnecessary parts. Select one as primary. Natural keys already serve a business purpose. Surrogates are assigned for identification. Composite keys require several fields together. Favor stable, present, minimally sensitive identifiers, and enforce other proven uniqueness rules separately.",
+      "example": {
+        "title": "Keep an account through a move",
+        "body": "A license may be unique only within its issuing city. Name and address can change together. Use generated cafe_id for internal references, restrict access to contact details and check verified license rules separately. A generated key cannot spot duplicate registrations by itself."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Track a reusable crate",
+        "prompt": "Crates change routes and depots. Each carries a permanent, globally unique engraved serial from manufacture. Which existing value makes the best key?",
+        "options": [
+          {
+            "text": "Current route code",
+            "correct": false,
+            "feedback": "A route can carry many crates."
+          },
+          {
+            "text": "Depot and shelf position",
+            "correct": false,
+            "feedback": "The crate moves and its slot can be reused."
+          },
+          {
+            "text": "Dispatch contact email",
+            "correct": false,
+            "feedback": "A shared contact can change and exposes personal information."
+          },
+          {
+            "text": "Engraved serial",
+            "correct": true,
+            "feedback": "It exists from the start and follows the crate through moves."
+          }
+        ],
+        "rationale": "The serial is a stable natural key under the stated guarantee. The other values describe today’s circumstances."
+      },
+      "check": [
+        {
+          "question": "Which evidence best supports a proposed permit key?",
+          "options": [
+            "The permit register contains no duplicates today",
+            "The issuer guarantees permanent unique codes before entry",
+            "A unique index already rejects duplicate values in the current import",
+            "Each renewal normally preserves the prior code"
+          ],
+          "answer": 1,
+          "rationale": "Only the issuer guarantees presence, uniqueness and stability over time. A clean sample or index cannot guarantee future issuance policy. Normal renewal practice allows exceptions."
+        },
+        {
+          "question": "A booking system assigns an opaque number solely to link records. What kind of key is it?",
+          "options": [
+            "A natural key from the itinerary",
+            "A composite contact key",
+            "A generated surrogate key",
+            "A computed destination label"
+          ],
+          "answer": 2,
+          "rationale": "The system invents the identifier. It uses no itinerary fact, combination of contact details or calculated destination."
+        }
+      ],
+      "narration": "Two shops called Morning Bell show up on your screen. One just called to dispute an invoice. Do you merge the records, correct the spelling, or leave them alone? I'd start by asking what we mean by one shop. A business owner could run two locations under the same name. Two unrelated owners could choose the same name in different towns. Or the same owner might have filled out our registration form twice. A name alone can't settle the question.\n\nAn identifier gives us a way to point to one particular record without relying on the order in which a screen happens to display it. If I tell you to correct the third row and you sort by city while I'm talking, we may be looking at different shops. Give me a stable number that you can paste into a search box and we have a better chance of talking about the same thing.\n\nLet's hold a little competition. We're looking for the smallest sets of facts that the business can promise will distinguish each shop. Each successful entry is a candidate key. The word smallest here deserves some care. If a license number by itself is sufficient, a license number plus a name will also distinguish records. But the second entry carries an unnecessary piece. Take away the name and it still works. We call a key minimal when no part of it can be removed while keeping the guarantee.\n\nA city might issue a permit number that is unique inside that city. Two cities could both issue permit twelve. If we know each location has one permit and the city never reuses a number, the issuing city together with the number might be a candidate. Try removing either part. The city alone has lots of shops. The number alone might take you to the wrong city. That's a composite key. Several pieces work together to provide one identity.\n\nBefore you rely on a permit, ask the people who issue it what happens when the shop renews. Can a shop be waiting for approval when we first need to record it? Does a change in ownership create a new permit even though the location is still buying coffee? Those answers help us decide whether a useful business reference can carry the additional burden of serving as the primary way other records point to the shop.\n\nAn identifier that already has meaning in the business is often called a natural key. One advantage is that somebody can use existing paperwork to recognize it. For a stable, controlled set of codes, that can be a very straightforward choice. Think about a small internal catalog of approved package sizes whose codes are permanent and assigned before use. You might reasonably use the existing code rather than give everybody another number to remember.\n\nAt Porchlight we'll generate an internal number when we create a cafe record. That surrogate can stay the same when the sign above the door changes or the shop moves. It also helps us avoid spreading a personal contact detail through every related table. You'll sometimes see people choose an email address because it's convenient at sign in. Shared mailboxes, departing employees, and address changes are good reasons to be cautious.\n\nHere's the catch. If I type Morning Bell into the system twice, a generator can happily give me two different numbers. Both rows pass the primary key test. I may still have entered the same shop twice. We need a separate process to recognize likely duplicates and enforce any real business uniqueness guarantees we can defend. If a permit really is unique within its issuing city, we can keep that combination unique even when we choose the generated number as our primary key.\n\nWhen you see proposed keys in a project review, don't accept a demonstration that today's sample contains no repeats as the whole argument. Imagine a merger, a renewal, a correction, and a second person entering information at the same time. Ask which promise prevents a collision in each situation. If the answer is that it hasn't happened yet, you've learned something about the sample and very little about the future.\n\nReturn to the disputed invoice. I'd like the employee to confirm the account using appropriate business details, retrieve the correct internal number, and follow that reference to the purchases in question. Then the employee can correct a misspelled name without changing the history of which shop bought the coffee. That's a fairly ordinary service interaction. It works because somebody did the less visible work of separating the way we recognize a shop from the way we describe it.\n\nOne more thing to try is reading your proposed key over the phone to a colleague. If you find yourself sharing unrelated private information just to locate a record, look for a safer reference. Convenience at the point of registration can carry a cost everywhere else.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "relationships-and-cardinality",
+      "title": "Relationships and cardinality",
+      "concept": "Name the action and ask both sides how many distinct matches one instance can have. Compare maxima to distinguish one-to-one, one-to-many and many-to-many. Ask whether the rule covers the present or the entire history. A sample shows what happened, which may fall short of what is permitted.",
+      "example": {
+        "title": "Three Porchlight promises",
+        "body": "One active cafe has one dedicated badge and each active badge belongs to one cafe (1:1). Each cafe places zero or many orders and each order has one cafe (1:M). A cafe can request several roasts regularly and a roast can be requested regularly by several cafes (M:N)."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Test both maxima",
+        "prompt": "Classify the current relationships by upper limits. Several means more than one is allowed.",
+        "categories": [
+          "One-to-many",
+          "Many-to-many",
+          "One-to-one"
+        ],
+        "items": [
+          {
+            "text": "A depot holds several vans. A van has one depot.",
+            "category": "One-to-many"
+          },
+          {
+            "text": "A locker has one assigned lock. Each lock serves one locker.",
+            "category": "One-to-one"
+          },
+          {
+            "text": "Tutors teach several topics. A topic has several tutors.",
+            "category": "Many-to-many"
+          },
+          {
+            "text": "A pass has one issuer. An issuer grants many passes.",
+            "category": "One-to-many"
+          },
+          {
+            "text": "Routes share stops. Each route visits many stops.",
+            "category": "Many-to-many"
+          },
+          {
+            "text": "A chapter has one book. A book has many chapters.",
+            "category": "One-to-many"
+          },
+          {
+            "text": "A terminal has one dedicated reader. A reader serves one terminal.",
+            "category": "One-to-one"
+          },
+          {
+            "text": "A chef prepares many dishes. Several chefs can prepare each dish.",
+            "category": "Many-to-many"
+          }
+        ],
+        "rationale": "Vans, passes and chapters have a single parent. Locks and readers are exclusive pairs. Tutors, routes and chefs permit multiple matches both ways."
+      },
+      "check": [
+        {
+          "question": "A magazine can feature several writers. Writers can contribute to several magazines. What do we know?",
+          "options": [
+            "Many-to-many",
+            "One-to-many from magazine",
+            "One-to-one within each issue",
+            "One-to-many from writer"
+          ],
+          "answer": 0,
+          "rationale": "Both directions allow multiple matches. Either one-to-many answer restricts one side, and the rule makes no exclusive promise about issues."
+        }
+      ],
+      "narration": "I want you to imagine two piles of index cards on a table. The pile on your left has a card for every cafe that buys coffee from Porchlight. The pile on your right has one for every purchase we've accepted. Pick up a cafe card and leave it in your hand. You're allowed to pick up every matching card from the other pile. How many could you end up holding in your other hand?\n\nIf the shop has been with us for years, you could have quite a handful. If the shop opened this morning, you might come up empty. Now put everything back and reverse the exercise. Pick up one accepted purchase. How many cafe cards can go with that specific purchase? Under our current rules there's a single buyer. You've just discovered the shape of a relationship by looking at it from both directions.\n\nA relationship says something meaningful about how particular instances are connected. The verb matters. A cafe places a purchase. A rep manages a cafe. A roastery produces a roast. If all you can say is that two things are related, try asking what somebody actually does. You may discover two different actions hiding inside one vague connection. Purchasing coffee occasionally and arranging for a regular weekly supply are two different commitments.\n\nLet's concentrate on the upper limit for a moment. It's perfectly possible to have a thousand cards in each pile and still have a relationship where each card matches at most one card across the table. Imagine each active cafe has one dedicated access badge for a wholesale counter and no badge can be assigned to two cafes at the same time. Pick a cafe and you'll get one badge. Pick an assigned badge and you'll get one cafe. That's one to one.\n\nNow introduce a practical complication. The manager wants to keep every badge ever issued because sometimes they get lost. Can a cafe have several badges over its lifetime? It certainly can. You'd have a different rule if you modeled the entire history instead of the current assignment. A lot of arguments over cardinality turn out to be arguments about time. Make a habit of asking whether people mean at this moment or at any point since the business opened.\n\nLook at the sales portfolio. One rep can look after several shops. A particular shop can have at most one current rep, even though it might have none during intake. The upper limits give us one to many. The missing assignment during intake is an important fact, but it doesn't change those upper limits. We'll give the lower limit its own mark when we read the diagram in the next section.\n\nFinally, put a card for each roast on the right and keep the cafes on the left. A shop can arrange regular deliveries of more than one roast. The same roast can be on the standing request of several shops. Start from either pile and your other hand can fill up. That's many to many. If somebody asks how much of each roast a shop expects on Friday, where would you write the quantity? Keep that question in the back of your mind for next week.\n\nWhen you interview someone, try to get away from the word usually. A manager might tell you a cafe usually buys one blend. Follow up with the story of a shop introducing a seasonal drink while keeping its traditional menu. Would we accept both requests? A rare event that the business promises to support belongs in the rule. A common practice that the business intends to forbid may tell you more about training than about what the database should permit.\n\nHere's another trap. If every purchase in a small sample happens to be for a different shop, the sample will look one to one. You could produce exactly that sample on opening day at a company that welcomes repeat orders. A single counterexample can disprove a proposed limit. A handful of examples that fit it can't establish the policy. Ask the person responsible for the decision.\n\nBefore you classify the rules on this screen, write a pair of sentences for each one. Start the first with one particular example from the left. Start the second with one particular example from the right. Underline the largest number allowed in each sentence. If you can do that reliably, it won't matter which way the boxes happen to sit on the page. You'll be reading what the business allows instead of guessing from the layout.\n\nNow turn the page sideways and try it again with the examples in reverse order. A shop still belongs to at most one rep even when the rep is drawn on the right. If your answer changes when the page turns, go back to the two questions about individual cards.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "crows-foot",
+      "title": "Reading crow's foot notation",
+      "concept": "Start with one instance and read the symbols at the far end. A circle permits zero. A bar means one. A fork permits many. Pair circle and bar for zero or one, two bars for exactly one, circle and fork for zero or many, bar and fork for one or many. Use the crow’s foot sheet in Canvas. Chen diagrams often use diamonds for relationships.",
+      "diagram": {
+        "title": "Reading crow's foot endings at Porchlight",
+        "source": "erDiagram\n  SALES_REP |o..o{ CAFE : manages\n  CAFE ||..o{ CAFE_ORDER : places\n  CAFE_ORDER ||--|{ ORDER_LINE : contains\n  ROAST ||..o{ ORDER_LINE : \"appears on\"\n  SALES_REP {\n    int rep_id PK\n  }\n  CAFE {\n    int cafe_id PK\n    int rep_id FK\n  }\n  CAFE_ORDER {\n    int order_id PK\n    int cafe_id FK\n  }\n  ORDER_LINE {\n    int order_id PK, FK\n    int line_no PK\n    int roast_id FK\n  }\n  ROAST {\n    int roast_id PK\n  }",
+        "steps": [
+          {
+            "text": "**CAFE to CAFE_ORDER**: each cafe places zero or many orders; each order belongs to exactly one cafe.",
+            "highlight": [
+              "CAFE",
+              "CAFE_ORDER"
+            ]
+          },
+          {
+            "text": "**CAFE_ORDER to ORDER_LINE**: each order has one or many lines; each line belongs to exactly one order.",
+            "highlight": [
+              "CAFE_ORDER",
+              "ORDER_LINE"
+            ]
+          },
+          {
+            "text": "**ROAST to ORDER_LINE**: a roast appears on zero or many lines; each line names exactly one roast.",
+            "highlight": [
+              "ROAST",
+              "ORDER_LINE"
+            ]
+          },
+          {
+            "text": "**SALES_REP to CAFE**: a rep manages zero or many cafes; a cafe has zero or one rep (a new cafe may not be assigned yet).",
+            "highlight": [
+              "SALES_REP",
+              "CAFE"
+            ]
+          }
+        ],
+        "description": "Entity-relationship diagram in crow's foot notation for part of Porchlight Coffee Roasters.\n\n- SALES_REP: rep_id (primary key).\n- CAFE: cafe_id (primary key), rep_id (foreign key to SALES_REP).\n- CAFE_ORDER: order_id (primary key), cafe_id (foreign key to CAFE).\n- ORDER_LINE: order_id and line_no together (primary key); order_id is also a foreign key to CAFE_ORDER; roast_id (foreign key to ROAST).\n- ROAST: roast_id (primary key).\n\nRelationships:\n- Each sales rep manages zero or many cafes; each cafe has zero or one sales rep (non-identifying).\n- Each cafe places zero or many orders; each order is placed by exactly one cafe (non-identifying).\n- Each order contains one or many order lines; each order line belongs to exactly one order (identifying: the line's key includes order_id).\n- Each roast appears on zero or many order lines; each order line names exactly one roast (non-identifying)."
+      },
+      "example": {
+        "title": "Read the intake model aloud",
+        "body": "A rep manages zero or many cafes. A cafe has zero or one rep while intake is in scope. A cafe places zero or many orders. An order belongs to one cafe and contains one or more lines. Each line belongs to one order and names one roast. A roast appears on zero or many lines. Keys are rep_id, cafe_id, order_id, the pair order_id and line_no, and roast_id respectively."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Inspect the destination",
+        "prompt": "One vendor may offer zero or many products. Each product has one vendor. What belongs at the product end?",
+        "options": [
+          {
+            "text": "Circle and fork",
+            "correct": true,
+            "feedback": "Products may be absent or numerous for one vendor."
+          },
+          {
+            "text": "Bar and fork",
+            "correct": false,
+            "feedback": "This requires at least one product."
+          },
+          {
+            "text": "Two bars",
+            "correct": false,
+            "feedback": "This describes the vendor end."
+          },
+          {
+            "text": "Circle and bar",
+            "correct": false,
+            "feedback": "This caps the vendor at one product."
+          }
+        ],
+        "rationale": "Travel from a single vendor to the products. Optional participation needs the circle and multiple products require the fork."
+      },
+      "check": [
+        {
+          "question": "A bar and fork sit beside INSPECTION. What is the fewest inspections one linked machine can have?",
+          "options": [
+            "None until a machine is activated",
+            "As many as its operator requests",
+            "The maximum is unspecified",
+            "One inspection"
+          ],
+          "answer": 3,
+          "rationale": "The bar requires one. The fork addresses the upper bound. Neither a later activation nor operator discretion is shown."
+        },
+        {
+          "question": "A circle and bar appear beside PARKING_SPACE. How many spaces at most can one permit cover?",
+          "options": [
+            "Zero",
+            "One space per permit",
+            "As many as requested",
+            "The line gives only a minimum"
+          ],
+          "answer": 1,
+          "rationale": "The bar caps the count at one. The circle permits zero but does not impose it. A fork would allow several."
+        }
+      ],
+      "narration": "Let's learn to read a line on a diagram the way you might read a short sentence in another language. You need a place to start, a direction to travel, and a way to interpret the marks at your destination. Cover up most of the drawing and leave just the cafe and the order visible. Put your finger on a single cafe. Say that much out loud. For this one cafe, how many orders can I find?\n\nMove your finger across to the order end of the line. That's where you look for the answer about orders. A small circle gives you permission to have none. The little fork that looks like a bird's footprint tells you that more than one is allowed. Put those together and you have a shop that could be waiting for its first purchase or could have a long history with us. There's no requirement for a purchase just to be on file.\n\nNow start with one order. Don't rotate the paper. Move your finger back toward the cafe. You'll find a pair of short bars there. One gives the lower limit and the other gives the upper limit. Both are one, so an order needs exactly one cafe. If you were explaining that to a manager, you might say we can't accept an order until we know which shop is buying, and we can't split ownership of a single order between shops.\n\nThink about the marks as answers to two questions. Could there be none? Could there be several? A circle lets the first answer be yes. A fork lets the second answer be yes. A bar takes the place of either mark when the corresponding limit is one. A circle paired with a bar means an entry is optional but there can be at most one. A bar paired with a fork means at least one is required and there may be more.\n\nFind the end next to the sales rep. Remember the intake supervisor and the list of newly opened accounts? Start with a shop on that list and travel to the rep. We need to allow an empty assignment during intake. When we assign somebody, we want at most one current owner. The circle and the bar express exactly that combination. Compare this with our first version, where sales had assumed that only assigned accounts would enter the system.\n\nReverse your starting point. Imagine a rep joining the company on Monday. There may be no accounts assigned yet. A year later the same person might manage a full territory. We need the circle and the fork at the cafe end. Notice that a relationship can be optional in both directions and still have quite different limits on the two sides. Optional simply answers the question about zero.\n\nMove down to the contents of an accepted order. Would you accept one with no items? For this exercise the answer is no. A draft basket might be empty, but the order in our drawing has reached the point where we've agreed to supply something. That's why the line ends in a bar and a fork beside the order line. If you see a circle there on someone else's version, you have a very specific question to ask about drafts.\n\nOne more line relates an item on the order to the roast it's requesting. A new roast can be on the menu before anybody has tried it. We can keep it even if there's no matching purchase yet. Once someone requests it, the same roast may appear on many different lines. Going the other way, each of those lines identifies one roast. If a customer wants both house blend and decaf, we'll give each its own line.\n\nYou may encounter a picture in another book with relationships drawn as diamonds and descriptions hanging off the sides in ovals. That's often called Chen notation. Recognize that it's another way to express modeling ideas. In this course use the crow's foot sheet in Canvas so your classmates can read your work using the same conventions.\n\nTry a quick test without looking at the reference. A manager says a new product must be assigned to a production site before it can be listed. Start with that product. Say which end you're going to inspect before you name a symbol. Then ask how many sites can make the same product. If the manager hasn't answered that question yet, you know the minimum but you still need the maximum. Being able to spot the missing answer is every bit as useful as knowing how to draw the marks.\n\nThe next time someone hands you a picture with a line and no marks at all, resist filling them in by habit. Read two different possible rules aloud. Let the person who knows the work tell you which version would let tomorrow's orders go through.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "first-erd",
+      "title": "Building a first ER diagram, step by step",
+      "concept": "List independent things, mark identifiers and important properties, connect actions, set both limits and read the promises back to the owner. Porchlight’s standing arrangement survives the cancellation of a single delivery. Keep the direct many-to-many link until M02.",
+      "diagram": {
+        "title": "Porchlight Coffee Roasters: first-draft ER diagram",
+        "source": "erDiagram\n  SALES_REP |o..o{ CAFE : manages\n  CAFE ||..o{ CAFE_ORDER : places\n  CAFE_ORDER ||--|{ ORDER_LINE : contains\n  ROAST ||..o{ ORDER_LINE : \"appears on\"\n  ROASTERY ||..o{ ROAST : produces\n  CAFE }o..o{ ROAST : \"has standing order for\"\n  SALES_REP {\n    int rep_id PK\n  }\n  CAFE {\n    int cafe_id PK\n    int rep_id FK\n  }\n  CAFE_ORDER {\n    int order_id PK\n    int cafe_id FK\n  }\n  ORDER_LINE {\n    int order_id PK, FK\n    int line_no PK\n    int roast_id FK\n  }\n  ROAST {\n    int roast_id PK\n    int roastery_id FK\n  }\n  ROASTERY {\n    int roastery_id PK\n  }",
+        "steps": [
+          {
+            "text": "Start with the entities the business remembers facts about: **CAFE** places **CAFE_ORDER** rows.",
+            "highlight": [
+              "CAFE",
+              "CAFE_ORDER"
+            ]
+          },
+          {
+            "text": "**ORDER_LINE** appears when one order holds several roasts.",
+            "highlight": [
+              "CAFE_ORDER",
+              "ORDER_LINE",
+              "ROAST"
+            ]
+          },
+          {
+            "text": "**ROASTERY** produces each **ROAST**.",
+            "highlight": [
+              "ROASTERY",
+              "ROAST"
+            ]
+          },
+          {
+            "text": "**SALES_REP** manages cafes; a new cafe may not have a rep yet.",
+            "highlight": [
+              "SALES_REP",
+              "CAFE"
+            ]
+          },
+          {
+            "text": "**CAFE to ROAST** is many-to-many (standing orders). It is left as is for now; M02 resolves it.",
+            "highlight": [
+              "CAFE",
+              "ROAST"
+            ]
+          }
+        ],
+        "description": "Entity-relationship diagram: Porchlight Coffee Roasters first draft.\n\n- SALES_REP: rep_id (primary key).\n- CAFE: cafe_id (primary key), rep_id (foreign key to SALES_REP).\n- CAFE_ORDER: order_id (primary key), cafe_id (foreign key to CAFE).\n- ORDER_LINE: order_id and line_no together (primary key); order_id is also a foreign key to CAFE_ORDER; roast_id (foreign key to ROAST).\n- ROAST: roast_id (primary key), roastery_id (foreign key to ROASTERY).\n- ROASTERY: roastery_id (primary key).\n\nRelationships:\n- Each sales rep manages zero or many cafes; each cafe has zero or one sales rep.\n- Each cafe places zero or many orders; each order is placed by exactly one cafe.\n- Each order contains one or many order lines; each order line belongs to exactly one order (identifying).\n- Each roast appears on zero or many order lines; each order line names exactly one roast.\n- Each roastery produces zero or many roasts; each roast is produced by exactly one roastery.\n- Each cafe has standing orders for zero or many roasts, and each roast is on standing order at zero or many cafes. This many-to-many relationship is resolved in M02."
+      },
+      "example": {
+        "title": "Text equivalent of the first draft",
+        "body": "SALES_REP (rep_id) manages zero or many CAFE (cafe_id, reference rep_id). Each cafe has zero or one rep. A cafe places zero or many CAFE_ORDER (order_id, reference cafe_id). Each order has one cafe.\n\nEach order contains one or more ORDER_LINE records. Each line has one order and uses order_id plus line_no as its key. Each line names one ROAST (roast_id) via roast_id. A roast appears on zero or many lines.\n\nA ROASTERY (roastery_id) produces zero or many roasts. Each roast references one roastery via roastery_id. Each cafe may have standing arrangements for zero or many roasts and each roast may have them with zero or many cafes."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "From interview to review",
+        "prompt": "Order the design tasks so a reviewer can test a complete claim.",
+        "items": [
+          "List candidate entities",
+          "Add identifiers and descriptive attributes",
+          "Connect related entities with verbs",
+          "Set minimum and maximum participation",
+          "Read every line back to the business"
+        ],
+        "rationale": "Choose the subjects and identify them before connecting them. Add limits before asking the owner to test the complete statement."
+      },
+      "check": [
+        {
+          "question": "A manager needs to trace a recall from a roast to affected shops. What best reveals a missing relationship?",
+          "options": [
+            "Check every table for a primary key",
+            "Compare the roast and shop row counts after each delivery",
+            "Trace a sample recall from roast to shop",
+            "Verify each declared reference points to an existing record"
+          ],
+          "answer": 2,
+          "rationale": "A trace tests the whole path. Keys and valid references can coexist with a missing link, and counts cannot identify which shops received a roast."
+        }
+      ],
+      "narration": "Let's take a customer call from beginning to end and see whether our drawing can carry the conversation. A cafe manager wants a delivery on Thursday. She asks for the house roast and a smaller quantity of decaf. Before she hangs up, she asks whether we can keep sending the decaf every other Thursday even if she doesn't call. You have a pencil and a blank page. What needs a place on it?\n\nStart with the customer. We need to recognize this cafe the next time the manager calls. Give it a box and reserve a space for the number that distinguishes it from other cafes. We'll want a familiar name as well when someone actually uses the system. The compact picture on the screen emphasizes identifying numbers, so keep a separate list of the descriptions you'll need as you work through the conversation.\n\nNow consider the request for Thursday. It has a life of its own. Somebody can confirm it, change it, or ask where it went. Give that order an identity, and show which cafe placed it. You already know how to check the ends of the line. A new cafe can exist without a purchase. An accepted purchase belongs to one cafe. Try drawing those marks before you reveal the next part of the picture.\n\nWhat should we do about the two different coffees? One possibility is to put a space for a roast right on the order. Point to where you would put the decaf after you've written the house roast there. If you find yourself inventing a second space and hoping nobody orders three, you've found the limit of that design. We need a way to repeat the details inside a purchase without repeating everything about the purchase itself.\n\nThink of a printed receipt. At the top there's a number for the whole transaction. Underneath, you can point to the first item or the second item. Another receipt can have its own first item. The combination of the receipt number and the position within it tells us which particular line we're discussing. In the diagram you'll see two pieces marked as parts of the same primary key. One of them also connects the line to its parent order.\n\nNext give each line a reference to a roast that Porchlight offers. We'll want to keep a roast in the catalog even before its first sale. If the team changes a description, we'd like to know which product they mean regardless of how many individual receipts mention it. For a fuller design we'd also ask about quantity and units. A bag and a case are very different promises. The drawing is deliberately sparse so we can concentrate on the connections.\n\nWhere does the product come from? Porchlight has two production sites. In this version each roast is assigned to one site and a site can be waiting to produce its first roast. Ask what would happen if a machine broke and another site took over temporarily. Are we describing the site responsible for a recipe or the place a particular batch was made? Write that question beside the line. Our simplified rule covers responsibility for a roast.\n\nBring back the rep who manages the cafe. Check that a shop waiting for assignment is still possible. Now read through the purchase. Can we get from the shop to Thursday's order, from there to the decaf line, and then to the responsible production site? Trace that trip slowly. If you have to jump across blank space and rely on a name that happens to look familiar, you may have left out a relationship.\n\nWe're still missing the last part of the phone call. Thursday's purchase proves the manager wanted decaf once. It doesn't prove she wants a delivery every other week. We need a separate connection for that ongoing arrangement. Several cafes may request the same roast regularly, and a single cafe may have several regular selections. Draw the direct many to many connection for now. Next week we'll give details like the recurring quantity and the schedule a proper home.\n\nFinish by pretending the cafe calls back to cancel just the standing arrangement. If your design would erase Thursday's order as well, something went wrong. Read every line aloud in both directions and try one change like that for each part of the drawing. When you show the picture to a manager, start with the phone call. Ask the manager to interrupt the first time the picture promises something the business wouldn't actually do. That's how you turn a tidy first draft into useful evidence about a process.\n\nAsk a second person to trace the same trip starting with the production site. Could they find the shops with a standing request for a roast even if those shops haven't placed a purchase yet? The direct connection gives them a route without requiring a receipt.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "lucidchart",
+      "title": "Drawing it in Lucidchart",
+      "concept": "Use the [free Lucid for Education instructions](https://help.lucid.co/hc/en-us/articles/360049831771-Sign-up-for-a-free-Educational-account) independently of Canvas. Create a free account with your UC email and choose Student when asked how you plan to use Lucid at first login. If access is missing, use the form in the guide. No paid trial is required. Follow the [Lucidchart ERD guide](https://help.lucid.co/hc/en-us/articles/16471565238292-Create-an-Entity-Relationship-Diagram-in-Lucidchart) and [PDF export guide](https://help.lucid.co/hc/en-us/articles/16324571257492-Export-or-print-a-Lucid-document). Write graded SQL yourself.",
+      "example": {
+        "title": "Practice on two boxes",
+        "body": "1. Download the layout from Canvas. Open your own Lucidchart starter copy or reproduce the layout in a blank document. Use a separate practice page.\n2. Enable Entity Relationship shapes. Add CAFE (cafe_id, name) and CAFE_ORDER (order_id, order_date, cafe_id). Mark each first field as primary key.\n3. Connect them for practice. Put two bars near CAFE and a circle and fork near CAFE_ORDER.\n4. Export a PDF and reopen it to verify labels and endpoints.\n5. Write the keys and fields in text. Each cafe places zero or many orders. Each order belongs to exactly one cafe. For a boxes-only task omit the connector and describe the boxes."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Prepare an ERD handoff",
+        "prompt": "Arrange this practice workflow for a connected diagram.",
+        "items": [
+          "Sign in with your UC education email",
+          "Open a working copy of the starter",
+          "Add entities, keys and attributes",
+          "Connect boxes and choose crow’s foot ends",
+          "Export and inspect the PDF",
+          "Write the text equivalent of the exported version"
+        ],
+        "rationale": "An editable copy protects the original. Connect named shapes before export and describe the version the reader receives."
+      },
+      "check": [
+        {
+          "question": "A PDF is legible. What else lets a reader reconstruct the design without seeing it?",
+          "options": [
+            "A schema listing fields and data types",
+            "A text equivalent with keys, fields and relationship limits",
+            "A business glossary defining each entity without its connections",
+            "A list of joins inferred from the foreign keys"
+          ],
+          "answer": 1,
+          "rationale": "A text equivalent covers both the boxes and the rules in both directions. Fields alone, a glossary or inferred joins can omit minimum and maximum participation."
+        }
+      ],
+      "narration": "Let's make a very small drawing together. The goal for this practice is to get all the way from opening the tool to reading the file someone else will receive. Keep the lesson available while you work in another browser tab. If you prefer to listen first and do the clicks afterward, the written steps are right beside you. Use made up information throughout the exercise. We don't need a real customer list to practice drawing a line.\n\nBegin with the instructions for an individual education account. You're going to use the email address the university assigned to you. If you already have a personal account, check which address is showing before you spend time building a document. It's frustrating to finish a diagram on one device and open what looks like an empty workspace on another because you signed in with a different identity.\n\nThe education instructions point you to free account creation. When Lucid asks how you intend to use it at your first sign in, choose the student option. The instructions also identify the educator option for instructors. If you finish the process and education access hasn't appeared, follow the assistance form linked in those instructions. You shouldn't need to buy a subscription or start a paid trial for this exercise. If you're blocked, tell me which step you reached and leave account details out of the message.\n\nReturn to the module page in Canvas for the starter. Think of Canvas as the place you pick up the materials and return the finished work. You'll do your editing in Lucidchart separately. Make your own working copy of the starter so you can experiment without disturbing the original. If you have the printable layout, recreate it in a blank document using the shapes in the next step. Give it a name that will help you recognize the practice version later. Check that you're in the diagram editor and can move a shape on your copy.\n\nMake some space on the page. Look in the shapes area for the entity relationship library and enable it if necessary. Choose a shape with room for a heading and individual fields. Put a cafe on the left and an order on the right. Leave enough space between them to see both ends of a connector. A layout that looks elegant when you're zoomed way in may be very hard to read at ordinary page size.\n\nGive the cafe an identifying number and a name. Give the order its own number and an order date. Label the primary keys so someone reading in black and white can tell which fields identify the records. You can add a reference to the cafe on the order for this practice. If you use a different shade to emphasize a key, make sure the label is still there when the color disappears.\n\nDraw a connector between the two shapes and select the line so you can change its ends. Think back to the two questions about participation. Standing at one cafe, how many purchases could we see? Put the circle and fork beside the order. Going back toward the cafe, what does one order require? Put the pair of bars there. Move a box a short distance to check that the connector stays attached. Undo the move if the original spacing looked better.\n\nThis is a practice connection. When you open the first graded assignment, read its instructions carefully. It asks you to stop before adding relationships. Part of using a modeling tool well is knowing how much detail the person reviewing this version actually needs. You'll have plenty of opportunity to draw connections in the next module.\n\nUse the file export options to create a PDF. Open the downloaded file in a separate viewer. Look for a missing edge, a tiny label, an extra blank page, or a connector that crosses a word. Try reading the smallest field without remembering what you typed. If you have to guess, change the layout and export again. The file you just inspected is the one you want to submit when you're doing graded work.\n\nFinally, explain the picture in text. Identify each kind of thing, name its key and the descriptions it carries, and state each connection in both directions with the limits included. Someone reading only the text should be able to reconstruct the decisions. For an exercise without lines, explain the boxes and say that connections are outside this draft. Keep your editable copy for later. We'll write our own database instructions when the time comes, even if the software offers to generate them for us. For now a legible export and a precise explanation are the skills to practice.\n\nOne last habit will save you time. When you revise a drawing, put the new export in a separate folder or give it a clear version name. Open the actual attachment from the submission preview when available. An old export can look remarkably familiar in a list of files.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "first-erd-mistakes",
+      "title": "Five mistakes in a first ER diagram",
+      "concept": "Ask what each box represents, what distinguishes two instances, what repeats and how each line reads both ways. Check for a report or system masquerading as an entity, a standalone description, an absent key, an unchecked reverse direction and a list packed into one field. Take that review to Assignment 1 in Canvas.",
+      "example": {
+        "title": "Repair a rushed draft",
+        "body": "The system box is a page title. Bag shade is a single product property here. Add cafe_id to distinguish shops. Complete the shop-to-order rule by requiring exactly one shop per order. Replace a comma-separated list of purchased roasts with individual lines."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What would you change?",
+        "prompt": "Name the defect and propose a repair before opening each answer.",
+        "items": [
+          {
+            "label": "An unsaved daily total has its own box.",
+            "content": "Compute the total when requested. It has no independent history."
+          },
+          {
+            "label": "A driver has only a display name.",
+            "content": "Give each driver a stable key. Two names can match."
+          },
+          {
+            "label": "A receipt stores all products in one string.",
+            "content": "Add a line per product so quantity belongs to one item."
+          },
+          {
+            "label": "A reviewer says a region covers many routes and stops there.",
+            "content": "Ask how many regions can cover one route and whether coverage is required."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Each parcel has one weight in kilograms. Nobody tracks weights independently. What would simplify a separate WEIGHT box?",
+          "options": [
+            "Store weight as a parcel attribute",
+            "Use the weight as the parcel key",
+            "Build a separate daily weight report",
+            "Connect every weight to several parcels"
+          ],
+          "answer": 0,
+          "rationale": "Weight is a property here. Equal weights cannot identify parcels. A report or extra relationship adds no required fact."
+        },
+        {
+          "question": "A room hosts many events over time. Why ask how many rooms one event can use?",
+          "options": [
+            "To determine how many events a room must host",
+            "To check whether every room has a unique identifier",
+            "To decide whether event times must be stored with each booking",
+            "To test whether the relationship is many-to-many"
+          ],
+          "answer": 3,
+          "rationale": "The reverse maximum distinguishes single-room events from events spanning rooms. The other questions address the forward minimum, identity and scheduling detail."
+        }
+      ],
+      "narration": "I'm going to give you a drawing to review over the phone. You can't see it. That's intentional. Sometimes the quickest way to find a design problem is to make somebody describe what they've drawn without pointing at the screen. The designer tells you there's a large box in the center called the Porchlight system. Everything else connects to it. What would one row in that box represent?\n\nIf the answer is the whole application, we probably have a title for the page. A box that holds the name of a weekly report can cause a similar problem. Ask whether we actually need to keep separate versions of that report and remember something about each one. If we simply produce a current list on demand, I'd move that request to a list of questions the design needs to answer. We can test it later without turning it into a permanent record.\n\nThe designer continues. There's a little box for the shade of the bag. Every product has one shade and all the business needs is a word to print on a label. Should the shade have its own identity? Under those assumptions I'd put the description with the product. Now imagine a packaging business that orders custom inks and has to match each shade to an approved sample. A separate entry might make excellent sense there. The mistake is giving something independence without finding a reason in this business.\n\nNext the designer describes a cafe with a name and an address. Ask how the team would correct an invoice for one of two locations in the same building that share a trading name. There's a long pause. We need a dependable way to distinguish the locations. Add a key, explain when it gets assigned, and check that an employee can still find the right shop after it moves. A symbol beside an unreliable name doesn't make that name unique.\n\nNow listen to the first line. Each shop can place many orders. Sounds good so far. What haven't you heard? The designer hasn't said whether a single order can belong to more than one shop. Ask the designer to start at the other end. Can two cafes place a joint order and divide the bill? If we don't support that, the picture should say so. While you're talking, ask whether a new shop can be waiting for its first purchase. That's a different limit.\n\nThe final box has a space called requested roasts. Someone has typed three choices into it, separated by commas. The manager asks to cancel the middle choice while keeping the other two. Can you point to that one request, change its quantity, and tell which order it belongs to? Give the repeating detail a place where you can handle each occurrence individually. For a purchase we already have a useful pattern in the order lines.\n\nYou've now conducted an entire review without talking about fonts, colors, or the location of a toolbar. Those details can help somebody read a diagram, but the most attractive version of a bad rule is still going to create a problem. I like to use a small set of imaginary records to see whether a drawing will survive contact with ordinary work. Make one example with no activity, one with a single event, and one with several. Try a correction after the fact.\n\nThere's another useful way to review your own work. Set the drawing aside and use only the text you wrote to accompany it. Sketch a fresh version from that description. Compare the two. If a line appears in only one version, ask which business sentence supports it. If the keys don't match, imagine handing both versions to different developers. You can see how two perfectly capable people could produce incompatible results.\n\nWhen you head back to Canvas, start the assignment with a clean reading of the situation there. Bring the questions you've practiced here. Which examples must the business be able to distinguish? Which facts describe them? What would you ask someone who actually does the work? Respect the requested stopping point. A more elaborate picture can obscure the particular judgment you're being asked to demonstrate this week.\n\nKeep a copy of your reasoning, especially an assumption you weren't entirely comfortable making. That's the material we'll work with next time when we take on more complicated relationships. If you can explain why one change in a business rule would make you redraw part of a picture, you're already doing something much more valuable than reproducing a diagram from a slide.\n\nFor your own review, try finishing with a question instead of a verdict. What example would make this drawing fail? Ask a classmate to suggest one using only imaginary information. A counterexample gives you something concrete to try before you invest any more time making the drawing look finished.",
+      "activityMinutes": 2
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Test what a row represents by adding, changing and removing a fact.",
+      "Use stable keys to connect records and constraints to reject invalid references.",
+      "Check business rules before translating a picture into tables and SQL.",
+      "Distinguish independent instances from descriptions and calculated outputs.",
+      "Read each line both ways and preserve the decisions in text."
+    ],
+    "next": "Next week we resolve Porchlight’s standing arrangements, model weak and associative entities and supertypes, and look for traps in apparently reasonable paths."
+  },
+  "presence": {
+    "overview": "Watch Brett’s welcome and course tour on the Canvas module page. Return there for the checklist, links and deadlines.",
+    "discussion": "This week's discussion prompt, points and due date are on the Canvas module page. Post your own answer before you read classmates' posts, then reply to one."
+  }
+}

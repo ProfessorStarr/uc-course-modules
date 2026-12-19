@@ -1,0 +1,997 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M03-normalization",
+    "title": "Proving the design is sound",
+    "estimatedMinutes": 141,
+    "overview": "A receiving address gets corrected on one order and the next truck still goes to the wrong building. Use functional dependencies to locate the repeated fact, then prove that a redesign preserves the original purchases without inventing new ones.",
+    "objectives": [
+      {
+        "text": "Convert an ER diagram into relations with primary and foreign keys.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Identify functional dependencies in data or a table structure.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Diagnose 1NF, 2NF and 3NF violations and name the anomalies each one causes.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Decompose a flawed structure to 3NF without losing information, and verify the business rules still hold.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Recognize BCNF and explain at a high level what 4NF and 5NF address.",
+        "bloom": "Understand"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "looks-right",
+      "title": "A diagram that looks right can still corrupt data",
+      "concept": "A diagram can show valid connections and still hide a repeated description. Use functional dependencies to state who owns a fact and normal forms to test that choice. This week, attempt each repair on paper before revealing it.\n\nRecall M01. A new customer needs a fictitious order to get on file (insert anomaly). Correcting one copy leaves another stale (update). Removing a last sale erases the current customer address (delete). Each failure couples facts with different lifetimes.",
+      "example": {
+        "title": "Composite scenario · The missed delivery",
+        "body": "A fictional distributor stores the current receiving address on every open order. A correction reaches the newest row only. The next driver follows an older row. Ask whether the address represents the current dock or a historical instruction before recommending a repair."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Find the repeated promise",
+        "prompt": "Which fact could change once but require several edits?",
+        "items": [
+          {
+            "label": "Each repair ticket repeats a technician’s current extension.",
+            "content": "The extension follows the technician across tickets."
+          },
+          {
+            "label": "Each reservation repeats a room’s fixed seat capacity.",
+            "content": "The capacity belongs to the room even when bookings change."
+          },
+          {
+            "label": "Every receipt lists a product’s current catalog label.",
+            "content": "The product owns the current label. The wording printed at sale could be a separate historical fact."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A design has valid keys and readable relationship limits. Why review its dependencies as well?",
+          "options": [
+            "Keys prevent changes to descriptions",
+            "Every reference must identify its own row",
+            "A nonkey fact may be copied across rows",
+            "The diagram guarantees lossless decomposition"
+          ],
+          "answer": 2,
+          "rationale": "References can be valid while descriptions conflict. Keys identify rows, referenced values can repeat and the drawing supplies no join proof."
+        }
+      ],
+      "narration": "Imagine that you have just inherited a project. The previous team left you a beautifully organized drawing. Every box has a name. The lines are straight. There's a little explanation beside each symbol. The manager wants you to sign off on it so the developers can start building on Monday. What would you do with the next half hour?\n\nI'd ask for a pencil and a business change. Give me something ordinary that happened last week. A customer moved. A sales rep transferred to a new territory. A shop changed its trading name. Let's take one of those changes and trace every place we would have to touch to record it correctly. If the same decision has to be made in a dozen places, I'd like to know why before I sign anything.\n\nHere's a fictional example assembled from problems you could encounter at a distributor. A buyer calls to say that the receiving office has moved. An employee pulls up the most recent purchase and fixes the address. Everything looks good. Two days later the warehouse opens an older purchase that still needs to ship. The truck goes to the old building. The driver calls, the buyer gets frustrated, and somebody in a meeting asks why the employee didn't finish updating the account.\n\nBefore we decide that person needs more training, let's ask what the employee would have had to know. Was the address supposed to be the current receiving location for the entire account? Or was it a destination the buyer chose for that particular delivery? If it was the current location, the employee may have needed to search every outstanding purchase. If it was a specific instruction for one load, changing all the purchases might have been exactly the wrong thing to do.\n\nThose two interpretations could look identical on the page today. The address could be spelled exactly the same way in every record. It's what happens tomorrow that tells us which design we need. One fact changes whenever the customer moves. The other changes when somebody redirects a particular shipment. This week we're going to get very precise about what makes a fact belong where we put it.\n\nThink back to the three failures we met in the coffee business. A shop couldn't get into the list until it bought something. A change to a shop left conflicting descriptions on different purchases. Removing a mistaken purchase also took away the only record of a customer. If you can tell those stories, you've already got the business intuition we'll use. Now we're going to give you a way to explain exactly which promises were mixed together.\n\nStart by finishing a sentence about a row. One row describes what? Then go through its fields and ask what you would have to know to look up each one with confidence. Sometimes the answer is the entire identity of the row. Sometimes a much smaller piece is enough. And sometimes you have to follow a chain through a different fact to understand why the value keeps showing up.\n\nWe're going to call those reliable connections functional dependencies. You'll see an arrow on the screen. You can read it as a promise that if I give you the information on the left, you can tell me the information on the right without having to guess between two possible answers. We'll use that idea to find keys, diagnose a design, and decide where to separate facts.\n\nI want you doing the work along with me this week. Keep a piece of paper nearby. When you see a table, cover the explanation and write down what you think the row means. When you see a proposed change, try to break it with a small example. If I tell you that two pieces can be put back together, insist on seeing why the pieces won't give you extra rows that never happened.\n\nWe've spent time on what can go wrong when we keep facts together. Separating them carelessly can cause trouble too. A company might keep a perfectly accurate list of shops and a perfectly accurate list of products and lose the evidence of which shop ordered which product. We have to protect the connection as carefully as we protect the individual facts.\n\nBy the time you leave this lesson, I'd like you to be able to sit down with the manager who brought you that drawing and explain one proposed change in ordinary language. Show which business event is at risk, point to the rule that explains the problem, and demonstrate how the revised design preserves the evidence. A signature at the bottom of that review will mean a great deal more when you can show your work.\n\nAs you practice, keep the original drawing nearby. Each time you discover a new promise, mark the place in the picture where a reviewer could have found it. If there's no such place, add the promise to the written rules. That little habit makes the next review much more productive.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "alumni-model",
+      "title": "The Alumni Foundation model",
+      "concept": "Compare your first five boxes with this ten-table model. Start at a gift and follow each end separately. The drawing represents constraints in the course’s v1.1 creation script. It shows selected columns. We will verify the relations here and build them in M04.",
+      "diagram": {
+        "title": "The Alumni Foundation: complete ER diagram",
+        "source": "erDiagram\n  DONOR ||--o| ALUMNI : \"is a\"\n  DONOR ||--o| INDIVIDUAL_DONOR : \"is a\"\n  DONOR ||--o| BUSINESS : \"is a\"\n  ALUMNI ||..o{ DEGREE : earns\n  DEPARTMENT ||..o{ DEGREE : grants\n  DEPARTMENT ||..o{ FACULTY : employs\n  DONOR ||..o{ GIFT : gives\n  DEPARTMENT ||..o{ GIFT : receives\n  ALUMNI ||..o{ SCHOLARSHIP : receives\n  GIFT ||--o{ SCHOLARSHIP_FUNDING : funds\n  SCHOLARSHIP ||--o{ SCHOLARSHIP_FUNDING : \"is funded by\"\n  DONOR {\n    int donor_id PK\n    string donor_type\n    string name\n    string email UK\n  }\n  ALUMNI {\n    int donor_id PK, FK\n  }\n  INDIVIDUAL_DONOR {\n    int donor_id PK, FK\n  }\n  BUSINESS {\n    int donor_id PK, FK\n    string contact_name\n  }\n  DEPARTMENT {\n    int department_id PK\n    string name UK\n  }\n  FACULTY {\n    int faculty_id PK\n    int department_id FK\n    string tenure_status\n  }\n  DEGREE {\n    int degree_id PK\n    int donor_id FK\n    int department_id FK\n    string degree_type\n  }\n  GIFT {\n    int gift_id PK\n    int donor_id FK\n    int department_id FK\n    decimal amount\n    date gift_date\n  }\n  SCHOLARSHIP {\n    int scholarship_id PK\n    int alumni_donor_id FK\n    decimal amount\n  }\n  SCHOLARSHIP_FUNDING {\n    int gift_id PK, FK\n    int scholarship_id PK, FK\n    decimal amount_applied\n  }",
+        "description": "DDL v1.1, shown fields only. PK identifies a row, FK references a parent and UK marks a uniqueness constraint.\n\nDONOR has PK donor_id, donor_type, name and optional unique email. ALUMNI, INDIVIDUAL_DONOR and BUSINESS each have donor_id as both PK and FK to DONOR. BUSINESS adds contact_name. A donor has zero or one alumni row, zero or one individual row and zero or one business row. Each detail row in each subtype requires exactly one donor. These three links are identifying. The intended single matching subtype requires a separate check.\n\nDEPARTMENT has PK department_id and required unique name. FACULTY has PK faculty_id, FK department_id and tenure_status. A department employs zero or many faculty members. Each faculty member has exactly one department.\n\nDEGREE has PK degree_id, FKs donor_id to ALUMNI and department_id to DEPARTMENT, and degree_type. An alumni row may have zero or many recorded degrees. Each degree has exactly one graduate. A department grants zero or many degrees and each degree comes from one department.\n\nGIFT has PK gift_id, FKs donor_id and department_id, amount and gift_date. A donor makes zero or many gifts and each gift has one donor. A department receives zero or many gifts and each gift has one department.\n\nSCHOLARSHIP has PK scholarship_id, FK alumni_donor_id to ALUMNI and amount. A graduate receives zero or many scholarships and each scholarship has one graduate. The six links involving faculty, degrees, gifts and scholarship recipients are non-identifying.\n\nSCHOLARSHIP_FUNDING has composite PK (gift_id, scholarship_id), both also FKs, and amount_applied. A gift has zero or many allocations and each allocation references one gift. A scholarship has zero or many allocations and each allocation references one scholarship. Both links are identifying.",
+        "steps": [
+          {
+            "text": "**DONOR** is the supertype; **ALUMNI**, **INDIVIDUAL_DONOR** and **BUSINESS** share its key.",
+            "highlight": [
+              "DONOR",
+              "ALUMNI",
+              "INDIVIDUAL_DONOR",
+              "BUSINESS"
+            ]
+          },
+          {
+            "text": "**DEPARTMENT** employs **FACULTY** and grants each **DEGREE** an alumnus earns.",
+            "highlight": [
+              "DEPARTMENT",
+              "FACULTY",
+              "DEGREE",
+              "ALUMNI"
+            ]
+          },
+          {
+            "text": "Every **GIFT** comes from one **DONOR** and goes to one **DEPARTMENT**.",
+            "highlight": [
+              "DONOR",
+              "GIFT",
+              "DEPARTMENT"
+            ]
+          },
+          {
+            "text": "**SCHOLARSHIP_FUNDING** records how much of which gift funds which **SCHOLARSHIP**, awarded to an alumnus.",
+            "highlight": [
+              "GIFT",
+              "SCHOLARSHIP_FUNDING",
+              "SCHOLARSHIP",
+              "ALUMNI"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Three rules hiding in plain sight",
+        "body": "1. One gift has one contributor and one destination. Both references are required on GIFT.\n2. Each degree belongs to one graduate. The office expects every graduate to have a degree, but the foreign key alone permits a graduate with no recorded degree.\n3. One gift may support several awards and each award may receive several gifts. The funding pair identifies one applied amount."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Read the model",
+        "prompt": "Classify the focus of each sentence as an independently recorded thing, a property or a connection.",
+        "categories": [
+          "Entity",
+          "Relationship",
+          "Attribute"
+        ],
+        "items": [
+          {
+            "text": "A department grants degrees.",
+            "category": "Relationship"
+          },
+          {
+            "text": "A contribution has its own identity.",
+            "category": "Entity"
+          },
+          {
+            "text": "The office records the day of a gift.",
+            "category": "Attribute"
+          },
+          {
+            "text": "A scholarship belongs to a graduate.",
+            "category": "Relationship"
+          },
+          {
+            "text": "A business has a contact name.",
+            "category": "Attribute"
+          },
+          {
+            "text": "A faculty member has a distinct record.",
+            "category": "Entity"
+          },
+          {
+            "text": "A donor makes a contribution.",
+            "category": "Relationship"
+          },
+          {
+            "text": "A gift carries a monetary amount.",
+            "category": "Attribute"
+          }
+        ],
+        "rationale": "Granting, receiving and giving link instances. Contributions and faculty have independent records. Day, contact name and amount describe one instance."
+      },
+      "check": [
+        {
+          "question": "A donor gives twice to one department on the same day. Each gift supports the same two awards. How can the office keep both receipts and trace all four allocations?",
+          "options": [
+            "Record one combined gift and two funding rows, one per award.",
+            "Record four gifts and one funding row for each new gift.",
+            "Record two gifts and two funding rows, one per receipt.",
+            "Record two gifts and four distinct gift–award pairs."
+          ],
+          "answer": 3,
+          "rationale": "Each receipt identifies a gift. Each gift has two distinct award links. Combining gifts loses receipt identity, splitting them invents receipts, and one link per receipt omits a destination."
+        }
+      ],
+      "narration": "Let's take out the first sketch you made for the Alumni Foundation. Put it beside the larger drawing in this lesson. Give yourself a moment to look for a decision you made differently. You were asked for an early selection of candidates. This picture has a much wider job. We're going to use it as a reference through the next several weeks, so I want you to learn a way of navigating it without memorizing the whole page.\n\nStart with a contribution to the university. Put your finger on the gift. Who made it? Follow the connection back to the donor. Which part of the university received it? Follow the other connection to the department. Now go back to the gift itself. Where do you find the amount of the contribution and the day it was made? Those are things we know about that particular event. We can talk about several contributions from the same source without having to describe that source from scratch each time.\n\nLook at the top of the drawing. The foundation maintains a general identity for anyone who might provide support. There are three more specific ways the office describes that identity. A graduate has a connection to the university that matters when we ask about degrees. A business may have a contact person. Someone who gives as an individual without attending the university still needs to be recognized. The common number lets the office follow any of those paths back to the same kind of starting record.\n\nHere's a detail that can be easy to miss. The foundation can know about a potential supporter before any money arrives. Try adding a donor and stopping there. We shouldn't have to invent a contribution to make that possible. When we start with a gift, however, the design requires us to identify its source. Reading in both directions gives us two different answers about whether anything can be absent.\n\nNow find the part about degrees. The university's story tells us that a graduate earned a degree. Imagine the office imports the graduate record on Monday and receives the details from the registrar on Tuesday. Can the database hold the first record overnight? The version we're going to build can. The rule on a degree makes it point to a graduate. It doesn't force the graduate record to come into existence with a degree already attached.\n\nThat gap between a business expectation and a guarantee in a database is worth remembering. You might want a check after the import to find records still waiting for details. If you drew a requirement that the database alone couldn't enforce and then assumed someone else had taken care of it, the waiting records might never be noticed.\n\nStay with the department for a moment. It grants degrees, employs faculty and receives contributions. Suppose I ask which faculty member persuaded someone to make a contribution. Can you follow the lines and give me a name? You might be able to give me a list of people employed by the department. That doesn't tell me who had a conversation with the contributor. You recognize the danger from last week's work on paths that suggest more than the evidence supports.\n\nNow look at a scholarship. The person receiving it is represented on the graduate side of this particular model. The amount awarded belongs with the scholarship. A different question is how much of a particular contribution has been directed toward that award. Look at the small box between the two. Follow one funding entry in both directions. You need both numbers before you can tell which application of money you mean.\n\nTry a small exercise with two imaginary contributions and one award. Put part of each contribution toward that award. Where do the two amounts go? If you put them on the award itself, how would you tell which contribution supplied which amount? If you put them only on the contributions, how would you handle a contribution that supports more than one award? The pairing gives each amount a place to live.\n\nWe're going to come back to that pairing near the end of the lesson. For now just notice the different questions answered by the amount contributed, the amount awarded and the amount applied. Three amounts might happen to be equal without being interchangeable.\n\nFind one connection that matches the first sketch you brought with you and one that surprised you. Say both rules aloud. Keep those notes for the next module when we'll turn this design into actual instructions for PostgreSQL. You'll be able to test which promises the computer keeps and which ones still need attention from the people running the foundation.\n\nTry one last trip through the picture from the opposite end. Start with a department that has just opened. Can it exist before anyone contributes money? Can it have a faculty member before the first gift arrives? The answers remind us why separate paths matter even when they start at the same place.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "mapping-entities",
+      "title": "From entities to relations",
+      "concept": "Write TABLE(fields) with PK for the chosen key and FK for references. Map each strong entity to a relation. Keep simple fields, split composite descriptions into independently needed parts and move repeated values into their own rows. Calculate derived values when practical.",
+      "example": {
+        "title": "One more phone without another column",
+        "body": "CAFE(cafe_id PK, trading_name, street, city, postal_code) records one current address.\n\nCAFE_PHONE(cafe_id FK, phone) has PK (cafe_id, phone). Each shop lists a number at most once. One number can serve more than one shop.\n\nROAST(roast_id PK, label) describes the product. Leave days since last purchase to a calculation."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Translate the box",
+        "prompt": "Follow the course mapping sequence from an independent box to repeatable contacts.",
+        "items": [
+          "Create a relation for the entity",
+          "Choose its primary key",
+          "Add simple attributes as columns",
+          "Flatten composite attributes",
+          "Move multivalued attributes to their own relation"
+        ],
+        "rationale": "Establish the relation and its identifier before choosing simple fields and decomposing addresses. The separate contact collection needs the owner key."
+      },
+      "check": [
+        {
+          "question": "A machine may carry several separately searchable certifications. What mapping allows a new one without changing the layout?",
+          "options": [
+            "Keep the latest certification only",
+            "Add a related row per certification",
+            "Allocate a column per certificate type",
+            "Encode the certificates in one label"
+          ],
+          "answer": 1,
+          "rationale": "Related rows preserve each occurrence. One value loses history, slots fix a limit and a packed label hides the individual facts."
+        }
+      ],
+      "narration": "Let's go back to Porchlight for a few minutes. The owner hands you a drawing of a cafe and asks what the development team needs to build. You could send them the picture. A better handoff includes a short description of the record you expect them to keep. We're going to practice writing that description in a form that is compact enough to put on a whiteboard.\n\nWrite the word cafe and open a pair of parentheses. Inside them we're going to put the names of the facts we expect to record for one particular shop. We'll call this a relation. The description you're writing is its schema. Think of it as the agreement about what a row will mean before we have any actual rows to look at.\n\nBegin with a way to distinguish one cafe from another. Last time we picked an internal number because a shop can change its name and the same name can appear in different parts of town. Put the number inside the parentheses and mark it as the primary key. If you know another combination the business promises will be unique, write that down too. Choosing a favorite identifier doesn't cancel a promise about another one.\n\nNext the owner wants a trading name. For this business we use the name as a whole. It can be a single field even if there are several words on the sign. The driver needs a current street address, and dispatch wants to group stops by city and postal code. Those requests give us a reason to separate pieces of the address. We can always put them back together for a printed label.\n\nHere's a choice I want you to think through. Suppose the company delivers to several different entrances for the same customer. Does splitting an address into street and city solve that problem? It gives us smaller pieces of one location. It still leaves us with only one location. Breaking a description into useful parts and allowing several occurrences are different decisions. You can need both at the same time.\n\nTake the phone numbers as a simpler example. A cafe uses one number for general questions, another for emergency deliveries and a third for the kitchen. We want to let the manager add another number without asking a developer to redesign the table. Give each phone entry its own row. Carry the cafe number into that row so we know which shop to call. If we allow each number once per shop, those two pieces identify the entry.\n\nWhat happens if two shops share a central ordering number? Under that rule the same number can appear again at a different shop. What happens if one shop wants to use the same number for both routine and emergency calls? Our simple design would need a decision about the meaning of a contact entry. We might need to record a purpose separately or allow several purposes for one number. That's a good question to leave beside the drawing.\n\nNow look for anything that changes when time passes even if all the inputs stay the same. The manager wants to see how many days have passed since the last purchase. Would you put a field in the cafe table and arrange for someone to update it every morning? We can calculate it when we need it from the appropriate purchase date and today's date. Remember to decide what should appear if we have no purchase to start from.\n\nTry doing the same exercise with a roast. Can we identify one through a label alone? The product team could change a label, so we'll keep our number. The description and the current offering name belong with that number. The amount a particular shop pays under a standing agreement still needs the shop as well. Hold it aside for the next step, where we'll map the connections.\n\nRead your parentheses back as a sentence. For one shop, I know its current trading name and the parts of its current address. For one contact entry, I know which shop and which number we're discussing. For one product, I know the current label. If halfway through a sentence you find yourself saying and then there can be another one, you've found a good place to pause.\n\nBefore opening the ordering activity, imagine adding the fourth phone. Which existing definition would you have to edit? In the design we want, the answer is none of them. You add an entry under a definition that already describes the work. That's the practical reward for slowing down over a handful of parentheses.\n\nA simple way to check your decisions is to tell a coworker how to remove one number. Can the coworker identify the right entry without moving the others? Can the shop remain on file without any phone at all if the business allows it? If you can answer those questions, you have a useful explanation for keeping contacts separate. Bring that explanation along when someone asks why the original cafe box now takes more than one relation.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "mapping-relationships",
+      "title": "From relationships to foreign keys",
+      "concept": "For one-to-many, reference the parent from the many side. Require that reference only when each child needs a parent. For one-to-one, an optional extension can carry a unique required reference to its owner. Merge when identity and lifetime coincide. For many-to-many, retain both references in a bridge and protect the intended combination.",
+      "example": {
+        "title": "Which values may be absent?",
+        "body": "ACCOUNT(account_id PK, rep_id FK optional) allows waiting accounts. CUSTOMER_ORDER(order_id PK, account_id FK required) requires a buyer. STANDING_ORDER(account_id FK, roast_id FK, weekly_kg) requires both parents and uses their pair as PK. PASS(pass_id PK, account_id FK required and unique) permits at most one current pass per account."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Map a route",
+        "prompt": "One route may include many stops. Every stop belongs to one route. Where should the reference go?",
+        "options": [
+          {
+            "text": "Required route_id on STOP",
+            "correct": true,
+            "feedback": "Each stop can point to its single route."
+          },
+          {
+            "text": "A unique stop_id on ROUTE",
+            "correct": false,
+            "feedback": "That leaves room for only one stop."
+          },
+          {
+            "text": "Optional route_id on STOP",
+            "correct": false,
+            "feedback": "That allows a stop without the required route."
+          },
+          {
+            "text": "A unique route_id on STOP",
+            "correct": false,
+            "feedback": "Uniqueness would limit a route to one stop."
+          }
+        ],
+        "rationale": "Repeating the route reference on different stops is intentional. Each individual stop needs a valid route."
+      },
+      "check": [
+        {
+          "question": "A device may have one calibration profile. Every profile needs one device. Which mapping enforces both limits without an empty profile?",
+          "options": [
+            "Require a profile on every device",
+            "Allow a device code to repeat in profiles",
+            "Require a unique device reference on each profile",
+            "Store multiple profile codes on the device"
+          ],
+          "answer": 2,
+          "rationale": "The optional extension owns a required unique reference. The first option forces participation and the others allow multiple profiles."
+        },
+        {
+          "question": "Which decision turns an otherwise valid foreign key into a required field?",
+          "options": [
+            "The parent has a generated key",
+            "Parent records can appear before children",
+            "A parent may have several children",
+            "Every child must have a parent"
+          ],
+          "answer": 3,
+          "rationale": "Mandatory child participation rules out an absent reference. Parent identity, timing and maximum child counts cannot decide it."
+        }
+      ],
+      "narration": "You have the boxes on the board. Now someone asks a very practical question. Where do I put the number that connects these two records? We could try both places and see which one gets us into trouble first. That's actually a useful way to understand the rules instead of trying to remember a phrase about the many side.\n\nStart with one sales rep and three accounts. Write the rep's number at the top of a piece of paper. Try to put one account number beside it. You can handle the first shop. The other two are waiting. If you create a second copy of the rep record to make room, you've brought back the problem of keeping the same employee details current in multiple places.\n\nTurn the paper over. Write the three account numbers in a column. Beside each, write the number of the same rep. This time everything fits. Each account needs space for at most one current owner. The rep can show up next to as many accounts as needed. You've repeated a reference exactly where that repetition represents a genuine business connection.\n\nThe person doing intake raises a hand. What about the shop that called this morning while the manager was still deciding who would take it? The owner's reference can be empty in our account list. If someone supplies a number, it must identify a real rep. Those are separate decisions. A rule about the existence of the referenced employee can't tell us whether an empty assignment is acceptable in the first place.\n\nNow take an accepted order. We have to know who the buyer is. Put the account reference with the order and require a value. Can we create a buyer who hasn't placed anything yet? We can. The requirement is on the purchase. It prevents an order without a buyer while allowing a buyer without an order. A surprisingly large number of design errors come from reasoning about those two sentences as though they were interchangeable.\n\nLet's change the shape of the problem. Imagine the company offers a digital access pass. An account may have one pass or none. Every pass belongs to one account, and two passes must never be active for the same account in this current list. Where do you put the reference? I'd put the account number on the pass, make it required, and make it unique across those passes.\n\nThere's a useful way to check that decision. Start with an account that has no pass. Do we have to create an empty pass record? No. Issue one pass and give it a valid account number. Now try issuing a second for that same account. The uniqueness rule catches it. If you forget that last step you will have built a perfectly ordinary one to many relationship, regardless of the symbols on the drawing.\n\nSometimes people say to put the reference on the optional side. Be careful what you mean by that. In this example the pass is the optional extension of an account, but the account number inside an existing pass is mandatory. If both records always appear and disappear together and have the same access requirements, you might decide to keep the facts together. Separate lifetimes are a reason to keep them apart.\n\nFinally bring back the standing arrangement for a shop and a roast. A shop can choose several products and a product can appear in several agreements. Neither parent has room for a single reference that would express all the choices. We already drew an association. Give it a relation with a required reference to each parent. Under our rule about one current agreement per pair, make those references the combined primary key.\n\nTry a small test before we leave. Open an account with no rep. Add an accepted purchase under that account. Does the structure we just described automatically require an assigned rep before the purchase can be confirmed? No. We made the buyer mandatory and the rep optional. A separate approval rule would need its own check at the right moment.\n\nThat's the kind of detail I want in the margin of your handoff. For every line, identify where the reference belongs, whether it can be empty, and whether it may repeat. Then write down one promise the line alone doesn't enforce. Those decisions will be waiting for you when we start turning this work into database instructions.\n\nOne final way to challenge your answer is to take a reference you marked unique and try to reuse it. If two purchases from the same customer are supposed to be legal, a uniqueness restriction on the buyer in that list would block the second purchase. You can catch a surprising number of mistakes by trying the second entry instead of stopping when the first one works. Write down which refusal you expect and which refusal would signal a design error.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "mapping-weak-and-subtypes",
+      "title": "Mapping weak entities and subtypes",
+      "concept": "A weak child combines its owner’s key with a local discriminator. A class-table subtype borrows the entire parent key as its PK and FK. Single-table and separate concrete tables remain alternatives. A bridge commonly takes a key from each participant.",
+      "example": {
+        "title": "One number, two responsibilities",
+        "body": "DONOR(donor_id PK, donor_type, name, address, phone, email unique when supplied). ALUMNI(donor_id PK and FK to DONOR). BUSINESS(donor_id PK and FK to DONOR, contact_name). A matching general row must exist and each subtype can appear at most once per donor. The type code still needs a membership check."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Write before revealing",
+        "prompt": "Write a relation and mark the key parts for each.",
+        "items": [
+          {
+            "label": "A batch number restarts for each roast.",
+            "content": "ROAST_BATCH(roast_id FK, batch_no, roastery_id FK) has PK (roast_id, batch_no). The site is required but outside the key."
+          },
+          {
+            "label": "One cafe detail extends one account.",
+            "content": "CAFE_ACCOUNT(account_id PK and FK to ACCOUNT, machine_model). The account supplies the entire identity."
+          },
+          {
+            "label": "One current agreement per shop and roast.",
+            "content": "STANDING_ORDER(cafe_id FK, roast_id FK, weekly_kg) has PK (cafe_id, roast_id). Both references identify the pair."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What does a shared subtype PK and FK guarantee?",
+          "options": [
+            "One detail per matching parent at most",
+            "Every parent has exactly one detail",
+            "The parent type always matches the subtype",
+            "A parent cannot occur in another subtype"
+          ],
+          "answer": 0,
+          "rationale": "The FK requires a parent and the PK prevents a second detail in this table. Coverage, type agreement and exclusion across tables require more."
+        }
+      ],
+      "narration": "I'm going to put three records in front of you. Each one borrows a number from somewhere else. In one record the borrowed number is the entire identity. In another it supplies only part of the identity. In the third it works alongside a number borrowed from a different parent. Once you can tell these situations apart, some fairly complicated drawings become much easier to translate.\n\nStart with a purchase at Porchlight. A customer calls and says the quantity on the second line of the order is wrong. The clerk asks which order. That's the giveaway. Line two makes sense only after you've identified the purchase. Write down the purchase number and the local line number and put a single mark around the pair. Together they identify the entry we want to correct.\n\nThe number of the purchase has two jobs. It tells us which order owns this line and helps us distinguish this line from every other line in the business. The local number has a smaller job. It separates entries within one receipt. We can start counting again on the next receipt. This is what becomes of the identifying connection we called a weak entity relationship in the last lesson.\n\nNow add the product number to the line. We need to know which coffee the customer requested. Does that make the product number part of our chosen key? Imagine finding order fifty and line two before you even know the product. Can you point to the entry already? You can. Adding another number to that key would give you more information than you need for identification.\n\nMove to the foundation. Someone who supports the university through a business has a general donor record and a business detail record. If I give you the general donor number, how many business details should you be able to find for that identity? At most one. We don't need a counter to distinguish the first business detail from the second because there shouldn't be a second one.\n\nThe general number can therefore do the whole job of identifying the detail. It also has to point back to an existing supporter. In a list of columns you'll see both responsibilities written beside the same field. If a developer gave the detail a new independent number and allowed repeated references to a single supporter, the shape of the data would have changed. We could suddenly have several details where we intended one.\n\nLook at the graduate subtype. In this particular design you may be surprised to see a table with just an identifying number. What does it buy us? Think about a degree. The office wants to point the degree toward a person recorded as a graduate. If we reference the general donor list, a business could be selected without a graduate entry. Referencing the narrower list gives the database a more specific test to perform.\n\nThat still leaves a question for the people building the system. What if someone marks a general record as a business and also gives it a graduate entry? Each individual reference could be valid. The labels and the membership could disagree. We'll return to that distinction when we verify the full model. Sharing a number gives us a powerful connection. It doesn't settle every rule about who belongs in which category.\n\nFor the last record, take one contribution and direct some of it toward one scholarship. We need a reference to the contribution and another to the award. Each reference can appear on other applications. The pair identifies the one allocation we keep for those two participants. If we wanted several dated installments for the same pair, we'd have to revisit that design.\n\nNow lay the three examples beside each other. On the purchase line you have a parent and a local number. On the subtype you have one parent number doing the entire job. On the allocation you have two references doing the job together. The marks beside the columns may look almost identical at first glance. Their meaning comes from the promise about how many records are permitted.\n\nBefore you reveal each answer, try to create two different examples with the same parent. What else would you need to tell them apart? If the business says two examples aren't possible, that answer is just as useful as another field. It tells you why the borrowed number might be sufficient on its own.\n\nHere's a challenge for someone checking your work. Hide the table names and look only at the key marks. Which pattern lets you create two local entries for one parent? Which limits a detail to one occurrence for a parent? Which allows the same two parents to meet only once? Put the names back and see whether the promises still make sense. If they don't, you may have chosen a key that changes a perfectly good business rule.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "functional-dependencies",
+      "title": "Functional dependencies: what determines what",
+      "concept": "X → Y means rows agreeing on determinant X must agree on dependent Y in every legal state. For example, gift_id → amount. Full dependence needs all of X. Partial dependence needs only a proper subset. A transitive path reaches a fact through another determinant.",
+      "example": {
+        "title": "Six promises for one invoice export",
+        "body": "Assume one row per invoice and roast with one billed rate for the pair. Shops may buy multiple roasts and return on other invoices. Names may be shared. Use these rules throughout the workshop.\n\n| Dependency | Business reading |\n| --- | --- |\n| invoice_id → invoice_date | One issue date per invoice |\n| invoice_id → cafe_id | One buyer per invoice |\n| cafe_id → trading_name | One current name per shop |\n| roast_id → label | One current label per roast |\n| (invoice_id, roast_id) → quantity | One combined count per pair |\n| (invoice_id, roast_id) → billed_price | One historical rate per pair |"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Challenge the arrow",
+        "prompt": "Use only the six promises above. Choose Holds when the rules guarantee agreement.",
+        "categories": [
+          "Holds",
+          "Does not hold"
+        ],
+        "items": [
+          {
+            "text": "Invoice determines buyer",
+            "category": "Holds"
+          },
+          {
+            "text": "Buyer determines invoice",
+            "category": "Does not hold"
+          },
+          {
+            "text": "Label determines roast",
+            "category": "Does not hold"
+          },
+          {
+            "text": "Invoice determines current buyer name",
+            "category": "Holds"
+          },
+          {
+            "text": "Invoice and roast determine billed price",
+            "category": "Holds"
+          },
+          {
+            "text": "Roast determines billed price",
+            "category": "Does not hold"
+          },
+          {
+            "text": "Roast determines label",
+            "category": "Holds"
+          },
+          {
+            "text": "Buyer determines roast",
+            "category": "Does not hold"
+          }
+        ],
+        "rationale": "The invoice fixes its buyer and therefore the current name. The pair fixes price and the roast fixes label. Repeat purchases, shared labels, changing prices and several products defeat the other arrows."
+      },
+      "check": [
+        {
+          "question": "What does parcel_id → destination promise in one current snapshot?",
+          "options": [
+            "A destination receives only one parcel",
+            "Matching parcel IDs imply matching destinations",
+            "A destination must identify the carrier",
+            "Every possible parcel has already shipped"
+          ],
+          "answer": 1,
+          "rationale": "Equal determinants force equal dependents. The reverse direction, carrier and shipping status are separate questions."
+        },
+        {
+          "question": "A shift code together with a site determines one supervisor. What is the stated determinant?",
+          "options": [
+            "The supervisor",
+            "Only the site",
+            "Site and shift code together",
+            "All three fields together"
+          ],
+          "answer": 2,
+          "rationale": "The stated left side contains both inputs. A site alone lacks a guarantee and including the result changes the question."
+        }
+      ],
+      "narration": "Imagine a game at a planning meeting. I write a number on a card and slide it across the table. You can ask me what kind of number it is, but you can't ask me for any other detail. Could you tell me one particular fact about the thing it identifies? Your answer depends on which promise the business has made about the number.\n\nIf I give you a gift number and you have access to the foundation's records, you should be able to tell me the amount of that gift. If you find two entries with the same gift number and different amounts in one current list, something is wrong. Maybe somebody copied a value incorrectly. Maybe we're actually looking at installments rather than whole gifts. Either way, the two rows disagree with our stated rule.\n\nWe write that promise with an arrow. Read the left side as the information we're holding fixed and the right side as the information that must agree. The left is called the determinant. The right is the dependent. You don't need a formula for calculating a gift amount from its number. You need a guarantee that matching numbers can't give you two different amounts in the same valid state.\n\nReverse the arrow. If I tell you someone gave fifty dollars, can you tell me which gift I mean? Several people can give the same amount. The same person can give it several times. The original promise said nothing about identifying a contribution from its size. This is one reason I like to read every proposed arrow as a pair of rows before I put it in a design.\n\nOpen the invoice example on the screen. One invoice has a date and one buyer. The buyer has a current trading name. A product has a current catalog label. Within a particular invoice, a product appears at most once because the billing team combines the quantities for that product. We're working with a summarized export here. A receipt with individually numbered lines could follow a different rule.\n\nTry the quantity question. I give you the invoice number. Can you tell me the quantity? Which coffee are you talking about? Now I give you the roast and leave out the invoice. Which purchase do you mean? Give you both, and the office can supply a single quantity. We needed the entire combination. That's what full dependence means. No smaller part of the proposed determinant does the job.\n\nNow use the same pair to ask for the date. You could find the date with both numbers in hand, but you could also find it if I took away the product number. The invoice alone was enough. Relative to that pair, the date is only partially dependent. That distinction is going to matter when we ask why a single correction to a date can require several edits.\n\nThere's another route worth following. The invoice tells us which shop bought the coffee. The shop number tells us the current trading name. So starting with an invoice we can get to the current name through the shop number. That's a transitive path. It's useful for answering a question. It can become a maintenance problem if we start writing the current shop name on every line as though each line owned it.\n\nKeep an eye on the word current. A copy of the name printed on an old legal document could be an entirely different requirement. If the shop changes its name tomorrow, are we supposed to change the answer? That question tells us whether we're describing the shop today or recording what appeared on a particular document when it was issued.\n\nTry the classification exercise using two imaginary rows. Make the left side match. Then ask whether you can change the right side without breaking a business rule. If you can, the arrow doesn't hold. If you can't, say which policy would stop you. That last step gives you something much stronger than a guess based on the way the columns happen to be arranged.\n\nWhen you get to the explanations, notice how often a perfectly reasonable lookup works in one direction and fails in the other. An arrow is a precise claim about agreement. It isn't an instruction to copy information from one place to another. We'll use that precision to find what belongs together and what we can safely separate.\n\nOne small caution about time before you start. If you compare a price from January with a price from June, you're looking at two different moments. A promise about one current price per product can hold at each moment while the amount changes between them. When we test a current rule, we'll compare records from the same state of the business. When we keep history, we'll make sure we can tell which occasion a value describes.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "finding-dependencies",
+      "title": "Finding dependencies in data and in rules",
+      "concept": "Group rows by the proposed left side. Two different right-side values in a group contradict the arrow in that file. Agreement is evidence to investigate. Confirm the rule with the person who decides what future entries are legal.",
+      "example": {
+        "title": "A coincidence that survived ten rows",
+        "body": "| Invoice | Cafe | Postal code | Roast |\n| --- | --- | --- | --- |\n| I1 | North | 41001 | Dawn |\n| I1 | North | 41001 | Lake |\n| I2 | South | 41002 | Dawn |\n| I3 | West | 41003 | Lake |\n| I4 | North | 41001 | Dusk |\n| I5 | East | 41004 | Dusk |\n| I6 | West | 41003 | Dawn |\n| I7 | East | 41004 | Lake |\n| I8 | South | 41002 | Dusk |\n| I9 | North | 41001 | Lake |\n\nBilling confirms one cafe per invoice. Postal code also appears to identify a cafe, but sales accepts a second cafe across the street in the same code. I1 already refutes invoice → roast."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find the counterexample",
+        "prompt": "Read each triple as (run, driver, van). The rows are (A, Jo, Red), (B, Jo, Blue), (C, Sam, Green). Which arrow is contradicted?",
+        "options": [
+          {
+            "text": "Run → driver",
+            "correct": false,
+            "feedback": "No run repeats with different drivers."
+          },
+          {
+            "text": "Van → driver",
+            "correct": false,
+            "feedback": "Each van appears once in the sample."
+          },
+          {
+            "text": "Run → van",
+            "correct": false,
+            "feedback": "No run has conflicting vans here."
+          },
+          {
+            "text": "Driver → van",
+            "correct": true,
+            "feedback": "Jo appears with both Red and Blue."
+          }
+        ],
+        "rationale": "Only Jo gives two different outputs for one input. The remaining claims need business confirmation."
+      },
+      "check": [
+        {
+          "question": "Why is a month of distinct badge numbers insufficient to prove permanent uniqueness?",
+          "options": [
+            "Future reuse may be legal",
+            "Every badge must have several holders",
+            "Distinct samples disprove a dependency",
+            "A larger sample establishes policy automatically"
+          ],
+          "answer": 0,
+          "rationale": "The issuer may recycle numbers. Distinct observations neither force multiple holders nor rule out future reuse, regardless of sample size."
+        }
+      ],
+      "narration": "A sales analyst has found a shortcut. Every shop in the morning export has a different postal code, so she proposes using the postal code to find the shop. You take a look at the rows and she's right about what she saw. Would you give the database team permission to make that a permanent rule?\n\nLook at the ten rows on the screen before you answer. Some shops appear more than once because they've made more than one purchase. Group the entries by postal code. Within each group, compare the shop numbers. At the moment every group has just one distinct shop number. If we were writing a report about these particular purchases, we could describe that observation quite accurately.\n\nNow imagine a second shop opens across the street from the first. Does Porchlight refuse to sell to it because someone else in the same postal area already buys coffee? That's the question I'd take to sales. If the answer is that both shops are welcome, we just found a perfectly legal future row that would break the proposed rule. The sample happened to cooperate. The business never made the promise.\n\nLet's try a different claim using the same rows. Each invoice identifies one shop. Group by invoice number and compare the shop numbers within each group. Again the entries agree. This time the billing manager says that each invoice is issued to one account and a second buyer always gets a separate invoice. That's the evidence we were missing in the first example. We can state a rule because someone responsible for the process has told us which combinations are allowed.\n\nWhat would happen if you found an invoice number beside two different shops? Take a breath before you delete one of the rows. There are several explanations. Somebody could have typed the wrong customer. The two branches of the business might each start numbering invoices at the beginning of the year. Or perhaps we're looking at a report that lists delivery locations, and a buyer really can ask for several destinations on the same purchase.\n\nEach explanation suggests a different response. A typing error needs a correction. Independent numbering may require a branch identifier as part of the determinant. Several delivery locations might mean we've confused who paid with where the product went. A disagreement in the data is extremely useful because it tells you exactly where to ask another question. It doesn't tell you which employee or system is at fault.\n\nHere's the mechanical test I use. Sort by everything on the left of the proposed arrow. For each group, look at the distinct values on the right. A group containing two different right hand values gives you a counterexample to the claim about that data. If your left side contains two fields, make sure both agree before you declare a conflict. Two rows from the same shop on different invoices may be perfectly legitimate.\n\nNow consider what happens when the left side never repeats. You can put almost anything on the right and never see a conflict. A list with one row per day could make the day look like a way to identify the buyer, the product and the truck driver. All you learned was that you didn't get an opportunity to compare two rows for the same day.\n\nSometimes a small counterexample is more useful in a meeting than a large profiling report. Bring two fictional rows that are identical in the fields you're testing and different in the field you think might vary. Ask whether a clerk should be allowed to save both. If the answer is sometimes, find out exactly what distinguishes those occasions. You may have uncovered an effective date or a category that changes the policy.\n\nFor today's exercises we use complete values so that agreement is straightforward. If a real file contains missing values, ask what they mean before treating two blanks as evidence of agreement. Unknown information is a poor foundation for a strong promise about identity.\n\nPick one arrow that survives the sample and write down the sentence that justifies it. Then pick another that survives but lacks a supporting rule. If you can explain the difference to the sales analyst without telling her that her observation was wrong, you've learned how to turn data profiling into a useful design conversation.\n\nKeep the two example rows you used to challenge the shortcut. Give them to a colleague and ask which one the proposed system would reject. Then ask the sales manager whether losing that shop would be acceptable. That's a concrete way to demonstrate why an attractive pattern in the first file might make a very bad restriction on tomorrow's customers. You're also building a useful collection of examples for the person who eventually tests the database. Keep the suggested rule and the decision maker together in your notes.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "keys-from-dependencies",
+      "title": "Finding the keys from the dependencies",
+      "concept": "Start X⁺ with X. Whenever every field on an arrow’s left is present, add its right side. Repeat to a fixed point. Covering the relation makes X a superkey. A candidate key is a minimal superkey. Prime attributes belong to at least one candidate key.",
+      "example": {
+        "title": "Find the only key",
+        "body": "R(I invoice, R roast, C cafe, N name, Q quantity). I → C, C → N, IR → Q. I⁺ = ICN and R⁺ = R. Start IR, add C and Q, then N. IR⁺ = IRCNQ. Neither I nor R appears on a right side, so both are indispensable. IR is the only candidate. I and R are prime."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Compute the closure",
+        "prompt": "Arrange the steps of a fixed-point calculation.",
+        "items": [
+          "Start with the attribute set",
+          "Find a dependency whose left side you already have",
+          "Add its right side",
+          "Repeat until nothing new is added",
+          "Compare the result with all attributes"
+        ],
+        "rationale": "Seed the known fields, fire only enabled rules and repeat. Compare the final set with the schema, then test minimality separately."
+      },
+      "check": [
+        {
+          "question": "In R(A,B,C), only A → B and B → C are given. Which set is a candidate key?",
+          "options": [
+            "B alone",
+            "A and B",
+            "A alone",
+            "A and C"
+          ],
+          "answer": 2,
+          "rationale": "A reaches B then C. B cannot recover A. Both larger sets contain an unnecessary field."
+        }
+      ],
+      "narration": "Let's try a different kind of puzzle. I hand you a small set of facts and a list of promises. You're allowed to use a promise whenever you already have everything on its left side. Each time you use one, add whatever it gives you to your collection. Keep going until you can't learn anything new. The collection you end up with is called the closure of the starting set.\n\nThink of it as an exercise in what you could look up if the rules held. We aren't going to look up any actual values. We're keeping track of which fields would become known. That's an important distinction. If I write down a shop number, I'm asking what kinds of information that number determines, even if I haven't opened the file for that particular shop.\n\nTake the small Porchlight example. We have an invoice number, a roast number, a shop number, a shop name and a quantity. One invoice belongs to one shop. The shop number identifies the current name. For each product on an invoice there's one combined quantity. Those are all the useful promises we'll assume for this little relation.\n\nStart with the invoice number alone. Write it in a circle. Can you apply the first rule? Yes. Add the shop number. Now scan the rules again. The shop number gives you the name, so bring that into the circle too. Can you get the quantity? The rule for quantity needs a roast number and you don't have one. The fact that you have an invoice and a name doesn't make up for a missing product.\n\nYou have reached a stopping point. Look at the circle and compare it with the five fields you started out trying to explain. You're missing the roast and the quantity. That tells you an invoice number alone can't identify a single row in this report under the rules we've been given. A purchase with several products is exactly the situation you would expect to cause trouble.\n\nTry the roast alone. We haven't included a rule that takes you from a roast to any of the other fields in this small example. So the circle stays very small. That's still a useful result. It tells you something you'll need when you decide whether any part of a proposed key could be discarded.\n\nNow start over with both the invoice and the roast. This time you can use the quantity rule immediately. You can also use the invoice to find the shop and then use the shop to find its name. The circle now contains every field. You may have applied the rules in a different order than I did. As long as you kept going until nothing else could be added, you should reach the same result.\n\nA set that reaches everything is a superkey. We have one more test before calling it a candidate key. Can you remove something and still reach everything? We already tried each number by itself and neither worked. The pair is minimal. If somebody gave you the same pair and the shop name as well, you'd still reach everything. You could discard the name, so the larger set wouldn't be a candidate.\n\nHow do we know we didn't miss another route? Look at the right sides of the rules. Neither the invoice number nor the roast number ever arrives as a result. In this exercise that means each must be in your starting set if you hope to end up with both. We already know the pair is enough. Any larger set would have something unnecessary. That's a short argument that the pair is the only candidate under these assumptions.\n\nThe attributes that participate in any candidate key are called prime. The others are nonprime. If there were an alternate identifier, we would have to consider it even if a developer chose a different key as primary. That little word any will become especially important when we compare two of the stronger normal forms.\n\nFor the next exercise, draw your circle and put a check beside each rule as you use it. Then try deliberately reading the list from the bottom up. If the result changes, you probably stopped after one pass. Go back and look for a promise that became usable only after you picked up a missing piece somewhere else.\n\nTry the exercise once more with a shop number and a roast number as your starting pair. You can get a shop name. Can you get a particular invoice? A shop might buy that same coffee again next week. There's no promise that lets you pick one occasion. If you found yourself inventing a date to get the answer, you've just noticed the difference between using a dependency and quietly adding information the problem never supplied. Your final circle should survive any order in which you inspect the rules.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "first-normal-form",
+      "title": "First normal form",
+      "concept": "First normal form (1NF) asks what one value means in this domain. Give each independently queried occurrence a row. In our design convention, spare numbered slots for more occurrences count as repeating groups. Two distinct scalar roles such as billing and delivery are fine.",
+      "example": {
+        "title": "Three bags, two counts",
+        "body": "Dawn, Lake, Dusk beside 2, 4 leaves the missing count ambiguous. Recover the pairings from the original ticket. For one row per invoice I and roast R, store issue date D and quantity Q. I determines D and IR determines Q. Move D to an invoice header to avoid repeating it."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Inspect the storage",
+        "prompt": "Classify each independent design under our convention.",
+        "categories": [
+          "Meets 1NF",
+          "Violates 1NF"
+        ],
+        "items": [
+          {
+            "text": "Comma-separated list of roast codes for individual lookup",
+            "category": "Violates 1NF"
+          },
+          {
+            "text": "A whole postal code used as one value",
+            "category": "Meets 1NF"
+          },
+          {
+            "text": "Phone1 through Phone4 for interchangeable callbacks",
+            "category": "Violates 1NF"
+          },
+          {
+            "text": "Quantity for a single line",
+            "category": "Meets 1NF"
+          },
+          {
+            "text": "Two separate dates for order and delivery",
+            "category": "Meets 1NF"
+          },
+          {
+            "text": "An array of independently tracked shipments in one field",
+            "category": "Violates 1NF"
+          }
+        ],
+        "rationale": "Count the occurrences of one role. Distinct roles can occupy separate columns even when their data types match."
+      },
+      "check": [
+        {
+          "question": "Which design breaks our 1NF convention?",
+          "options": [
+            "Separate fields for ship date and receipt date",
+            "One row per invoice and roast with a positive count",
+            "A single decimal amount for each recorded charge",
+            "Multiple lot codes packed into one field"
+          ],
+          "answer": 3,
+          "rationale": "Individual lots need independent references. One amount or two different date roles cause no such problem."
+        }
+      ],
+      "narration": "The warehouse gives you a file with one row for each order. In the middle of the row there's a cell that says Dawn, Lake, Dusk. The person who created it likes being able to see all the coffee on one line. I understand the attraction. It looks a lot like the sentence a buyer might say on the phone. Let's find out how well that sentence works when we have to treat the products separately.\n\nImagine the production supervisor asks how many orders include Lake. You could search for those four letters. What happens when the catalog adds a roast called Lakeside? What if someone types a space in a different place or changes the punctuation? Maybe we can teach the search program to handle every variation. Now imagine that we also need to check that every listed product exists and record a different quantity for each one.\n\nSomebody proposes a second cell with a list of quantities. If the middle product is removed, the person editing the order has to remember to remove the middle quantity as well. A slip can pair a perfectly good quantity with the wrong coffee. We haven't just made searching inconvenient. We've made a business connection depend on two positions in two independently editable strings.\n\nThe first normal form idea we're using in this course is that each position in a row holds a single value for the purpose we've defined. If the business needs to refer to each selection independently, give it a place where it can be identified and checked independently. Pick a key so you can tell one occurrence from another.\n\nHere's a question people often ask. My name has a space in it. A street address can include a comma. Does that mean a name or an address automatically breaks the rule? No. The punctuation isn't the test. Ask what operation the business has to perform. A label meant to be printed as a whole can be one value. A list of independently ordered products is trying to carry several occurrences of the same relationship.\n\nLet's make the first repair. Give each selection a separate row. Repeat the order number and its date on those rows. For this little exercise we're assuming that the order combines quantities for the same roast. The order number and the roast number together identify one row. Now we can find Lake by its own code. We can also check each requested quantity against the rule for a positive amount.\n\nHave we solved everything? Take an order containing three products and correct its date. You still have three places to change. The list has become usable individual values, but the date is repeated because it describes the whole purchase. First normal form is a starting point. We need another test to explain why this remaining repetition matters.\n\nTry the second repair. Keep an order entry with its own number and date. Give the individual selections a separate place with the order number, the product number and the quantity. A correction to the date now happens once. We can even create the header of a draft before any selections are made if the business permits that. Later we can check that an accepted order actually has something on it.\n\nLet's talk about another common layout. Someone creates three separate phone columns and calls them phone one, phone two and phone three. Each individual cell can hold one perfectly ordinary number. The difficulty is that the columns represent interchangeable slots for the same kind of fact. A fourth number requires a layout change. In this course we'll remove those repeating groups as part of the first pass.\n\nCompare that with two fields that have genuinely different meanings, such as a public customer service number and an emergency dispatch number, each limited to one. If the business treats those as separate properties with different rules, the argument about interchangeable slots no longer applies. Make the distinction explicit before you start moving things around.\n\nWhen you look at the next examples, ask whether the person entering a new occurrence can simply add a row. Then ask whether you can correct that occurrence without taking apart a string or moving the other entries sideways. Those questions get you much closer to the purpose of the exercise than counting commas in a value.\n\nLet's finish by asking a packing question. One customer orders three different roasts, and the warehouse is temporarily out of the second one. Can someone mark just that selection as waiting and keep the others ready to ship? If the answer requires inventing a convention about the second word in a sentence, you know where the next design conversation needs to begin. Give that occurrence a reliable identity before anyone starts building a screen around it. Ask which operation becomes easier when the selections have their own identities.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "second-normal-form",
+      "title": "Second normal form",
+      "concept": "Start in 1NF. For second normal form (2NF), no nonprime attribute can depend on just part of any candidate key. Prime means included in at least one candidate key. Test alternate keys too.",
+      "example": {
+        "title": "Whose label?",
+        "body": "For ORDER_LINE(order_id, roast_id, label, quantity), assume one consolidated line per roast per order. The pair determines quantity. Roast alone determines its current label. Keep roast and label together in a catalog and leave the pair with quantity. With only (order_id, line_no) as key instead, roast_id is a nonkey intermediate and the label problem can first surface at 3NF."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Try a smaller determinant",
+        "prompt": "Which dependency demonstrates the partial dependency in the consolidated design?",
+        "options": [
+          {
+            "text": "Order and roast determine quantity.",
+            "correct": false,
+            "feedback": "Both are required for the count."
+          },
+          {
+            "text": "Roast determines label.",
+            "correct": true,
+            "feedback": "Roast is a proper part of the pair."
+          },
+          {
+            "text": "Order and roast determine label.",
+            "correct": false,
+            "feedback": "This fails to show the smaller determinant."
+          },
+          {
+            "text": "Order and roast determine order.",
+            "correct": false,
+            "feedback": "The right side already appears on the left."
+          }
+        ],
+        "rationale": "Test the individual components against each nonprime field."
+      },
+      "check": [
+        {
+          "question": "Porchlight gives each tasting registration a unique ID. A taster can register once per session, so (taster, session) is also a candidate key. Many tasters share a session. Its room is a nonprime field fixed by session alone. Which change removes the 2NF violation?",
+          "options": [
+            "Move room into a session table keyed by session.",
+            "Make the registration ID the primary key and keep room in place.",
+            "Move room into a taster profile keyed by taster.",
+            "Declare the taster and session pair unique on each registration."
+          ],
+          "answer": 0,
+          "rationale": "Session alone determines room, so part of the alternate key determines a nonprime fact. Choosing the ID or declaring the pair unique leaves that dependency in place. A taster may attend sessions in different rooms."
+        },
+        {
+          "question": "Only (batch, ingredient) identifies a recipe line. Which rule shows partial dependence of a descriptive field?",
+          "options": [
+            "The pair fixes the amount.",
+            "Each batch uses several ingredients.",
+            "Ingredient fixes its current name.",
+            "Several batches use the same ingredient at different rates."
+          ],
+          "answer": 2,
+          "rationale": "The name follows one component of the key across all batches."
+        }
+      ],
+      "narration": "I want you to keep that first repair in front of you. Every product has its own entry. Every quantity can be checked. Now I want you to imagine a name change. The marketing team decides the coffee called Dawn will be sold as Morning Light. We're talking about the current name the warehouse wants to see whenever it looks up a product. How many places should somebody have to edit?\n\nLook at the simplified order line on the screen. One order can include several roasts and a roast can appear on lots of orders. For this particular report the billing team combines every occurrence of the same roast within the order. That means the order number and the roast number together distinguish the entries. Keep that assumption visible because we used a different numbering scheme earlier in the course.\n\nPut a finger over the order number. Can you still tell me what the product is called if I give you its roast number? Yes. Can you tell me how much the customer ordered? You'd have to know which order I mean. That contrast is the entire point of this example. The name needs only a piece of the key. The quantity needs the whole combination.\n\nThe name is a nonprime attribute in this example. It doesn't help form any candidate key. When a proper part of a candidate key is sufficient to determine a nonprime fact, we have a partial dependency. A relation with single values that still has one of those dependencies hasn't reached second normal form.\n\nLet's see what that means on a busy morning. There are a hundred open purchases for the same roast. A clerk fixes the label on the first purchase so the packing slip looks right. The next person opens another purchase and gets the old label. If we try to introduce a new roast before the first sale, there may be nowhere to record its name. And if the last line for a discontinued roast disappears, we can lose the only description we had.\n\nMake a new list that gives each roast number its current label. Keep the roast number on the order line so you can follow it to the description. Leave the quantity with the pair that determined it. Now a product can be introduced before anyone buys it, and a change to the current label has one home. You can still ask to see the name beside each purchased quantity whenever you generate a report.\n\nWhat would happen if we moved the quantity along with the name? The next order for that roast would overwrite the amount on the previous one. We would have solved a repetition problem by creating a much worse problem. That's why I want an arrow justifying every fact you move. A field appearing near another field on a screen tells us very little about whether the two should move together.\n\nThere's an important wrinkle for anyone who remembers the locally numbered order lines from the last module. Suppose we allow the same product on two lines and give each entry a position within the order. Now the key is made of the order number and the position. The product number isn't part of that key. The current name still depends on the product number. Is that a partial dependency on the order number and position? No. The path has changed. We'll see the appropriate diagnosis in the next section.\n\nAnother shortcut deserves a little care. People often say a single column primary key takes care of second normal form. Under our usual assumptions that's true when every candidate key consists of one field and we have no facts determined by an empty set. If you create an artificial number but the business still has an alternate combination that identifies a row, you need to check the parts of that combination too.\n\nBefore the activity, try drawing two circles that overlap slightly. Put the order number in one and the product number in the other. Which facts can you explain from one circle alone? Which ones make sense only at the intersection? You don't have to use that drawing on a project, but it can help you notice when a description of one participant has wandered into a record about a pair.\n\nNow try doing the same test with a product that has never appeared on an invoice. In the revised design you can give the product a number and a current label and stop there. Nothing about that action forces you to make a sale. That's a particularly useful demonstration for a manager because you can show a new capability without writing a query or talking about theory. You can simply enter a fact at the moment the business learns it. Use the smallest set of facts that answers the question the customer asked.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "third-normal-form",
+      "title": "Third normal form",
+      "concept": "For third normal form (3NF), check each dependency X → A where A is outside X. Either X must identify the entire row or A must belong to at least one candidate key. A violation occurs when a shared code determines a descriptive field that belongs to no candidate key.",
+      "example": {
+        "title": "Reassign a route",
+        "body": "An assigned café C determines café name N and representative R. R determines representative name M and phone P. Store CNR and RMP. An extension change now touches one representative. To include unassigned cafés on a report, start with all cafés and left join the assignments and contacts."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Follow the correction",
+        "prompt": "Each café has one assigned representative. Several cafés can share a representative. Which design lets the office change that person’s phone in one place?",
+        "options": [
+          {
+            "text": "Store the representative’s phone in each café record.",
+            "correct": false,
+            "feedback": "One edit per café remains."
+          },
+          {
+            "text": "Use the representative ID as the café primary key.",
+            "correct": false,
+            "feedback": "That caps a rep at one café."
+          },
+          {
+            "text": "Link each café to one representative record.",
+            "correct": true,
+            "feedback": "One record per rep holds the phone."
+          },
+          {
+            "text": "Match a separate contact copy per café by name.",
+            "correct": false,
+            "feedback": "Names may collide and copies drift."
+          }
+        ],
+        "rationale": "The rep determines the phone, regardless of which café placed the call."
+      },
+      "check": [
+        {
+          "question": "A table keyed only by parcel ID stores depot code, current depot address, shipment date and delivery address. Several parcels share a depot. Which rule completes a transitive dependency from parcel ID through depot code?",
+          "options": [
+            "Parcel ID determines shipment date.",
+            "Depot code determines depot address.",
+            "Depot address determines the depot code.",
+            "Parcel ID determines delivery address."
+          ],
+          "answer": 1,
+          "rationale": "The chain runs from parcel ID through depot code to depot address. Reversing the second arrow cannot complete that chain. Shipment date and delivery address describe the parcel directly."
+        }
+      ],
+      "narration": "A rep at Porchlight gets a new phone extension. The sales manager changes it on a shop record and asks why the next caller was still given the old number. We open the account list. Each cafe has one row with a perfectly good identifying number. There are no lists hiding in the cells. The key has only one piece. Where is the problem coming from?\n\nRead the fields in order. There's a cafe number, a trading name, the current rep's number, the rep's name and the rep's phone. We can start with a cafe number and look up everything on the row. If you stop there, the design sounds fine. Look at what else we can start with. Given the rep's number, do we need to know which cafe we're talking about to find that person's current extension?\n\nIn this business the answer is no. The rep uses the same office extension for all the shops in a territory. Two shops assigned to the same person should always give us the same answer. We have a fact about an employee tucked into a list whose entries describe customers. That's how a change to one person's phone turns into a search for every shop the person manages.\n\nDraw the chain. The cafe tells us which rep currently looks after it. The rep tells us the name and phone we should use. Starting at the cafe, we can reach those descriptions indirectly. The number in the middle doesn't identify a cafe because one person can manage many of them. The employee descriptions don't participate in any key of the shop list. Those two conditions make this a problem for third normal form.\n\nYou've probably heard some version of the phrase about the key, the whole key and nothing but the key. It's a nice way to remember the questions. What does this record describe? Do I need every part of its identifier? Have I included a description that belongs to something else? For most of this week's simple designs those questions will get us very far. Later we'll make the last one precise enough to handle overlapping candidate keys.\n\nLet's fix the phone problem. Create a rep list where each rep number identifies a name and a phone. Keep the number of the responsible rep on the cafe. The cafe's trading name stays with the cafe. Now follow an account to the person who handles it. If three shops share that person, each of the three references reaches the same office extension. A change to the employee record takes effect wherever we ask for the current number.\n\nWe're using assigned shops to reason about that split. When the wider business includes accounts without an owner, we have to be careful about the report we use to put details back together. A report that demands a match to a rep would drop the waiting accounts. Keep those shops in the result and leave the employee information absent until someone takes responsibility. That's a familiar issue from last week's discussion of optional paths.\n\nNow change the meaning of the phone. Suppose the sales director gives one rep a dedicated number for each major client. The phone published to a shop depends on the particular arrangement. If you move it into the general employee list, you'll have room for one number when that rep legitimately needs several. The drawing alone can't tell you what the phone means. The person who handles the calls can.\n\nHere's another useful test. If the rep resigns tomorrow, should we lose the trading name of any shop? If the shop closes tomorrow, should the employee's extension vanish from the company directory? The answer to both is no. Independent lives are a good clue that you've found descriptions with different owners. The arrows let you check that intuition.\n\nFor the next question, resist choosing a repair just because it produces two smaller tables. Follow each fact to the identifier that actually determines it. Then trace your way back from the original record. If you separated the employee's details but left behind no way to tell who handles a shop, the new design can't answer the question we started with. A useful repair leaves both the fact and the route to it intact.\n\nFor a quick review, ask a colleague to add a new rep who hasn't received an account yet. Give the person a name and an extension and stop. Now assign the first shop by writing just the employee number on that shop. Finally move the shop to a different territory. Which description of the employee did you have to rewrite? If the answer is none, you've preserved an important distinction between changing the assignment and changing the employee. Keep that distinction in mind when you explain your repair. Check the new employee’s entry one more time before moving on.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "anomalies-by-form",
+      "title": "Which violation causes which anomaly",
+      "concept": "An anomaly describes damage. A dependency explains why the design allows it. Check repeating values first, then incomplete keys, then other determinants that fail the 3NF test.",
+      "example": {
+        "title": "The last delivery",
+        "body": "A café and roast together determine delivery zone. Zone determines dispatcher. Roast determines current label. Extract a list of café phones into separate (café, phone) pairs. Put labels in a roast catalog and dispatcher assignments in a zone table. Keep café, roast and zone together. Removing the last route now leaves the dispatcher assignment intact."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Locate the first failure",
+        "prompt": "Assume atomic fields except explicit lists, no alternate keys and nonprime descriptions. Which form first rejects each defect?",
+        "categories": [
+          "1NF",
+          "2NF",
+          "3NF"
+        ],
+        "items": [
+          {
+            "text": "Key (invoice, roast), roast fixes label",
+            "category": "2NF"
+          },
+          {
+            "text": "Key café, rep code fixes phone across cafés",
+            "category": "3NF"
+          },
+          {
+            "text": "Several searchable phones stored as a list",
+            "category": "1NF"
+          },
+          {
+            "text": "Key parcel, shared depot code fixes address",
+            "category": "3NF"
+          },
+          {
+            "text": "Comma-separated individually tracked bag IDs",
+            "category": "1NF"
+          },
+          {
+            "text": "Key (shop, roast), shop fixes shop name",
+            "category": "2NF"
+          }
+        ],
+        "rationale": "Lists fail our atomicity test. A proper key fragment points to 2NF. A shared nonkey code determining a description points to 3NF."
+      },
+      "check": [
+        {
+          "question": "A line keyed by (order, roast) is the only place a roast label lives. What deletion risk follows?",
+          "options": [
+            "Orders can no longer contain multiple roasts.",
+            "Removing a line forces the remaining line numbers to change.",
+            "Deleting a label always removes all related order headers.",
+            "Deleting the final line for a roast erases its label."
+          ],
+          "answer": 3,
+          "rationale": "The catalog fact cannot survive independently of the last sale."
+        }
+      ],
+      "narration": "Let's spend a few minutes with the person who actually uses the export. I'm going to play the branch manager. You tell me my file fails third normal form. I believe you. What am I supposed to do differently when somebody calls at four thirty on Friday? If we can't answer that question, our diagnosis hasn't done much for the person who asked for help.\n\nTake the example on the screen and imagine that we have one record for a cafe and a roast it regularly orders. The operations team has also put several delivery contacts into one space. The current roast label is copied onto every agreement. There's a code for the service zone on each agreement, and beside it somebody typed the name of the dispatcher responsible for that zone. We'll assume for this exercise that the zone can differ by the particular cafe and product combination.\n\nLet's take the contacts first. A manager wants to stop calling a temporary number after a renovation. The number sits between two others in a long piece of text. Somebody highlights the middle part and accidentally removes a digit from the next number. You can describe that to the manager without mentioning a normal form. We gave people no way to change one contact independently. The first repair is to give each contact a place of its own.\n\nNow consider the label. The buyer for a new line of coffee calls in advance of launch and asks us to set up the new product. We haven't signed any regular supply agreements for it yet. Our only place for a product name is beside a customer and a quantity. The employee suggests entering a fake order and removing it later. What will happen if the warehouse runs tomorrow's production plan before the temporary entry is removed?\n\nThe current name of a product follows from the product number alone. The record we put it on requires a cafe and a product. We have a partial dependency. You now have a technical explanation for the manager and a practical change to recommend. Keep a product list that the buyer can update without making a promise to send anything to anybody.\n\nFor the last problem, take an agreement that happens to be the only one using a small delivery zone. The customer cancels the agreement. A supervisor removes the row and then discovers nobody can find the name of the person responsible for that zone. The business didn't close the zone. It just lost the last customer using it for now. Those are two very different events.\n\nWhat determines the dispatcher's name in our simplified story? The zone code determines the current dispatcher label. What determines the zone for this particular service? The shop and the product together. Neither field alone tells us which zone handles a shipment. We have a chain through a nonkey field. Put the current dispatch information with the zone code and let the service agreement point to the zone.\n\nNotice what we've just done. We told a story about an awkward edit, a blocked insertion and an accidental loss. It would be a mistake to memorize that list as though each kind of accident belonged exclusively to one normal form. The repeated product label could just as easily have caused an inconsistent update. The zone problem could prevent us from creating a new zone before its first agreement.\n\nSo when you're given an incident, separate two questions. What action did somebody attempt and what unintended consequence occurred? That's how you name the anomaly. Then ask what information was bundled together and which smaller set of facts determined the value that caused trouble. That's how you diagnose the structure. You should be able to change the story from an update to a deletion and still recognize the same underlying dependency.\n\nBefore you sort the cases, try giving the manager a recommendation in one breath. Tell me what we would move, what would remain and which ordinary job would get easier. If your sentence starts with a technical term, try starting again with the person doing the work. The formal explanation belongs in your notes too. The ability to move between those explanations is what makes this exercise useful outside a classroom.\n\nHere's a rehearsal you can do on your own. Start with the zone example and change the action from cancellation to hiring a replacement dispatcher. Tell me how many active agreements somebody would have to inspect under the original arrangement. Then tell me how many zone entries would change under your repair. If there are no agreements in that zone today, ask where you would put the new name. You just tested three different consequences of the same structural decision without changing the underlying rule. Try that explanation on somebody who has never used the term dependency.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "lossless-decomposition",
+      "title": "Decomposing without losing information",
+      "concept": "A lossless decomposition recovers exactly the original legal rows after projection and natural join. For a binary split under functional dependencies, the shared attributes must determine at least one side. Separately check whether dependencies enforced within the pieces together imply every original dependency.",
+      "example": {
+        "title": "Two purchases at North",
+        "body": "Purchase P determines shop S and roast R. Start with (1, North, Dawn) and (2, North, Lake). Project onto PS and SR. Joining on North also invents (1, North, Lake) and (2, North, Dawn). Project onto PS and PR instead."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict before joining",
+        "prompt": "Work out both row counts and name the reason.",
+        "items": [
+          {
+            "label": "Join on shop",
+            "content": "Two purchases each match two roasts. Four rows return because shop determines neither side."
+          },
+          {
+            "label": "Join on purchase",
+            "content": "Two rows return. Purchase determines both sides and each original dependency remains local."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A packing sheet has three rows (crate, dock, roast). Crates 7 and 8 leave dock A with Dawn and Lake respectively. Crate 9 leaves dock B with Dawn. Split the sheet into (crate, dock) and (dock, roast), then join on dock. Which new pairing appears?",
+          "options": [
+            "Crate 9 with Lake",
+            "Crate 8 with Lake",
+            "Crate 7 with Lake",
+            "Crate 9 with Dawn"
+          ],
+          "answer": 2,
+          "rationale": "Dock A matches both roasts to both crates, adding Lake to crate 7 and Dawn to crate 8. Crate 8 with Lake and crate 9 with Dawn were already present. Dock B has no Lake row."
+        }
+      ],
+      "narration": "Your team has taken a large file apart. There are fewer repeated descriptions, the new lists are easier to maintain, and somebody offers to delete the old export. What would you want to see before saying yes? I would ask the team to rebuild the original information from the pieces and show me exactly what comes back.\n\nLet's do this with two rows. On one piece of paper write down a purchase number, a shop and a roast. Purchase one came from North and requested Dawn. Purchase two came from North and requested Lake. For the moment each purchase in this example is for one product. Now imagine that we keep a list of purchases with their shops and a separate list of shops with the products they bought.\n\nLook at the two new lists. Can you still find both purchase numbers? Yes. Do you still know the shop? Yes. Do you still see both products? Yes. If you check only that every original value appears somewhere, the proposal looks successful. Try answering the question which coffee was requested on purchase one using only what you kept.\n\nStart with purchase one. It brings you to North. In the other list North appears with Dawn and with Lake. You have two candidates. The exact same thing happens when you start with purchase two. Put all the matches on paper. You should have four rows in front of you. Two are the original purchases. Two describe things nobody actually requested. We call those extra combinations spurious rows.\n\nThis is one of the oddest things about the word lossless. A bad split can make you lose information and end up with more rows. The information you lost was which product went with which purchase. The extra rows are the evidence that you no longer know the answer. Removing duplicate copies of identical rows wouldn't help because these combinations are all distinct.\n\nNow try the split another way. Keep the list of purchases and shops. In the second list put the purchase number beside the product. When you follow purchase one this time you have exactly one product to choose from under our simplified rule. Each original row can be reconstructed and no other pairing is possible. What changed was the piece of information we allowed the two lists to share.\n\nHere's the formal test for a split into two projections under functional dependencies. Identify the columns the two pieces share. Start your closure with those columns. If you can reach all the columns of either piece, the common information gives you enough control over the join. You don't have to reach every column of both pieces. Being able to identify a row on one side is sufficient.\n\nApply that test to the first attempt. We shared the shop. Can one shop tell us which purchase we're looking at? No. Can it tell us a single product? No again. In the second attempt we shared the purchase number. It identifies the buyer and, in our simplified example, the requested coffee. We have more than enough to pass the test.\n\nThere's another question that deserves its own line on your review sheet. Can we still check the promises that applied to the original data? For each piece, write down the rules that apply within it. Combine those rules on paper and see whether they imply the original dependencies. If they do, the decomposition preserves the dependencies. Sometimes several local rules together give you an original promise even though no single table shows the whole chain.\n\nWhy bother checking both properties? Reconstructing records is a question about what comes back when you put the parts together. Protecting a rule is a question about what the system must examine when somebody enters a new record. We will shortly see a design that passes the first test and makes the second one harder.\n\nWhen you do a series of splits, keep a record of the shared columns at every step. Saying that two tables have something in common isn't enough. Explain which side those shared values determine and why. That explanation works for every legal set of rows, including combinations you haven't seen yet. The little paper example helps you understand the result, and the closure test gives you a way to defend it.\n\nOne more thought about testing with a file. If every shop happened to make only one purchase on the day of your test, even the bad split might seem to work. The first repeat buyer could expose the mistake months later. That is why I want the general argument alongside the demonstration. Use a deliberately difficult example to make the danger visible, then use the shared information to prove the repair will still work after the next thousand purchases arrive. Keep the original pairs beside your proposed decomposition while you run that test.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "normalization-workshop",
+      "title": "Normalization workshop: a flat sheet to 3NF",
+      "concept": "Work from one consolidated line per invoice I and roast R. Record date D, café C, current café name N, current label L, quantity Q and agreed unit price P. Write each rule before moving columns. Keep a separate record of which relation enforces it.",
+      "example": {
+        "title": "Rebuild the invoice",
+        "body": "Values are atomic, so the sheet is already in 1NF. I → D, I → C, C → N, R → L, IR → Q and IR → P. IR reaches every attribute and neither component can be derived. Extract RL on R, then ICDN on I leaving IRQP, then split ICDN into CN and ICD on C. Each intersection determines its extracted row. All six rules remain local. Each remaining nontrivial determinant is a superkey."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Replay the workshop",
+        "prompt": "Order our analysis of a sheet with a known grain. Revisit keys whenever you change that grain.",
+        "items": [
+          "Confirm one value per cell (1NF)",
+          "List the functional dependencies",
+          "Find the candidate keys",
+          "Remove partial dependencies",
+          "Remove transitive dependencies",
+          "Check the join is lossless",
+          "Check every business rule still holds"
+        ],
+        "rationale": "Settle what one row means and make every value atomic first, so the dependencies you list are about real single facts. Use those rules to derive keys, remove partial then transitive dependencies, verify the rejoin, and finally audit the complete rule list."
+      },
+      "check": [
+        {
+          "question": "After agreeing what a row represents, what should you do before choosing a key?",
+          "options": [
+            "State the dependencies supported by business rules.",
+            "Promote the shortest unique value in the export to primary key.",
+            "Create separate lookup tables for every repeated value.",
+            "Sort the rows by the first column."
+          ],
+          "answer": 0,
+          "rationale": "A key must follow from durable rules. A sample can only disprove a proposed rule."
+        },
+        {
+          "question": "All resulting tables meet 3NF. Which review still matters?",
+          "options": [
+            "Verify that no foreign key value ever repeats.",
+            "Require a separate serial number on every relation.",
+            "Check that each original column occurs in just one table.",
+            "Prove reconstruction and account for each original rule."
+          ],
+          "answer": 3,
+          "rationale": "Normal form tests apply locally. A bad split can create false matches or lose enforcement."
+        }
+      ],
+      "narration": "Clear a little space on your desk. We're going to do a complete design review together. You need enough room for an invoice report, a list of arrows and the smaller relations you decide to keep. If you listen straight through, the answer will probably sound reasonable. I want you to stop before each decision and make a choice of your own. That's how you'll know whether you can do this when somebody hands you a different file.\n\nHere is the business story. Porchlight issues each invoice to one shop on a particular date. A shop has one current trading name. Each roast has a current label. The billing team combines repeated quantities of the same roast on an invoice and keeps the agreed unit price for that purchase. Today's product label may change, but the amount the customer agreed to pay on that occasion has to survive.\n\nFirst tell me what one row means. You're looking at a report in which each row represents one roast on one invoice. All the values are individual entries. If somebody gives you a version with products and quantities packed into parallel lists, resolve those pairings before you trust the report. For the exercise in front of you, we're already past that point.\n\nPause and list the dependencies. I get the date and the shop from the invoice. I get the trading name from the shop. I get the current product label from the roast. For the quantity and the price that actually applied, I need to know which product and which invoice. If you put the price with the roast alone, imagine a price increase between two purchases by the same shop. Which historical answer could you still produce?\n\nNow find a key. Start with the two numbers that never appear as the result of one of those lookups. From the invoice and roast we get the quantity and price. We can also get the date and shop, and that shop leads us to the trading name. The roast supplies the product label. We have everything. Take either number away and there's no remaining rule that gives it back. The pair is minimal.\n\nBefore you look at my second normal form repair, make two marks. Put one beside the descriptions you can get using the invoice alone and another beside the ones you can get using the product alone. Did you include the shop name in the first group? You can reach it by way of the shop number. It takes an extra step but you still don't need the product to get there.\n\nI would separate the product number and label, leaving the number in the purchase details. Then I would pull the invoice information into a header. At this intermediate stage the header still carries the current shop name. The remaining line gives us the two identifying numbers along with the quantity and the price. Check that you can follow the product reference and the invoice reference before you move on.\n\nNow inspect the header. It has one identifier, which makes the partial key problem go away for this relation. But a shop number can still tell us a current trading name. If North changes its sign, we shouldn't have to edit old headers to make a current name lookup agree. Move the shop description into a separate relation and keep the shop reference on the invoice.\n\nTime for the audit. The product number identifies the product description we separated. The invoice number identifies the intermediate header. The shop number identifies the shop description we removed from that header. Each split has a common set that determines one piece. Every original arrow can be checked in one of the final relations, including the two facts about an invoice and product together.\n\nFinally, try doing the work backwards. Somebody disputes the price of a product on an old invoice. Find the line and tell me which field you would use. Somebody else asks for today's trading name. Follow the invoice to the shop. These questions take different paths because one answer is historical and the other deliberately follows a current description.\n\nPut a small check beside each promise you've preserved. If you made a different choice, write the business assumption that would make your version appropriate. A different rule about repeated lines can produce a different key. A good solution makes it possible to tell whether the difference is a legitimate change in the problem or a mistake in the reasoning.\n\nAs a final check, put your original report face down. Ask someone to name a field from it and point to exactly one authoritative location for that description in your revised model. For a reference, show the path to the record it identifies. If you hesitate over the price, go back to the conversation with the buyer and say which moment that price describes.",
+      "activityMinutes": 4
+    },
+    {
+      "id": "verifying-alumni",
+      "title": "Verifying the Alumni Foundation model",
+      "concept": "Use the Foundation diagram to compare three claims. A key identifies one record. A reference checks a link. An aggregate limit compares a group of records with a separate amount. Each needs its own evidence. The diagram shows selected fields. The full schema also records faculty name, degree year and semester, a gift pledge flag and the scholarship name, semester and year. Department name is required and unique. Donor email is unique when supplied and may be absent.",
+      "example": {
+        "title": "A valid link can carry an invalid total",
+        "body": "A gift can contribute to several scholarships. Each gift and scholarship pair occurs at most once. Compare total funding against the relevant budget separately. The dataset includes an overage for investigation in M05. Leave its identity open."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Audit the guarantees",
+        "prompt": "Predict what the database can reject before opening each note.",
+        "items": [
+          {
+            "label": "Unique email",
+            "content": "A nullable unique donor email can be absent. A required unique department name can serve as an alternate key."
+          },
+          {
+            "label": "Subtype membership",
+            "content": "A child key must match a parent. That alone cannot ensure every parent has a child or that the subtype agrees with a discriminator."
+          },
+          {
+            "label": "Combined funding",
+            "content": "A report can detect excess funding. To prevent it, serialize competing changes for the same budget and validate the resulting total inside the transaction."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Two different gifts each cover part of an award. Both amounts are positive and individually below the award limit. Which test would detect an overage after another gift contributes?",
+          "options": [
+            "Compare the sum for each gift with its original amount.",
+            "Compare the sum for each award with its approved amount.",
+            "Compare the largest allocation per award with its limit.",
+            "Compare the total across awards with the combined budget."
+          ],
+          "answer": 1,
+          "rationale": "Group by award to catch multiple gifts exceeding one limit. Grouping by gift checks a different rule. A maximum misses accumulation, and unused funds elsewhere can hide an overage in a grand total."
+        }
+      ],
+      "narration": "We're ready to go back to the foundation. Imagine that the director has asked you to review the design before the office starts relying on it. I would take two separate lists into that meeting. One would show what we've established about how the facts are organized. The other would show what someone still has to do to keep the business promises. If you mix those lists together, it's easy to leave a meeting believing the database will do more than it actually can.\n\nBegin with the department. It has a number and a required name that must be unique. We can start with either one and find the other. If we choose the number as the primary key, have we introduced a problem by allowing the name to determine the number? No. The name is another complete identifier under the rules of this design. Remember that we have to consider all the candidates.\n\nCompare that with the donor's email address. The database rejects duplicate supplied email values under its ordinary uniqueness rule, but it lets the office record a supporter without an address. More than one person can be missing that piece of information. Would you promise a clerk that every donor can be found from an email address? You can't. We keep the number as the reliable identifier and describe the additional check separately.\n\nLook at the graduate and individual detail records. There isn't much to move around when the only field is the number borrowed from the parent. The business detail adds a contact name. That contact belongs to the particular business entry and we have no rule saying the name identifies the business in reverse. Two organizations could have contacts with identical names.\n\nMove on to the academic records. A faculty number lets us find the department, the person's name and the recorded appointment category. A degree number leads to the graduate, the department, the kind of degree and the time it was awarded. We haven't copied the department's current name into either of those records. If a department is renamed, we have one authoritative place to change it.\n\nNow take a gift. Cover the other tables and read the four fields below the gift number in the diagram. They identify the donor, the receiving department, the amount and the date. The full table also tells us whether this was a pledge. Try starting from the donor alone. Can you tell me the amount of one particular gift? No. The person could have contributed several different amounts. Knowing the department as well doesn't guarantee a single contribution either.\n\nA scholarship has its own identity. It points to a graduate and carries a name, an amount and the academic period. The number of the award is what lets us find those facts under the rules we're using. We haven't promised that a familiar scholarship name can be awarded only once. Don't turn a naming convention into a key without evidence.\n\nNow stop at the funding entry. What do you need to know before you can say how much of a particular gift went to a particular award? You need both participants. A gift could support several awards and an award could draw on several contributions. The amount applied belongs to the pairing. The design has one place for that amount and keeps the two original amounts with their own records.\n\nHere's the director's harder question. Does this prove that the combined funding won't exceed the amount awarded? Imagine several perfectly legitimate looking entries. Each has a different pair of identifying numbers. Each refers to records that exist. Each applied amount is positive. Even if each individual amount looks reasonable, their combined value could still be too high.\n\nWhat would you have to examine to answer the director? Gather the entries for one award, add the amounts applied and compare the result with the amount on the award itself. That requires looking beyond the entry you're currently holding. If two people can allocate money at the same moment, a preventive process also has to coordinate their decisions so they don't both rely on the same remaining capacity.\n\nWe'll build the tables in the next module. After that you'll write a query to look for the exception in the teaching data. I'm going to leave the result of that investigation to you. Today the important finding is that the structure can pass a careful dependency review while the business still needs a separate control. Give the director both lists and make sure somebody accepts responsibility for the second one.\n\nImagine the director asks for a single green check beside the word verified. I'd put a short sentence next to it explaining the scope of the review. We checked which combinations determine individual facts and where those facts live. We still need a process that examines the total across applications. That wording helps the director assign the next task to the right person without reopening decisions we've already settled.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "bcnf-and-beyond",
+      "title": "Boyce-Codd and the higher normal forms",
+      "concept": "Boyce–Codd normal form (BCNF) requires every nontrivial determinant to be a superkey. It removes the 3NF exception for prime attributes. Fourth normal form tests independent multivalued facts. Fifth asks when smaller projections must reconstruct combinations under a join dependency.",
+      "example": {
+        "title": "One term",
+        "body": "Learner L and subject S determine instructor I. I teaches one S. LS and LI are keys, so all three attributes are prime. I → S fails BCNF since I cannot recover L. Splitting into IS and LI is lossless on I, but checking one instructor per learner and subject now needs both tables."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Test the exception",
+        "prompt": "Why can the original relation pass 3NF despite I → S?",
+        "options": [
+          {
+            "text": "Each instructor teaches only one learner.",
+            "correct": false,
+            "feedback": "The rule limits subjects, not learners."
+          },
+          {
+            "text": "I determines both remaining fields.",
+            "correct": false,
+            "feedback": "Many learners can share an instructor."
+          },
+          {
+            "text": "S belongs to a candidate key.",
+            "correct": true,
+            "feedback": "LS is minimal and reaches I."
+          },
+          {
+            "text": "Every determinant must be a primary key.",
+            "correct": false,
+            "feedback": "That would ignore the prime attribute exception."
+          }
+        ],
+        "rationale": "S is prime even if LI is chosen as the primary key."
+      },
+      "check": [
+        {
+          "question": "A taster is certified for espresso in the North lab and filter coffee in the South lab only. A proposed split stores (taster, method) and (taster, lab). What should the reviewer recommend?",
+          "options": [
+            "Keep all three fields together to preserve lab-specific permissions.",
+            "Split the records and require unique pairs in both new tables.",
+            "Split the records and require a valid taster on each side.",
+            "Keep one lab per taster and list each certified method separately."
+          ],
+          "answer": 0,
+          "rationale": "The split would authorize espresso in the South lab and filter coffee in the North lab. Unique pairs and valid taster references still admit those combinations. A single lab would drop a real permission."
+        }
+      ],
+      "narration": "Suppose a training center keeps a list of learners, subjects and instructors. Each learner has one instructor for a given subject during the term. Each instructor teaches just one subject during that term. An instructor can teach several learners and a subject can have several instructors. It sounds like a tiny design. We're going to use it to find the place where two of our tests give different answers.\n\nStart with a learner and a subject. The center can tell you the instructor. Now start with the learner and the instructor. We can get the subject from the instructor, so that pair also reaches everything. Try starting with an instructor alone. We know the subject, but there could be a whole room full of learners. A learner alone could be studying several things. A subject alone could include many learners and teachers.\n\nWe have two minimal ways to identify an entry. They share the learner. The subject appears in one key and the instructor in the other. That makes every field prime. If you chose one pair as the primary key and forgot about the other, you could easily miss what happens next.\n\nTake the promise that an instructor determines a subject. The instructor isn't a superkey for the entire list. You can't get a particular learner from that information. But the subject on the right belongs to a candidate key. The formal third normal form rule allows that case. For every nontrivial dependency, either the left side reaches the entire relation or the right hand attribute is prime. Here we get through on the second condition.\n\nBoyce Codd normal form asks a stricter question. For every dependency that tells you something beyond what you started with, does the starting set determine the whole row? The instructor fails that test. If an instructor is assigned a different subject for the term, we may have to change a whole set of learner entries. You can see the repeated fact even though third normal form allowed it.\n\nLet's split the list. Keep each instructor with the subject they teach. In another relation keep each learner and instructor pair. The instructor is the common piece. It identifies the subject record, so the split passes our reconstruction test. Each of the smaller relations now satisfies the stricter rule under the dependencies we started with.\n\nThere's a cost. Imagine two instructors who both teach accounting. The first list can contain both of them. Now put the same learner with each of those instructors in the second list. Each pair is different. Both lists look fine independently. When we bring them together, that learner has two instructors for accounting. The original promise about one instructor per learner and subject has been violated.\n\nWe can still enforce that promise with a coordinated check across the design. We just can't establish it from the two sets of local dependencies alone. This is a genuine reason a team might choose to keep a third normal form design and protect the repeated fact carefully. You now have a case where improving one property has a cost somewhere else.\n\nThere are two further ideas I want you to recognize. Imagine a consultant independently lists languages spoken and cities served. If we store every combination, adding a language could require a new entry for every city. Fourth normal form deals with independent sets of values like those. If a language is offered only in certain cities, the independence assumption fails and you need to preserve the actual pairs.\n\nFifth normal form takes us back to reconstructing combinations from several projections. Think about the three participants in last week's promotion. Only a very particular policy would let us rebuild exactly the valid triples from separate pairs. The policy has to guarantee that reconstruction. If individual approvals can differ from the combinations suggested by pairs, separating them would invent facts.\n\nFor most of the operational problems in this course you'll get enormous value from identifying keys, removing partial dependencies, checking third normal form and testing the stronger condition. Beyond that, the business has to supply increasingly specific promises. Knowing when to ask about those promises is more useful than forcing every drawing into the largest numbered category you remember.\n\nTry explaining the training example without using any abbreviations. Tell the center what fact they would stop repeating and which promise would become harder to check. If you can explain both consequences, you're ready to make the decision with the people who have to live with it.\n\nTake a moment to consider what happens next term. If a person teaches a different subject each term, we can't simply combine several years of assignments and keep the same promise about instructors. We'd have to include the relevant period in the question. That's another reminder that the boundary of a relation matters as much as the arrows we draw inside it. Keep the exercise within one term when checking your answer.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "when-to-denormalize",
+      "title": "When designers break the rules on purpose",
+      "concept": "Measure an expensive read and try the normalized query with suitable indexes. If repeated work still matters, specify the authoritative rows, refresh mechanism, tolerated delay and repair procedure before storing a derived value.",
+      "example": {
+        "title": "A counter with a repair plan",
+        "body": "[AppSignal (2018) on Active Record counter caches](https://blog.appsignal.com/2018/06/19/activerecords-counter-cache.html) describes a Rails counter cache for responses to each article. A stored count saves repeated counting, but existing records need initialization and bypassed callbacks can leave stale values. Recount from responses to repair the cache. A historical sale price instead records an event."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Approve or defer",
+        "prompt": "Each team can rebuild its proposed summary from the original rows. Choose whether to store it. Use the timing target and the oldest data the business will accept.",
+        "categories": [
+          "Keep normalized",
+          "Denormalize"
+        ],
+        "items": [
+          {
+            "text": "The live dashboard takes 2 seconds against a 3-second target. A nightly copy would cut that to 1 second.",
+            "category": "Keep normalized"
+          },
+          {
+            "text": "An indexed count takes 8 seconds against a 2-second target. A 1-second cache refreshes every minute and staff allow 5 minutes.",
+            "category": "Denormalize"
+          },
+          {
+            "text": "An indexed stock check takes 6 seconds against a 2-second target. A 1-second copy refreshes every hour and staff allow 5 minutes.",
+            "category": "Keep normalized"
+          },
+          {
+            "text": "A tuned report takes 40 seconds against a 10-second target. A nightly summary takes 3 seconds and yesterday’s close is sufficient.",
+            "category": "Denormalize"
+          },
+          {
+            "text": "A tuned count takes 9 seconds against a 4-second target. A 2-second counter updates in the same transaction and staff require current totals.",
+            "category": "Denormalize"
+          },
+          {
+            "text": "A tuned balance takes 5 seconds against a 2-second target. A 1-second cache updates every minute and cashiers require the latest payment.",
+            "category": "Keep normalized"
+          }
+        ],
+        "rationale": "The dashboard already meets its target. The stock and balance copies are too stale. The count cache, nightly report and transactionally updated counter meet both speed and freshness requirements."
+      },
+      "check": [
+        {
+          "question": "What continuing obligation comes with a stored response count?",
+          "options": [
+            "Renumber every article after each deletion.",
+            "Discard the original response records.",
+            "Add a composite primary key to the article table.",
+            "Keep the count consistent and repair discrepancies."
+          ],
+          "answer": 3,
+          "rationale": "Every write path can affect the derived fact. A recount provides a way back."
+        }
+      ],
+      "narration": "It's Friday afternoon and the dashboard is taking long enough to load that people have started keeping screenshots from yesterday. The reporting team has a suggestion. Let's save the totals somewhere so the page can read them directly. After a week of hearing me ask you to remove repeated facts, you might expect me to reject that idea immediately. I'd like to know a few things first.\n\nWhat decision is somebody making with that number? How often does it change? How often do people ask to see it? How late can it be before somebody makes a bad decision? And what evidence do we have about where the time is going? If the real delay is a slow connection or a report requesting far more rows than anyone can read, storing a second answer might buy us very little.\n\nConsider a page showing articles and the number of responses to each. We can keep an individual record for every response and a reference to the article it belongs to. Whenever someone opens the page, we can count the matching responses. That gives us a straightforward way to establish the total from the underlying events. On a busy page the same count might be requested many times between changes.\n\nThe engineering example linked here uses a feature that keeps a counter with the article. Now the page can display the stored number as it reads the article. The price of doing less work when somebody reads is that we have new work whenever somebody changes the responses. A new response adds one. A removal takes one away. Moving a response to another article affects two counts.\n\nThink about a repair job that loads a batch of old responses without using the ordinary application path. Will it run the same counter updates? What if the job stops halfway through and someone runs it again? We need an answer for those situations. One of the first things I would ask the team to demonstrate is how they would rebuild the counter from the authoritative entries if the two disagree.\n\nBring the idea back to Porchlight. The production planner wants a morning estimate of the total kilograms requested for each roast. Suppose the planning meeting starts at eight and the team is comfortable using orders confirmed through midnight. A scheduled summary with a clearly displayed cutoff might work well. If the job fails overnight, yesterday's numbers shouldn't quietly appear under today's heading. Tell the planner how old the result is.\n\nNow imagine the same number is used at checkout to decide whether the last available stock can be promised to someone else. Would you accept the same overnight delay? You could easily make a commitment that the warehouse can't keep. A design that serves one decision very well can be dangerous when someone reuses it for a different decision without asking how fresh the information needs to be.\n\nThere's another situation I want you to separate from caching. An invoice may record the actual price agreed at the time of sale. Today's catalog can show a different price. If we update the old invoice every time the catalog changes, we destroy history. That old amount may look like a redundant copy on the day of purchase. Its meaning is what makes it an independent fact. A genuine historical observation doesn't need to be refreshed to match the present.\n\nWhen we get to the final teaching module we'll take a first look at how analytical systems arrange facts and descriptions for reporting. You'll see a star shaped design that makes common questions convenient to ask. The next course takes that work further. Keep the distinction between recording an event reliably and making thousands of events easy to analyze. Teams often need to do both.\n\nFor your independent work, open Assignment Three in Canvas. Start with the rules of the business and your own understanding of the earlier model. If you're tempted to move a field because two sample values look alike, pause and ask what would make one change while the other stayed the same. Then write the dependency that supports your decision.\n\nI want to leave you with a question for the next time somebody asks you to store a total. If we discovered tomorrow that the number was wrong, which records would we trust, who would correct it, and how would we know the correction worked? A team with a good answer can make a deliberate performance trade. A team without one is likely to rediscover the very problems we spent the week learning to prevent.\n\nBefore you close the module, put that question alongside your first notes about the distributor's address change. Both stories turn on which statement is authoritative when two answers disagree. This time you know how to locate the determining facts, how to test a proposed split and how to explain the conditions under which a second copy might earn its keep.",
+      "activityMinutes": 2
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Write the grain, candidate keys and references before checking a relation.",
+      "A counterexample can reject an arrow. A business rule must support it.",
+      "Test every candidate key for partial dependencies and every determinant for 3NF.",
+      "Check reconstruction and rule preservation separately after splitting.",
+      "Explain which facts are historical, which are current and which controls require more than keys."
+    ],
+    "next": "Next week you will build the normalized Alumni Foundation database by hand in PostgreSQL and test its keys, constraints and transactions."
+  },
+  "presence": {
+    "overview": "Watch Brett’s weekly overview and the normalization clinic on common Assignment 2 misreadings in Canvas. Use the Canvas module page for the checklist, links and deadlines.",
+    "discussion": "This week's discussion prompt, points and due date are on the Canvas module page. Post your own answer before you read classmates' posts, then reply to one."
+  }
+}

@@ -1,0 +1,940 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M05-querying-the-database",
+    "title": "Asking the database business questions",
+    "estimatedMinutes": 141,
+    "overview": "SQL led the software skills in [O*NET’s US business intelligence analyst postings, July 2025 through June 2026](https://www.onetonline.org/link/hot_tech/15-2051.01), appearing in 35% of postings. Put it to work for the Foundation. Translate requests into queries, defend your totals and locate the over-funded scholarship.",
+    "objectives": [
+      {
+        "text": "Write SELECT queries with filters, sorting, DISTINCT and LIMIT, with deliberately chosen boundaries.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Predict how NULL behaves in comparisons, filters and counts.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Join three or more tables, use outer joins and the anti-join pattern, and predict row counts.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Summarize data with aggregates, GROUP BY and HAVING, including COUNT(DISTINCT).",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Translate an English business question into a correct, readable query, and check that its result is right.",
+        "bloom": "Apply"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "business-questions",
+      "title": "From a business question to a query",
+      "concept": "Use your disposable course project only. Save your work, then run the M04 v1.1 Foundation DDL and classroom seed once in that order. The DDL drops matching objects. Confirm 25 donors, 60 gifts and eight departments. The fictional reports below count pledges as recorded gifts unless payments are requested. Results use local PostgreSQL 16.16 in psql style. The optional Canvas practice transcript includes outputs for the SQL choices.",
+      "example": {
+        "title": "Three requests before the keyboard",
+        "body": "1. Which payments need receipts today? One row per gift. Use gift, keep today’s nonpledges and return IDs and amounts.\n2. How many graduates are represented in each degree type? One row per type. Use all degree records and count distinct graduate IDs within each type.\n3. What amount did each department record last spring? One row per department. Start with department, match gifts from the agreed spring interval and sum recorded amounts, retaining units without activity."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Name the unit",
+        "prompt": "Write the key for one answer row before you open each request.",
+        "items": [
+          {
+            "label": "One reminder per unpaid promise",
+            "content": "One gift ID per pledge. A donor can receive several reminders."
+          },
+          {
+            "label": "Annual activity for each donor",
+            "content": "Donor ID and calendar year together. Clarify whether inactive years belong."
+          },
+          {
+            "label": "A roster of departments without staff",
+            "content": "One department ID. A missing faculty row cannot identify the department."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "An analyst reports one line per branch per quarter. A branch can operate for many years. Which combination identifies the intended grain?",
+          "options": [
+            "Branch and division",
+            "Branch and quarter number",
+            "Branch and quarter start date",
+            "Quarter start and invoice number"
+          ],
+          "answer": 2,
+          "rationale": "The start date contains the year. Quarter number alone combines years, division omits time and invoice adds transaction detail."
+        }
+      ],
+      "narration": "The director has ten minutes before a meeting and sends a short message. How are we doing with donors this year? You have a working database and the editor is open. What would you type? Give yourself a moment. If you find yourself wondering what the director actually wants to know, you have already found the most important problem in this request.\n\nConsider three replies you could send. We have a certain number of new names on file. We received a certain number of gifts. We recorded a certain amount of money. Those replies could move in different directions. A small group of loyal contributors could give more than ever while the number of people participating falls. A director preparing a recruitment appeal needs a different answer from someone planning next month’s spending.\n\nTry a short clarifying question. What decision will you make with this number? Suppose the director says she wants to know which departments might need help reaching new supporters. Now we have a place to begin. We might count the different donors represented in each department. We might also have to distinguish new supporters from people who have given in previous years. That second request takes more evidence.\n\nBefore we go further, make sure you are working on the same practice records as the rest of the class. Save your own work and check the project name. The creation file from last week removes the existing foundation structures. Use it only in your disposable course space. Follow it with the classroom seed file once. Compare the counts with the handout. We need the common starting point because even one extra practice payment can change several reports.\n\nHere is the habit I want you to develop. Write a sentence that starts with each row in my answer represents. Finish it without saying anything about software. Each row represents a department. Each row represents one contribution. Each row represents one department in one calendar year. Listen to the difference between those statements. That unit of observation is what we mean by the grain of the answer.\n\nTake a sheet of paper and draw the column headings you would hand to the director. Put a made up example under each heading. If you chose one line for every department, can you put a single donor name on that line? Some departments have several supporters. You might want a count, a list or a separate detail report. Discovering that ambiguity on a piece of paper is much cheaper than finding it in the middle of the meeting.\n\nNext find the facts. The department table can tell us which academic units exist. A gift tells us where a contribution went and who made it. If we need a person’s name, we can follow the donor identifier to the profile. If we only need to count identifiers, the extra trip to the profile might serve no purpose. Every table you add should have a job you can explain.\n\nNow decide what qualifies. Does this year mean the calendar year or the university’s fiscal year? Should an unpaid pledge count toward participation? What about a department that received nothing? If you start with the payments alone, you might never see the department that most needs help. Write these decisions down. In our practice reports we will include pledges in recorded gifts and leave them out when we specifically ask for payments.\n\nFinally choose the calculation. If one person makes a monthly gift all year, the office sent several receipts but reached one person. For the receipt team, count the events. For the outreach team, count different donor identifiers. For a financial total, add the appropriate amounts once each. The same records can support all three answers when the question is clear.\n\nBefore you run anything, make a prediction about the shape of the result. We have eight departments. If your promise is to report on every department once, you should expect eight rows. An answer with six might be missing quiet departments. An answer with ten might be separating one department into several categories. Even an answer with eight could have one duplicate and one omission. The prediction gives you somewhere to start checking.\n\nThis is also why an analyst who understands the business has a useful role when a tool can draft a query in seconds. The tool cannot hear the conversation you never had about whether a pledge counts. Your notes about the decision, the unit and the boundaries help someone else review the work.\n\nPick one of the three requests in the example. Say the unit aloud, point to the tables that supply the evidence, draw a line around the eligible records and name the calculation. Now imagine the director asks you to change just one word. Would your result keep the same shape? Keep your sketch nearby. We will come back to it when a perfectly valid query gives us a result that looks a little too good.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "select-basics",
+      "title": "SELECT, aliases, sorting and limits",
+      "concept": "FROM supplies rows. SELECT chooses fields and expressions. AS gives the output a readable label. DISTINCT removes repeated combinations of the selected values. ORDER BY sets the sequence. ASC goes low to high and DESC reverses it. Add a unique final key to settle ties before applying LIMIT.",
+      "example": {
+        "title": "First ten versus largest ten",
+        "body": "Compare the same fields with and without an ordering rule. The second run is an observation only. The final query reduces the roster to distinct roles.\n\n```\nSELECT gift_id, donor_id, amount AS dollars, gift_date\nFROM gift\nORDER BY dollars DESC, gift_id\nLIMIT 10;\n```\n\n```\n gift_id | donor_id | dollars  | gift_date\n---------+----------+----------+------------\n      50 |       24 | 35000.00 | 2025-02-19\n      34 |       24 | 32000.00 | 2023-06-20\n      57 |       22 | 31000.00 | 2025-09-12\n      17 |       24 | 30000.00 | 2021-05-25\n      42 |       22 | 29000.00 | 2024-05-17\n      26 |       22 | 27500.00 | 2022-07-15\n       8 |       22 | 25000.00 | 2020-03-05\n      59 |       20 | 24000.00 | 2025-11-21\n      44 |       20 | 22000.00 | 2024-08-16\n      31 |       20 | 20000.00 | 2023-02-27\n(10 rows)\n```\n\n```\nSELECT gift_id, donor_id, amount AS dollars, gift_date\nFROM gift\nLIMIT 10;\n```\n\n```\n gift_id | donor_id | dollars  | gift_date\n---------+----------+----------+------------\n       1 |        1 |  2500.00 | 2019-03-14\n       2 |       13 |  5000.00 | 2019-04-02\n       3 |       20 | 15000.00 | 2019-05-20\n       4 |        3 |  1000.00 | 2019-09-11\n       5 |       14 |   750.00 | 2019-10-30\n       6 |       21 | 12000.00 | 2019-11-15\n       7 |        1 |  3000.00 | 2020-02-19\n       8 |       22 | 25000.00 | 2020-03-05\n       9 |        5 |  1500.00 | 2020-06-18\n      10 |       15 |   400.00 | 2020-07-22\n(10 rows)\n```\n\n```\nSELECT DISTINCT donor_type FROM donor ORDER BY donor_type;\n```\n\n```\n donor_type\n------------\n Alumni\n Business\n Individual\n(3 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Recent activity",
+        "prompt": "Which statement guarantees five most recent gifts, with lower identifiers first on a date tie?",
+        "options": [
+          {
+            "text": "SELECT gift_id FROM gift ORDER BY gift_date, gift_id LIMIT 5;",
+            "correct": false,
+            "feedback": "This starts with the earliest date."
+          },
+          {
+            "text": "SELECT gift_id FROM gift ORDER BY amount DESC, gift_id LIMIT 5;",
+            "correct": false,
+            "feedback": "This ranks by dollars."
+          },
+          {
+            "text": "SELECT gift_id FROM gift ORDER BY gift_id DESC LIMIT 5;",
+            "correct": false,
+            "feedback": "Newer IDs need not have later dates, even if this sample looks right."
+          },
+          {
+            "text": "SELECT gift_id FROM gift ORDER BY gift_date DESC, gift_id LIMIT 5;",
+            "correct": true,
+            "feedback": "Dates descend and the ID breaks a tie."
+          }
+        ],
+        "rationale": "Ranking requires the business field and a stable secondary order."
+      },
+      "check": [
+        {
+          "question": "Two invoices have the same vendor and total but different references. A DISTINCT report selects vendor and total only. What survives?",
+          "options": [
+            "Two rows because the invoice keys differ",
+            "One row for that vendor and total",
+            "One row per distinct vendor regardless of total",
+            "Two rows unless their dates also agree"
+          ],
+          "answer": 1,
+          "rationale": "Only the selected pair participates in deduplication. References and dates are absent. Another amount for the vendor would survive."
+        }
+      ],
+      "narration": "A colleague has a list of gifts open on a screen. She points to the first ten lines and asks whether these are the biggest contributions. How would you know? You could inspect the displayed amounts and see whether they decrease as you move down. That would tell you something about the ten rows you can see. It would tell you very little about the fifty rows that stayed off the screen.\n\nStart by describing the columns you want. A gift number lets us find the original transaction. A donor number lets us connect it to a supporter. The amount tells us how large the gift was and the date gives us context. In the example, the word select introduces that list. The word from points to the table that supplies it. You can read the first two lines almost as a request to a colleague.\n\nNotice the new heading above the amount. Giving an expression an alias changes how the result is labeled. The underlying field still has its original name. That small distinction matters when you save a report for someone who does not know your schema. A label such as dollars helps the person reading the result. When we get to calculated fields, you will have even more reason to choose a label carefully.\n\nLook at the first result. Find the contribution for thirty five thousand dollars. Its gift number is fifty. If we simply started with the lowest identifiers and took the first few, that record would never reach the page. The instruction that puts it first asks for the dollar amount in descending order. Read descending as starting high and moving down. Ascending goes the other way and is the usual default.\n\nWhy do we list a second sort field? Imagine two gifts for exactly the same amount at the edge of our page. We promised ten lines. If we have only one space left, which contribution gets it? Our rule chooses the lower gift number first. Another office might prefer the earlier date and then the identifier. The important thing is that the last comparison settles any tie that remains.\n\nThere is a policy decision hidden in that example. Suppose these ten contributors receive invitations to a recognition dinner. Is a lower receipt number a fair way to break a tie? The director may want to invite everyone tied at the cutoff. That changes the business request. It also raises another question. Are we inviting the people behind the ten largest individual gifts or the ten people with the largest combined contributions? Notice how often the same donor number appears near the top.\n\nMove to the second result. The limit is still there but the ordering instruction is gone. In the recorded run, the early identifiers appear in sequence. You might see the same thing on your own machine. Run it twice and you might see exactly the same result again. Repetition under today’s conditions does not establish a promise about the next execution.\n\nThe engine can choose different ways to find rows. An index, a changed table layout or a different plan can affect which qualifying records are available first. Asking for a small number of rows can itself influence how the engine approaches the work. If the business requirement mentions first, last, highest, earliest or most recent, take that as a signal to specify the order.\n\nNow look at the list of donor types. We have many profiles but only a few labels. To prepare a menu of the labels currently represented, we can ask for distinct values. Think about placing the selected fields on cards and discarding an exact copy whenever you see one. If the only field is the type, all the cards bearing the same type look alike.\n\nWhat would happen if we added the donor number to that selection? Each card would have its own identifier. The type would still repeat, but the whole card would be different. This is a common source of surprise when somebody keeps adding descriptive columns to a report that was meant to have one row per category. Decide which combination you are actually asking to make unique.\n\nFor a quick test, imagine a clerk enters yesterday’s payment today. It receives the newest identifier while retaining yesterday’s gift date. Would sorting by identifier alone put it in the right place on a report of recent payments? That little counterexample is enough to challenge a query even if the practice data happen to arrive in date order.\n\nAs you work the activity, read each candidate in three passes. Identify the field being ranked. Check the direction. Look for a rule that settles equal dates. Only then look at how many rows the query keeps. If you can explain why a query would fail on a late entry or an equal date, you have a much stronger argument than pointing out that your first page happens to match mine.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "filtering",
+      "title": "Filtering rows with WHERE",
+      "concept": "WHERE retains rows whose condition is true. AND binds more tightly than OR. Group alternatives with parentheses or IN. BETWEEN includes both ends. LIKE uses % for any sequence and _ for one character. ILIKE ignores case under the active locale. Use a lower bound and an excluded next boundary to cover an entire time period.",
+      "example": {
+        "title": "Two calendars and a name search",
+        "body": "Gift dates are days. Both filters yield the same twelve records. For timestamps a midnight upper bound on December 31 would miss later times that day. The second form includes all of December 31. The last search finds a fragment anywhere in a name.\n\n```\nSELECT gift_id, gift_date, amount\nFROM gift\nWHERE gift_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'\nORDER BY gift_date, gift_id;\n```\n\n```\n gift_id | gift_date  |  amount\n---------+------------+----------\n      49 | 2025-01-15 |  5500.00\n      50 | 2025-02-19 | 35000.00\n      51 | 2025-03-07 |  2800.00\n      52 | 2025-04-18 |   900.00\n      53 | 2025-05-09 | 17500.00\n      54 | 2025-06-13 |  1100.00\n      55 | 2025-07-25 |  6000.00\n      56 | 2025-08-08 |  1750.00\n      57 | 2025-09-12 | 31000.00\n      58 | 2025-10-03 |  2100.00\n      59 | 2025-11-21 | 24000.00\n      60 | 2025-12-05 |   700.00\n(12 rows)\n```\n\n```\nSELECT gift_id, gift_date, amount\nFROM gift\nWHERE gift_date >= DATE '2025-01-01' AND gift_date < DATE '2026-01-01'\nORDER BY gift_date, gift_id;\n```\n\n```\n gift_id | gift_date  |  amount\n---------+------------+----------\n      49 | 2025-01-15 |  5500.00\n      50 | 2025-02-19 | 35000.00\n      51 | 2025-03-07 |  2800.00\n      52 | 2025-04-18 |   900.00\n      53 | 2025-05-09 | 17500.00\n      54 | 2025-06-13 |  1100.00\n      55 | 2025-07-25 |  6000.00\n      56 | 2025-08-08 |  1750.00\n      57 | 2025-09-12 | 31000.00\n      58 | 2025-10-03 |  2100.00\n      59 | 2025-11-21 | 24000.00\n      60 | 2025-12-05 |   700.00\n(12 rows)\n```\n\n```\nSELECT donor_id, name\nFROM donor\nWHERE name ILIKE '%chen%'\nORDER BY donor_id;\n```\n\n```\n donor_id |      name\n----------+---------------\n        1 | Margaret Chen\n       14 | Robert Chen\n(2 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Test the threshold",
+        "prompt": "Which count includes gifts of at least $1,000 to departments 2 or 5? Assume a future gift of exactly $1,000 to department 2.",
+        "options": [
+          {
+            "text": "SELECT count(*) FROM gift WHERE amount >= 1000 AND department_id IN (2,5);",
+            "correct": true,
+            "feedback": "Both selected destinations share the inclusive threshold."
+          },
+          {
+            "text": "SELECT count(*) FROM gift WHERE amount > 1000 AND department_id IN (2,5);",
+            "correct": false,
+            "feedback": "The strict comparison would omit the new boundary gift."
+          },
+          {
+            "text": "SELECT count(*) FROM gift WHERE amount >= 1000 AND department_id = 2 OR department_id = 5;",
+            "correct": false,
+            "feedback": "Department 5 gets through regardless of amount."
+          },
+          {
+            "text": "SELECT count(*) FROM gift WHERE amount >= 1000 AND department_id NOT IN (2,5);",
+            "correct": false,
+            "feedback": "This excludes both requested units."
+          }
+        ],
+        "rationale": "Two alternatives happen to give 25 today. The hypothetical row separates them."
+      },
+      "check": [
+        {
+          "question": "A search allows east-region orders OR west-region orders AND priority service. Without parentheses, which orders qualify?",
+          "options": [
+            "Priority orders from either region",
+            "East orders plus priority orders from any region",
+            "All east orders and only priority west orders",
+            "All orders from both regions"
+          ],
+          "answer": 2,
+          "rationale": "AND connects priority to west first. East alone is sufficient. Group both regions to require priority everywhere."
+        },
+        {
+          "question": "A delivery window uses BETWEEN May 13 and May 18 on a date field. Which boundary deliveries qualify?",
+          "options": [
+            "Both boundary dates",
+            "The opening date alone",
+            "The closing date alone",
+            "Neither boundary date"
+          ],
+          "answer": 0,
+          "rationale": "BETWEEN includes both dates. A half-open interval would use May 19 as the excluded end."
+        }
+      ],
+      "narration": "It is the last afternoon of December. A gift arrives just before the office closes. The director wants the year end report tomorrow morning. Where does that last contribution belong? It seems obvious until you discover that one system stores a calendar day and another stores the exact time a payment was processed. The words through December can lead to different instructions if you overlook that difference.\n\nFind the date column in our gift table. Last week we chose a calendar date for that field. The first example asks for a range beginning on the first day of January and ending on the last day of December. The word between includes both ends. A gift on either named day is eligible. Look at the identifiers in the result and count how many records came back.\n\nThe second version starts at the same point. This time we stop just before the first day of the following year. Think of putting a fence at the beginning of January and another at the beginning of the next January. The first fence belongs to this report. The second belongs to the next report. Every point between the two has a clear home.\n\nCompare the actual identifiers. Both versions return the same twelve gifts in this database. That agreement is useful, but notice the first and last dates we actually have. The first January contribution arrives well after the holiday. The last one arrives early in December. We have not tested the two edges simply by getting the same list. Make up a gift on each boundary and work out whether it would appear.\n\nNow imagine a payment system with a clock time. A date used as an ending timestamp can land at midnight at the start of the final day. A payment at lunchtime would come later. You could try to type the last possible second of the day, but what if the source keeps fractions of a second? An excluded start of the next period avoids guessing the precision of the clock.\n\nIf the payment system serves several regions, there is another question. Whose midnight ends the year? A transaction near midnight in Cincinnati may fall on a different calendar day for someone overseas. Identify the reporting zone with the business owner before turning an instant into a calendar day. Our date field already represents a chosen day, so we will keep that complication outside the practice filter.\n\nMove from dates to dollar amounts. The phrase at least includes the named amount. More than excludes it. Try reading those phrases with a gift right on the line. If a caller tells you that a thousand dollars qualifies for recognition, you have evidence about the comparison to use. If the file happens to have no contribution at exactly the cutoff for the selected departments, both comparisons can give you the same answer.\n\nThe department condition adds another opportunity for mistakes. Suppose we want the threshold to apply to either of two destinations. One way to say that is to put the acceptable department numbers together in a list and require the amount comparison as well. Another way is to group the two alternatives in parentheses. Either approach makes it clear that the amount applies to both.\n\nWhat happens if you leave the parentheses out of a longer expression? The database combines the conditions connected by and before it considers the alternatives connected by or. Say the sentence with a pause. The amount qualifies and the gift went to the first department, or the gift went to the second department. That last alternative can now admit a small payment. Give yourself a deliberately tiny gift to the second department and see which version accepts it.\n\nText searches have their own boundaries. In the name search, percent signs let other characters appear on either side of the fragment. The search ignores differences in capitalization. Try moving the first percent sign away in your mind. Now the name must begin with those letters. An underscore stands for a single character. If your input includes a real underscore, remember that a pattern can give that character a special meaning.\n\nA name search helps a clerk locate possible records. It does not establish identity. Our search finds two different supporters with the same family name. We should use their identifiers when we decide which history to inspect. This is another place where choosing the right filter involves knowing what happens next.\n\nBefore you select an answer in the activity, create a tiny test set on paper. Include one gift exactly at the threshold, one just below it for the second destination and one generous contribution for a department outside the request. Mark which you expect to keep. Check every proposed condition against those three cases. A filter that works on the current records and fails on your invented edge case is worth correcting today.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "null-behavior",
+      "title": "What NULL means and how it behaves",
+      "concept": "NULL marks a missing or inapplicable fact. Comparisons can produce unknown as well as true or false. WHERE keeps only true. Test absence with IS NULL and presence with IS NOT NULL. COUNT(*) counts rows. COUNT(column) skips nulls. COALESCE chooses the first supplied value for display.",
+      "example": {
+        "title": "Find the gaps",
+        "body": "The first statement runs but finds nothing. Compare the explicit absence test and subtract the two counts to check the result.\n\n```\nSELECT donor_id, name\nFROM donor\nWHERE email = NULL\nORDER BY donor_id;\n```\n\n```\n donor_id | name\n----------+------\n(0 rows)\n```\n\n```\nSELECT donor_id, name\nFROM donor\nWHERE email IS NULL\nORDER BY donor_id;\n```\n\n```\n donor_id |           name\n----------+-------------------------\n        4 | James Alvarez\n       16 | Gregory Sandoval\n       23 | Northside Analytics LLC\n(3 rows)\n```\n\n```\nSELECT count(*) AS profiles, count(email) AS supplied\nFROM donor;\n```\n\n```\n profiles | supplied\n----------+----------\n       25 |       22\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict a phone count",
+        "prompt": "For each query predict the result. Compare a missing phone with the literal text unknown.",
+        "items": [
+          {
+            "label": "SELECT count(*) AS profiles FROM donor WHERE phone IS NOT NULL;",
+            "content": "Only supplied phones count.\n\n```\n profiles\n----------\n       22\n(1 row)\n```"
+          },
+          {
+            "label": "SELECT count(*) AS profiles FROM donor WHERE phone <> 'unknown';",
+            "content": "Three comparisons remain unknown. No supplied phone contains this literal.\n\n```\n profiles\n----------\n       22\n(1 row)\n```"
+          },
+          {
+            "label": "SELECT count(*) AS profiles FROM donor WHERE phone IS NULL OR phone IS NOT NULL;",
+            "content": "The two presence tests cover every row.\n\n```\n profiles\n----------\n       25\n(1 row)\n```"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A vendor export uses equality with NULL to detect missing email and marks everyone else as reachable. Why are absent addresses mislabeled?",
+          "options": [
+            "Only duplicate addresses pass the equality test.",
+            "A null email is first converted into a space.",
+            "Blank strings and absent values always compare equal.",
+            "The test is unknown, so the fallback label wins."
+          ],
+          "answer": 3,
+          "rationale": "Equality cannot detect an absent value. Test for absence explicitly, and verify delivery separately. Neither blanks nor duplicates explain the unknown result."
+        }
+      ],
+      "narration": "A communications manager looks at a list of supporters and sees several blank spaces under email. She asks you for the names that need follow up. A few seconds later you bring back an empty result. She turns the screen around and points at one of those blank spaces. What would you check before telling her the information has changed?\n\nThe first query in this example is tempting. We are used to writing a field name, an equals sign and the value we want to find. It works for a particular donor number. It works for a particular department name. When the thing we want to find is the absence of information, that familiar pattern leads us into a different kind of logic.\n\nImagine two sealed envelopes. I tell you that each contains a number but I do not tell you either number. Can you tell me whether the numbers are equal? You cannot say yes. Can you tell me with certainty that they are different? You cannot say that either. Missing information gives us a third possibility when we evaluate an ordinary comparison. The result can be unknown.\n\nA filter keeps a row when its condition is true. It leaves out a row when the condition is false. It also leaves out a row when the answer is unknown. That last part explains the empty result. Even the rows with missing email cannot establish equality through an ordinary comparison with an unknown value. There is no syntax error to alert you. You have asked a question that never produces a true result.\n\nNow switch to a test that asks directly whether the information is absent. Look at the second result. Three profiles appear. One belongs to a business. That matters if you are preparing a follow up plan. You might need a different contact process for an organization than for a graduate. The database has given you a starting list. It has not established why each address is missing.\n\nThere are several possibilities. A person may never have provided an address. A migration may have failed to carry it over. Someone may have asked the office to stop using email. Those situations can look the same in one column. If the reason affects whether you are allowed to contact someone, find the appropriate permission record and check the policy. A blank field alone gives you very little guidance about consent.\n\nThe third example gives us another way to test our work. Count all the profiles. Then count the ones with a supplied email. Subtract the second number from the first. Does it agree with the number of rows in the follow up list? This is a simple reconciliation you can explain to a manager without showing the entire query. It works because both counts start with the same population.\n\nBe careful about what supplied means. A stored empty string is still a value. So is a string containing a space. Someone could type the word missing into an email box and a count of supplied values could still include it. If your question is how many people we can actually reach, you have more work to do. You may need a format check, delivery evidence and permission. Name the result honestly.\n\nWhen you prepare a display, it can help to put a short label in place of an absent value. A function we will use later picks the first available expression from a list. You can give it the stored field and then a fallback phrase. Keep the distinction between a presentation choice and an update to the original record. You do not want somebody sending a message to a phrase that was only meant for the report.\n\nThink about a different request. The office wants every profile except those with a particular phone number. If you use a comparison meaning different from, what happens to profiles without a phone? You do not have enough evidence to establish that the unknown number differs from the number you are excluding. Decide whether the person requesting the report wants those profiles included and express that choice explicitly.\n\nThe practice queries use phone data. Try sorting the profiles into three piles on paper. One has a real phone number, one has a particular piece of text and one has no value at all. For each condition ask which piles give a definite yes. Two queries can produce the same count here even though adding one new record tomorrow would separate their meanings.\n\nWhen you go back to the communications manager, lead with the useful distinction. You found profiles where the field is absent. You checked the count against the complete roster. You still need to verify which contacts are appropriate for follow up. That is a careful answer to a question that began with a few blank spaces on a screen.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "inner-joins",
+      "title": "Joining tables along foreign keys",
+      "concept": "Join along the foreign key to its target. An INNER JOIN emits one row for each matching pair. Use aliases to qualify names shared by multiple tables. Two integer columns can compare successfully even when they identify different things. Check the relationship and the count.",
+      "example": {
+        "title": "Reattach the labels",
+        "body": "Each gift has one required donor and destination. Verify both the number of joined rows and the number of gift IDs against the base table. The names are fictional.\n\n```\nSELECT g.gift_id, d.name AS contributor, p.name AS destination\nFROM gift AS g\nJOIN donor AS d ON d.donor_id = g.donor_id\nJOIN department AS p ON p.department_id = g.department_id\nORDER BY g.gift_id;\n```\n\n```\n gift_id |        contributor        |     destination\n---------+---------------------------+---------------------\n       1 | Margaret Chen             | Information Systems\n       2 | Eleanor Fitzgerald        | Accounting\n       3 | Queen City Logistics      | Information Systems\n       4 | Sarah Whitfield           | Finance\n       5 | Robert Chen               | Biology\n       6 | Riverbend Manufacturing   | Marketing\n       7 | Margaret Chen             | Information Systems\n       8 | Buckeye Financial Group   | Finance\n       9 | Priya Raghunathan         | Information Systems\n      10 | Nadia Haddad              | History\n      11 | David Okonkwo             | Accounting\n      12 | Northside Analytics LLC   | Information Systems\n      13 | Gregory Sandoval          | Biology\n      14 | Margaret Chen             | Information Systems\n      15 | Queen City Logistics      | Information Systems\n      16 | James Alvarez             | Accounting\n      17 | Ohio Valley Insurance     | Finance\n      18 | Yuki Tanaka               | Marketing\n      19 | Thomas Brennan            | Information Systems\n      20 | Eleanor Fitzgerald        | Accounting\n      21 | Clifton Software Partners | Information Systems\n      22 | Margaret Chen             | Information Systems\n      23 | Riverbend Manufacturing   | Marketing\n      24 | Alicia Moore              | Biology\n      25 | Patrick Donnelly          | History\n      26 | Buckeye Financial Group   | Finance\n      27 | Kevin Nowak               | Finance\n      28 | Amara Nwosu               | Accounting\n      29 | Northside Analytics LLC   | Information Systems\n      30 | Margaret Chen             | Information Systems\n      31 | Queen City Logistics      | Information Systems\n      32 | Rachel Osei               | Information Systems\n      33 | Eleanor Fitzgerald        | Accounting\n      34 | Ohio Valley Insurance     | Finance\n      35 | Daniel Kowalski           | Finance\n      36 | Nadia Haddad              | History\n      37 | Clifton Software Partners | Information Systems\n      38 | David Okonkwo             | Accounting\n      39 | Margaret Chen             | Information Systems\n      40 | Riverbend Manufacturing   | Marketing\n      41 | Sarah Whitfield           | Finance\n      42 | Buckeye Financial Group   | Finance\n      43 | Yuki Tanaka               | Marketing\n      44 | Queen City Logistics      | Information Systems\n      45 | Priya Raghunathan         | Information Systems\n      46 | Patrick Donnelly          | History\n      47 | Northside Analytics LLC   | Information Systems\n      48 | Eleanor Fitzgerald        | Accounting\n      49 | Margaret Chen             | Information Systems\n      50 | Ohio Valley Insurance     | Finance\n      51 | Thomas Brennan            | Information Systems\n      52 | Robert Chen               | Biology\n      53 | Riverbend Manufacturing   | Marketing\n      54 | James Alvarez             | Accounting\n      55 | Clifton Software Partners | Information Systems\n      56 | Amara Nwosu               | Accounting\n      57 | Buckeye Financial Group   | Finance\n      58 | Alicia Moore              | Biology\n      59 | Queen City Logistics      | Information Systems\n      60 | Gregory Sandoval          | Biology\n(60 rows)\n```\n\n```\nSELECT count(*) AS joined, count(DISTINCT g.gift_id) AS gifts\nFROM gift AS g\nJOIN donor AS d ON d.donor_id = g.donor_id\nJOIN department AS p ON p.department_id = g.department_id;\n```\n\n```\n joined | gifts\n--------+-------\n     60 |    60\n(1 row)\n```\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift;\n```\n\n```\n gifts |  dollars\n-------+-----------\n    60 | 503100.00\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Check the key path",
+        "prompt": "Which query links each gift to its actual donor? A plausible count alone cannot establish that the names are right.",
+        "options": [
+          {
+            "text": "SELECT count(*) FROM gift g JOIN donor d ON g.gift_id = d.donor_id;",
+            "correct": false,
+            "feedback": "Gift IDs identify events, not contributors."
+          },
+          {
+            "text": "SELECT count(*) FROM gift g JOIN donor d ON g.donor_id = d.donor_id;",
+            "correct": true,
+            "feedback": "The gift carries its contributor’s identifier."
+          },
+          {
+            "text": "SELECT count(*) FROM gift g JOIN donor d ON g.department_id = d.donor_id;",
+            "correct": false,
+            "feedback": "Department numbers can accidentally match donor numbers."
+          },
+          {
+            "text": "SELECT count(*) FROM gift g JOIN donor d ON g.donor_id = g.gift_id;",
+            "correct": false,
+            "feedback": "This compares two gift fields and never restricts the donor table."
+          }
+        ],
+        "rationale": "The donor foreign key points to the matching primary key. A wrong integer comparison can also yield sixty rows."
+      },
+      "check": [
+        {
+          "question": "A product has no recorded inspection. How does an inner join from products to inspections on product ID treat it?",
+          "options": [
+            "It supplies a row with an unknown inspection date.",
+            "It matches the first inspection in the same category.",
+            "It produces no pair for that product.",
+            "It returns one product with an inspection count of zero."
+          ],
+          "answer": 2,
+          "rationale": "An inner join requires a matching pair. Preserving an unmatched product requires an outer join. A count needs another step."
+        }
+      ],
+      "narration": "A receipt with nothing but a donor number and a department number is useful to the system. It is a little less useful to the person writing a thank you note. She wants to know who made the gift and which part of the university benefited. We deliberately kept those names out of the payment record when we normalized the design. Today we get to see why that decision still lets us answer her question.\n\nStart with a single contribution. Put its identifier at the top of a page. Underneath it write the donor number on one side and the department number on the other. Imagine walking to the donor file with the first number. You find the profile with that identifier and copy the display name onto your page. Then you walk to the department file with the second number and copy the unit name.\n\nThat is the idea behind the two connections on screen. The payment provides the reference. The profile provides a unique target. The condition following the word on tells the engine which values have to agree to create a pair. We do the same thing a second time with the department. The result has information drawn from three places and a row still stands for one contribution.\n\nRead the little letters after each table name. They are local nicknames that let us say which table owns a field. Both the donor and the department have a field called name. If you simply ask for name, the server needs to know which one you mean. Qualifying the field answers that question. Giving each result column a descriptive heading answers a different question for the person reading the report.\n\nLook at the first few rows of the result. Find a contributor you recognize and follow the destination across the page. Now scan for another appearance of that contributor. Is that a duplicate? Go back to your sentence about the unit of the answer. A supporter can make more than one contribution. If the gift numbers differ, those two lines may both be exactly what the receipt team needs.\n\nWhat would happen to a contribution that had no matching donor? An inner join can only return pairs it can make. A missing partner would make the event disappear from this answer. In our shared database a required reference prevents that particular problem under normal writes. If you were working from an import file that had not passed those checks, it would be a real possibility.\n\nThere is a more subtle risk. Both the department number and the donor number are integers. PostgreSQL can compare them quite happily. Imagine I bring the department number to the donor file by mistake. The clerk finds a profile with that number and gives me a name. I walk back to my desk with a complete looking report and a very serious problem.\n\nOur data make that mistake especially convincing. Every department number on a gift also happens to be a number we can find in the donor roster. If we use that incorrect comparison, we can still get sixty rows. We could even count sixty different gift identifiers. Neither count would prove we attached the correct names. A plausible row count is important evidence, and it has limits.\n\nPick a gift where the two reference numbers differ. Trace the donor reference into the profile and compare the expected name to the displayed name. Then trace the destination separately. This small independent check can expose a wiring mistake that leaves every total unchanged. It is especially helpful when an output will be used to contact people or assign credit.\n\nAnother mistake is to write a condition that mentions two fields from the same side. Read the last alternative in the activity carefully. Where does the donor table participate in that comparison? If the condition holds for a gift, every donor can pair with it because the condition never asks anything of the donor. If the condition fails, none of the donors can pair with it. That is a very different relationship.\n\nWhen you write a join, pause at the end of each condition and name the two roles. Which field carries the reference? Which field identifies the target? How many targets should match? If you cannot answer, pull up the diagram from the modeling lesson. You have already done the work of deciding what the relationship means. Let that work guide the query.\n\nFinish by reading the report as the person sending the note. Can you see a gift number for tracing the transaction, a contributor for recognition and a department for the message? Did the query bring along any private contact details you do not need for this decision? A good join lets you return a small useful answer from a much larger connected design. The next challenge is to recognize when a connection quietly changes what each row represents.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "join-row-counts",
+      "title": "Predicting how joins change row counts",
+      "concept": "Before summing, ask how many output rows each input row can generate. Joining to a required unique parent preserves each event. Joining to several children can repeat its amount. An inner join can also discard unmatched inputs. A left join isolates the repetition here.",
+      "example": {
+        "title": "A $15,000 discrepancy",
+        "body": "The extra link changes the unit from a gift to a gift and its possible allocations. The number of distinct gifts stays fixed while one additional copy inflates the total. Do not deduplicate dollar amounts. Different gifts may be equal.\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift;\n```\n\n```\n gifts |  dollars\n-------+-----------\n    60 | 503100.00\n(1 row)\n```\n\n```\nSELECT count(*) AS joined, count(DISTINCT g.gift_id) AS gifts,\n       sum(g.amount) AS dollars\nFROM gift AS g\nLEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id;\n```\n\n```\n joined | gifts |  dollars\n--------+-------+-----------\n     61 |    60 | 518100.00\n(1 row)\n```\n\n```\nSELECT g.gift_id, count(*) AS copies, max(g.amount) AS gift_amount\nFROM gift AS g\nLEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id\nGROUP BY g.gift_id\nHAVING count(*) > 1\nORDER BY g.gift_id;\n```\n\n```\n gift_id | copies | gift_amount\n---------+--------+-------------\n       3 |      2 |    15000.00\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Count before running",
+        "prompt": "Predict joined rows on the clean data. Each reveal includes a count query.",
+        "items": [
+          {
+            "label": "Gifts matched to departments",
+            "content": "One parent for each of sixty gifts.\n\n```\nSELECT count(*) AS pairs FROM gift g JOIN department d ON g.department_id = d.department_id;\n```\n\n```\n pairs\n-------\n    60\n(1 row)\n```"
+          },
+          {
+            "label": "Departments matched to gifts with an inner join",
+            "content": "Starting at eight departments still yields one pair per gift. Two departments contribute no pairs.\n\n```\nSELECT count(*) AS pairs FROM department d JOIN gift g ON g.department_id = d.department_id;\n```\n\n```\n pairs\n-------\n    60\n(1 row)\n```"
+          },
+          {
+            "label": "All graduates left joined to degrees",
+            "content": "All twelve have degrees in this seed. Two have a second credential.\n\n```\nSELECT count(*) AS pairs FROM alumni a LEFT JOIN degree r ON r.donor_id = a.donor_id;\n```\n\n```\n pairs\n-------\n    14\n(1 row)\n```"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Invoice dollars rise after adding a shipment detail join. The distinct invoice count stays fixed. What should you investigate first?",
+          "options": [
+            "Invoices paired with several shipments",
+            "Unmatched invoices excluded by the join",
+            "A filter that removes canceled invoices",
+            "Two invoices with equal original amounts"
+          ],
+          "answer": 0,
+          "rationale": "Multiple matches can repeat a charge. Missing invoices would reduce the ID count, and removing canceled invoices would lower the sum, not raise it. Equal amounts on different invoices are legitimate."
+        }
+      ],
+      "narration": "Finance has a control total of five hundred three thousand one hundred dollars. Another analyst adds funding information to a report and the new total comes back fifteen thousand dollars higher. No new contributions arrived. Nobody changed an amount. Both queries ran without an error. If you were sitting with those two analysts, what would you ask them to put side by side?\n\nStart with the simplest query you can defend. The gift table contains one row per recorded contribution. Count the records and add the amounts. Include the pledges because the question here concerns the recorded face value of all gifts. Write both results down before joining anything. That gives us an independent point of comparison for every change we make.\n\nNow recall a line on the foundation diagram. One gift can support several awards. For each portion, we keep a separate record of the gift, the award and the amount assigned. If I ask for details about those portions, I expect a single contribution to appear more than once whenever it supports several awards. The repeated identifier is useful at that level of detail.\n\nTake a practice gift for a hundred dollars and divide it between two purposes. Forty goes to the first and sixty to the second. Draw two rows. Put the full gift amount beside each allocation so a reviewer can see the original contribution. Now run a finger down the column with the full amount. If you add those entries you get two hundred dollars. You can see the mistake without knowing any query language.\n\nIn the worked example we keep all gifts on the left. When a gift has no funding link it still gets one place in the joined result. When it has exactly one link it also gets one place. When it has two links it gets two places. That choice makes it easier to isolate the effect of repeated contributions because we are not losing the unrelated gifts at the same time.\n\nRead the three columns of the joined summary. We now have sixty one rows. We still have sixty distinct gift identifiers. The sum has grown to five hundred eighteen thousand one hundred dollars. Pause and calculate the difference yourself. If just one record is getting an extra appearance, what amount would you expect to find on it?\n\nLook at the diagnostic underneath. It groups the joined data by the original gift identifier and asks which identifiers appear more than once. Gift three appears twice. The original amount is fifteen thousand dollars. We can explain the entire difference between the two reports with one extra copy. Notice that we did not need to know the name of any award to find the arithmetic problem.\n\nWould an inner join make the situation better? It would remove all the gifts that have no allocation. Some gifts would disappear and another would still repeat. The resulting number might be lower than the control total. In a different dataset the two errors could even cancel each other numerically. A matching sum by itself cannot establish that every individual payment was counted exactly once.\n\nSomeone often suggests adding distinct to the amounts. Try that remedy with two separate supporters who each gave a hundred dollars. The two amounts are equal. The contributions are different. Removing a repeated value would erase a real payment. The safe unit for deduplicating events is an identifier that actually distinguishes events. Even then, ask why you needed the extra table in the first place.\n\nFor a report of total contributions, the gift table already has the required facts. For a report of money assigned to awards, add the amounts applied on the funding records. For a report comparing an original contribution to everything allocated from it, first get one allocated total for each gift. Then compare values that refer to the same unit. You will learn convenient ways to organize that extra step next week.\n\nReturn to the idea of predicting a join. Suppose you start with departments and follow the gifts. There are eight department records. Do you expect eight matched rows? Think about how many times a busy department appears. Reverse the written order of the two tables for an inner join and ask whether the set of matching pairs changes. It may be easier to reason from one direction, even when both express the same matches.\n\nDo one more prediction with graduates and degrees. Count the people first. Then ask whether everyone has a degree in this particular seed and whether anyone has more than one. Keep the design separate from the current evidence. The diagram permits a graduate without a degree on file even when the current records happen to cover everybody.\n\nBefore leaving this section, write a warning for a future reviewer right beside the original sum. It should say what one amount represents and which connections can cause that amount to appear twice. That warning is far more useful than a general instruction to be careful with joins.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "outer-joins",
+      "title": "Keeping unmatched rows: LEFT and FULL joins",
+      "concept": "A LEFT JOIN keeps every left row and fills absent right fields with NULL. Put matching restrictions in ON to retain unmatched parents. A later WHERE test requiring a right-side value discards null extensions. FULL JOIN also preserves unmatched rows from the right.",
+      "example": {
+        "title": "Keep the complete roster",
+        "body": "Count gift IDs so an unmatched department reports zero. The second query loses two departments even though all real gifts are positive. The final comparison uses one distinct ID per year and a full join to find donors active in only one of two years.\n\n```\nSELECT d.name, count(g.gift_id) AS gifts,\n       coalesce(sum(g.amount),0) AS dollars\nFROM department AS d\nLEFT JOIN gift AS g ON g.department_id = d.department_id\nGROUP BY d.department_id, d.name\nORDER BY d.name;\n```\n\n```\n         name        | gifts |  dollars\n---------------------+-------+-----------\n Accounting          |    10 |  35450.00\n Biology             |     6 |   6850.00\n Classics            |     0 |         0\n Finance             |    11 | 215400.00\n History             |     4 |   2950.00\n Information Systems |    23 | 180400.00\n Marketing           |     6 |  62050.00\n Music               |     0 |         0\n(8 rows)\n```\n\n```\nSELECT d.name, count(g.gift_id) AS gifts,\n       coalesce(sum(g.amount),0) AS dollars\nFROM department AS d\nLEFT JOIN gift AS g ON g.department_id = d.department_id\nWHERE g.amount > 0\nGROUP BY d.department_id, d.name\nORDER BY d.name;\n```\n\n```\n         name        | gifts |  dollars\n---------------------+-------+-----------\n Accounting          |    10 |  35450.00\n Biology             |     6 |   6850.00\n Finance             |    11 | 215400.00\n History             |     4 |   2950.00\n Information Systems |    23 | 180400.00\n Marketing           |     6 |  62050.00\n(6 rows)\n```\n\n```\nSELECT coalesce(a.donor_id,b.donor_id) AS donor_id,\n       (a.donor_id IS NULL)::text AS missing_2024,\n       (b.donor_id IS NULL)::text AS missing_2025\nFROM (SELECT DISTINCT donor_id FROM gift\n      WHERE extract(year FROM gift_date) = 2024) AS a\nFULL JOIN (SELECT DISTINCT donor_id FROM gift\n           WHERE extract(year FROM gift_date) = 2025) AS b\n  ON a.donor_id = b.donor_id\nWHERE a.donor_id IS NULL OR b.donor_id IS NULL\nORDER BY 1;\n```\n\n```\n donor_id | missing_2024 | missing_2025\n----------+--------------+--------------\n        3 | false        | true\n        4 | true         | false\n        5 | false        | true\n        6 | true         | false\n        7 | true         | false\n       13 | false        | true\n       14 | true         | false\n       16 | true         | false\n       17 | false        | true\n       18 | false        | true\n       19 | true         | false\n       23 | false        | true\n       24 | true         | false\n       25 | true         | false\n(14 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Protect quiet departments",
+        "prompt": "Which statement counts gifts in 2025 for every department, including units active only in prior years?",
+        "options": [
+          {
+            "text": "SELECT d.department_id, count(g.gift_id) AS gifts FROM department AS d JOIN gift AS g ON g.department_id = d.department_id AND gift_date >= DATE '2025-01-01' AND gift_date < DATE '2026-01-01' GROUP BY d.department_id ORDER BY d.department_id;",
+            "correct": false,
+            "feedback": "An inner join cannot keep a department with no qualifying row."
+          },
+          {
+            "text": "SELECT d.department_id, count(g.gift_id) AS gifts FROM department AS d LEFT JOIN gift AS g ON g.department_id = d.department_id WHERE gift_date >= DATE '2025-01-01' AND gift_date < DATE '2026-01-01' GROUP BY d.department_id ORDER BY d.department_id;",
+            "correct": false,
+            "feedback": "The date filter removes unmatched departments."
+          },
+          {
+            "text": "SELECT d.department_id, count(g.gift_id) AS gifts FROM department AS d LEFT JOIN gift AS g ON g.department_id = d.department_id AND gift_date >= DATE '2025-01-01' AND gift_date < DATE '2026-01-01' GROUP BY d.department_id ORDER BY d.department_id;",
+            "correct": true,
+            "feedback": "The date restriction defines eligible matches before preservation."
+          },
+          {
+            "text": "SELECT d.department_id, count(g.gift_id) AS gifts FROM department AS d LEFT JOIN gift AS g ON g.department_id = d.department_id WHERE (gift_date >= DATE '2025-01-01' AND gift_date < DATE '2026-01-01') OR g.gift_id IS NULL GROUP BY d.department_id ORDER BY d.department_id;",
+            "correct": false,
+            "feedback": "A department with only older gifts has matches, so its joined IDs are never null."
+          }
+        ],
+        "rationale": "Restrict the matching set in ON. The History department has only older gifts, so it distinguishes the alternatives."
+      },
+      "check": [
+        {
+          "question": "All hotels are left joined to bookings. A final WHERE requires a confirmed booking status. What happens to hotels with no bookings?",
+          "options": [
+            "They remain with a zero booking count.",
+            "They acquire a missing status after filtering.",
+            "They remain if their hotel ID is present.",
+            "They disappear because the status test is unknown."
+          ],
+          "answer": 3,
+          "rationale": "The outer join initially keeps them. The later comparison cannot be true for the missing status. Put the requirement in ON to preserve the roster."
+        }
+      ],
+      "narration": "The dean has a sheet with department names and amounts. A colleague from Music looks it over and asks why the program is missing. You check the spelling. You check the roster. Music is definitely a department. What would you look at next? Think about which table supplied the original list of people or units that could appear in the report.\n\nA report built entirely from gifts can tell us a great deal about gifts. It cannot supply a department that has never received one. The department roster knows about every unit, including units that are waiting for a first contribution. If the promise is to show every department, choose that roster as your starting population.\n\nImagine placing a card for each department on a long table. Bring over the contribution records and line them up under the appropriate card. For a department with several gifts you now have several matches. For a department with no gifts you still have the original card. Keep a space beside that card where the details of a gift would have gone. That empty space is how the preserved row appears to the next part of the query.\n\nIn a left join we name the side we want to keep first. The engine supplies missing values for fields from the other side when there is no match. Look at the result for Classics. We want a count of real gifts. If we count every output row, the surviving department card contributes one. If we count a gift identifier that is always present on a real gift, the empty space contributes nothing.\n\nWhat about the dollar amount? Adding a set of missing amounts produces a missing result. In this case we know the department has no matched contributions, and the reporting convention is to show zero recorded dollars. We can supply a fallback for the result of the sum. That is a deliberate decision about how to communicate absence. If we were missing the amounts on real payments, showing zero could be misleading.\n\nThe next statement is a trap you will see in reports that have been revised many times. Someone notices the report is about positive gifts and adds a condition at the end. Every actual gift already has to be positive. You might reasonably expect the condition to change nothing. Compare the number of departments before and after it runs.\n\nFor an unmatched department the right hand amount is unknown. The final comparison cannot be true for that row. The department disappears. We have done the hard work of preserving it and then removed it ourselves. That is why you should read the conditions that come after an outer join as carefully as the line that creates the join.\n\nTry a more practical request. The dean wants a count for every unit during twenty twenty five. We can keep the roster and let a contribution qualify as a match only if it falls in that year. For a department with older gifts but nothing in the target period, there are no eligible partners. We preserve the card and report a zero count.\n\nA tempting repair is to join all years and then accept either a current gift or a missing gift number in the final filter. Consider History. It has older gifts. Those older records already satisfied the connection, so the database never needed to create an empty partner for History. The final test removes every old payment and there is no empty row to rescue the department. Try this example before deciding which option works.\n\nSometimes both sides have something important to contribute even when they fail to match. Take the distinct donor numbers from two different years. A person may appear only in the earlier list, only in the later list or in both. A full join lets us retain all three situations. In the last example we then narrow our attention to the people who appear on just one side.\n\nRead the two missing indicators carefully. A true value under the earlier year tells us the contributor is present only in the later list. We can describe a change in recorded activity. We cannot tell from this comparison whether somebody is new to the organization or has stopped giving permanently. There may be activity outside the two years we selected.\n\nBefore moving on, compare three possible audiences. A receipt clerk wants the actual contributions. A dean wants the full department roster. An analyst comparing two exports wants every identifier found in either source. Each can start with a different preservation decision even if the same tables are available.\n\nMake the decision explicit in your notes. Name the population that must survive. Identify a field that would prove a real match. Decide which conditions define eligibility for that match. Then choose how an empty result should appear. You now have a way to test a report whose most important line might be the one that almost disappeared.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "anti-joins",
+      "title": "Finding what's missing",
+      "concept": "An anti-join keeps a left row only when no eligible partner exists. After a left join, test a right key that cannot be missing on a real match. NOT EXISTS asks the same absence question using a correlated search. A time restriction inside that search changes the meaning of missing.",
+      "example": {
+        "title": "Businesses without a recorded gift in 2025",
+        "body": "The campaign team needs a follow-up list. Count pledges as participation. Compare the IDs from both searches. A contribution outside 2025 leaves a business eligible for follow-up.\n\n```\nSELECT d.donor_id, d.name\nFROM donor AS d\nLEFT JOIN gift AS g ON g.donor_id = d.donor_id\n    AND g.gift_date >= DATE '2025-01-01'\n    AND g.gift_date < DATE '2026-01-01'\nWHERE d.donor_type = 'Business' AND g.gift_id IS NULL\nORDER BY d.donor_id;\n```\n\n```\n donor_id |           name\n----------+-------------------------\n       23 | Northside Analytics LLC\n(1 row)\n```\n\n```\nSELECT d.donor_id, d.name\nFROM donor AS d\nWHERE d.donor_type = 'Business'\n  AND NOT EXISTS (\n      SELECT 1 FROM gift AS g\n      WHERE g.donor_id = d.donor_id\n        AND g.gift_date >= DATE '2025-01-01'\n        AND g.gift_date < DATE '2026-01-01'\n  )\nORDER BY d.donor_id;\n```\n\n```\n donor_id |           name\n----------+-------------------------\n       23 | Northside Analytics LLC\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build the written pattern",
+        "prompt": "Arrange the clauses in the order you would type the left-join form.",
+        "items": [
+          "SELECT the columns you need",
+          "FROM the table you want rows from",
+          "LEFT JOIN the table that may lack a match",
+          "ON the foreign key",
+          "WHERE the joined key IS NULL"
+        ],
+        "rationale": "Select fields from the retained population, attach possible evidence and then keep only the missing keys."
+      },
+      "check": [
+        {
+          "question": "A search keeps vendors with no matching invoice dated in June. Which vendor belongs even though it has invoiced before?",
+          "options": [
+            "A vendor with one unpaid June invoice",
+            "A vendor whose only invoice is from May",
+            "A vendor with two invoices issued in June",
+            "A vendor with June invoices paid in July"
+          ],
+          "answer": 1,
+          "rationale": "May lies outside the search. Payment timing and settlement status do not erase June invoices."
+        }
+      ],
+      "narration": "A director opens the donor roster and says she would like to understand which businesses sat out the 2025 campaign. Somebody suggests opening the gift table and filtering for rows where the dollar amount is zero. Would you expect to find a business with no gift that year there? The very thing we are looking for is the absence of a row.\n\nBegin with the profiles. In this course a donor record can exist before a contribution arrives. The database name donor is a label for a kind of record. It does not guarantee that a payment already exists.\n\nPicture a clerk with the business roster and a box of receipts and pledge slips from 2025. She puts a check beside each name whenever she finds a receipt. A second receipt for the same person leaves the check in place. When she finishes, she reads out the names that never got a check. We are going to express that procedure in two different ways.\n\nThe first version uses the preservation idea from the previous section. Keep each business profile and attach its 2025 gifts where possible. A profile with three gifts now appears three times. A profile with none still has a place in the result. Look across that preserved row to the fields supplied by the gift table. Which one could you inspect to prove that there was a genuine match?\n\nA gift identifier is a useful witness because every stored gift must have one. If that field is missing on the joined row, we know the outer join supplied an empty partner. The final filter asks for exactly those rows. One business remains on the campaign list. That tells us nothing about its support in earlier years.\n\nWhy do we care so much about choosing the field for this test? Imagine the receipt table had an optional note for the person sending an acknowledgment. A genuine contribution might arrive without that note. If you tested the note for absence, you would mix donors who sent a payment without instructions with people who had no payment at all. A reliable witness is something the matching record cannot lack.\n\nRead the second version as a question about each business. Can I find a gift from 2025 with this company’s donor number? If the answer is yes, the profile is excluded. If the answer is no, keep it. The inner search refers to the current profile from the outer request. That reference connects the two levels. You may hear it called a correlated subquery.\n\nThe little number inside the search can look odd the first time you see it. We have no intention of returning a column of ones to the director. We only care whether the search finds a row. The particular value selected inside that existence test does not change which companies have a match. The condition that links the two donor numbers works alongside the date range.\n\nTry removing that connection in your imagination. The inner search would ask whether any contribution exists anywhere in the foundation during 2025. We have several. That question has the same answer for every profile, so the outer request would keep nobody. When an absence report is unexpectedly empty, check whether the inner search actually refers to the person or unit being considered.\n\nNow look closely at where the year appears. A person who gave several years ago could still have no gift during the most recent campaign. You need to decide which contributions count as evidence before you test their absence. In the existence version, put the time restriction inside the search. In the left join version, include it in the match conditions. A later test on the missing date cannot tell you that there were no eligible records.\n\nThere is another question to settle with the director. Does a pledge count as participation? Under our recorded gift definition it does. If she wants people who have never completed a payment, we would have to look for the absence of a paid gift. A person with only promises could move into the result. Use language in the heading that tells the reader which interpretation you used.\n\nCheck the two lists on screen by comparing identifiers. The same number of rows is encouraging. Matching identifiers are stronger evidence. Take the business that appears on both lists and look through its history. If you find a receipt dated December of the previous year, should you cross the company off? The campaign window gives you a reason to leave it in place.\n\nChoose another missing relationship you could investigate. Perhaps you want to check for a degree record or a faculty assignment. Start by naming the roster you want to keep and the evidence that would disqualify one member. Once you can say those two things clearly, the activity is a matter of translating that thought into the written order PostgreSQL expects.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "aggregates",
+      "title": "Summarizing with aggregate functions",
+      "concept": "COUNT, SUM, AVG, MIN and MAX can summarize an entire set into one row. These functions ignore null inputs except COUNT(*) counts every row. With no qualifying rows, counts are zero and the other four return NULL. Round the final monetary average to the requested precision.",
+      "example": {
+        "title": "One row for the entire ledger",
+        "body": "The amount field is required. A nullable amount in a different design would drop out of the average and its denominator. Replacing an unknown amount with zero changes the question.\n\n```\nSELECT count(*) AS gifts, sum(amount) AS total,\n       round(avg(amount),2) AS mean_gift,\n       min(amount) AS smallest, max(amount) AS largest\nFROM gift;\n```\n\n```\n gifts |   total   | mean_gift | smallest | largest\n-------+-----------+-----------+----------+----------\n    60 | 503100.00 |   8385.00 |   400.00 | 35000.00\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a measure",
+        "prompt": "Which aggregate directly answers each request?",
+        "categories": [
+          "COUNT",
+          "SUM",
+          "AVG",
+          "MAX"
+        ],
+        "items": [
+          {
+            "text": "Combined face value of awards",
+            "category": "SUM"
+          },
+          {
+            "text": "Number of gift records",
+            "category": "COUNT"
+          },
+          {
+            "text": "Highest amount promised",
+            "category": "MAX"
+          },
+          {
+            "text": "Mean gift size",
+            "category": "AVG"
+          },
+          {
+            "text": "How many degrees are recorded",
+            "category": "COUNT"
+          },
+          {
+            "text": "Dollars applied across all allocations",
+            "category": "SUM"
+          },
+          {
+            "text": "Typical amount defined as arithmetic mean per award",
+            "category": "AVG"
+          },
+          {
+            "text": "Most recent gift date",
+            "category": "MAX"
+          }
+        ],
+        "rationale": "Add amounts for totals, count observations for volume, average known values for an arithmetic mean and take the maximum for the latest date or largest amount."
+      },
+      "check": [
+        {
+          "question": "A clinic has some missing wait times. All measured waits are positive. What happens if the analyst replaces each missing wait with zero before computing AVG?",
+          "options": [
+            "The mean rises above the measured average.",
+            "The mean stays at the measured average.",
+            "The mean falls below the measured average.",
+            "The mean falls to exactly zero."
+          ],
+          "answer": 2,
+          "rationale": "Each replacement adds one observation without adding minutes. The same positive total divided by a larger count gives a smaller mean."
+        }
+      ],
+      "narration": "The director is ready to put one number in a slide about the typical gift. She has the total dollars in front of her. She also knows how many donors are registered. Would dividing those two numbers give her the average gift? Before doing any arithmetic, decide what belongs in the denominator. One supporter might have made several contributions. Another might have made none.\n\nOpen the summary on screen. It gives us one line for the whole gift table. We have sixty recorded events. The sum of their amounts is five hundred three thousand one hundred dollars. If we divide that amount by sixty, we get eight thousand three hundred eighty five dollars per gift. Check that calculation in the other direction. Multiply the reported average by the number of gifts and compare it to the total.\n\nWhy did that reverse calculation work exactly here? The average happens to land on an exact dollar. In other sets you might round a repeating decimal to cents for display. Multiplying the rounded value back by a large number of records can leave a small difference. Use the unrounded figures when you reconcile a calculation. Choose the display precision after the underlying arithmetic is finished.\n\nLook at the smallest and largest contributions. The smallest is four hundred dollars and the largest is thirty five thousand. The mean sits between them. That is a simple check you can do before starting a meeting. If the average of a set of ordinary, finite dollar amounts appears above the maximum for that same set, there is a problem with your populations or your arithmetic.\n\nWould you feel comfortable telling the director that most people give around eight thousand dollars? We do not yet have evidence for that statement. A few very large contributions can pull the mean toward the upper end. A person who gives frequently can influence a per gift average more than a person who gives once. If the director wants the experience of a typical person, we should ask whether a distribution of donor totals would be more helpful.\n\nLet’s unpack what the functions actually read. Counting all rows gives us the number of records in the input. Counting a specific field gives us the number of supplied values in that field. Adding a numeric field uses the known amounts. Finding the smallest and largest values uses the known values as well. In our gift table the amount is required, which removes one source of uncertainty.\n\nImagine a different dataset. A volunteer tracks the minutes spent making follow up calls. The first call took ten minutes. The next took twenty. A third happened but the volunteer forgot to start the timer. What can we report? Three calls occurred. Two have measured durations. Thirty minutes are documented. The average measured call took fifteen minutes. The total time actually spent is still uncertain.\n\nNow suppose somebody fills the missing duration with zero before averaging. The same thirty minutes are spread over three records and the average drops to ten. We have made a claim about the third call. We are saying that it took no time. That may be wrong. Ask whether a missing entry represents a real zero, an inapplicable field or a measurement we failed to collect.\n\nAn empty set gives us another useful test. Imagine filtering the gift table to a future period where the course has no records. A count can tell us that zero records qualified. A sum or an average over that empty input has no known result in PostgreSQL. If the report needs a zero for dollars received, a fallback may be appropriate. For average gift size, a label indicating no observations might communicate the situation better.\n\nThe same summary tools can answer questions about time. The largest date in a collection is the most recent calendar date. The smallest is the earliest. Neither one tells us who made the gift on that date. If two payments arrived on the same day, we might want both records. That is a different request from asking for the date itself.\n\nTry a little verbal exercise before you classify the questions. Replace each measure with a sentence that starts with I will look at these rows and then. Count how many there are. Add the dollars. Divide the known total by the number of known observations. Find the highest value. If two different endings sound reasonable, identify the word in the request that needs clarification.\n\nWe have deliberately treated the whole table as one population so far. A director will often follow a headline number with a question about how much of it came from each part of the university. Keep today’s total and count visible. When we split the records into departments, those two figures will give us an independent way to check whether our smaller groups still describe the same foundation.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "group-by-having",
+      "title": "GROUP BY and HAVING",
+      "concept": "WHERE removes source rows. GROUP BY partitions survivors and HAVING screens the resulting groups. Each selected expression must have a single value per group. Group it, aggregate it or rely on a functional dependency PostgreSQL recognizes, such as grouping a table by its primary key.",
+      "example": {
+        "title": "Which departments exceed $50,000?",
+        "body": "The first attempt asks for an arbitrary gift identifier inside a department total. Remove it to recover the intended grain. Apply the threshold only after summing.\n\n```\nSELECT department_id, gift_id, sum(amount)\nFROM gift\nGROUP BY department_id;\n```\n\n```\nERROR:  column \"gift.gift_id\" must appear in the GROUP BY clause or be used in an aggregate function\nLINE 1: SELECT department_id, gift_id, sum(amount)\n                              ^\n```\n\n```\nSELECT department_id, sum(amount) AS dollars\nFROM gift\nGROUP BY department_id\nORDER BY department_id;\n```\n\n```\n department_id |  dollars\n---------------+-----------\n             1 |  35450.00\n             2 | 180400.00\n             3 | 215400.00\n             4 |  62050.00\n             5 |   6850.00\n             6 |   2950.00\n(6 rows)\n```\n\n```\nSELECT department_id, sum(amount) AS dollars\nFROM gift\nGROUP BY department_id\nHAVING sum(amount) > 50000\nORDER BY dollars DESC, department_id;\n```\n\n```\n department_id |  dollars\n---------------+-----------\n             3 | 215400.00\n             2 | 180400.00\n             4 |  62050.00\n(3 rows)\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Trace a request",
+        "prompt": "Order the logical phases for a grouped query without windows or duplicate elimination. The optimizer may use a different physical plan.",
+        "items": [
+          "FROM and JOIN",
+          "WHERE",
+          "GROUP BY",
+          "HAVING",
+          "SELECT",
+          "ORDER BY",
+          "LIMIT"
+        ],
+        "rationale": "Establish the input and filter rows before making groups. Filter those groups, choose expressions, sort and take the requested slice."
+      },
+      "check": [
+        {
+          "question": "A manager wants locations with at least ten completed repairs. Where should completion and the threshold go?",
+          "options": [
+            "Completion in WHERE and the count in HAVING",
+            "The count in WHERE and completion in HAVING",
+            "Both conditions in the initial row filter",
+            "Both conditions after grouping by location alone"
+          ],
+          "answer": 0,
+          "rationale": "Completion describes a repair. The count exists only for the group. A location may contain several statuses."
+        },
+        {
+          "question": "A regional summary selects region, shipment ID and total weight grouped only by region. Why does the ID cause an error?",
+          "options": [
+            "A region must have a numeric identifier.",
+            "The weight must be sorted before grouping.",
+            "Shipment IDs must be unique across regions.",
+            "One region can contain several shipment IDs."
+          ],
+          "answer": 3,
+          "rationale": "The requested row has no single shipment identifier. Ordering or changing key types cannot pick one. Adding the ID to the grouping changes the report."
+        }
+      ],
+      "narration": "Imagine sorting the sixty gift cards into trays labeled with department numbers. Put each card in exactly one tray. When you finish, add the amounts inside each tray and write one number on a sticky note. If a colleague walks by and asks you for the gift number associated with a twenty thousand dollar department total, what would you hand over?\n\nYou could hand over a stack of cards. You could choose the first card or the largest one. Neither choice follows automatically from the total. That is the problem in the first statement on screen. We have asked the database for one answer per department while also asking it to display an individual gift identifier. Several identifiers may belong to a group. PostgreSQL needs a rule that gives the line a single meaning.\n\nRead the error before looking at the correction. It tells us which field cannot be selected in its present form. If your first instinct is to add the field to the grouping list, pause. Would we still have a single total for each department? Every distinct gift number would form a separate group. The server would probably accept the revised statement and you would have solved a different problem.\n\nInstead, keep the department identifier and the sum. Remove the individual gift number from this particular report. Run that version and look at the number of lines. There are six groups with recorded activity. We know the full roster contains eight departments. Since our starting point is the gift table, we have a reason for the difference. We did not create a tray in this result for an unrepresented department.\n\nWhat if the director asks for the department name as well? One approach is to join the department roster and group by both the identifier and the label. The label makes the report easy to read. The identifier keeps us from merging different units that might share a description in some other model. PostgreSQL also recognizes certain dependencies when you group by a table’s primary key. Be specific about which table owns the field you want to display.\n\nNow the director wants to see only departments whose total exceeds fifty thousand dollars. Stand by your trays again. Would you throw away every gift smaller than fifty thousand before you begin? In our data the largest individual contribution is thirty five thousand. That approach would leave you with nothing at all, even though several departments clearly exceed the target when their contributions are combined.\n\nThe right time to apply the test is after the amounts in each tray have been added. That is what having lets us do. The condition sees the value calculated for a group. Look at the three departments that remain. The smallest qualifying total is sixty two thousand fifty dollars. Several much smaller individual gifts helped produce that total. Removing those rows earlier would have changed the measurement.\n\nNow imagine a more detailed request. We want only completed payments, and we still want to apply a threshold to each department. Payment status describes an individual record. Decide that before you put a card in a tray. The threshold describes a collection of records. Decide that after the arithmetic. You can use both kinds of condition in one statement because they answer different questions.\n\nLet’s trace the logical order together. First identify the source tables and the matching relationships. Restrict the input rows to those the request allows. Form the groups. Apply any conditions that depend on the completed groups. Choose what the result should display. Arrange it in a useful order and finally keep a limited number of lines if the request calls for that.\n\nThe order you type on screen differs from the order we just described. The output list is written at the front because it is useful to see what the query promises to deliver. That does not mean a label you invent there is available everywhere earlier in the logical process. In PostgreSQL a useful rule of thumb is to write the aggregate expression itself in the group condition and use its short display label in the final sort.\n\nA database optimizer may carry out the work using a different physical sequence when it can preserve the answer. The activity concerns how to reason about the meaning of the query. You do not have to guess which internal algorithm the server preferred in this particular execution.\n\nBefore moving on, do a reconciliation. Add the totals from all six active departments before imposing the threshold. Compare the sum with the original ledger amount. Then ask whether you would expect the three surviving departments to reconcile to that same figure. The second report deliberately leaves out a portion of the original population. A useful control matches the population it is checking. Once you can explain that difference, you are ready to tackle a more subtle question about how many people are behind those gifts.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "counting-entities",
+      "title": "Counting entities, not pairings",
+      "concept": "Count the identifier of the entity the director names. COUNT(DISTINCT donor_id) counts each contributor once within a group. The same person can count in several groups. Use string_agg with an internal ORDER BY to turn several related labels into a predictable list.",
+      "example": {
+        "title": "Two different measures of activity",
+        "body": "Compare gift volume and contributor reach for active departments. Then list the awards of graduates with more than one scholarship. A single line can display multiple names without pretending they are one award.\n\n```\nSELECT department_id, count(*) AS gifts,\n       count(DISTINCT donor_id) AS donors\nFROM gift\nGROUP BY department_id\nORDER BY department_id;\n```\n\n```\n department_id | gifts | donors\n---------------+-------+--------\n             1 |    10 |      4\n             2 |    23 |      7\n             3 |    11 |      5\n             4 |     6 |      2\n             5 |     6 |      3\n             6 |     4 |      2\n(6 rows)\n```\n\n```\nSELECT alumni_donor_id,\n       string_agg(name, ', ' ORDER BY name) AS awards\nFROM scholarship\nGROUP BY alumni_donor_id\nHAVING count(*) > 1\nORDER BY alumni_donor_id;\n```\n\n```\n alumni_donor_id |                        awards\n-----------------+------------------------------------------------------\n               1 | Lindner Merit Award, New Horizons Scholarship\n               5 | Graduate Research Stipend, IS Innovation Scholarship\n(2 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Count the people",
+        "prompt": "Which query counts unique donors within each department represented in gift?",
+        "options": [
+          {
+            "text": "SELECT department_id, count(donor_id) FROM gift GROUP BY department_id ORDER BY department_id;",
+            "correct": false,
+            "feedback": "Every supplied donor occurrence counts, including repeats."
+          },
+          {
+            "text": "SELECT department_id, count(DISTINCT donor_id) FROM gift GROUP BY department_id ORDER BY department_id;",
+            "correct": true,
+            "feedback": "This removes repeated donor IDs within each department."
+          },
+          {
+            "text": "SELECT department_id, count(DISTINCT gift_id) FROM gift GROUP BY department_id ORDER BY department_id;",
+            "correct": false,
+            "feedback": "Gift identifiers count events."
+          },
+          {
+            "text": "SELECT department_id, count(DISTINCT department_id) FROM gift GROUP BY department_id ORDER BY department_id;",
+            "correct": false,
+            "feedback": "Each group contains just one department ID."
+          }
+        ],
+        "rationale": "Choose the identifier whose repetitions should collapse."
+      },
+      "check": [
+        {
+          "question": "A clinic joins patients to visits and wants the number of patients seen per month. Which measure fits?",
+          "options": [
+            "Number of dated visits each month",
+            "Number of unique visit IDs per month",
+            "Number of distinct patient IDs per month",
+            "Number of distinct appointment dates per patient"
+          ],
+          "answer": 2,
+          "rationale": "Count the people within the month. Repeat visits are valid events and visit dates measure frequency."
+        }
+      ],
+      "narration": "The outreach director has seen that Information Systems recorded twenty three gifts. She asks for twenty three seats at a thank you breakfast. Would you place that order? The events staff need to know how many different supporters are represented. The gift processing team needs to know how many transactions to recognize. Both numbers are useful. Only one belongs in a first estimate of the guest list.\n\nStart with the result for Information Systems. Read across from the department identifier to the two counts. One count describes twenty three gifts. The other describes seven distinct donor records. The difference tells you that the same contributors returned. It does not tell you how evenly those contributions were distributed. One supporter might account for many of them. We would need another breakdown to find out.\n\nTake a smaller example. Picture five contributions with donor numbers seven, seven, nine, seven and twelve. Count every card and you have five. Cross out a donor number each time it appears after its first occurrence. You will be left with three different numbers. That is the idea behind counting distinct values inside an aggregate. We still have the five original cards available for a separate calculation of dollars.\n\nWhich field belongs inside the count? If you choose the gift identifier, every gift has its own identifier and you still get five. If you choose the department identifier while already grouping by department, each active group contains just one distinct department. If you choose the donor identifier, you get the number of represented profiles. Read the noun in the request before choosing the field.\n\nWhy use a number when you could use a name? Imagine two supporters with the same first and last name. A distinct list of names would merge them. A supporter might also appear under several spellings in an unclean source. Stable identifiers give us a much stronger basis for counting the records we have decided represent different participants. They still depend on the quality of the identity work that created those records.\n\nThere is another issue for the breakfast. Some donor profiles represent businesses. One business record does not tell us how many people will attend on its behalf. We can say that seven different profiles appear in the department’s records. The events office still needs invitations, response information and a policy about guests before it can order seven meals with confidence.\n\nNow move across departments. Suppose the same person gave to Accounting and to Marketing. That person counts once in Accounting and once in Marketing. Both counts are correct for their groups. If you add them to estimate the number of different people across the university, you count that person twice. To answer the university question, count distinct identifiers again across the complete eligible population.\n\nLook at the six department counts in this seed. Add four, seven, five, two, three and two. The sum happens to equal the number of distinct contributors in the gift table. That is a property of these records. Our definitions do not prevent a supporter from giving to several units. A report that relies on the current agreement could break the day a donor supports a second department.\n\nThe second example shifts the focus to graduates who hold multiple awards. We want a line for each qualifying graduate with the award names displayed together. A text aggregation lets us combine several labels using a separator we choose. We can arrange the labels inside each list alphabetically. We can separately arrange the result rows by the graduate identifier.\n\nNotice the two different ordering decisions. Sorting the final report by graduate number decides which graduate appears first. It says nothing about the order of award names inside that person’s line. Place the instruction for the names where the list is assembled. This gives you a predictable result when you rerun the report or compare it with someone else’s version.\n\nA list is useful for a person reading an email. It is usually a poor replacement for the original relationship records. If someone receives another award tomorrow, we should add the appropriate record and regenerate the display. We do not want a clerk editing punctuation in a stored list to change somebody’s official history. Your earlier work on normalization still matters when the final report looks like a list.\n\nTry writing two captions for the first result. One should describe transaction volume and the other should describe reach. Underline the identifier that justifies each caption. Then give yourself a hypothetical supporter who makes a second gift in the same department. Predict which count will move and which will stay fixed. Finally move that second contribution to another department and make the prediction again. If you can explain all three situations, you have a reliable way to choose the unit inside a count.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "date-functions",
+      "title": "Working with dates",
+      "concept": "EXTRACT returns a component. date_trunc aligns a value with the start of a period. Keep a year with a month so different years stay separate. Use age for calendar differences, intervals to move a date and to_char for final display. CURRENT_DATE moves with the session calendar. Fix the reference date for reproducible tests.",
+      "example": {
+        "title": "Check the growth claim",
+        "body": "Recorded dollars fell from $66,300 in 2021 to $60,450 in 2022. The monthly report contains only active months. This seed happens to have one gift in each active month. The final calculation uses January 1, 2026 as a repeatable reference.\n\n```\nSELECT extract(year FROM gift_date) AS yr, sum(amount) AS dollars\nFROM gift\nGROUP BY extract(year FROM gift_date)\nORDER BY yr;\n```\n\n```\n  yr  |  dollars\n------+-----------\n 2019 |  36250.00\n 2020 |  40500.00\n 2021 |  66300.00\n 2022 |  60450.00\n 2023 |  75550.00\n 2024 |  95700.00\n 2025 | 128350.00\n(7 rows)\n```\n\n```\nSELECT date_trunc('month', gift_date::timestamp)::date AS month_start,\n       sum(amount) AS dollars\nFROM gift\nGROUP BY month_start\nORDER BY month_start;\n```\n\n```\n month_start | dollars\n-------------+----------\n  2019-03-01 |  2500.00\n  2019-04-01 |  5000.00\n  2019-05-01 | 15000.00\n  2019-09-01 |  1000.00\n  2019-10-01 |   750.00\n  2019-11-01 | 12000.00\n  2020-02-01 |  3000.00\n  2020-03-01 | 25000.00\n  2020-06-01 |  1500.00\n  2020-07-01 |   400.00\n  2020-09-01 |  2000.00\n  2020-10-01 |  8000.00\n  2020-11-01 |   600.00\n  2021-01-01 |  3500.00\n  2021-03-01 | 18000.00\n  2021-04-01 |   900.00\n  2021-05-01 | 30000.00\n  2021-08-01 |  1200.00\n  2021-09-01 |  2200.00\n  2021-10-01 |  6000.00\n  2021-11-01 |  4500.00\n  2022-02-01 |  4000.00\n  2022-03-01 | 14000.00\n  2022-04-01 |  1800.00\n  2022-06-01 |   950.00\n  2022-07-01 | 27500.00\n  2022-09-01 |  1100.00\n  2022-10-01 |  1600.00\n  2022-11-01 |  9500.00\n  2023-01-01 |  4500.00\n  2023-02-01 | 20000.00\n  2023-04-01 |  1300.00\n  2023-05-01 |  7000.00\n  2023-06-01 | 32000.00\n  2023-08-01 |  2400.00\n  2023-09-01 |   550.00\n  2023-10-01 |  5200.00\n  2023-11-01 |  2600.00\n  2024-01-01 |  5000.00\n  2024-03-01 | 16000.00\n  2024-04-01 |  1400.00\n  2024-05-01 | 29000.00\n  2024-06-01 |  1350.00\n  2024-08-01 | 22000.00\n  2024-09-01 |  1900.00\n  2024-10-01 |  1050.00\n  2024-11-01 | 10500.00\n  2024-12-01 |  7500.00\n  2025-01-01 |  5500.00\n  2025-02-01 | 35000.00\n  2025-03-01 |  2800.00\n  2025-04-01 |   900.00\n  2025-05-01 | 17500.00\n  2025-06-01 |  1100.00\n  2025-07-01 |  6000.00\n  2025-08-01 |  1750.00\n  2025-09-01 | 31000.00\n  2025-10-01 |  2100.00\n  2025-11-01 | 24000.00\n  2025-12-01 |   700.00\n(60 rows)\n```\n\n```\nSELECT to_char(max(gift_date), 'Mon DD, YYYY') AS latest,\n       age(DATE '2026-01-01', max(gift_date)::timestamp)::text AS elapsed,\n       (max(gift_date) + interval '1 month')::date AS reminder\nFROM gift;\n```\n\n```\n    latest    | elapsed |  reminder\n--------------+---------+------------\n Dec 05, 2025 | 27 days | 2026-01-05\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the time tool",
+        "prompt": "Select the function that directly supplies each requested form.",
+        "categories": [
+          "EXTRACT",
+          "date_trunc",
+          "age",
+          "to_char"
+        ],
+        "items": [
+          {
+            "text": "Start of each calendar quarter",
+            "category": "date_trunc"
+          },
+          {
+            "text": "Numeric year of a gift",
+            "category": "EXTRACT"
+          },
+          {
+            "text": "Month abbreviation and four-digit year for a printed heading",
+            "category": "to_char"
+          },
+          {
+            "text": "Calendar years and months between two dates",
+            "category": "age"
+          },
+          {
+            "text": "Day number within the month",
+            "category": "EXTRACT"
+          },
+          {
+            "text": "Beginning of the week containing each gift",
+            "category": "date_trunc"
+          }
+        ],
+        "rationale": "Use a bucket start for grouping, a component for a number, a formatting pattern for a label and calendar subtraction for elapsed units."
+      },
+      "check": [
+        {
+          "question": "A sale occurred November 19 at noon. In the same calendar year and reporting zone, what does truncation to the calendar quarter return?",
+          "options": [
+            "November 1 at 00:00",
+            "December 31 at 23:59",
+            "November 19 at 00:00",
+            "October 1 at 00:00"
+          ],
+          "answer": 3,
+          "rationale": "November belongs to the quarter beginning October 1. Truncation returns the first instant of that quarter."
+        }
+      ],
+      "narration": "A year end slide says that giving grew every year. The first bar is low and the final bar is high. The overall direction looks encouraging. What would you ask to see before you signed off on that sentence? I would want the amount for every year in order and a clear definition of the gifts that went into each bar.\n\nStart with the recorded gift date. We need the calendar year from each record. The extraction function pulls that part out as a number. Grouping on that number lets contributions from January and December of the same year land in the same total. Sorting the resulting groups by year makes adjacent comparisons easy to read.\n\nFollow the first few amounts. In twenty nineteen the foundation recorded thirty six thousand two hundred fifty dollars. The next year it recorded forty thousand five hundred. The following year it reached sixty six thousand three hundred. Now slow down. The next line is sixty thousand four hundred fifty. Take a moment to calculate the change before you read further.\n\nThe amount fell by five thousand eight hundred fifty dollars in twenty twenty two. Later years rose again, and the final year is much higher than the first. You can accurately describe growth over the full period while rejecting the statement that the amount rose every single year. A small word in a slide can make a big difference to what the evidence must show.\n\nWhat might explain that decline? The query does not tell us. You could investigate the number of gifts, the mix of donor types or the effect of a large contribution in the previous year. The inclusion of pledges also matters. Before offering an explanation, ask whether the person reading the slide expects recorded commitments or payments actually received. Keep the observation separate from the investigation that might follow.\n\nNow the director asks for a monthly view. If you pull out just the month number, what will happen to January from different years? Those payments will share a group. That may be useful for a question about seasonality. It will not give you a timeline of monthly performance. Choose a value that keeps the year attached to the month.\n\nThe next example moves each date back to the beginning of its month. A gift made on the first day stays there. A gift made on the last day is assigned to that same starting date. We use the resulting date as a bucket label. The actual date of the contribution remains available in the source. Nobody has moved a real payment to a different day.\n\nScroll through the month starts. You will notice gaps. The course includes seven calendar years, which would provide eighty four monthly positions on a complete chart. The report shows sixty active months. In this particular seed each occupied month has a single gift. A summary can have the same number of rows as its source when the observations happen to fall into separate groups.\n\nIf the director needs a continuous chart that explicitly shows zero in the other months, we need a list of all calendar periods to preserve. Think back to the department roster. A complete calendar can play the same role. Match activity to each period and decide how to display missing totals. A chart that simply connects the occupied months may hide lengthy stretches without contributions.\n\nThe final example considers the latest gift. We display the date in a form that reads nicely on a letter. We also measure the calendar distance to a fixed reference date and calculate a reminder one month after the gift. Try reading those as separate requests. One changes the appearance of the date. Another describes the interval between dates. The last one creates a new date.\n\nA calendar month is not a fixed number of days. If the office sends reminders a month after a payment, ask what happens when a month ends before the original day number is available. Try a date near the end of January when you test that policy. If the agreement says thirty days, use that duration instead of assuming the two descriptions mean the same thing.\n\nFor a live dashboard you might want the current date to move every day. For an exercise another person needs to reproduce, a fixed reference date makes comparisons much easier. Always give the reader the date through which the report is supposed to be accurate. An unfinished year can look disappointing beside a complete one.\n\nBefore moving ahead, rewrite the opening slide in one sentence. Mention the overall increase and the dip in the middle. Then point to the exact pair of numbers that forced you to qualify the original claim. That is a useful test of any time series. Ask what the sentence promises about every period, and make sure your grouping and your evidence are capable of answering it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "text-and-case",
+      "title": "Text functions and CASE",
+      "concept": "Use upper or lower for consistent presentation, || to concatenate and split_part to extract a delimited piece. COALESCE replaces NULL. Convert whitespace-only text with trim and nullif first. CASE tests branches in order and returns the first match. Without ELSE an unmatched row yields NULL.",
+      "example": {
+        "title": "A display list and a band report",
+        "body": "These contacts are fictional. The replacement label changes no stored email. The domain example takes the second piece after the separator. In the band report, apply the highest threshold first so gifts of $10,000 and above reach Leadership.\n\n```\nSELECT donor_id, upper(donor_type) || ' / ' || name AS display_name,\n       coalesce(nullif(trim(email), ''), 'No address') AS contact\nFROM donor\nORDER BY donor_id;\n```\n\n```\n donor_id |             display_name             |               contact\n----------+--------------------------------------+-------------------------------------\n        1 | ALUMNI / Margaret Chen               | m.chen@example.com\n        2 | ALUMNI / David Okonkwo               | d.okonkwo@example.com\n        3 | ALUMNI / Sarah Whitfield             | s.whitfield@example.com\n        4 | ALUMNI / James Alvarez               | No address\n        5 | ALUMNI / Priya Raghunathan           | p.raghu@example.com\n        6 | ALUMNI / Thomas Brennan              | t.brennan@example.com\n        7 | ALUMNI / Alicia Moore                | a.moore@example.com\n        8 | ALUMNI / Kevin Nowak                 | k.nowak@example.com\n        9 | ALUMNI / Rachel Osei                 | r.osei@example.com\n       10 | ALUMNI / Daniel Kowalski             | d.kowalski@example.com\n       11 | ALUMNI / Helen Vasquez               | h.vasquez@example.com\n       12 | ALUMNI / Marcus Webb                 | m.webb@example.com\n       13 | INDIVIDUAL / Eleanor Fitzgerald      | e.fitz@example.com\n       14 | INDIVIDUAL / Robert Chen             | r.chen@example.com\n       15 | INDIVIDUAL / Nadia Haddad            | n.haddad@example.com\n       16 | INDIVIDUAL / Gregory Sandoval        | No address\n       17 | INDIVIDUAL / Yuki Tanaka             | y.tanaka@example.com\n       18 | INDIVIDUAL / Patrick Donnelly        | p.donnelly@example.com\n       19 | INDIVIDUAL / Amara Nwosu             | a.nwosu@example.com\n       20 | BUSINESS / Queen City Logistics      | giving@qclogistics.example.com\n       21 | BUSINESS / Riverbend Manufacturing   | foundation@riverbendmfg.example.com\n       22 | BUSINESS / Buckeye Financial Group   | community@buckeyefg.example.com\n       23 | BUSINESS / Northside Analytics LLC   | No address\n       24 | BUSINESS / Ohio Valley Insurance     | csr@ovinsurance.example.com\n       25 | BUSINESS / Clifton Software Partners | hello@cliftonsw.example.com\n(25 rows)\n```\n\n```\nSELECT donor_id, lower(split_part(email, '@', 2)) AS domain\nFROM donor\nWHERE email IS NOT NULL\nORDER BY donor_id\nLIMIT 3;\n```\n\n```\n donor_id |    domain\n----------+-------------\n        1 | example.com\n        2 | example.com\n        3 | example.com\n(3 rows)\n```\n\n```\nSELECT CASE WHEN amount >= 10000 THEN 'Leadership'\n            WHEN amount >= 1000 THEN 'Major'\n            ELSE 'Standard' END AS band,\n       count(*) AS gifts\nFROM gift\nGROUP BY band\nORDER BY band;\n```\n\n```\n    band    | gifts\n------------+-------\n Leadership |    17\n Major      |    35\n Standard   |     8\n(3 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Test the cutoff",
+        "prompt": "For a separate two-band campaign, Major starts at $1,000. Choose the expression that classifies $999, $1,000 and $1,001 correctly.",
+        "options": [
+          {
+            "text": "CASE WHEN amount >= 1000 THEN 'Major' ELSE 'Other' END",
+            "correct": true,
+            "feedback": "Includes the boundary and everything higher."
+          },
+          {
+            "text": "CASE WHEN amount > 1000 THEN 'Major' ELSE 'Other' END",
+            "correct": false,
+            "feedback": "Misses exactly one thousand."
+          },
+          {
+            "text": "CASE WHEN amount < 1000 THEN 'Major' ELSE 'Other' END",
+            "correct": false,
+            "feedback": "Reverses the intended comparison."
+          },
+          {
+            "text": "CASE WHEN amount <> 1000 THEN 'Major' ELSE 'Other' END",
+            "correct": false,
+            "feedback": "Omits the boundary and includes smaller gifts."
+          }
+        ],
+        "rationale": "Test below, at and above the cutoff. Only the inclusive lower bound passes all three."
+      },
+      "check": [
+        {
+          "question": "A delivery CASE labels late orders only and has no ELSE. What is returned for an on-time order?",
+          "options": [
+            "The original status",
+            "A zero-length label",
+            "A null result",
+            "The first defined label"
+          ],
+          "answer": 2,
+          "rationale": "There is no matching branch or fallback. SQL supplies NULL. It does not infer a default from the input."
+        }
+      ],
+      "narration": "The communications team wants a contact list it can read quickly. The database gives us a donor type, a name and sometimes an email address. The team would like the role in capital letters, a visible separator before the name and a clear indication when the email is missing. We can give them all of that without changing how the information is stored.\n\nLook at the first line of the contact query. It keeps the donor number available for tracing the record. Then it takes the type, converts the letters to upper case and connects that result to a short separator and the name. Read one of the resulting labels aloud. A person scanning a long page can distinguish the role without remembering which field in the database contains it.\n\nThere is a reason we apply capitalization to the role and leave the name alone. People and organizations have preferences about capitalization. A mechanical conversion can change the appearance of a name in an unwelcome way. If the office has a preferred display name, use the approved form. A query can transform text very easily. It takes judgment to decide whether it should.\n\nThink about what happens when you combine several pieces of text and one is missing. With the concatenation operator used here, a missing piece can make the whole expression unknown. The role and name in our source are required. If we added an optional middle name, we would need a plan for missing values and for the spaces around them. Try the design on a person without that field before you send the list.\n\nThe email expression is easiest to read from the inside out. First remove ordinary spaces from the ends. Next treat an empty result as a missing value. Finally choose the first available value between the cleaned field and the fallback phrase. This covers a missing address and a field containing just spaces. It still does not establish that a supplied address is deliverable.\n\nThe short domain example takes an address apart using the symbol between the local name and the domain. We request the second piece and convert it to lower case. That is useful for a quick summary of domain labels in a controlled practice file. A split alone is a poor way to certify the validity of every address a person might type. The examples use fictional records and addresses reserved for illustration.\n\nNow change audiences. The development team would like broad contribution bands on a dashboard. We have a set of amounts and a collection of rules. The largest gifts earn a leadership label. Other gifts at or above a lower threshold earn a major label. Smaller gifts belong to a standard category. Draw those intervals on a line before you read the query.\n\nConsider a gift of twelve thousand dollars. It is at least a thousand dollars and it is also at least ten thousand dollars. Two comparisons would be true. A case expression evaluates alternatives in their written order and uses the first one that qualifies. That means a generous contributor could land in the middle group if you write the lower threshold first.\n\nWe begin at the highest threshold. Once the first comparison has failed, we know something useful. Any gift reaching the second branch is below the leadership amount. The next comparison only needs to establish the lower boundary for major gifts. The fallback covers everything left. Our amount field is required, so every recorded gift can be placed into a band under these rules.\n\nRead the counts on screen. Seventeen contributions fall into the leadership group, thirty five into the middle group and eight into the standard group. Add them. They account for all sixty records. That is a welcome result, but it cannot tell us whether we put the cutoff on the correct side. A boundary mistake can move one record between two categories without changing the overall count.\n\nFor a sharper test, choose a value just below a threshold, the threshold itself and a value just above it. Say the expected label for each before comparing the choices. The activity simplifies the campaign to two bands. Do the same exercise there. A comparison that happens to classify the middle example correctly can still fail at either neighbor.\n\nOne last question. If the office adds a new donor type and your report translates only a few known codes, what label appears for the new one? Without a fallback you can get a missing result. A deliberate label inviting review can help someone notice a new case. In other situations an unknown result is exactly what you want to preserve. Decide what the person reading the report needs to know.\n\nKeep the distinction between display and evidence clear. The contact label, the cleaned domain and the size band are all useful products of this query. The original name, address and amount remain available for checking the work. That makes a presentation change much easier to review when someone asks how a particular record earned its label.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "over-funded-scholarship",
+      "title": "Finding the over-funded scholarship",
+      "concept": "Return to the limit the M04 row checks could not settle. A funding link carries an amount applied. A scholarship carries one approved ceiling. Sum the former per award and compare it with one copy of the latter. A query detects an exception. The M06 trigger discussion considers prevention and competing writes.",
+      "example": {
+        "title": "Follow the money in three passes",
+        "body": "### 1. Trace each link\n\n```\nSELECT s.scholarship_id, f.gift_id, s.amount AS award, f.amount_applied\nFROM scholarship AS s\nJOIN scholarship_funding AS f ON f.scholarship_id = s.scholarship_id\nORDER BY s.scholarship_id, f.gift_id;\n```\n\n```\n scholarship_id | gift_id |  award   | amount_applied\n----------------+---------+----------+----------------\n              1 |       1 |  8000.00 |        2000.00\n              1 |       3 |  8000.00 |        6000.00\n              2 |       2 |  5000.00 |        1000.00\n              2 |       3 |  5000.00 |        4000.00\n              3 |       8 |  7500.00 |        7500.00\n              3 |      34 |  7500.00 |         500.00\n              4 |      16 |  4000.00 |         900.00\n              4 |      17 |  4000.00 |        3100.00\n              5 |       9 | 10000.00 |        1500.00\n              5 |      12 | 10000.00 |        3000.00\n              5 |      15 | 10000.00 |        5000.00\n              6 |      23 |  6500.00 |        6500.00\n              7 |      26 |  9000.00 |        9000.00\n              8 |      27 |  3500.00 |        1100.00\n              8 |      28 |  3500.00 |        1600.00\n              9 |      31 |  7000.00 |        7000.00\n             10 |      33 |  5500.00 |        5500.00\n             11 |      40 |  4500.00 |        4500.00\n(18 rows)\n```\n\n### 2. Compare totals for funded awards\n\n```\nSELECT s.scholarship_id, s.name, s.amount AS award,\n       sum(f.amount_applied) AS applied,\n       sum(f.amount_applied) - s.amount AS overage\nFROM scholarship AS s\nJOIN scholarship_funding AS f ON f.scholarship_id = s.scholarship_id\nGROUP BY s.scholarship_id, s.name, s.amount\nORDER BY s.scholarship_id;\n```\n\n```\n scholarship_id |              name              |  award   | applied | overage\n----------------+--------------------------------+----------+---------+---------\n              1 | Lindner Merit Award            |  8000.00 | 8000.00 |    0.00\n              2 | Accounting Excellence Grant    |  5000.00 | 5000.00 |    0.00\n              3 | Finance Leadership Scholarship |  7500.00 | 8000.00 |  500.00\n              4 | First Generation Award         |  4000.00 | 4000.00 |    0.00\n              5 | IS Innovation Scholarship      | 10000.00 | 9500.00 | -500.00\n              6 | Dean's Circle Award            |  6500.00 | 6500.00 |    0.00\n              7 | Biology Research Fellowship    |  9000.00 | 9000.00 |    0.00\n              8 | Queen City Business Award      |  3500.00 | 2700.00 | -800.00\n              9 | Data Analytics Scholarship     |  7000.00 | 7000.00 |    0.00\n             10 | Alumni Legacy Award            |  5500.00 | 5500.00 |    0.00\n             11 | Graduate Research Stipend      |  4500.00 | 4500.00 |    0.00\n(11 rows)\n```\n\n### 3. Keep only the excess\n\n```\nSELECT s.scholarship_id, s.name, s.amount AS award,\n       sum(f.amount_applied) AS applied,\n       sum(f.amount_applied) - s.amount AS overage\nFROM scholarship AS s\nJOIN scholarship_funding AS f ON f.scholarship_id = s.scholarship_id\nGROUP BY s.scholarship_id, s.name, s.amount\nHAVING sum(f.amount_applied) > s.amount\nORDER BY overage DESC, s.scholarship_id;\n```\n\n```\n scholarship_id |              name              |  award  | applied | overage\n----------------+--------------------------------+---------+---------+---------\n              3 | Finance Leadership Scholarship | 7500.00 | 8000.00 |  500.00\n(1 row)\n```\n\nThe Finance Leadership Scholarship has $8,000 applied against $7,500 approved, an excess of $500. Gifts 8 and 34 supply the two links. Confirm the source records before recommending a correction. An award without funding cannot exceed a positive ceiling."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Reconstruct the reasoning",
+        "prompt": "Arrange the analytical steps. Think about when the comparison becomes meaningful.",
+        "items": [
+          "Join scholarships to their funding rows",
+          "Group by scholarship",
+          "Sum the amounts applied",
+          "Compare the sum with the award in HAVING",
+          "Sort by the overage"
+        ],
+        "rationale": "Funding links supply the amounts. Group them by award before adding, compare each total with its ceiling and rank the exceptions."
+      },
+      "check": [
+        {
+          "question": "Every reimbursement is positive and properly referenced. Why can a project still exceed its approved allowance?",
+          "options": [
+            "The foreign keys allow identical project numbers.",
+            "The cap compares a group total with one budget.",
+            "The allowance should be unique across all projects.",
+            "The reference checks each expense against the project balance."
+          ],
+          "answer": 1,
+          "rationale": "Valid individual expenses can add up to too much. References check identity and do not compute the sum. Unique budget amounts would prevent unrelated projects sharing a limit."
+        }
+      ],
+      "narration": "We can finally return to the question the foundation left open when we built its tables. Every funding link refers to a real gift and a real award. Each amount applied is positive. The same gift and award cannot appear together twice. Could we still have promised more money to an award than the approved amount allows? Today we can answer that question with evidence.\n\nBefore you look at the final result, take a blank page and draw two columns. Put the approved amount on the left and the contributions applied to that award on the right. Which side should you add? Think about the meaning of each number. One side is a single authorization. The other is a collection of decisions about how to use several gifts.\n\nIn the first pass we connect each scholarship with its funding records. Read one line as a statement about a particular pair. The award identifier tells us which authorization to consult. The gift identifier points back to the contribution. The amount applied tells us how much of that contribution went to this award. The total value of the original gift could be quite different.\n\nLook at an award that has two funding lines. The approved amount appears twice when we show it alongside both contributions. That is useful context for the person reviewing the detail. It does not mean the committee approved the money twice. If you add the ceiling each time you see it, you create room in the budget that nobody authorized.\n\nTake the first award as a rehearsal. One line applies two thousand dollars and another applies six thousand. Together they reach eight thousand. The authorization is eight thousand. Should it appear on an exception report for funding beyond the approved amount? No. The office used the full authorization exactly. That is a helpful boundary case because changing one comparison could turn a fully funded award into a false alarm.\n\nNow follow the second pass. Put the lines into groups using the scholarship identifier. Keep the name for the reviewer and the single approved amount for comparison. Add the applied values in each group. Subtract the authorization from that sum. A negative difference says some capacity remains. A zero difference says the two values match. A positive difference is what we need to investigate.\n\nCount the groups in this intermediate result. Eleven scholarships have matches even though the master roster has twelve. Should that worry us? It depends on the question. An award with no allocation and a positive authorized amount cannot be above its limit. It can safely be absent from this exception search. A complete report on remaining capacity would have to preserve that missing award.\n\nWe are ready to read the last result. The Finance Leadership Scholarship has an approved amount of seven thousand five hundred dollars. The funding links add to eight thousand dollars. The difference is five hundred dollars above the approved amount. Pause here and see whether you can reproduce the difference from the original pairings without looking at the calculated difference column.\n\nGo back to the detail for scholarship three. Gift eight supplies seven thousand five hundred dollars. That allocation alone fills the authorization. Gift thirty four adds another five hundred. We have two different gift identifiers and only one award identifier. The pair rule accepts both. The positive amount rule accepts both. The references are real. We can explain precisely how the database accepted the records and why the office still has a problem to review.\n\nWhat should you do with that discovery? Avoid deciding on your own that the smaller contribution must be deleted. The approval amount could have been revised without reaching our system. One funding decision could have been assigned to the wrong scholarship. A correction might already be awaiting review. The query identifies a disagreement between recorded facts. It does not establish which source is authoritative.\n\nA useful handoff to the finance team would include the award identifier, the two contribution references, the approved amount, the applied total and the difference. Add the date of the extract and the person responsible for reviewing the authorization. Leave the classroom data intact so another analyst can reproduce the result.\n\nThink back to the two clerks in the transaction exercise. A report like this can find an excess after it has happened. A preventive routine has to examine the proposed change while it still has a chance to reject it. It also needs a way to coordinate decisions about the same award. Next week we will examine how a database trigger can participate in that work.\n\nAs you arrange the steps, keep asking which facts exist at each point. Individual lines are available immediately after the match. The combined amount becomes meaningful at the award level. Only then can we decide which groups deserve attention. If someone asks why we invested so much time in keys and normalization, you now have a concrete answer. Those earlier decisions let us trace a five hundred dollar discrepancy all the way back to two specific records.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "reading-results-critically",
+      "title": "Is that answer right?",
+      "concept": "Ask what one row represents before trusting an attractive grid. Count distinct event keys before and after a join. Compare the sum against the simplest source that uses the same population. Test records on either side of every cutoff. M06 applies these checks to AI-written SQL.",
+      "example": {
+        "title": "The summary looks plausible",
+        "body": "The first report has a neat row per contributor. Check the underlying pair count, compare the reported sum against the independent ledger and locate the repeated gift. The final query drops the unnecessary table.\n\n```\nSELECT g.donor_id, sum(g.amount) AS reported\nFROM gift AS g\nLEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id\nGROUP BY g.donor_id\nORDER BY g.donor_id;\n```\n\n```\n donor_id |  reported\n----------+-----------\n        1 |  28000.00\n        2 |   4600.00\n        3 |   2400.00\n        4 |   2000.00\n        5 |   3400.00\n        6 |   5000.00\n        7 |   3900.00\n        8 |   1100.00\n        9 |   1300.00\n       10 |   2400.00\n       13 |  25500.00\n       14 |   1650.00\n       15 |    950.00\n       16 |   1300.00\n       17 |   2550.00\n       18 |   2000.00\n       19 |   3350.00\n       20 | 114000.00\n       21 |  59500.00\n       22 | 112500.00\n       23 |  28000.00\n       24 |  97000.00\n       25 |  15700.00\n(23 rows)\n```\n\n```\nSELECT count(*) AS joined, count(DISTINCT g.gift_id) AS gifts,\n       sum(g.amount) AS dollars\nFROM gift AS g\nLEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id;\n```\n\n```\n joined | gifts |  dollars\n--------+-------+-----------\n     61 |    60 | 518100.00\n(1 row)\n```\n\n```\nSELECT count(*) AS summaries, sum(reported) AS report_total\nFROM (\n    SELECT g.donor_id, sum(g.amount) AS reported\n    FROM gift AS g\n    LEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id\n    GROUP BY g.donor_id\n) AS report;\n```\n\n```\n summaries | report_total\n-----------+--------------\n        23 |    518100.00\n(1 row)\n```\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift;\n```\n\n```\n gifts |  dollars\n-------+-----------\n    60 | 503100.00\n(1 row)\n```\n\n```\nSELECT g.gift_id, count(*) AS copies, max(g.amount) AS gift_amount\nFROM gift AS g\nLEFT JOIN scholarship_funding AS f ON f.gift_id = g.gift_id\nGROUP BY g.gift_id\nHAVING count(*) > 1\nORDER BY g.gift_id;\n```\n\n```\n gift_id | copies | gift_amount\n---------+--------+-------------\n       3 |      2 |    15000.00\n(1 row)\n```\n\n```\nSELECT g.donor_id, sum(g.amount) AS total\nFROM gift AS g\nGROUP BY g.donor_id\nORDER BY g.donor_id;\n```\n\n```\n donor_id |   total\n----------+-----------\n        1 |  28000.00\n        2 |   4600.00\n        3 |   2400.00\n        4 |   2000.00\n        5 |   3400.00\n        6 |   5000.00\n        7 |   3900.00\n        8 |   1100.00\n        9 |   1300.00\n       10 |   2400.00\n       13 |  25500.00\n       14 |   1650.00\n       15 |    950.00\n       16 |   1300.00\n       17 |   2550.00\n       18 |   2000.00\n       19 |   3350.00\n       20 |  99000.00\n       21 |  59500.00\n       22 | 112500.00\n       23 |  28000.00\n       24 |  97000.00\n       25 |  15700.00\n(23 rows)\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the first check",
+        "prompt": "Which test most directly challenges each warning sign?",
+        "categories": [
+          "Row count vs grain",
+          "Reconcile a total",
+          "Test the boundaries"
+        ],
+        "items": [
+          {
+            "text": "The annual dollars differ from finance’s ledger",
+            "category": "Reconcile a total"
+          },
+          {
+            "text": "An order appears twice in a one-line-per-order file",
+            "category": "Row count vs grain"
+          },
+          {
+            "text": "A midnight payment vanished on the first day of the year",
+            "category": "Test the boundaries"
+          },
+          {
+            "text": "A new lookup changes the number of distinct customer IDs",
+            "category": "Row count vs grain"
+          },
+          {
+            "text": "An exact cutoff amount was assigned to the lower band",
+            "category": "Test the boundaries"
+          },
+          {
+            "text": "Department amounts add to more than the central control figure",
+            "category": "Reconcile a total"
+          }
+        ],
+        "rationale": "Reconcile money to independent controls, compare IDs and row counts for grain, and test cutoffs with known edge cases."
+      },
+      "check": [
+        {
+          "question": "A report must preserve one row per shipment after two joins. Which comparison can detect a missing shipment even when a duplicate keeps the row count unchanged?",
+          "options": [
+            "Compare counts by shipment ID before and after joining.",
+            "Compare total shipment counts before and after both joins.",
+            "Compare the earliest and latest shipment dates in each set.",
+            "Compare shipment totals by destination."
+          ],
+          "answer": 0,
+          "rationale": "A missing ID drops from one occurrence to zero. A repeated ID rises above one. Totals by destination can hide both changes when the shipments share a destination."
+        }
+      ],
+      "narration": "You receive a report with a neat line for each contributor. The labels are familiar. The amounts are formatted consistently. The number of names looks reasonable. A colleague wants to send it to the director immediately. Before you agree, ask a simple question. What would this report look like if one gift had been counted twice?\n\nThe answer might be that it would look almost exactly the same. Once the records have been grouped by contributor, a repeated payment can disappear inside a larger total. You can count the final lines and find just the number of people you expected. You can even sort the report and see no repeated names. That is why we need checks at more than one stage.\n\nRead the first query in the example. We want recorded dollars by contributor. The author has connected gifts to funding links and then added gift amounts by donor number. Which field from the funding table does the director actually need? None appears in the requested result. Ask why the connection is there. It might have survived from an earlier version of the report that served another audience.\n\nLet’s investigate without changing the query yet. Our first check is the unit of the records immediately before grouping. Start with the gift identifier. There should be one contribution amount for each event we intend to add. Count the records after the connection and count the different gift identifiers. Write those numbers beside the number of original gifts.\n\nWe see sixty one joined rows and sixty different gift numbers. That is a useful warning. It tells us that at least one event appears more than once. It does not tell us what to do until we know the purpose of the join. If this were a listing of funding links, a repeated gift could be a valid part of the answer. We are adding whole gifts, so the repetition matters.\n\nThe second check is financial. Take the completed donor report and add the reported amounts. In the example we put the first calculation inside another query so we can summarize its result. Read the inner part first. It creates the same donor totals we are reviewing. The outside part counts the summaries and adds their dollars. This is a way to audit the report as delivered.\n\nNow get a control total directly from the gift table. Do not borrow the same suspect join for the control. Keep the same definition of recorded giving, including pledges. Compare the two amounts. We see the difference from the earlier exercise even though the final donor list has just twenty three rows. The discrepancy survives the grouping that hid its origin.\n\nOur third check is to find the actual event responsible. Group the intermediate rows by gift number and retain identifiers with more than one appearance. Take the original amount from one copy for inspection. We find the same fifteen thousand dollar gift we traced before. The extra copy explains the entire excess. We can now show someone a specific way the report went wrong.\n\nWhat is the smallest repair? Remove the connection that serves no purpose for this question. Read the last result and find the contribution totals again. Compare the repaired report with the control. A quick additional check is to select one donor with several gifts and trace the individual amounts independently. If your only validation is that the error message vanished, you have missed the point of this exercise. There was never an error message.\n\nLet’s consider a different failure that these checks alone might miss. An annual report leaves out a gift on the first day and includes an equal gift from outside the period. Counts and dollars could still agree. You would need to look at the actual identifiers or deliberately test entries on either side of the cutoff. Good checking depends on the ways this particular query could fail.\n\nThink about results that look unusually tidy. Every department has exactly one gift. Every customer has exactly one order. Every person has an email address. Those statements could be true. They could also mean someone filtered away missing values or selected one record per person before doing the analysis. Treat a surprising pattern as a reason to ask a question.\n\nIn the next module we will apply the same approach to a query drafted by an AI assistant. Clear formatting and a confident explanation are useful for reading the proposal. The evidence still has to come from the data and the business rules. You can ask the tool to suggest tests, then decide whether those tests would expose a real mistake.\n\nFor now, write one sentence you would be willing to put below the corrected report. Name the original population, the comparison you made and what you observed. A sentence that says you checked it carefully offers very little to a reviewer. A sentence that identifies the independent total and explains why the same set of gifts should produce it gives the next person a test they can repeat.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "readable-sql",
+      "title": "Writing queries other people can read",
+      "concept": "Use one clause per line, short recognizable aliases, explicit joins and a consistent case convention. Reserve comments for decisions a reader cannot infer from syntax. Explain which amounts belong in a report. Make a revision prove it preserves the original meaning.",
+      "example": {
+        "title": "Two versions of the same payment report",
+        "body": "Compare each department and amount in these runs. Both exclude pledges and return active recipients of payments. The second version separates the relationship from the reporting policy.\n\n```\nselect d.name,sum(g.amount) as dollars from department d,gift g where d.department_id=g.department_id and not g.is_pledge group by d.department_id,d.name order by d.name;\n```\n\n```\n         name        |  dollars\n---------------------+-----------\n Accounting          |  32850.00\n Biology             |   6850.00\n Finance             | 215400.00\n History             |   2950.00\n Information Systems | 161900.00\n Marketing           |  62050.00\n(6 rows)\n```\n\n```\nSELECT dept.name, sum(g.amount) AS dollars\nFROM department AS dept\nJOIN gift AS g ON g.department_id = dept.department_id\nWHERE NOT g.is_pledge  -- Only payments belong in this report.\nGROUP BY dept.department_id, dept.name\nORDER BY dept.name;\n```\n\n```\n         name        |  dollars\n---------------------+-----------\n Accounting          |  32850.00\n Biology             |   6850.00\n Finance             | 215400.00\n History             |   2950.00\n Information Systems | 161900.00\n Marketing           |  62050.00\n(6 rows)\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Review a teammate’s draft",
+        "prompt": "Classify the effect on the next reader.",
+        "categories": [
+          "Helps",
+          "Hurts"
+        ],
+        "items": [
+          {
+            "text": "Use the same short label for several unrelated measures",
+            "category": "Hurts"
+          },
+          {
+            "text": "Place each relationship beside the matching key columns",
+            "category": "Helps"
+          },
+          {
+            "text": "Name a monetary result paid_dollars",
+            "category": "Helps"
+          },
+          {
+            "text": "Mix relationship tests and independent filters in one long condition",
+            "category": "Hurts"
+          },
+          {
+            "text": "Explain why a pledge is excluded",
+            "category": "Helps"
+          },
+          {
+            "text": "Switch naming conventions halfway through the report",
+            "category": "Hurts"
+          },
+          {
+            "text": "Select every field from both sides for a two-column extract",
+            "category": "Hurts"
+          },
+          {
+            "text": "Align the thresholds of a long conditional expression",
+            "category": "Helps"
+          }
+        ],
+        "rationale": "A reviewer needs to find the population, key paths and meaning of each output quickly. Consistent structure keeps these decisions visible."
+      },
+      "check": [
+        {
+          "question": "A reviewer needs to see whether an optional relationship survives a date filter. Why prefer explicit joins?",
+          "options": [
+            "They force PostgreSQL to use a particular index.",
+            "They separate matching conditions from final row filters.",
+            "They automatically remove duplicate records.",
+            "They preserve every record from both sources."
+          ],
+          "answer": 1,
+          "rationale": "ON and WHERE have distinct roles in an outer join. Syntax alone neither fixes cardinality nor selects a physical plan."
+        }
+      ],
+      "narration": "You have been asked to cover for a colleague who is out of the office. The director wants one small change to a weekly report. Include the pledges this time. Your colleague left a saved query that works and returns the right numbers for payments. How long will it take you to find the one decision you need to change?\n\nLook at the compact version on screen. It is short enough to fit into a message. Find the names of the two tables. Find the expression that connects them. Find the part that decides whether a pledge belongs. Finally find the words that determine which lines are grouped together. If you had to read the same stretch of text several times, remember that feeling when you save your own work.\n\nNow look at the second version. Start at the left edge and read just the first word on each line. You can see the shape of the request before you worry about the details. There is a result list, a source, another table, a restriction, a grouping decision and an order. The layout helps us move directly to the part responsible for a particular behavior.\n\nFind the department identifier on both sides of the connection. The explicit join places those two fields beside each other. The payment rule sits separately in the filter. If we decide to include pledges tomorrow, we can change the reporting policy without disturbing the relationship. In a longer statement with several tables, keeping each match near its table becomes especially valuable.\n\nWhy spend time on that distinction when the example uses an inner join? Imagine the director’s next request is to include departments that have received no payments. You will have to reconsider which rows the report preserves. A condition that was harmless in a final filter may now belong inside a matching rule. It helps to see which conditions describe eligibility and which ones connect records.\n\nRead the aliases as though you are explaining the report to someone joining your team. A short letter can work when only one table begins with that letter and the query is brief. When you have a donor, a department and a degree in the same statement, three similar nicknames can turn a review into a memory test. Use names that tell you which role each table plays.\n\nThe heading above a result deserves the same care. Suppose one column contains recorded gift dollars and the next contains the amount actually paid. If both are labeled total, someone copying the figures into a slide has to remember their positions. Choose labels that survive the trip into a spreadsheet. Include units in a heading or a nearby description when a number could mean several different things.\n\nA comment is useful when it preserves a decision that the next reader could reasonably question. The payment example explains why the flag is there. In an operational report you might also identify the approved definition or the reporting period that led to a special rule. A comment that simply repeats the name of a function in English adds little. A comment that contradicts the actual comparison is actively confusing.\n\nNow compare the outputs of the two versions. Check the department names, the order and the exact amounts. Both versions use the same definition of payment. If a formatting cleanup changed a result, we would want to find out why before calling it a harmless improvement. That comparison is one reason to save a working version before you begin editing.\n\nThere is a practical way to build a long query without losing track of the question. Begin with the smallest source that gives you the right unit. Inspect a few identifiable records. Add one connection and check what happened to the count. Add the population restrictions and inspect a boundary. Only then add the calculation and final presentation. Keep each intermediate version readable enough to return to.\n\nImagine three months have passed. A colleague asks why last quarter’s report excluded a particular promise. You open the saved file and see the name of the report, the period it covered and a short explanation of the payment rule. You can trace the exclusion without reconstructing an old conversation. That is a small investment with a very practical payoff.\n\nThis matters just as much when someone else supplies a draft. Next week a tool may produce several lines of polished SQL for you. Reformatting can help you inspect it, but a beautiful layout cannot establish that it uses the right key. Use the layout to find the assumptions and then challenge them.\n\nAs you work through the activity, ask which habits would make the most likely change easier to review. A good test is to hand the query to someone and ask them to point to the exact place that defines a payment. If they can do that and explain what would change if the rule changed, your formatting has earned its keep.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "query-clinic",
+      "title": "Query clinic: English to SQL",
+      "concept": "For each request, stop before opening the solution. State the grain, name the tables, mark the population and choose a calculation. Write and run your own version first. Compare the keys and amounts, then explain any difference. Assignment 5 in Canvas asks a new set of Foundation questions.",
+      "example": {
+        "title": "Five requests from the director",
+        "body": "1. Which gifts remain marked as pledges, oldest first?\n2. How many missing phones occur in each affected donor type?\n3. How many adjuncts does every department have, including zero?\n4. Which alumni have no recorded gift during 2024?\n5. Which years had payments from at least two different businesses, and how much did they pay?\n\nThe complete statements and captured results are in the five reveals below. Try one request at a time."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Run your clinic",
+        "prompt": "Save a prediction before opening each solution.",
+        "items": [
+          {
+            "label": "Which gifts remain marked as pledges, oldest first?",
+            "content": "One gift. Read gift, keep the pledge flag true and sort by date and ID. Check the four flags against the source.\n\n```\nSELECT gift_id, gift_date, amount\nFROM gift\nWHERE is_pledge\nORDER BY gift_date, gift_id;\n```\n\n```\n gift_id | gift_date  |  amount\n---------+------------+---------\n      12 | 2020-10-14 | 8000.00\n      21 | 2021-11-19 | 4500.00\n      38 | 2023-11-13 | 2600.00\n      55 | 2025-07-25 | 6000.00\n(4 rows)\n```"
+          },
+          {
+            "label": "How many missing phones occur in each affected donor type?",
+            "content": "One affected role. Filter donor for absent phones and count the remaining profiles per type. The three counts should sum to the missing population.\n\n```\nSELECT donor_type, count(*) AS missing_phones\nFROM donor\nWHERE phone IS NULL\nGROUP BY donor_type\nORDER BY donor_type;\n```\n\n```\n donor_type | missing_phones\n------------+----------------\n Alumni     |              1\n Business   |              1\n Individual |              1\n(3 rows)\n```"
+          },
+          {
+            "label": "How many adjuncts does every department have, including zero?",
+            "content": "One department. Match faculty of the requested status in ON and count their IDs. All eight units must remain.\n\n```\nSELECT d.name AS department, count(f.faculty_id) AS adjuncts\nFROM department AS d\nLEFT JOIN faculty AS f\n  ON f.department_id = d.department_id\n AND f.tenure_status = 'Adjunct'\nGROUP BY d.department_id, d.name\nORDER BY d.name;\n```\n\n```\n      department     | adjuncts\n---------------------+----------\n Accounting          |        1\n Biology             |        0\n Classics            |        0\n Finance             |        1\n History             |        1\n Information Systems |        1\n Marketing           |        0\n Music               |        0\n(8 rows)\n```"
+          },
+          {
+            "label": "Which alumni have no recorded gift during 2024?",
+            "content": "One graduate profile. Use the donor role and look for absence within the calendar interval. A gift in another year must not remove a graduate.\n\n```\nSELECT d.donor_id, d.name\nFROM donor AS d\nWHERE d.donor_type = 'Alumni'\n  AND NOT EXISTS (\n      SELECT 1 FROM gift AS g\n      WHERE g.donor_id = d.donor_id\n        AND g.gift_date >= DATE '2024-01-01'\n        AND g.gift_date < DATE '2025-01-01'\n  )\nORDER BY d.donor_id;\n```\n\n```\n donor_id |       name\n----------+-----------------\n        2 | David Okonkwo\n        4 | James Alvarez\n        6 | Thomas Brennan\n        7 | Alicia Moore\n        8 | Kevin Nowak\n        9 | Rachel Osei\n       10 | Daniel Kowalski\n       11 | Helen Vasquez\n       12 | Marcus Webb\n(9 rows)\n```"
+          },
+          {
+            "label": "Which years had payments from at least two different businesses, and how much did they pay?",
+            "content": "One qualifying year. Match gifts to business donors, remove pledges, group by year and screen on unique companies. Sum every qualifying payment once.\n\n```\nSELECT extract(year FROM g.gift_date) AS yr,\n       count(DISTINCT g.donor_id) AS businesses,\n       sum(g.amount) AS payments\nFROM gift AS g\nJOIN donor AS d ON d.donor_id = g.donor_id\nWHERE d.donor_type = 'Business' AND NOT g.is_pledge\nGROUP BY extract(year FROM g.gift_date)\nHAVING count(DISTINCT g.donor_id) >= 2\nORDER BY yr;\n```\n\n```\n  yr  | businesses |  payments\n------+------------+-----------\n 2019 |          2 |  27000.00\n 2021 |          2 |  48000.00\n 2022 |          3 |  51000.00\n 2023 |          3 |  57200.00\n 2024 |          4 |  77500.00\n 2025 |          4 | 107500.00\n(6 rows)\n```"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A warranty report has one line for each technician in each calendar quarter across three years. Each line shows average repair cost. Which grouping keys fit?",
+          "options": [
+            "Technician ID and repair date",
+            "Warranty code and quarter start date",
+            "Technician ID and quarter number",
+            "Technician ID and quarter start date"
+          ],
+          "answer": 3,
+          "rationale": "A quarter start date includes the year. Quarter number alone merges three years, and individual repair dates split a quarter into days. Warranty status filters the repairs."
+        }
+      ],
+      "narration": "For the next few minutes, imagine you are taking calls from different people in the foundation. Each person gets one short request. You get a blank editor and your notes. I want you to resist opening the solution until you have a prediction on paper. Even if you are unsure of the syntax, write down what a single row should mean and which facts will let you recognize it.\n\nUse the five requests in the order shown. After each one, pause the narration. Write your query, run it and inspect the result. Then open the corresponding answer and compare. Your column names and layout may differ. The important comparisons are which records you kept, how many times each appears and whether your amounts agree.\n\nThe first caller works on outstanding promises. She wants the pledge list in age order. Which field actually tells you whether a gift is a promise? It would be risky to infer that from the amount or the date. Check the definition you built last week. The office has already made this distinction available to you. Decide how to order two pledges entered on the same day.\n\nWhen you review that answer, look at the earliest and latest dates. Is an older entry at the top? Could the same contributor appear more than once? The unit is a promise, so two separate promises from one person would be legitimate. Be careful about describing these as overdue. A pledge flag alone says very little about a promised payment schedule.\n\nThe second caller wants to know where telephone information is missing. This time the unit shifts from an individual event to a kind of donor. You will need to isolate the profiles with an absent number and then count those profiles. Think about the result of counting the phone field itself after removing every supplied phone. That simple choice can leave you with a very convincing column of zeroes.\n\nCheck the combined number of missing profiles against the original roster. The request asks for affected groups. Would you use the same approach if the caller wanted a row for every possible donor category, including categories with complete phone coverage? Think about which list would have to survive that change.\n\nOur third caller is planning academic staffing. The request explicitly includes departments with no adjunct instructors. Draw the roster you must preserve. Put a mark beside each instructor whose status qualifies. Which column gives you a reliable count of actual matches? Think about a department that has several faculty members but none with the requested appointment. That is a strong test of where you put the status condition.\n\nWhen you open the solution, count the department lines before you look at the individual figures. If you have fewer than eight, inspect the matching step. If a department that you expected to be empty shows one, check whether you counted the surviving department row itself. Those two symptoms point to different repairs.\n\nThe fourth caller asks about graduates who did not contribute in a particular calendar year. Say the time restriction out loud. Someone who made a gift before or after that year can still qualify. Decide what kind of evidence would remove a person from the answer. Then make sure your search for that evidence is connected to the person you are currently reviewing.\n\nTry tracing one returned identifier to the gift history. A contribution in another year is an opportunity to demonstrate that your definition works. If your result contains only people who have never given, you may have answered a much narrower question. The difference could matter a great deal to an outreach campaign.\n\nThe final caller needs an annual report on business payments. This request contains several decisions that belong at different stages. The donor profile tells us what kind of supporter we are looking at. The gift record tells us whether to count the payment. The date supplies the grouping period. The number of different businesses determines whether a year qualifies for the final report.\n\nImagine one company makes several payments during a year. Those payments should all contribute dollars. The company should contribute only one to the participation count. If your solution uses one rule for counting and another for adding, that may be exactly what you want. Explain why before you compare the final lines.\n\nAs you move to the Canvas assignment, keep the habit of writing a check in ordinary language. Give a reviewer something concrete to repeat. Describe an identifier you traced, a boundary you challenged or a total you reconciled. You may use assistance under the course policy and disclose it. The explanation of why you trust the answer needs to be yours.\n\nSave your queries and keep the foundation records unchanged. Next week we will organize more complex reports, compare records within groups and examine how a reviewer can challenge a query proposed by an assistant. The strongest preparation is the habit you practiced today. Know what the answer should mean before you decide whether to believe it.",
+      "activityMinutes": 5
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "State what one output row means before choosing tables.",
+      "Test thresholds, unknown values and ties explicitly.",
+      "Follow keys and predict which joins preserve, remove or repeat rows.",
+      "Group at the requested level and count the intended identifiers.",
+      "Reconcile the result with a simpler computation before reporting it."
+    ],
+    "next": "In M06 you will use CTEs, windows, views, indexes and access controls, then review SQL written by AI. You will also connect the operational model to the analytical designs of IS7034."
+  },
+  "presence": {
+    "overview": "Watch Brett’s weekly overview and read the query clinic post on Assignment 4 errors in Canvas. Use the module page for files, activities and deadlines.",
+    "discussion": "This week's discussion prompt, points and due date are on the Canvas module page. Post your own answer before you read classmates' posts, then reply to one."
+  }
+}

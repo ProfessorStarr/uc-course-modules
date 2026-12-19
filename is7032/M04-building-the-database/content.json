@@ -1,0 +1,998 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M04-building-the-database",
+    "title": "Turning the model into PostgreSQL",
+    "estimatedMinutes": 139,
+    "overview": "PostgreSQL led both [reported database use](https://survey.stackoverflow.co/2026/technology) and database admiration in the [2026 Stack Overflow Developer Survey](https://survey.stackoverflow.co/2026/technology/data/da-database). Now take your Foundation design from paper to a running database. Build by hand and prove what happens when two writers disagree or one submits a bad gift.",
+    "objectives": [
+      {
+        "text": "Write CREATE TABLE statements with data types, primary keys (including composite) and foreign keys, in build order.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Express business rules as CHECK, UNIQUE and NOT NULL constraints, and justify CASCADE versus RESTRICT.",
+        "bloom": "Evaluate"
+      },
+      {
+        "text": "Identify business rules no constraint can enforce, including privacy and data-quality obligations (PII, FERPA for alumni records), and say who owns them.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Modify schema and data with ALTER TABLE, INSERT, UPDATE, DELETE and COPY, and read a PostgreSQL error message.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Use BEGIN, COMMIT and ROLLBACK, and explain what ACID and the common isolation levels guarantee.",
+        "bloom": "Understand"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "design-to-database",
+      "title": "From a design to a running database",
+      "concept": "Your normalized design now becomes data definition language (DDL). A drawing communicates a rule. A declared constraint can reject a write through any ordinary client. This week, prepare a project, write tables in dependency order, load rows, test failures and coordinate transactions. Write graded DDL yourself. Generated SQL would skip the decisions you must defend.",
+      "example": {
+        "title": "Composite scenario · A missing receipt",
+        "body": "A fictional charity accepted a generated migration that cascaded donor deletions into receipts. Staff merged duplicate profiles and discovered missing history during reconciliation. The team restored a copy, compared receipt IDs and tested an attempted profile removal before deploying a restrictive reference."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Protect the shared record",
+        "prompt": "Predict which database feature would protect these rules when separate users edit their own spreadsheet copies.",
+        "items": [
+          {
+            "label": "Two offices reuse one receipt ID",
+            "content": "A primary key gives the shared table one identifier space."
+          },
+          {
+            "label": "A gift names a department nobody has registered",
+            "content": "A required foreign key insists on a matching department."
+          },
+          {
+            "label": "A correction makes a payment negative",
+            "content": "A positive amount check rejects the revised row too."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A design assistant offers two valid scripts with different deletion policies. Why write the graded definition yourself?",
+          "options": [
+            "To make the engine choose indexes automatically",
+            "To explain which history survives each deletion",
+            "To guarantee future changes require no migrations",
+            "To ensure every statement commits independently"
+          ],
+          "answer": 1,
+          "rationale": "Both scripts can parse. Writing the policy forces an explicit decision about history. Indexes, migration work and transaction boundaries are separate issues."
+        }
+      ],
+      "narration": "Imagine you walk into the foundation office on Monday morning. Two people have registered the same supporter under slightly different names. One record has a current mailing address. The other has a long history of contributions. Someone says, just delete the older record. Before you reach for a keyboard, tell me what you expect to happen to those gifts. Would your answer change if the older record were the only place the receipts were attached?\n\nLast week you worked out how to give each fact a home. That helps us find those contributions. Today we need to say what the database should do when somebody tries to take that home away. Draw a line from donor to gift on your notes. At one end write the question about keeping history. At the other write the question about whether a gift can arrive before we know its donor. Those are two different decisions, even though you drew one line.\n\nThink back to a spreadsheet you have used with a team. You can give people a template, protect cells and validate entries. Now imagine one person uses an old copy and another sends a file from a different system. Which copy controls the office? A shared database gives us somewhere to enforce a common rule when either person submits a change. We still have to choose the rule and make sure those changes actually go through it.\n\nThe language we use for that job has a name. Data definition language describes structures. You will hear people shorten that to DDL. Picture a blank form with a place for an amount. A definition tells the server that the amount is a number with a certain precision. We can add a separate requirement that a contribution be positive. We can also insist that an amount be present. Each decision addresses a different way an entry could go wrong.\n\nTry a small thought experiment. Somebody enters zero dollars. Someone else leaves the amount empty. A third person enters the correct amount twice under different receipt numbers. Do you expect the same test to stop all three problems? Zero tells us an amount was supplied. An empty field leaves us without an amount to compare. The repeated entry might look like two legitimate gifts. We need to know what distinguishes two real payments from the same payment arriving twice.\n\nThat last question is where an analyst adds value. Ask the office whether its payment service supplies a stable transaction reference. Ask what happens when a bank retries a message. If the answer is that one reference must occur only once, we have a candidate for a uniqueness rule. If the answer is that a single transaction can cover multiple gifts, we need to understand the allocation process before imposing that rule. Good syntax cannot settle an outstanding business question.\n\nFor the graded build you will write the definitions yourself. You may ask for an explanation of an error under the course policy and disclose that help. Keep the actual construction in your own hands. If you have ever read a generated script and thought, that looks reasonable, try reading it differently. Put a finger on each line and tell a colleague which valid operation it allows and which mistake it stops. If you cannot answer, you have found a useful question to ask before deployment.\n\nWe will work in a disposable course project. Keep the creation file separate from the file that supplies our common starting records. When a table appears but has no rows, that difference will matter. Then we will change individual facts, bring in a small file and watch two people make decisions about the same money. At the end you will deliberately cause failures. A well designed failure is evidence that the database kept a promise.\n\nGo back to the duplicate supporter. You might first match the receipts to the surviving identity, keep the required audit history and only then consider closing the duplicate. You would want someone authorized to confirm that the two people really are the same person. A name match alone is weak evidence. The server can prevent an orphaned gift while the office sorts out identity. It cannot decide that two people with similar names are interchangeable.\n\nBefore moving on, make a little test card with room for four things. Write the rule in ordinary language. Describe an entry that should work. Change one detail to make an entry that should fail. Leave room for what the server actually says. We will fill that last space from a real run. When you can hand that card to someone else and they can repeat the result, you are beginning to turn the model into a working agreement.\n\nOne final habit will save you time this week. Before running anything, say which project is selected and which records you expect to change. If your prediction is that no records should change, a successful table definition can be exactly the result you wanted. If you expected a new gift, the same quiet screen calls for a different check.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "course-database",
+      "title": "Setting up your course database",
+      "concept": "Supabase manages the PostgreSQL server and infrastructure patching. Connections and backup options depend on plan. Keep private copies of scripts. The course targets PostgreSQL 16. Check your actual version because hosted projects can differ. Worked output is captured locally on PostgreSQL 16.16 with results formatted in psql style. Dashboard formatting differs. Use only fictional course data in an isolated practice project.",
+      "example": {
+        "title": "A clean browser project",
+        "body": "1. Sign up with your UC email and verify it.\n2. Choose New project in a Free organization, a course name, a private password and region. Wait for provisioning.\n3. Open SQL Editor and a new query. Name and save the snippet, and keep a local copy.\n4. In the disposable project only, run the Canvas v1.1 DDL, then the M04 seed, then the checks below. The DDL removes existing course tables.\n\n`SHOW server_version;`\n\n```\n server_version\n----------------\n 16.16\n(1 row)\n```\n\n`SELECT count(*) AS gifts FROM gift;`\n\n```\n gifts\n-------\n    60\n(1 row)\n```\n\n[Supabase’s Free Plan guide](https://supabase.com/docs/guides/platform/free-project-pausing) describes pausing for low activity over seven days. In Dashboard choose the organization and paused project, select Resume project and confirm. The documented restore window is one year from pausing."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Set up the lab",
+        "prompt": "Arrange the browser workflow from a new account to a verified load.",
+        "items": [
+          "Sign up for Supabase with your UC email",
+          "Create a new project",
+          "Open the SQL editor",
+          "Run the course DDL script",
+          "Run the seed data script",
+          "Run a test query"
+        ],
+        "rationale": "The project hosts the editor. Definitions must exist before the seed can populate them. Test the resulting rows last."
+      },
+      "check": [
+        {
+          "question": "Your course project is marked Paused just before lab. What preserves your existing work?",
+          "options": [
+            "Create a second project with the same name.",
+            "Run the reset script in another workspace.",
+            "Resume the project and verify the gift count.",
+            "Reload the seed as soon as the editor opens."
+          ],
+          "answer": 2,
+          "rationale": "Resume the existing instance first. A copy has separate storage, a reset drops tables and a repeated seed risks duplicate keys."
+        }
+      ],
+      "narration": "Let’s make sure you know where the work is happening. The editor you see in your browser is a place to compose and send instructions. The database runs on a server. You can close a tab and come back to records you committed earlier. You can also have a perfectly good script sitting in an editor that has never been sent to the server. Keeping those two ideas separate makes setup much less mysterious.\n\nStart with a free account using your university email. Complete the verification step and open the dashboard. If you already use this service for something else, slow down here. Look for an organization that you control for practice. Confirm the plan before creating a project. Choose a name that will be easy to distinguish from anything you care about. Pick a region available to you and keep the database password in a private password manager. Nobody needs to see that password to help you with an error.\n\nWhile the project is being prepared, open the course files from Canvas. One defines the foundation tables and one supplies fictional records. Save both where you can find them again. Make a separate folder for your own work. The course definition file begins with removal instructions. Those are useful when you want a clean start. They can also erase work with matching names. Read the project label and the beginning of the file before you run it.\n\nA managed database means the provider handles much of the server administration. You do not need to arrange a machine, install the engine or schedule the underlying maintenance yourself. You still decide who can reach your project, how you protect secrets and whether you have a copy of the work you need. Limits on connections and access to backups vary. For this lab assume you need to be able to rebuild from your own files.\n\nOpen the SQL editor from the project and start a fresh query. Use the small version check in the example. If the result on your screen has a different minor version or a different major version, write it down. Our reference run used PostgreSQL sixteen. A managed service can offer a newer release. If a result differs, the version and the exact statement give us something concrete to compare. You do not need to install another server to follow along.\n\nNow bring in the course definition script. If there is selected text in your editor, make sure you understand which part will run. For this first build you want the complete file. Confirm that this is the isolated class project. Run the file once. Look for the tables in the table editor. You may need to refresh the list. Do you expect to find sixty gifts already? Think about which file you just ran.\n\nOpen another query for the seed records. Run the course copy once. Look for a list of tables with two counts beside each name. One count comes from the rows you just loaded. The other is what we expect for the common starting point. Check every line. If the editor shows only the last result, use the separate gift check as a quick confirmation. It should return a count of sixty. A count is a useful first test even though it cannot prove that each amount is correct.\n\nName your saved queries so you can distinguish building, loading and inspecting. Save local copies as well. Imagine returning next week and seeing a message that the project has paused. A free project can be paused after a week of low activity. The important distinction is between a sleeping project and an empty database. Open the dashboard, select the organization and project, choose the option to resume and confirm. Wait for the project to become available. Then inspect the counts before considering any reset.\n\nThe provider currently describes a year to restore a paused project through the platform. Do not make that your record keeping strategy. Your project might change plans, the policy might change or you might simply choose to start again. A saved definition and a known set of starting rows make it possible to recover without guessing what you typed last month.\n\nSuppose you see a duplicate key message instead of the counts. One possibility is that the seed already ran. Stop and inspect what exists. Running the same file repeatedly can make diagnosis harder. If you truly need a reset, preserve your own scripts and use the ordered procedure in the handout. If the project contains unrelated work, stop there and get help before removing anything.\n\nFor the midweek check, all I need to know is whether you can reach the editor and verify the expected gift count. If you are stuck, describe the last step that worked and the first message that did not make sense. Leave out credentials, connection strings and private details. A short, carefully chosen description usually tells us more than a picture of an entire dashboard.",
+      "activityMinutes": 4
+    },
+    {
+      "id": "data-types",
+      "title": "Choosing PostgreSQL data types",
+      "concept": "Map domain decisions to types. Use integer identity for generated numbers, numeric(p,s) for exact decimal amounts, varchar for bounded strings and text for free notes. Use date for calendar days, timestamptz for instants and boolean for true or false. A floating approximation can change comparisons. Text dates permit ambiguous input.",
+      "example": {
+        "title": "Read GIFT by purpose",
+        "body": "```\nCREATE TABLE gift (\n    gift_id        integer       GENERATED BY DEFAULT AS IDENTITY,\n    donor_id       integer       NOT NULL,\n    department_id  integer       NOT NULL,\n    amount         numeric(12,2) NOT NULL,\n    gift_date      date          NOT NULL,\n    is_pledge      boolean       NOT NULL DEFAULT false,\n\n    CONSTRAINT pk_gift            PRIMARY KEY (gift_id),\n    CONSTRAINT fk_gift_donor      FOREIGN KEY (donor_id)\n        REFERENCES donor (donor_id) ON DELETE RESTRICT,\n    CONSTRAINT fk_gift_department FOREIGN KEY (department_id)\n        REFERENCES department (department_id) ON DELETE RESTRICT,\n    CONSTRAINT ck_gift_amount     CHECK (amount > 0),\n    CONSTRAINT ck_gift_date       CHECK (gift_date >= DATE '1900-01-01')\n);\n```\n\n`CREATE TABLE`\n\nThe identity supplies a new number. The two integer references match existing keys. Precision twelve includes two fractional positions. The date has no clock. The pledge flag defaults to false if omitted. This excerpt ran after its parents in a fresh build. Do not recreate it over the seed."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a storage domain",
+        "prompt": "Choose the closest offered type. Each amount needs cents and each generated ID needs a new number.",
+        "categories": [
+          "numeric(12,2)",
+          "varchar",
+          "date",
+          "integer identity"
+        ],
+        "items": [
+          {
+            "text": "Postal code with leading zeroes",
+            "category": "varchar"
+          },
+          {
+            "text": "Amount applied to an award",
+            "category": "numeric(12,2)"
+          },
+          {
+            "text": "Generated donation number",
+            "category": "integer identity"
+          },
+          {
+            "text": "Day a gift was received",
+            "category": "date"
+          },
+          {
+            "text": "Bounded account label",
+            "category": "varchar"
+          },
+          {
+            "text": "Graduation calendar day",
+            "category": "date"
+          },
+          {
+            "text": "Refund amount in dollars",
+            "category": "numeric(12,2)"
+          },
+          {
+            "text": "Generated faculty identifier",
+            "category": "integer identity"
+          }
+        ],
+        "rationale": "Codes keep their spelling. Money needs fixed decimal scale, days need calendar semantics and generated identifiers need a sequence."
+      },
+      "check": [
+        {
+          "question": "A finance export must compare invoice cents exactly after addition. Why choose numeric(12,2)?",
+          "options": [
+            "It converts regional currency formats automatically.",
+            "It rejects every value with more than two decimal places.",
+            "It estimates the total with a wider binary fraction.",
+            "It stores decimal cents exactly within range."
+          ],
+          "answer": 3,
+          "rationale": "Decimal arithmetic preserves stored cents. Excess scale may round, currency parsing is separate and binary precision still approximates."
+        }
+      ],
+      "narration": "A cashier hands you a receipt. There are numbers everywhere. The store number starts with two zeroes. The amount ends in ninety nine cents. A date tells you when the transaction happened. Somewhere near the bottom there may be a long reference number. If you had to put all those facts into a database, which of them would you ever add together? That is a good opening question when every field in a file looks numeric.\n\nGo back to the attribute descriptions you worked on earlier. Look for words like maximum length, whole units, calendar day and exact amount. Those phrases give us a place to start. A postal code beginning with zero needs to preserve that zero. Arithmetic on the code would make no sense. A text field can preserve its spelling. A count of bags is different. If we add two shipments we want a meaningful total.\n\nFor the foundation, start with the gift number. The database can generate an integer for us when we leave that field out of a new entry. That saves two clerks from having to ask each other which number comes next. The course script also permits an explicit value. That is helpful for the fixed practice records because every student can refer to the same gift. The primary key does the separate job of preventing two rows from claiming that number.\n\nThe numbers for the donor and department look similar on screen. Should the gift table generate those as well? Imagine that we make up a fresh department number every time someone donates. We would lose the ability to connect the payment to the office that should receive it. Those two numbers come from existing records. Their types should agree with the identifiers they reference. How we get a value is different from how we store it.\n\nMoney needs a little more care. Take the declaration with twelve and two in parentheses. Twelve is the total number of decimal digits we allow. Two of those positions are to the right of the decimal point. That leaves ten before it. Try writing an amount with ten digits before the point and two after. Now add another whole digit. You have crossed a limit that should be discussed with the people responsible for large gifts.\n\nExact decimal storage helps us reconcile cents. It does not decide the right rounding policy for the organization. Suppose a source sends three digits after the decimal point. A fixed scale can round a value on the way in. If the office must reject any input containing fractions of a cent, inspect the original value before that conversion. Otherwise the evidence of the extra digit may already be gone by the time you check the stored result.\n\nA floating point number has a different job. It can represent a wide range of measurements efficiently, but familiar decimal fractions can have only approximate binary representations. Think of trying to write one third with a fixed number of decimal places. There is always something left over. A tiny difference can surprise you when a reconciliation expects two amounts to match exactly. Choose a representation that fits the promise you made.\n\nConsider the gift date. If the office wants the day printed on a receipt, a calendar date answers that question. If it needs the instant an online payment was authorized, keep an instant with time zone handling. Someone reading it from another region may see a different local clock time. If you need the original named region too, keep that separately. A calendar day and an instant are answers to different questions.\n\nNow consider a pledge. We need to distinguish a promised payment from one that has been received. A boolean gives us a compact way to represent a two way decision. Our example supplies false when the field is omitted and requires a value. Ask whether every source really treats an omission as a received payment. If a source uses blank to mean that nobody knows yet, accepting the default could quietly turn uncertainty into a false statement.\n\nFor names, a bounded character field can express a real limit from a form or an exchange agreement. For a narrative note whose length varies, text may be a better starting point. Avoid choosing a short limit just because the first few examples fit. Try a long organization name, a name containing a space and a name with an accent. Your examples should reflect the range the office expects.\n\nRead the gift definition from top to bottom one last time. Separate the decisions about representation from the decisions about which values are allowed. A negative number can fit an exact decimal type perfectly. A date from the wrong century can be a valid date. The next few sections give us ways to express why the office still wants those rows rejected. For now, write one example of a value that fits its type but would make you call the person who submitted it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "create-table-and-keys",
+      "title": "CREATE TABLE and primary keys",
+      "concept": "Use lower snake_case for tables and fields. Separate column definitions and table rules with commas inside CREATE TABLE. Name each key for readable failures. An identity supplies values. A primary key also requires uniqueness and presence. A stable business identifier can be a natural candidate key.",
+      "example": {
+        "title": "Two ways to identify a row",
+        "body": "```\nCREATE TABLE department (\n    department_id   integer      GENERATED BY DEFAULT AS IDENTITY,\n    name            varchar(100) NOT NULL,\n\n    CONSTRAINT pk_department      PRIMARY KEY (department_id),\n    CONSTRAINT uq_department_name UNIQUE (name)\n);\n```\n\n`CREATE TABLE`\n\nThe first column supplies an ID. The second requires a name. The next lines identify the row and prevent duplicate names.\n\n```\nCREATE TABLE scholarship_funding (\n    gift_id         integer       NOT NULL,\n    scholarship_id  integer       NOT NULL,\n    amount_applied  numeric(12,2) NOT NULL,\n\n    CONSTRAINT pk_scholarship_funding PRIMARY KEY (gift_id, scholarship_id),\n    CONSTRAINT fk_sf_gift        FOREIGN KEY (gift_id)\n        REFERENCES gift (gift_id) ON DELETE CASCADE,\n    CONSTRAINT fk_sf_scholarship FOREIGN KEY (scholarship_id)\n        REFERENCES scholarship (scholarship_id) ON DELETE CASCADE,\n    CONSTRAINT ck_sf_amount      CHECK (amount_applied > 0)\n);\n```\n\n`CREATE TABLE`\n\nTwo required IDs identify the participants. An exact amount belongs to the pair. The joint key rules out repeated pairs. Each reference removes dependent links when its parent goes. The final check requires positive funding."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Allow repeated participants",
+        "prompt": "Each definition ran separately and returned CREATE TABLE. Which declares the two columns together as the primary key?",
+        "options": [
+          {
+            "text": "CREATE TEMP TABLE pair0 (g int, s int, PRIMARY KEY (g));",
+            "correct": false,
+            "feedback": "This limits each gift to one award."
+          },
+          {
+            "text": "CREATE TEMP TABLE pair1 (g int, s int, PRIMARY KEY (g,s));",
+            "correct": true,
+            "feedback": "The pair is unique and both fields are required."
+          },
+          {
+            "text": "CREATE TEMP TABLE pair2 (g int, s int, UNIQUE (g,s));",
+            "correct": false,
+            "feedback": "Uniqueness alone allows missing values here."
+          },
+          {
+            "text": "CREATE TEMP TABLE pair3 (g int, s int, PRIMARY KEY (s));",
+            "correct": false,
+            "feedback": "This limits each award to one gift."
+          }
+        ],
+        "rationale": "A joint primary key restricts the combination while leaving each side repeatable."
+      },
+      "check": [
+        {
+          "question": "A gift import fails on ck_gift_date. Which investigation does that label point to first?",
+          "options": [
+            "Compare the supplied date with the permitted cutoff.",
+            "Check whether the same receipt number was loaded twice.",
+            "Verify the donor exists before posting the gift.",
+            "Compare the amount with the minimum allowed contribution."
+          ],
+          "answer": 0,
+          "rationale": "The name points to a date condition. A duplicate receipt, missing parent or invalid amount would involve a different rule. Inspect the definition to confirm its exact boundary."
+        }
+      ],
+      "narration": "Imagine I have two stacks of index cards. In the first stack every card describes a department. In the second stack each card tells us how much of a particular gift was assigned to a particular award. I drop both stacks on the floor. Your job is to put them back together and find out whether any card is there twice. What would you read on a department card? What would you read on an allocation card?\n\nStart with the easier stack. An office can give each department a stable number. If the department changes its public name, the number can stay the same. We can keep references from other records intact and change the name in one place. Our course also requires each department to have a distinct name. That gives us a second way to recognize a department under these rules. We still need to choose which identifier other tables will normally carry.\n\nOpen the short department definition. Read the opening words as an instruction to create a named structure. The parentheses contain a list. Each entry either introduces a field or says something that must hold in the table. Commas separate those entries. One common early mistake is to leave a comma after the final rule. The parser expects another entry and complains near the closing parenthesis. Look back one line when the error seems to point at a perfectly reasonable closing mark.\n\nNotice the spelling of the names. Short lower case words separated by underscores give everybody a predictable way to type a reference. PostgreSQL folds ordinary unquoted names to lower case. Quoting a mixed case name can make the exact spelling matter every time you use it. Pick a convention early so you can spend your attention on what a key means instead of remembering where to put quotation marks.\n\nThe identity clause handles generating a value. The primary key handles uniqueness and the requirement that the identifier be present. Try saying those jobs separately. If we supply the same explicit number on two cards, it is the key that catches the collision. If we supply two different numbers but repeat the same department name, the separate uniqueness rule catches a different problem. Its label helps us tell the two failures apart.\n\nMove to the second stack. A single gift can help more than one student. A single award can draw on contributions from several gifts. If you sort by gift number alone, seeing that same number on another card might be perfectly reasonable. The next thing you need to know is which award the card concerns. Lay the cards side by side and compare both fields together.\n\nOur design keeps one amount for each combination. Once we have a card for that gift and that award, another card with the same two numbers would be ambiguous. Is it a correction, an additional payment or an accidental copy? Under the current rule there is room for only one total per pair. If the office later asks for a sequence of dated adjustments, we will have to talk about a different level of detail.\n\nLook at how the definition expresses the combination. A single primary key declaration encloses both identifiers. Declaring each one separately as unique would be much stricter. It would forbid a gift from appearing twice even when the second allocation went to a different award. It would also forbid a second contribution to the same award. Those are valid transactions we would lose by choosing the wrong rule.\n\nA separate reference on each side answers another question. Does the gift exist? Does the award exist? The pair could be completely new and still contain a made up gift number. Conversely, both participants could be real and the combination could already exist. Keep those failure modes separate in your test notes. The amount itself needs a positive value, which gives us one more independent test.\n\nNow suppose somebody suggests adding a generated allocation number because it would make each card easier to cite in a phone call. You could make that choice and still keep the pair unique and required. If you drop the pair rule, two different allocation numbers can hide the same duplicated business fact. Ask which promise the extra number actually replaces. Often it replaces very little.\n\nBefore the activity, put two letters on a page for a gift and a scholarship. Write three pairs that should be allowed, including one repeated gift and one repeated scholarship. Then repeat one entire pair. Read each candidate definition against all four rows. You will see why a successful creation message tells you very little about the business behavior of an empty table. All four definitions in the activity can be created. Only one declares the particular primary key we asked for. Your ability to explain the other three outcomes is the useful part of the exercise.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "foreign-keys-and-build-order",
+      "title": "Foreign keys and the order you build in",
+      "concept": "FOREIGN KEY identifies the local columns. REFERENCES identifies a target key that must exist when this definition runs. For class tables a subtype’s primary key also points to its parent. Follow dependencies forward to create tables and backward to remove them.",
+      "diagram": {
+        "title": "Alumni Foundation build order",
+        "source": "flowchart TD\n  DEP[department] --> FAC[faculty]\n  DON[donor] --> ALU[alumni]\n  DON --> IND[individual_donor]\n  DON --> BUS[business]\n  ALU --> DEG[degree]\n  DEP --> DEG\n  DON --> GIF[gift]\n  DEP --> GIF\n  ALU --> SCH[scholarship]\n  GIF --> SF[scholarship_funding]\n  SCH --> SF",
+        "description": "Flowchart of the order in which Alumni Foundation tables must be created; an arrow means the second table references the first, so the first must exist. department and donor have no parents and come first. faculty needs department. alumni, individual_donor and business each need donor. degree needs alumni and department. gift needs donor and department. scholarship needs alumni. scholarship_funding needs gift and scholarship and comes last.",
+        "steps": [
+          {
+            "text": "**department** and **donor** reference nothing, so they're built first.",
+            "highlight": [
+              "DEP",
+              "DON"
+            ]
+          },
+          {
+            "text": "The subtypes **alumni**, **individual_donor** and **business** share donor's key, so they follow **donor**.",
+            "highlight": [
+              "DON",
+              "ALU",
+              "IND",
+              "BUS"
+            ]
+          },
+          {
+            "text": "**faculty**, **degree** and **gift** reference department, and degree and gift also reference alumni or donor.",
+            "highlight": [
+              "DEP",
+              "FAC",
+              "DEG",
+              "GIF",
+              "ALU",
+              "DON"
+            ]
+          },
+          {
+            "text": "**scholarship** follows alumni; **scholarship_funding** comes last because it references both **gift** and **scholarship**.",
+            "highlight": [
+              "ALU",
+              "SCH",
+              "GIF",
+              "SF"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Trace one valid route",
+        "body": "Department and donor stand alone. Alumni, individual_donor and business each need donor. Faculty needs department. Degree uses alumni and department. Gift uses donor and department. Scholarship needs alumni. Scholarship_funding finally needs both gift and scholarship."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Rehearse the course file",
+        "prompt": "Reproduce the relative order in v1.1 for these six tables. Include gift in its normal place in the full build even though its card is omitted. Use department before donor and degree before scholarship as the file’s tie breakers.",
+        "items": [
+          "department",
+          "donor",
+          "alumni",
+          "degree",
+          "scholarship",
+          "scholarship_funding"
+        ],
+        "rationale": "Several orders are legal. This exercise follows the file. Independent roots come first. Alumni supplies keys for degree and scholarship. Funding also needs gift."
+      },
+      "check": [
+        {
+          "question": "A migration defines a delivery reference to a warehouse table scheduled for tomorrow. Why does it fail today?",
+          "options": [
+            "The warehouse must already hold a shipment.",
+            "Both tables must share a primary key name.",
+            "The referenced key must exist at definition time.",
+            "The child must first receive a generated identifier."
+          ],
+          "answer": 2,
+          "rationale": "PostgreSQL resolves the target relation and key when it installs the reference. Empty targets are fine and identifiers need no matching names."
+        }
+      ],
+      "narration": "Put the ten table names on separate slips of paper. If you are following along on a screen, a list in a notes window works too. I want you to imagine that the database is completely empty. You are allowed to move a name into the finished column only when every table it needs is already there. Which names can move immediately?\n\nLook at department. We can identify the department and give it a name without looking anything up in another table. Now look at donor. We can record a supporter before we know whether that person has ever given money. Those two are available at the start. The course file chooses department first. If you started with donor, you have found another legal beginning.\n\nWhy does the server care about this order when there are no records yet? When you declare a reference, you are asking the database to make a specific promise about future changes. It needs to find the table you named. It needs to know which columns you mean. It has to establish that the target can identify a row and that the values can be compared. None of that requires a real donation, but it does require a real definition.\n\nMove the three kinds of donor detail next. Each takes its number from an existing donor. Consider the business card with space for a contact name. We would like the same business number to find both the general address and the special contact. If you generate a second number independently, you could get lucky on the first record and see matching numbers. That coincidence would disappear as soon as the two sequences got out of step.\n\nInstead, carry the number across. The child uses it as a primary key, so we cannot have two business detail rows for that donor. It also uses the number as a reference, so we cannot add details for a donor we have never registered. Those two promises still leave a gap. Can the general donor row exist for a while without a detail row? Yes. An arrow from the detail back to the parent does not force the parent to acquire a child.\n\nNow trace the academic side of the model. A faculty member needs an existing department. A degree needs both the department granting it and the graduate receiving it. A graduate record itself needs a donor. Follow that chain aloud. If someone asks why the degree table cannot be the very first thing we create, you now have two immediate reasons and a longer chain behind one of them.\n\nWhere does gift fit? A contribution comes from a donor and goes to a department. It does not require a degree. It does not even require the donor to be a graduate. You could have moved the gift card quite early in the exercise. That is a useful check on whether you are reasoning from the actual links or just repeating the sequence you saw in the file.\n\nA scholarship points to a graduate. Once we have that table and the gifts, the funding relation can refer to both. Place it at the bottom of your page. Find the two paths that meet there. Imagine having a complete list of gifts but no list of scholarships. Would it be enough to type a plausible award number into the funding row? That is exactly the kind of guess the reference is designed to prevent.\n\nNow reverse the problem. You have decided to rebuild a practice database. If you start by removing the donor definition, what happens to the instructions on a gift that say where to find a donor? PostgreSQL protects those dependencies. It can object even if nobody has ever recorded a contribution. Removing rows and removing structures are two different operations. An empty table still has a definition.\n\nOur course reset takes care of dependent views before it removes tables. Those views become more interesting later in the course. For now, read the removal list from the top and cross out each dependent object on your sketch. By the time you reach a root, nothing in this model should still need it. Avoid responding to a dependency warning by forcing removal of everything connected to an object. You could erase more than you meant to.\n\nThere is an alternative for designs that refer around a circle. You can sometimes create the tables first and add the references after all the targets exist. That moves the moment of the check. It does not eliminate the need for valid targets. Our foundation model gives us a straightforward path, so use the course order for the exercise.\n\nWhen you arrange the six cards on screen, remember that they are an excerpt. Say the missing gift step aloud before you place funding. For a final check, point to an earlier card that each new card needs. If you cannot find one, decide whether you have an independent starting point or a missing parent. Those are very different reasons for seeing an empty space.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "constraints-as-rules",
+      "title": "Business rules as NOT NULL, UNIQUE and CHECK",
+      "concept": "A required value needs NOT NULL. UNIQUE limits repetition of supplied values. CHECK rejects false, so pair it with NOT NULL when unknown is unacceptable. A column check describes one field. A table check can compare fields in one row. A reference tests membership in another table.",
+      "example": {
+        "title": "Three failures, three causes",
+        "body": "GIFT requires a positive amount. DONOR permits missing email but rejects a repeated supplied address. DEGREE permits BA, BS, MA, MS and PhD. Compare the names below with the declarations in v1.1. Run failures separately.\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9100, 1, 1, 0, '2026-01-10');`\n\n```\nnew row for relation \"gift\" violates check constraint \"ck_gift_amount\"\nDETAIL:  Failing row contains (9100, 1, 1, 0.00, 2026-01-10, f).\n```\n\n`INSERT INTO donor (donor_id, donor_type, name, email) VALUES (9200,'Individual','Demo','demo@example.invalid'), (9201,'Individual','Test','demo@example.invalid');`\n\n```\nduplicate key value violates unique constraint \"uq_donor_email\"\nDETAIL:  Key (email)=(demo@example.invalid) already exists.\n```\n\n`INSERT INTO degree (degree_id, donor_id, department_id, degree_type, year, semester) VALUES (9300,1,1,'MBA',2025,'Fall');`\n\n```\nnew row for relation \"degree\" violates check constraint \"ck_degree_type\"\nDETAIL:  Failing row contains (9300, 1, 1, MBA, 2025, Fall).\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Translate the requirements",
+        "prompt": "Choose the single feature that directly expresses the highlighted concern.",
+        "categories": [
+          "NOT NULL",
+          "UNIQUE",
+          "CHECK",
+          "FOREIGN KEY"
+        ],
+        "items": [
+          {
+            "text": "Amount must exceed zero",
+            "category": "CHECK"
+          },
+          {
+            "text": "Every gift needs a supplied date",
+            "category": "NOT NULL"
+          },
+          {
+            "text": "An alumnus ID must match a donor",
+            "category": "FOREIGN KEY"
+          },
+          {
+            "text": "No two departments may share a name",
+            "category": "UNIQUE"
+          },
+          {
+            "text": "Semester must be Fall, Spring or Summer",
+            "category": "CHECK"
+          },
+          {
+            "text": "Faculty must reference a known department",
+            "category": "FOREIGN KEY"
+          },
+          {
+            "text": "A business record here requires an entered contact under a proposed policy",
+            "category": "NOT NULL"
+          },
+          {
+            "text": "An entered email may occur only once",
+            "category": "UNIQUE"
+          }
+        ],
+        "rationale": "Presence, membership, permitted values and repetition are different tests. A record can need several."
+      },
+      "check": [
+        {
+          "question": "A grant already requires a value. Which addition restricts it to 1 through 500 inclusive?",
+          "options": [
+            "A unique amount constraint",
+            "A check on both bounds",
+            "An integer identity starting at one",
+            "A default amount of five hundred"
+          ],
+          "answer": 1,
+          "rationale": "A check evaluates both limits. A default fills omissions, a sequence supplies numbers and uniqueness compares rows."
+        },
+        {
+          "question": "Each delivery row stores arrival, departure, truck ID, weight, capacity and cancellation details. Which rule needs information beyond that row?",
+          "options": [
+            "Arrival must be no earlier than departure.",
+            "The load must fit the capacity recorded on the delivery.",
+            "Canceled deliveries must include a reason and a cancellation time.",
+            "Daily loads for a truck must total at most ten tons."
+          ],
+          "answer": 3,
+          "rationale": "The daily total requires other deliveries for the same truck. Times, capacity and cancellation fields can all be compared within one row."
+        }
+      ],
+      "narration": "A foundation employee tells you every donation must be valid. That sounds like a clear instruction until you ask for an example. One person means the date has to be present. Someone in finance means the amount must be greater than zero. Another person wants to know that the department really exists. All three people are talking about the same row, but they would reject it for different reasons.\n\nStart with presence. Suppose the date box is empty. We can require a value. If the office insists on a date and the source provides none, we want the database to refuse the row. A required field alone cannot decide whether the date is believable. Yesterday and a day three hundred years ago both count as dates. The foundation sets a lower boundary that we can test separately.\n\nHere is a detail worth slowing down for. Imagine we put a positive amount check on a field and leave the field optional. What happens when the value is missing? Is an unknown number greater than zero? We cannot say. A check rejects a result known to be false. An unknown result can pass. That is why you see both a presence rule and a comparison on the gift amount. Each covers a hole the other would leave.\n\nTry it with a piece of paper. Make three columns headed supplied, positive and accepted. Put ten dollars, zero and an empty box down the left. Fill in the first two decisions for each. For the empty box write unknown under positive. Now use both rules to decide the last column. If someone asks you why we bothered with a separate presence requirement, show them that final row.\n\nNext consider email. The foundation lets the office register a donor without an address. It wants to stop the same supplied email from appearing on two donor records. Under the ordinary PostgreSQL uniqueness behavior, several missing values can coexist. Two identical supplied addresses conflict. An empty string is a supplied value, so importing a collection of empty strings can give you a different outcome from importing actual missing values.\n\nWhat about two people who share a family mailbox? That is a good challenge to bring back to the policy owner. Our course has chosen one rule so we can observe it. A real organization might allow shared addresses, model a household contact separately or use a different way to identify supporters. A uniqueness declaration has consequences for people trying to register. Give the office a concrete example before it approves the decision.\n\nNow open the degree example. We have a short list of codes the program recognizes. The rejected code looks entirely reasonable to someone familiar with business degrees. The engine has no opinion about whether that credential is legitimate in the world. It compares the supplied spelling to the list we approved. If the office wants a new credential, we should make a reviewed change to the list or model a maintained catalog.\n\nA check can also compare two fields within a row. Imagine recording a campaign opening day and a closing day. If the closing day is supplied, it should fall on or after the opening day. That relationship is easier to read as a table rule near the other decisions that involve multiple fields. Decide separately whether an open campaign can have a missing closing day. You now know why that question matters.\n\nFor membership in an evolving set, use a reference. A department number might fit the numeric type and fall within a perfectly sensible range. It could still refer to a department nobody created. A foreign key follows that number to an actual record. When a new department opens, adding the parent makes that identifier available without rewriting the gift table every time.\n\nRead the three captured failures slowly. Find the name identifying the violated rule. Find the value the server was trying to accept. Ask which of those facts you would need in order to correct the input. For the duplicate email, both entries arrived in one statement. One conflict caused the whole statement to fail. You should verify what was inserted before assuming the first name is now on file.\n\nWhen you work the classification exercise, ask what kind of evidence would let the database decide. Can it inspect a single field for absence? Does it need to evaluate a condition using this row? Does it need to know whether a value has already appeared, or whether another table contains a match? Those questions are often easier to answer than trying to remember the name of a feature.\n\nFinish by choosing one field with two rules. Write one bad value that violates only the first and a different value that violates only the second. If both tests fail for exactly the same reason, adjust the inputs until you can see each protection do its own work. That little exercise will pay off when you need to defend your design with actual test results.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "delete-behavior",
+      "title": "CASCADE, RESTRICT and SET NULL",
+      "concept": "Choose deletion behavior from retention rules. RESTRICT immediately blocks removal of a referenced parent. NO ACTION is the default and can wait until transaction end if the reference is declared deferrable and deferred. CASCADE removes dependent rows. SET NULL preserves an optional child. SET DEFAULT requires a valid replacement if the default is nonnull.",
+      "example": {
+        "title": "Keep history and remove dependent links",
+        "body": "The three donor details and alumni degrees follow their parent. Departments with faculty, degrees or gifts are protected. Gifts protect donors and awards protect alumni. Funding links depend on both ends. First try a protected donor. Then create an isolated award, gift and link, and delete the practice gift.\n\n`DELETE FROM donor WHERE donor_id = 1;`\n\n```\nupdate or delete on table \"donor\" violates foreign key constraint \"fk_gift_donor\" on table \"gift\"\nDETAIL:  Key (donor_id)=(1) is still referenced from table \"gift\".\n```\n\n`INSERT INTO scholarship (scholarship_id, alumni_donor_id, name, amount, semester, year) VALUES (9001,1,'Practice only',100,'Fall',2026);`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9001, 1, 1, 40, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9001, 9001, 20);`\n\n`INSERT 0 1`\n\n`DELETE FROM gift WHERE gift_id = 9001;`\n\n`DELETE 1`\n\n`SELECT count(*) FROM scholarship_funding WHERE gift_id = 9001;`\n\n```\n count\n-------\n     0\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Predict a deletion",
+        "prompt": "A donor has gifts and a subtype record. An ordinary delete targets that donor. Which result follows under v1.1?",
+        "options": [
+          {
+            "text": "The subtype disappears but the donor remains.",
+            "correct": false,
+            "feedback": "The failed statement also undoes cascading work."
+          },
+          {
+            "text": "The gifts survive with missing donor IDs.",
+            "correct": false,
+            "feedback": "The reference is required and restrictive."
+          },
+          {
+            "text": "The donor and linked records remain.",
+            "correct": true,
+            "feedback": "Gift history prevents the parent deletion."
+          },
+          {
+            "text": "The gifts disappear with their funding links.",
+            "correct": false,
+            "feedback": "Cascading from gift does not authorize donor removal."
+          }
+        ],
+        "rationale": "Read each relationship from the parent being removed. One blocking reference prevents the statement."
+      },
+      "check": [
+        {
+          "question": "Which retention policy conflicts with cascading deletion from an account?",
+          "options": [
+            "Keep posted invoices after closing the account.",
+            "Discard unfinished drafts with the account.",
+            "Remove temporary preferences on closure.",
+            "Erase disposable preview settings on closure."
+          ],
+          "answer": 0,
+          "rationale": "Invoices must survive. Drafts, preferences and preview settings in these policies share the parent lifetime."
+        }
+      ],
+      "narration": "Someone at the foundation has entered a duplicate gift during training. Someone else wants to remove a donor who has asked to stop receiving mail. Both requests arrive with the word delete in the subject line. Would you handle them the same way? One request concerns a mistaken transaction. The other concerns a communication preference. The right response to the second might leave every financial record in place.\n\nBefore we look at syntax, put the parent on the left of a page and the child on the right. Draw a finger across the relationship starting at the record someone wants to remove. If you are removing a donor, gifts may depend on that donor. If you are removing a gift, funding entries may depend on that gift. The decision belongs to a particular path. It does not travel in both directions automatically.\n\nBegin with a restrictive reference. Suppose the donor has made a contribution and finance needs to keep the original source attached to the receipt. The database sees the reference from the gift and refuses to remove the donor. That refusal is useful information. It tells the office to find another way to satisfy the request, perhaps by changing a contact preference or using a reviewed retention process.\n\nRead the detail on the first failure. It names the donor key and the table that still uses it. Imagine the donor also has a business detail record that normally disappears when its parent goes away. Does a failed parent deletion leave us with half a supporter? The statement has to succeed as a unit. The blocking gift prevents the removal from completing, including any dependent changes attempted as part of that statement.\n\nNow move to the practice gift. An allocation tells us how much of one contribution went toward one award. If an authorized correction removes the practice gift, there is no longer a real pairing for that allocation to describe. The definition tells the engine to remove dependent allocations. Look at the count after the deletion. The payment has gone, the relevant link has gone and the award can still exist.\n\nA cascade is powerful precisely because the person issuing the command may never type the name of the child table. Ask what else could disappear further down the chain. In the foundation design, removing an eligible donor can remove a graduate detail and that can affect degree records. An existing award can block that path. You need to examine all the references together before you predict the outcome for a particular person.\n\nThere are times when we want a child record to survive without a current assignment. Think about someone who reports to a supervisor. If the supervisor leaves, the team members can remain employed while management finds a replacement. Clearing an optional reference can express that temporary state. A required field would make that plan impossible unless we provided another valid assignment at the same time.\n\nAnother choice is to supply a default reference. Perhaps the organization has a real intake queue for work that needs to be reassigned. A default queue number is useful only if a corresponding queue can actually be found. The engine still checks the resulting reference. Calling a value a default does not give it permission to point nowhere.\n\nYou will see two phrases that often produce similar results in simple exercises. Restrict blocks the removal immediately when the reference prevents it. The default no action behavior can permit checking later if the foreign key is set up for deferral and the check is deferred. That can matter in a carefully designed transaction that repairs a relationship before it finishes. In ordinary immediate examples both choices can produce a refusal.\n\nTry this review conversation. I want to remove a department and somebody says, the team moved, so just let the faculty disappear with it. Ask whether the people stopped working for the university. Ask whether their previous gifts have to remain attributed to that department. A reorganization might call for new assignments and an inactive department flag. It is easy to choose a destructive action for what is really a change of status.\n\nFor practice, describe a child whose existence has meaning only while the parent exists. Describe another whose independent history must be retained. For each one, explain who can authorize the removal and how you would test it safely. Use invented records with identifiers you can recognize. Count the related records before and after the operation. If all you check is whether the parent disappeared, you may miss the most important effect of the command.\n\nAs you make your choice in the activity, start at the donor and name every relationship that could block the operation. One restrictive path is enough. Then ask how the answer would change if the donor had no gifts and no other protected dependents. Following the actual relationships will give you a defensible prediction even when two requests use exactly the same word.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "rules-no-constraint-enforces",
+      "title": "Rules no constraint can enforce",
+      "concept": "A check compares values in a row. Keys and references cover particular cross-row rules. An aggregate ceiling needs coordinated writers or a detection process. M05 will find an excess in the seed. M06 will examine a trigger. Leave the original entries intact.",
+      "example": {
+        "title": "Assign responsibility",
+        "body": "The DBA and developer serialize funding changes for one award and recompute the proposed total. The data team runs a nightly reconciliation to flag imported exceptions. The advancement office reviews requests to combine donor identities. Detection after posting cannot prevent an excess."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Pick the control",
+        "prompt": "Select the most direct home for each requirement.",
+        "categories": [
+          "Constraint",
+          "Trigger or scheduled check",
+          "Business process"
+        ],
+        "items": [
+          {
+            "text": "Flag awards whose combined funding exceeds their amount overnight",
+            "category": "Trigger or scheduled check"
+          },
+          {
+            "text": "Keep gift dates on or after the cutoff",
+            "category": "Constraint"
+          },
+          {
+            "text": "Decide whether two similarly named donors are one person",
+            "category": "Business process"
+          },
+          {
+            "text": "Require distinct department names",
+            "category": "Constraint"
+          },
+          {
+            "text": "Approve an exception to a retention policy",
+            "category": "Business process"
+          },
+          {
+            "text": "Detect mismatches between donor roles and subtype records each night",
+            "category": "Trigger or scheduled check"
+          }
+        ],
+        "rationale": "Local invariants fit declarations. Repeated comparisons need coordinated code or review jobs. Judgment and authorization belong to responsible people."
+      },
+      "check": [
+        {
+          "question": "Two writers each propose a valid allocation. Together they exceed a ceiling. What must a preventive design add?",
+          "options": [
+            "A unique identifier for each funding row",
+            "A larger precision for applied amounts",
+            "A coordinated total check for the award",
+            "A required reference to each contributing gift"
+          ],
+          "answer": 2,
+          "rationale": "Keys and references can all hold while the sum is excessive. Decimal precision changes capacity. Coordinate writers and validate the combined result."
+        }
+      ],
+      "narration": "Imagine the office has approved a small award. You are looking at a list of contributions supporting it. Each line has a real gift number, a real award number and a positive amount. You check every pair and none repeats. Would you sign a statement saying that the award has received no more than its approved amount? Before you sign, tell me what calculation you have actually performed.\n\nWe have established that the individual records have a sensible shape. We have established that each one points somewhere real. To answer the director’s question we still need to gather all the contributions for this particular award, add the applied amounts and compare the result to a value stored elsewhere. A perfect result on every individual row leaves that calculation open.\n\nTry a smaller example with a training budget of ninety dollars. One person assigns fifty dollars from one source. Another assigns forty five from a different source. Neither line exceeds the budget. The two sources make different pairs. The combined amount is ninety five. Point to the individual amount that would fail a rule requiring it to be positive and at most ninety. There is no such amount.\n\nThis distinction affects the way we write requirements. A sentence such as funding must stay within the award sounds complete. Ask whether the organization means to prevent every excess before anything posts or to report exceptions for review after imports. Those are different services. A nightly report may be useful even when a preventive control is in place, but it cannot make yesterday’s overpayment disappear.\n\nConsider a preventive approach. The application can start a transaction, arrange exclusive access to the relevant award for competing decisions, read the current total, include the proposed change and decide whether to proceed. It has to keep that protection until the decision is complete. Someone writing through a different application must follow the same procedure. A rule in one screen alone cannot govern an independent file loader.\n\nA database trigger can put work closer to the data. Think of a trigger as a routine attached to a change. It can examine other records and reject an operation. Placement alone does not solve the problem of two routines running at once. Each could read an old total. We will come back to that timing question when we put two sessions side by side. Later in the course you will read the logic of a trigger and decide what protection it provides.\n\nWhat kinds of changes should a designer test? Adding an allocation is the easy one to remember. Increasing an existing amount can cause the same problem. Moving a contribution to a different award changes two totals. Reducing the authorized amount on the award can make yesterday’s perfectly valid allocations excessive. A good control design inventories all the ways the promise could be broken.\n\nThere are also rules that depend on evidence the database does not have. Suppose two records have the same name, similar addresses and different telephone numbers. A report can bring them to someone’s attention. Who should decide whether to combine the histories? A person with access to the right evidence and authority to make that decision needs to review them. The developer can provide a careful workflow and preserve a record of the decision.\n\nDraw a small responsibility map. Put the advancement office beside the rule about what counts as an authorized contribution. Put the application team beside the routes that submit a change. Put the database team beside the transaction design and tests. Then name the person who receives an exception report and the action that person can take. A report with no reader is a surprisingly easy way to believe a problem has been handled.\n\nNow imagine an exception appears on Friday evening. Is the next payment held? Can someone approve a correction? Does the office need to preserve the original entries? Those questions help you decide whether an alert is sufficient and how quickly somebody needs to respond. They also help separate an implementation choice from a policy decision.\n\nOur practice database deliberately contains an example that passes its declared rules while raising a question about combined funding. Leave the data as supplied. We want everybody to start the query lesson with the same evidence. Next week you will learn to group related rows, compute the amount for each group and look for the cases that deserve attention. There is no need to hunt through the file by hand today.\n\nFor the activity, decide what evidence is needed at the moment a decision is made. If a value can be judged from its own row, start with the simplest declaration that expresses the policy. If several records have to be compared, say when the comparison runs and how competing decisions are handled. If the answer depends on judgment, name the steward. Being able to explain where the database stops is an important part of designing a database people can rely on.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "privacy-and-governance",
+      "title": "Personal data, privacy and who owns the data",
+      "concept": "Personally identifiable information (PII) can identify somebody directly or through combinations. Under [FERPA, 34 CFR Part 99](https://studentprivacy.ed.gov/ferpa), records directly about a student maintained by a covered school or its agent generally qualify as education records. Graduation does not remove that protection. [Department of Education exclusions](https://studentprivacy.ed.gov/faq/what-records-are-exempted-ferpa) include later records unrelated to attendance. Require consent or a valid exception for disclosure of protected PII. Check with the registrar, minimize collection and limit access by role.",
+      "example": {
+        "title": "Review a proposed export",
+        "body": "Donor email and phone need a documented contact purpose. Registrar degree records and institutional scholarship histories need education-record review. A published department label identifies a unit. Reject a proposed national ID field for mailing thank-you notes. The registrar checks degree accuracy, advancement checks contact completeness and each steward sets a refresh interval."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Route a request",
+        "prompt": "Choose the most protective applicable category here. Public institutional info means already published institutional information. The education examples are identifiable school records maintained by the registrar. Contact examples are independent post-graduation dealings unrelated to attendance.",
+        "categories": [
+          "Public institutional info",
+          "Personal (PII)",
+          "Education record (FERPA)"
+        ],
+        "items": [
+          {
+            "text": "Private donor mobile number",
+            "category": "Personal (PII)"
+          },
+          {
+            "text": "Individual degree conferral year",
+            "category": "Education record (FERPA)"
+          },
+          {
+            "text": "Published department name",
+            "category": "Public institutional info"
+          },
+          {
+            "text": "Identifiable scholarship amount",
+            "category": "Education record (FERPA)"
+          },
+          {
+            "text": "Private donor mailing address",
+            "category": "Personal (PII)"
+          },
+          {
+            "text": "Published department office location",
+            "category": "Public institutional info"
+          },
+          {
+            "text": "Individual degree type",
+            "category": "Education record (FERPA)"
+          },
+          {
+            "text": "Donor’s personal email",
+            "category": "Personal (PII)"
+          }
+        ],
+        "rationale": "Education records can also contain PII. Public organizational listings give no permission to publish personal records. Ask the steward before disclosure."
+      },
+      "check": [
+        {
+          "question": "An event team wants full birth dates just to distinguish adult attendees from minors. Which design best limits collection?",
+          "options": [
+            "Store full dates with an encrypted backup.",
+            "Retain a date for every invitation sent.",
+            "Restrict full dates to event coordinators.",
+            "Keep only the needed eligibility result."
+          ],
+          "answer": 3,
+          "rationale": "Encryption and permissions limit exposure but still collect full dates. Where policy permits, retain the minimal decision and remove it when its purpose ends."
+        },
+        {
+          "question": "Which entry is generally an education record at a covered university?",
+          "options": [
+            "A public map of campus buildings",
+            "A named graduate’s transcript maintained by the registrar",
+            "An unrelated reunion RSVP received after graduation",
+            "A later gift pledge unrelated to the donor’s attendance"
+          ],
+          "answer": 1,
+          "rationale": "The transcript documents attendance and remains protected after graduation. Later records unrelated to attendance fall outside that definition. A map describes buildings."
+        }
+      ],
+      "narration": "The foundation is planning an event. A volunteer asks for a spreadsheet with names, email addresses, degree programs, scholarship amounts and giving histories. She wants to print name tags. What would you send? Take a moment to decide which fields she needs at the printer. Then decide whether she needs a file at all. A staff member might be able to deliver the finished labels instead.\n\nThis is a design question before it becomes an export question. If the foundation gathers information without a clear purpose, people will eventually find ways to request it. A good starting point is to ask what decision a new field supports, who will use it and when it will stop being useful. If nobody can name a purpose, leaving it out is often the strongest protection available.\n\nThink about information that can identify a person. A personal email address is an obvious example. A set of facts can also identify someone even after you remove the name. Imagine a very small program that awarded one degree in a particular year. Add the name of a scholarship and someone familiar with the program may know exactly who the record describes. Removing a single column does not settle whether the remaining information is safe to release.\n\nNow let’s distinguish two records about the same person. The registrar keeps a record of a degree earned while the person attended the university. Years later the graduate gives a new address to an alumni group for an unrelated reunion invitation. The person is the same. The reason the record exists, when it was obtained and who maintains it can lead us to different decisions about handling it.\n\nThe federal law commonly called FERPA concerns education records at covered institutions. A useful starting question is whether the record relates directly to a student and is maintained by the school or a party acting for it. An identifiable history of academic work or an institutional financial aid award can fall within that protection. Finishing school does not turn the existing education record into material that anybody may use.\n\nThere is an important distinction for records created or received after a person has stopped attending. When they are unrelated to attendance, they can fall outside the education record definition. A later independent donation may fit that description. Copying a transcript into a new alumni system does not erase its connection to attendance. Ask what the information actually describes and how the organization obtained it.\n\nA foundation may be doing work for a university in one setting and carrying out a separate fundraising activity in another. Do not assume that a shared logo authorizes every transfer. Before disclosing identifiable information from an education record, involve the appropriate university office to confirm consent or a valid exception and any conditions that go with it. For this course, keep real student and donor information entirely outside the practice project.\n\nYou may have heard the term directory information. A school can designate certain categories under a process with notice and an opportunity to opt out. A field sounding ordinary does not establish that it may be released for a particular person. In the exercise, the public examples are already published facts about departments. You are never asked to infer that a student agreed to publication.\n\nReturn to the event. The person checking in guests might need a display name and a registration status. The person reconciling donations needs a different view. The registrar may need to verify the original credential. Give each role access appropriate to the task. Later you will see how a database view and permissions can support that separation. For now, write what each person should be able to see and change.\n\nGovernance also covers quality. A record can contain a perfectly formatted address that belongs to the wrong person. That is an accuracy problem. If half the required contacts are missing, you have a completeness problem. If every address was right five years ago but nobody has refreshed it, you have a timeliness problem. Each calls for a different response. A short character limit will fix none of them.\n\nPick a steward for each important fact. The registrar can determine how to correct a degree record. Advancement can maintain a donor’s preferred contact route. The technical team can restrict access and implement approved corrections. Ask how a mistake gets reported, who resolves it and how a correction reaches copies already sent to authorized recipients.\n\nBefore moving ahead, reconsider the volunteer’s request. Give a brief explanation you would be comfortable saying to her. Start with what you can provide for the name tags. Explain why the rest requires a different purpose and review. Add a plan for disposing of the temporary list after the event under the applicable retention policy. A useful database professional can help the event happen while protecting the people whose information made it possible.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "alter-table",
+      "title": "Changing a schema that already has data",
+      "concept": "ALTER TABLE changes structure. Introduce a nullable column, populate it from a reliable source, inspect gaps and then require it. A justified default can cover older rows if it correctly describes them. Change defaults for future inserts separately. Review dependencies before dropping fields or constraints. Keep a versioned migration and a recovery plan.",
+      "example": {
+        "title": "Rehearse on an older shape",
+        "body": "The live GIFT definition already has is_pledge. Reconstruct an earlier shape in one session and recover the real flags. The immediate requirement fails. In the browser, study that failure here and submit the successful temporary steps together without the failing statement. After backfilling, zero gaps remain. Finally try an intentionally too-small scholarship cap.\n\n`CREATE TEMP TABLE old_gift AS SELECT gift_id, amount FROM gift;`\n\n`SELECT 60`\n\n`ALTER TABLE old_gift ADD COLUMN is_pledge boolean NOT NULL;`\n\n`column \"is_pledge\" of relation \"old_gift\" contains null values`\n\n`ALTER TABLE old_gift ADD COLUMN is_pledge boolean;`\n\n`ALTER TABLE`\n\n`UPDATE old_gift AS o SET is_pledge = g.is_pledge FROM gift AS g WHERE g.gift_id = o.gift_id;`\n\n`UPDATE 60`\n\n`SELECT count(*) FROM old_gift WHERE is_pledge IS NULL;`\n\n```\n count\n-------\n     0\n(1 row)\n```\n\n`ALTER TABLE old_gift ALTER COLUMN is_pledge SET NOT NULL;`\n\n`ALTER TABLE`\n\n`ALTER TABLE scholarship ADD CONSTRAINT ck_trial CHECK (amount <= 1);`\n\n`check constraint \"ck_trial\" of relation \"scholarship\" is violated by some row`"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Plan the migration",
+        "prompt": "Arrange a rehearsal using a verified historical source. Save the tested version after the run.",
+        "items": [
+          "Add the column as nullable",
+          "Backfill existing rows",
+          "Verify no nulls remain",
+          "Add the NOT NULL constraint",
+          "Save the change as a migration script"
+        ],
+        "rationale": "Allow temporary gaps, fill them, prove they are gone, enforce the rule and preserve the tested script. Coordinate concurrent writers during deployment."
+      },
+      "check": [
+        {
+          "question": "Adding a required tracking field without a default works on an empty copy but fails on the populated table. Why?",
+          "options": [
+            "Existing rows would receive missing values.",
+            "PostgreSQL requires a unique key on every new field.",
+            "Existing keys prevent additional columns.",
+            "The column must be created through a separate table."
+          ],
+          "answer": 0,
+          "rationale": "Existing rows need valid values immediately. Neither a new key nor a new table supplies those values."
+        }
+      ],
+      "narration": "The office has just discovered that a promise to give and a payment already received have been treated the same way in an older system. Someone asks whether you can add a box to mark a pledge. On an empty practice table this is a small change. On a table full of years of history, the harder question is what value belongs in that box for every gift we already have.\n\nOur common foundation file already includes a pledge flag. Leave that version alone. In the example we make a temporary copy containing only the gift identifier and amount. That gives us an older shape to work with while we keep the reliable flags in the original table. The copy is a rehearsal. A table created from a query does not automatically inherit all the protections of the original.\n\nStart by predicting the first failure. We ask the database to give every existing gift a required boolean field. We have supplied no value for those old records. PostgreSQL cannot invent a truthful answer. The proposed definition would immediately leave the existing rows in a state the new rule forbids. Read the error and find the name of the column that caused the problem.\n\nOne tempting response is to set everything to false. That might be the correct answer in an organization that never accepted pledges before a known launch date. It is a poor answer if some historical payments were only promises. A successful migration could make the financial report look healthier than it really is. Ask the office to establish which interpretation applies before you choose a default.\n\nIn our rehearsal we have better evidence. We can match each practice row to the original by gift number. We introduce the field while it is still allowed to be empty. Then we use the verified source to fill the values. Notice why matching on amount would be dangerous. A hundred dollar contribution could have been made by many different people. A single amount is a weak way to identify an event.\n\nThe update reports how many rows it touched. Compare that number with the size of the practice table. Now ask a harder question. If a row matched and we copied a missing value, would the count of affected rows warn us? It might look exactly right. That is why the next check asks directly how many entries still have no answer. Only after we get zero do we require the field.\n\nWhat happens when people are using the system during this work? Imagine finishing the check and receiving one more gift from an older application that still omits the flag. You can see a gap between what the migration assumes and what the old writer knows. A deployment plan needs to coordinate writers, choose a suitable maintenance window or support both versions until the change is complete. The final constraint offers a last line of defense.\n\nNow look at the proposed scholarship ceiling. We deliberately choose a limit that existing awards exceed. The attempt to install the new rule fails. This is useful evidence. The person requesting the limit may mean that it applies to new awards beginning next year. If so, changing every old award to fit today’s ceiling would destroy history. Clarify the effective date and the treatment of existing commitments.\n\nA schema change can also remove information. If you drop a column and later add another one with the same name, the old contents do not magically come back. Before removing a field, find the reports, exports and applications that use it. Decide whether a backup, an archive or an approved deletion is appropriate. Test recovery before treating a reversal script as proof you can recover.\n\nTreat a migration as a record of a decision. Give the file a meaningful name and a place in the sequence of changes. Include its starting assumptions, the operations, the evidence you expect afterward and what you will do if verification fails. Keeping the file in version control lets another person review the exact change. Keep private data and credentials out of that history.\n\nThere is a small practical issue in the worked example. The practice table is temporary. It belongs to a database session. Browser requests may use different connections. If a later request cannot see the temporary table, check whether you are still in the session where it was created. Use the captured sequence for the intentional failure and run the corrected temporary exercise together from creation through verification in one session.\n\nAs you order the steps, imagine explaining the plan to a finance manager. Start with the old records and describe where the missing answers will come from. Tell the manager which result would stop the deployment. Then explain what future entries must supply. If your plan answers all three questions, the added field has a much better chance of meaning the same thing on old gifts and new ones.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "insert-update-delete",
+      "title": "Adding, changing and removing rows",
+      "concept": "INSERT maps one or several value groups to a column list. UPDATE changes matching rows and DELETE removes them. Preview the same WHERE condition before writing. RETURNING shows affected values. Constraints still apply. The examples continue the disposable practice session from the deletion lab.",
+      "example": {
+        "title": "Correct the right gift",
+        "body": "Register a new donor and matching subtype. Enter two gifts, correct only the first and remove a mistaken allocation to the practice award.\n\n`INSERT INTO donor (donor_id, donor_type, name) VALUES (9002,'Alumni','Practice donor');`\n\n`INSERT 0 1`\n\n`INSERT INTO alumni (donor_id) VALUES (9002);`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9002, 9002, 1, 50, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9003, 9002, 1, 50, '2026-01-10');`\n\n`INSERT 0 1`\n\n`UPDATE gift SET amount = 55 WHERE gift_id = 9002 RETURNING amount;`\n\n```\n amount\n--------\n  55.00\n(1 row)\nUPDATE 1\n```\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9002, 9001, 20);`\n\n`INSERT 0 1`\n\n`DELETE FROM scholarship_funding WHERE gift_id = 9002 AND scholarship_id = 9001;`\n\n`DELETE 1`"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Review the selection",
+        "prompt": "Before the correction both new gifts are 50. Change only gift 9002. Each alternative was tested inside a separate rolled-back transaction.",
+        "options": [
+          {
+            "text": "UPDATE gift SET amount = 55 WHERE donor_id = 9002 RETURNING gift_id;",
+            "correct": false,
+            "feedback": "Both new gifts share this donor."
+          },
+          {
+            "text": "UPDATE gift SET amount = 55 WHERE amount = 50 RETURNING gift_id;",
+            "correct": false,
+            "feedback": "Several gifts can have the same amount."
+          },
+          {
+            "text": "UPDATE gift SET amount = 55 WHERE gift_id >= 9002 RETURNING gift_id;",
+            "correct": false,
+            "feedback": "The higher ID also qualifies."
+          },
+          {
+            "text": "UPDATE gift SET amount = 55 WHERE gift_id = 9002 RETURNING gift_id;",
+            "correct": true,
+            "feedback": "The primary key identifies just the intended gift."
+          }
+        ],
+        "rationale": "Use the narrowest reliable identifier and confirm the returned IDs in the lab transcript."
+      },
+      "check": [
+        {
+          "question": "A clerk submits a valid price correction without a filter on a table where all rows are writable. What happens?",
+          "options": [
+            "The engine selects the most recent price.",
+            "The primary key limits the edit to one row.",
+            "Every row receives the supplied price.",
+            "Only rows with a missing price change."
+          ],
+          "answer": 2,
+          "rationale": "Without a predicate every visible writable row qualifies. Keys identify rows but do not infer intent."
+        }
+      ],
+      "narration": "A supporter calls because a receipt shows fifty dollars and the bank confirmation says fifty five. You find two gifts from that supporter for fifty dollars each. Which one should you change? Resist the urge to start with the amount. Find a piece of evidence that identifies the transaction. In the practice session, the office has matched the receipt to a specific gift number.\n\nThere are three different kinds of changes in this exercise. We will add records that did not exist, revise an amount on a record that already exists and remove a mistaken link. Each operation deserves its own prediction. Write down the table, the identifying value and how many rows you expect to affect. Keep that list beside the output while you read.\n\nBegin with the donor. We supply a practice number explicitly so the later steps can refer to a familiar record. In an ordinary application the generated number could be returned to the caller instead. The important thing is to use the value that actually belongs to the new supporter. Guessing the next number can fail as soon as two people are registering donors at the same time.\n\nThe insert lists the columns it supplies. Read that list from left to right and match each value to a field. If the table later gains an optional field, the meaning of the listed positions stays clear. Columns we leave out can receive defaults or missing values where permitted. Leaving out a required field that has no way to supply a value will cause a failure.\n\nOur new supporter is a graduate. The general record comes first, then the graduate detail borrows the same identifier. We are making a promise about membership in the subtype. Someone could create the general record and forget the second step. Later we will wrap related writes in a transaction so an interruption does not leave a partially completed task. For the moment, pay attention to what each successful response confirms.\n\nWe record two gifts. The numbers differ, the amount is the same and the donor is the same. That is deliberate. A useful practice dataset includes a second record that looks almost right. If every example contained only one gift, a change based on the donor could look perfect. The extra row exposes a condition that is too broad.\n\nTry four descriptions of the target. All gifts from this supporter. All gifts for fifty dollars. All gifts numbered from this point onward. The single gift whose number appears on the corrected receipt. Before reading any results, circle the descriptions that could include the other payment. Now think about payments entered next month. A condition that happens to select one row today may become unsafe after the table grows.\n\nA good habit is to look at the records selected by the condition before performing an update. Compare the identifiers with the original request. In the example the alternatives were tried on practice data with the changes reversed between attempts. The returning clause shows which gifts the server actually changed. If the result contains two identifiers when you expected one, stop and investigate before making a commitment.\n\nWhat if you supply no filter at all? The engine has no idea which person was on the phone. It treats the statement as applying to all rows available for that operation. The new amount might be perfectly valid on every one. A positive amount check would have no reason to stop you. A valid value and a correctly chosen target are separate responsibilities.\n\nAfter correcting the amount, look at the practice allocation. We discover that it links the gift to the wrong award. If the payment itself was real, removing the payment would be a serious mistake. We remove the connection using both participants. Why both? A single gift could have been directed toward more than one award. Using only the gift number could wipe out other valid allocations.\n\nThe output for a change can tell you that no rows matched. That is usually different from a syntax failure. Perhaps the record was already corrected, you are in a different project or you copied the wrong identifier. Investigate the mismatch. Do not loosen the condition until something happens. A broader filter can turn a harmless failure to find the intended record into a change to someone else’s history.\n\nFor a final rehearsal, imagine you need to explain the correction to a second clerk. Show the request that supplied the receipt number, the original amount, the result of the change and the evidence that the other receipt stayed at fifty. Explain why the temporary funding link was removed and why the payment remained. That explanation is much easier to produce when you planned the evidence before running the statements.\n\nKeep the practice records separate from the common seed. We will restore the shared starting point at the end of the lab. The next exercise introduces a file of new records, and you will see why the same habits of naming fields, checking counts and protecting unrelated rows matter even more when one action can touch an entire batch.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "loading-data",
+      "title": "Loading data from files",
+      "concept": "COPY with a filename reads a server path. COPY FROM STDIN accepts a client stream. The psql client’s backslash-copy command reads a local file. In a browser use [Supabase CSV import](https://supabase.com/docs/guides/database/import-data) from Table Editor. Stage first and validate before posting. A failed ordinary bulk statement needs correction before retry.",
+      "example": {
+        "title": "Account for twenty rows",
+        "body": "Use practice-donors.csv. Create the staging table. In the browser select it, choose Insert and Import Data from CSV instead of running the stream command. The captured COPY used a driver. The temporary view checked_donors exists only in the session that creates it. Submit its definition, inspection, insert and cleanup together. A new connection needs a new view. The staging table persists until dropped. Keep source IDs 6, 11 and 19 aside in the original file. The run creates base donors only. Complete subtype work before any release.\n\n`CREATE TABLE donor_stage (line_no integer PRIMARY KEY, kind text, display_name text);`\n\n`CREATE TABLE`\n\n`COPY donor_stage FROM STDIN WITH (FORMAT csv, HEADER true);`\n\n`COPY 20`\n\n`CREATE TEMP VIEW checked_donors AS SELECT *, coalesce(kind IN ('Alumni','Individual','Business') AND length(trim(display_name)) BETWEEN 1 AND 120, false) AS ok FROM donor_stage;`\n\n`CREATE VIEW`\n\n`SELECT line_no FROM checked_donors WHERE NOT ok ORDER BY line_no;`\n\n```\n line_no\n---------\n       6\n      11\n      19\n(3 rows)\n```\n\n`INSERT INTO donor (donor_type, name) SELECT kind, trim(display_name) FROM checked_donors WHERE ok;`\n\n`INSERT 0 17`\n\n`DROP VIEW checked_donors;`\n\n`DROP VIEW`\n\n`DROP TABLE donor_stage;`\n\n`DROP TABLE`"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Control a file load",
+        "prompt": "Order the import so a reviewer can reconcile the source and destination.",
+        "items": [
+          "Create a staging table",
+          "Load the CSV into staging",
+          "Query staging for bad rows",
+          "Fix or set aside bad rows",
+          "Insert clean rows into the real table",
+          "Record what was loaded"
+        ],
+        "rationale": "Inspect staged rows while their source line numbers remain available. Separate exceptions before posting. Reconcile the accepted and held counts."
+      },
+      "check": [
+        {
+          "question": "A vendor file uses a new spelling for one donor category. What does staging make possible?",
+          "options": [
+            "Disable target checks for the next upload.",
+            "Inspect unfamiliar values before posting rows.",
+            "Guarantee that every new category is valid.",
+            "Assign missing donor identities from names alone."
+          ],
+          "answer": 1,
+          "rationale": "Staging preserves inputs for review. Approval still belongs to the steward and names cannot prove identity."
+        }
+      ],
+      "narration": "A partner sends the office a small file on Friday afternoon. It contains twenty proposed donors. The person who sent it has already told a manager that all twenty are ready for the next mailing. You have been asked to load the file. Before opening the import tool, decide what evidence you need to give that manager when you finish.\n\nStart by keeping an unchanged copy of the fictional practice file. Look at the header. The first field is a source line number, the next describes the kind of donor and the last supplies the display name. The source number is a way to find an entry again in this batch. It is not the permanent donor identifier. If another file arrives next week, it could easily start numbering at one again.\n\nA comma separated file looks simple until you meet a name that contains a comma. The file format has rules for quoting a field so the punctuation stays inside the value. A header also needs to be distinguished from the data. Check what the import tool thinks the fields are called and where it intends to put them. A preview with names in the category column is a reason to stop.\n\nThe database offers a bulk loading command called copy. The location of the file matters. If you give the server a path to a file, the server looks in its own environment with its own permissions. The downloads folder on your laptop is somewhere else. On a managed service you generally do not control the server’s file system. Granting wider privileges is a poor response to a misunderstanding about location.\n\nThere is another way to use that same capability. A client can open a local file and send the contents as a stream. The command line client has a convenience command for that purpose. Our captured run used a driver to send the file. For this class the browser provides a simpler route. Open the staging table in the table editor and use its option to import a CSV. Choose one route. Doing both would try to load the same twenty records twice.\n\nWhy have a staging table at all? Think about the conversation you want to have when the partner asks what happened to line six. If we push everything straight into the destination, one invalid category can stop the statement. If we silently replace the category with a guess, the database may accept something the partner never intended. A staging area gives us a place to inspect the original meaning before committing to an interpretation.\n\nThe practice table accepts a wider range of text than the destination. It still expects a usable line number. A malformed file can fail even at this first step. Once the twenty rows arrive, we check each category against the allowed choices and each trimmed name against the required length. We explicitly treat an unknown result as a failure. Recall what happened when we compared an absent amount to zero.\n\nRead the three line numbers in the result. One entry has an unfamiliar category. Two lack a usable name. Do we know that the unfamiliar category means individual? No. Save those three source references for follow up. Keep the original file available under the class handling rules. In an operational setting you would give authorized staff an exception list with only the details they need to make a correction.\n\nNow move the accepted records using a query that names the destination fields. The generated identifier comes from the destination. The result says seventeen rows were inserted. Add the three held records to those seventeen and compare the answer with the twenty that arrived. You can now account for the entire batch. That arithmetic would have exposed a record that disappeared during filtering.\n\nHave we created complete donor profiles? We have loaded the general records. This short exercise ends there. A production process would also have to connect the right subtype information, handle duplicate submissions and record the relationship between source lines and permanent identifiers. Repeating a file with generated keys alone can create duplicates. Decide how a repeat delivery will be recognized before you schedule a nightly job.\n\nWhen the demonstration is complete, remove the temporary validation view before removing its staging table. Keep any evidence needed for review under the appropriate retention policy. A staging area is another copy of data and deserves the same attention to access and cleanup as a final table.\n\nWrite the message you would send back to the manager. Give the number received, the number accepted and the number awaiting clarification. Say which categories of problem you found and who needs to resolve them. Avoid claiming that the full mailing list is ready. You now have something much more useful than a screenshot of an import button. You have a record of what actually entered the database and what still requires a human decision.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "reading-errors",
+      "title": "Reading a PostgreSQL error message",
+      "concept": "Read the first error, then the detail and constraint name. A foreign key error points to a missing or referenced parent, a duplicate to a repeated key, a check to a false test and a null error to a missing required value. Syntax fails before those tests. Use the smallest failing example.",
+      "example": {
+        "title": "Read the evidence",
+        "body": "In order, look for the missing donor, repeated department ID, zero gift, absent department name and misspelled insert keyword. The last two have a column or position instead of a named business check.\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9101, 999999, 1, 1, '2026-01-10');`\n\n```\ninsert or update on table \"gift\" violates foreign key constraint \"fk_gift_donor\"\nDETAIL:  Key (donor_id)=(999999) is not present in table \"donor\".\n```\n\n`INSERT INTO department (department_id,name) VALUES (1,'Example');`\n\n```\nduplicate key value violates unique constraint \"pk_department\"\nDETAIL:  Key (department_id)=(1) already exists.\n```\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9100, 1, 1, 0, '2026-01-10');`\n\n```\nnew row for relation \"gift\" violates check constraint \"ck_gift_amount\"\nDETAIL:  Failing row contains (9100, 1, 1, 0.00, 2026-01-10, f).\n```\n\n`INSERT INTO department (department_id, name) VALUES (9400, NULL);`\n\n```\nnull value in column \"name\" of relation \"department\" violates not-null constraint\nDETAIL:  Failing row contains (9400, null).\n```\n\n`INSRT INTO department (name) VALUES ('Demo');`\n\n```\nsyntax error at or near \"INSRT\"\nLINE 1: INSRT INTO department (name) VALUES ('Demo');\n        ^\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose your first diagnostic step",
+        "prompt": "Read the message and detail. Which action should you take first, before changing any data?",
+        "categories": [
+          "Verify the parent record",
+          "Find the conflicting record",
+          "Compare the value with the allowed range or list"
+        ],
+        "items": [
+          {
+            "text": "duplicate key value violates unique constraint \"uq_donor_email\"\nDETAIL:  Key (email)=(demo@example.invalid) already exists.",
+            "category": "Find the conflicting record"
+          },
+          {
+            "text": "new row for relation \"degree\" violates check constraint \"ck_degree_type\"\nDETAIL:  Failing row contains (9300, 1, 1, MBA, 2025, Fall).",
+            "category": "Compare the value with the allowed range or list"
+          },
+          {
+            "text": "insert or update on table \"alumni\" violates foreign key constraint \"fk_alumni_donor\"\nDETAIL:  Key (donor_id)=(999999) is not present in table \"donor\".",
+            "category": "Verify the parent record"
+          },
+          {
+            "text": "new row for relation \"gift\" violates check constraint \"ck_gift_amount\"\nDETAIL:  Failing row contains (9100, 1, 1, 0.00, 2026-01-10, f).",
+            "category": "Compare the value with the allowed range or list"
+          },
+          {
+            "text": "duplicate key value violates unique constraint \"pk_department\"\nDETAIL:  Key (department_id)=(1) already exists.",
+            "category": "Find the conflicting record"
+          },
+          {
+            "text": "insert or update on table \"gift\" violates foreign key constraint \"fk_gift_donor\"\nDETAIL:  Key (donor_id)=(999999) is not present in table \"donor\".",
+            "category": "Verify the parent record"
+          }
+        ],
+        "rationale": "For a missing reference, verify that the intended parent exists and is committed. For a repeated email or ID, locate the record already using it. For the degree code or gift amount, compare the proposed value with the rule before correcting the input."
+      },
+      "check": [
+        {
+          "question": "An allocation error says a gift ID is not present in gift. What should the analyst check first?",
+          "options": [
+            "Whether the intended parent was loaded and committed",
+            "Whether the award amount has two decimal places",
+            "Whether the pair is already in the funding table",
+            "Whether the allocation date is current"
+          ],
+          "answer": 0,
+          "rationale": "The detail identifies an unresolved gift reference. Precision, duplicate pairs and dates would lead to different evidence."
+        }
+      ],
+      "narration": "You run a script and see several lines of red text. Your first instinct might be to erase the whole thing and start again. Instead, save the statement exactly as it was when it failed. Find the first error in the sequence. The next few messages may be consequences of that first problem. You want to know which assumption the server challenged before you change three things at once.\n\nI like to read an error as a short conversation. What operation was the server trying to perform? Which object was involved? What rule or part of the language stopped it? What evidence does the detail provide? You will not always get a complete answer to every question, but the order helps you look past the length of the message.\n\nStart with the attempted gift for a donor whose number we invented. You know the gift is the row we tried to add. The named reference tells you that the donor link is involved. The detail gives you the actual number and tells you where the engine looked. Read that as a claim you can investigate. Does the donor exist in this project? Was the parent record committed? Did the import put a department number into the donor field?\n\nImagine somebody tells you to solve the problem by creating a new donor with that missing number. Before you do that, ask whether the number is trustworthy. A typing mistake could turn into an entirely fictional person in a financial record. The right correction might be to locate an existing parent, repair the mapping or wait for an earlier load. The error tells you why the proposed change failed. It cannot tell you what the original author meant.\n\nNext look at the department example. A record already claims the number we supplied. Suppose the new name is different. Should we issue a new number or change the name on the earlier record? That depends on whether the office opened a new unit or renamed an existing one. In both cases the same duplicate key message could appear. Take the question back to the source of the request.\n\nNow compare the zero gift. There is nothing difficult about storing zero as a decimal number. The server objects to the check that describes the business policy. Look for the failing row in the detail. A long row may show values in a different order from the list you typed. Check the table definition before deciding which position you are reading. Match the named rule with the value it tests.\n\nA missing department name is a different sort of failure. The column itself is required. You may see the table and field named directly rather than a friendly constraint label. Check whether the input omitted the field, explicitly supplied a missing value or used a conversion that turned an empty file cell into a missing value. A default, if one exists, does not necessarily replace an explicitly supplied null.\n\nThe last example is intentionally misspelled. Look at where the marker points. The parser is trying to make sense of the instruction before it can test a single business rule. A marker shows where the parser lost its way. A missing comma or an unmatched quote earlier in the statement can lead it to complain about the next perfectly sensible word. Read a little to the left before rewriting the indicated field.\n\nHere is a debugging habit to try with a classmate. One of you reads only the first sentence of a message. The other proposes two explanations. Then read the detail and see which explanations survive. If neither survives, that is progress. You have ruled out two unhelpful repairs without touching any data.\n\nWhen you share a problem, remember that error details can echo actual values. In this course we use made up practice records. In a workplace the same diagnostic could contain a person’s name, an account number or a private note. Use an approved channel, remove sensitive values and reproduce the problem with fictional information where possible. Never paste a connection string into a help request.\n\nThere is one more message that deserves special treatment. If a transaction has already failed, later commands may tell you that the transaction is aborted. That is a symptom. Find the earlier failure, roll back the failed unit and correct the cause before retrying. Repeating the later command inside the same failed transaction usually adds more noise.\n\nFor the activity, focus on the difference between a value that already exists, a parent that cannot be found and a condition the proposed row fails. Read the evidence before looking at the category labels. Then write a short note explaining what you would check next. I would rather see a careful plan to verify an identifier than a clever way to silence an error. The point of the message is to help you protect the meaning of the data while getting the intended work done.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "transactions",
+      "title": "Transactions: all or nothing",
+      "concept": "BEGIN groups related writes. COMMIT makes the unit durable. ROLLBACK cancels it. Atomicity gives all or nothing, consistency rests on enforced rules, isolation controls visibility and durability protects acknowledged commits. Treat separate successful editor runs as potentially committed. Submit a complete transaction together. A separate run may use a different session.",
+      "example": {
+        "title": "Cancel an incomplete posting",
+        "body": "Two practice gifts remain alongside the 60 original gifts. A new gift succeeds but the allocation fails. The same session rolls back. Compare both counts.\n\n`SELECT count(*) FROM gift;`\n\n```\n count\n-------\n    62\n(1 row)\n```\n\n`BEGIN;`\n\n`BEGIN`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9010, 1, 1, 40, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9010, 9001, 0);`\n\n```\nnew row for relation \"scholarship_funding\" violates check constraint \"ck_sf_amount\"\nDETAIL:  Failing row contains (9010, 9001, 0.00).\n```\n\n`ROLLBACK;`\n\n`ROLLBACK`\n\n`SELECT count(*) FROM gift;`\n\n```\n count\n-------\n    62\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict the surviving records",
+        "prompt": "Use practice award 9001. Predict the state after each run. The transcript contains the full sequence.",
+        "items": [
+          {
+            "label": "INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9020, 1, 1, 40, '2026-01-10'); INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9020, 9001, 10); COMMIT; (inside an explicit transaction)",
+            "content": "Both writes survive the commit."
+          },
+          {
+            "label": "INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9021, 1, 1, 40, '2026-01-10'); INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9021, 9001, 10); ROLLBACK; (inside an explicit transaction)",
+            "content": "Both successful writes are canceled."
+          },
+          {
+            "label": "INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9022, 1, 1, 40, '2026-01-10'); INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9022, 9001, 0); ROLLBACK; (inside an explicit transaction)",
+            "content": "The allocation fails. Rolling back removes the pending gift as well."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A transfer must debit one account and credit another as one unit, leaving neither change applied if the second write fails. Which design delivers atomicity?",
+          "options": [
+            "Save each balance in its own committed batch.",
+            "Give both accounts unique reference numbers.",
+            "Compare daily totals in a reconciliation report.",
+            "Commit both writes together only after both succeed."
+          ],
+          "answer": 3,
+          "rationale": "Two independent commits permit half a transfer. Keys identify rows and a report can detect damage after the fact."
+        }
+      ],
+      "narration": "Think about making a payment online. You press a button once. Behind that button several records may have to change. The organization might record the gift, assign a portion of it to an award and prepare a receipt. From the supporter’s perspective it was one decision. From the database perspective it may be several separate instructions. How do we make the outcome line up with the decision?\n\nFirst ask which changes have to succeed together. In our practice example the office accepts a gift only with its intended allocation. A payment recorded without that link would leave the office with an incomplete posting. In another organization an unassigned contribution might be perfectly legitimate. Agree on the boundary before deciding where to begin and end a transaction.\n\nTake a reading of the gift count before we start. If you have followed the entire practice sequence, you will see the original sixty gifts and two additional ones from the correction exercise. If you are looking at a clean seed, your baseline will be different. Write down your own starting number. What matters for this demonstration is the difference between the count before the attempted posting and the count afterward.\n\nNow imagine we tell the server that the next changes belong together. We start a transaction and enter a new gift. The response indicates that a row was inserted. At this point our own session can see the work it has done. That does not mean a colleague using another connection can see the new gift or that the office should send the receipt.\n\nThe next instruction tries to allocate zero. We have deliberately chosen a value that violates a named check. The engine rejects the allocation and the transaction enters a failed state. We roll back, ending that attempt. Read the count again. The new gift is gone. If you had stopped at the first successful response, you would have told the office a different story.\n\nThis is the first letter in a familiar set of four properties. Atomicity means the changes inside the unit stand or fall together. You can picture the gift and its allocation as two papers in one envelope. The office agrees to accept the envelope only if both papers are in order. Choosing what goes in that envelope remains your responsibility.\n\nConsistency is about preserving the rules that define a valid state. Think about the positive allocation and the reference to an existing gift. A successful commit must satisfy the applicable database constraints. If we forgot to express a rule or our application made an incorrect decision, the server may still accept the transaction. The word consistency is not a promise that every business conclusion in the system is correct.\n\nIsolation concerns what happens while other work is taking place. If a second clerk runs a report during our failed experiment, we do not want that person to count a gift that will disappear on rollback. PostgreSQL keeps uncommitted changes out of ordinary reads by other sessions. The level of isolation also affects what happens when two people make decisions based on information they have both read. We will test that next.\n\nDurability concerns what happens after the server has acknowledged a commit under normal durable settings. The system records enough information to recover committed work through a crash. That is different from saving a query in the editor. It is also different from protection against an authorized person accidentally deleting records tomorrow. We still need backups, access controls and a recovery process.\n\nA practical warning about browser tools will save you some frustration. When you send one successful statement by itself outside an explicit transaction, assume it can commit before you send another. A later rollback cannot travel back and cancel a completed transaction. Separate clicks may also use different database connections. Submit the related instructions as a complete unit and use the recorded session to study an intentional failure.\n\nSuppose the first action sent an email to the supporter. Could a database rollback pull that email out of the supporter’s inbox? No. A team might record a pending notification inside the transaction and have a separate service deliver it after the commit. Think carefully about the order of actions that reach beyond the database. They can have consequences that a database command cannot undo.\n\nWork through the three short paths on screen. For each one, draw a line at the point where the decision becomes final. If the first instruction worked, ask whether it reached that line successfully. If everything was valid but we chose to reverse the work, ask what remains. Finally, distinguish a rejected allocation from an intentional decision to cancel a successful rehearsal.\n\nWhen you finish, explain the difference between a successful statement and a completed business event to someone who has never written SQL. Use the receipt as your example. The moment you would feel comfortable telling the supporter that the payment is recorded should correspond to evidence of the complete outcome you promised.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "isolation-levels",
+      "title": "When two people change the data at once",
+      "concept": "Read Committed uses a fresh snapshot for each ordinary query. Dirty reads would expose uncommitted data. A non-repeatable read sees a changed row and a phantom changes the matching set. A stale replacement can lose an update. PostgreSQL Repeatable Read stabilizes the snapshot but can allow write skew. Serializable can reject an unsafe history. Retry the complete decision. [PostgreSQL 16 isolation guide](https://www.postgresql.org/docs/16/transaction-iso.html).",
+      "example": {
+        "title": "Two approvals, one limit",
+        "body": "After a clean reset create the fictional 100-unit practice award and two gifts. Each writer checks the same total before either contributes 60. Follow A then B at each step. Clear only the practice allocations between trials.\n\n`INSERT INTO scholarship (scholarship_id, alumni_donor_id, name, amount, semester, year) VALUES (9001,1,'Practice only',100,'Fall',2026);`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9060, 1, 1, 60, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9061, 1, 1, 60, '2026-01-10');`\n\n`INSERT 0 1`\n\n### Read Committed\n\nSession A\n\n`BEGIN ISOLATION LEVEL READ COMMITTED;`\n\n`BEGIN`\n\nSession B\n\n`BEGIN ISOLATION LEVEL READ COMMITTED;`\n\n`BEGIN`\n\nSession A\n\n`SELECT coalesce(sum(amount_applied),0) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n coalesce\n----------\n        0\n(1 row)\n```\n\nSession B\n\n`SELECT coalesce(sum(amount_applied),0) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n coalesce\n----------\n        0\n(1 row)\n```\n\nSession A\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9060, 9001, 60);`\n\n`INSERT 0 1`\n\nSession B\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9061, 9001, 60);`\n\n`INSERT 0 1`\n\nSession A\n\n`COMMIT;`\n\n`COMMIT`\n\nSession B\n\n`COMMIT;`\n\n`COMMIT`\n\n`SELECT sum(amount_applied) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n  sum\n--------\n 120.00\n(1 row)\n```\n\n`DELETE FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n`DELETE 2`\n\n### Serializable\n\nSession A\n\n`BEGIN ISOLATION LEVEL SERIALIZABLE;`\n\n`BEGIN`\n\nSession B\n\n`BEGIN ISOLATION LEVEL SERIALIZABLE;`\n\n`BEGIN`\n\nSession A\n\n`SELECT coalesce(sum(amount_applied),0) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n coalesce\n----------\n        0\n(1 row)\n```\n\nSession B\n\n`SELECT coalesce(sum(amount_applied),0) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n coalesce\n----------\n        0\n(1 row)\n```\n\nSession A\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9060, 9001, 60);`\n\n`INSERT 0 1`\n\nSession B\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9061, 9001, 60);`\n\n`INSERT 0 1`\n\nSession A\n\n`COMMIT;`\n\n`COMMIT`\n\nSession B\n\n`COMMIT;`\n\n```\ncould not serialize access due to read/write dependencies among transactions\nDETAIL:  Reason code: Canceled on identification as a pivot, during commit attempt.\nHINT:  The transaction might succeed if retried.\n```\n\n`SELECT sum(amount_applied) FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n```\n  sum\n-------\n 60.00\n(1 row)\n```\n\n`DELETE FROM scholarship_funding WHERE scholarship_id = 9001;`\n\n`DELETE 1`\n\nAn alternative for cooperating writers at Read Committed is to lock the same award first and check the total in a subsequent statement while holding that lock.\n\n`BEGIN;`\n\n`BEGIN`\n\n`SELECT amount FROM scholarship WHERE scholarship_id = 9001 FOR UPDATE;`\n\n```\n amount\n--------\n 100.00\n(1 row)\n```\n\n`ROLLBACK;`\n\n`ROLLBACK`"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Prevent write skew",
+        "prompt": "Different rows record two approvals after each transaction reads the same set. Without an explicit shared lock, which setting requires a serial outcome or a retry?",
+        "options": [
+          {
+            "text": "Repeatable Read",
+            "correct": false,
+            "feedback": "A stable view still permits disjoint writes based on stale totals."
+          },
+          {
+            "text": "Serializable",
+            "correct": true,
+            "feedback": "A conflicting decision may be aborted and must be retried."
+          },
+          {
+            "text": "Read Committed",
+            "correct": false,
+            "feedback": "Both checks can run before either insert commits."
+          },
+          {
+            "text": "Read Uncommitted",
+            "correct": false,
+            "feedback": "PostgreSQL treats this like Read Committed."
+          }
+        ],
+        "rationale": "Serializable protects a correctly written read and decision when all participating transactions follow that protocol."
+      },
+      "check": [
+        {
+          "question": "In a default PostgreSQL 16 transaction, an ordinary second query sees a newly committed gift. Which setting is in effect by default?",
+          "options": [
+            "Repeatable Read",
+            "Serializable",
+            "Read Committed",
+            "Read Uncommitted"
+          ],
+          "answer": 2,
+          "rationale": "Read Committed takes a new statement snapshot. The stronger modes keep a stable view. Read Uncommitted maps to the default behavior but is not the default setting."
+        }
+      ],
+      "narration": "Two people at different desks are working on the same award. The training award allows one hundred dollars. At the moment it has no allocations. Each person has a different gift worth sixty dollars. Each person is careful. Both look up the current total before posting. Both decide that sixty fits. How could two careful people leave the office with an excess?\n\nDraw two columns labeled A and B. Start both transactions. In the first column write down the total that A sees. Before allowing A to post anything, let B check the total as well. Both report zero. Now each adds a different funding row using a different gift. The pair identifiers do not collide. Neither transaction has attempted to edit the row written by the other.\n\nIn the first run we use the usual PostgreSQL setting, Read Committed. Both transactions can finish. The combined amount is one hundred twenty. The individual checks were made against committed information, but they were made before either contribution appeared. The database did not quietly permit one user to see another user’s unfinished work. The problem was that each decision depended on the absence of something the other person was about to add.\n\nLet’s name a few ways concurrent work can surprise us. A dirty read would allow me to see your unfinished change and act on it even if you later cancel. PostgreSQL prevents that here. A nonrepeatable read occurs when I read an existing row twice and its value changes because you committed an edit between my reads. Under the default setting, each ordinary query can see a newer committed picture.\n\nA phantom concerns the group of rows meeting a condition. I list all the gifts above a threshold. You commit a new qualifying gift. When I run the same request again, another row appears. No amount on the original list had to change. The membership of the group changed. This matters whenever a decision is based on a count, a sum or the absence of any matching entry.\n\nA lost update has a different shape. Suppose both of us read the same stored balance and calculate replacements on our own screens. My replacement goes in first and yours later overwrites it using the old starting figure. One contribution can disappear from the calculation. An update that performs the arithmetic against the current stored value or a carefully checked version number can help with that kind of mistake.\n\nReturn to the two allocations. Would it help to give each person a stable view for the whole transaction? PostgreSQL Repeatable Read does that for ordinary reads once the snapshot is established. It prevents the changing rows and changing sets we just described. But two people can still make incompatible decisions about different rows from the same old picture. You may hear that pattern called write skew.\n\nIn the second run we clear the practice allocations and repeat the sequence using Serializable. Imagine trying to explain the outcome as though one clerk finished before the other began. The second clerk would have seen sixty and declined to add another sixty. Two approvals from a starting total of zero cannot be explained that way if both clerks follow the rule. The server detects a conflict and one transaction fails.\n\nLook closely at the failure in the transcript. It happened at commit in this run. Another schedule could produce a different timing or a different transaction to retry. The application must start the decision again, including the read. Simply repeating the last insert would throw away the reason we were checking the total. With sixty already applied, the remaining capacity is forty. The original request no longer fits.\n\nWe have another option when every writer agrees to coordinate on the same award. At the default level, take a lock on the parent award first. A second writer following the same protocol waits for that lock. After obtaining it, run a separate query to read the latest funding total. Make the decision and keep the lock until the transaction finishes. A process that skips that agreement can undermine the whole design.\n\nThink about the cost. A very popular award could leave several writers waiting. A retry can add work. A reporting task that simply needs a stable picture might have different requirements from a posting routine that must never exceed an approved limit. Choose protection based on the consequence of a wrong decision and test the actual sequence under load.\n\nFor the exercise, trace what each clerk knew at the moment of approval. Circle the place where a second read or a retry would change the answer. You should be able to explain why a clean single user test did not expose this problem and why two different gift numbers matter. The next time someone says a rule was tested, you will have a useful follow up question. Did anyone try to satisfy it from two desks at once?",
+      "activityMinutes": 3
+    },
+    {
+      "id": "testing-constraints",
+      "title": "Proving your constraints work",
+      "concept": "Turn each requirement into a pair of tests. Keep unrelated values valid and vary the decisive field. Record expected and actual behavior including the named rule. A rejected row proves little if a different error stopped it first. Reset fixtures before repeating a test.",
+      "example": {
+        "title": "Six statements in the practice session",
+        "body": "After the isolation reset, create practice award 9001 again using the first scholarship insert from the deletion example. Alternatively use the transcript sequence before the isolation reset. Run each statement independently. Compare a positive and negative gift, an original and duplicate pair, and a new gift followed by a zero allocation.\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9050, 1, 1, 40, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9051, 1, 1, -5, '2026-01-10');`\n\n```\nnew row for relation \"gift\" violates check constraint \"ck_gift_amount\"\nDETAIL:  Failing row contains (9051, 1, 1, -5.00, 2026-01-10, f).\n```\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9050, 9001, 20);`\n\n`INSERT 0 1`\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9050, 9001, 20);`\n\n```\nduplicate key value violates unique constraint \"pk_scholarship_funding\"\nDETAIL:  Key (gift_id, scholarship_id)=(9050, 9001) already exists.\n```\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9052, 1, 1, 10, '2026-01-10');`\n\n`INSERT 0 1`\n\n`INSERT INTO scholarship_funding (gift_id, scholarship_id, amount_applied) VALUES (9052, 9001, 0);`\n\n```\nnew row for relation \"scholarship_funding\" violates check constraint \"ck_sf_amount\"\nDETAIL:  Failing row contains (9052, 9001, 0.00).\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Predict the verdict",
+        "prompt": "Assume fresh identifiers, existing parents and valid unrelated fields unless stated. Judge each proposal independently.",
+        "categories": [
+          "Accepted",
+          "Rejected"
+        ],
+        "items": [
+          {
+            "text": "A gift with zero amount",
+            "category": "Rejected"
+          },
+          {
+            "text": "A one-cent gift on the earliest permitted date",
+            "category": "Accepted"
+          },
+          {
+            "text": "A positive allocation for an unused pair",
+            "category": "Accepted"
+          },
+          {
+            "text": "A second allocation for the same pair",
+            "category": "Rejected"
+          },
+          {
+            "text": "A gift with its pledge flag omitted",
+            "category": "Accepted"
+          },
+          {
+            "text": "A gift with a missing department",
+            "category": "Rejected"
+          },
+          {
+            "text": "An allocation for a nonexistent gift",
+            "category": "Rejected"
+          },
+          {
+            "text": "A second gift for a donor on the same day with a different gift ID",
+            "category": "Accepted"
+          }
+        ],
+        "rationale": "Positive amounts, matching parents and unique pairs are required. The date boundary is inclusive. The pledge flag has a default. Donor and date are not a unique key."
+      },
+      "check": [
+        {
+          "question": "A negative gift test fails on a missing donor. Why rerun it with an existing donor and otherwise valid fields?",
+          "options": [
+            "To check whether the donor may receive a refund",
+            "To verify the amount fits the field’s decimal scale",
+            "To confirm the donor can make more than one gift per day",
+            "To see whether the amount check rejects the gift"
+          ],
+          "answer": 3,
+          "rationale": "A missing parent can mask an absent amount rule. Only a rejection tied to the amount tests the intended boundary. Refund eligibility, decimal precision and gift frequency are separate questions."
+        }
+      ],
+      "narration": "Someone shows you a screenshot of a database with ten tables and a few hundred rows. They tell you every rule works because all of the records loaded. What would you ask to see next? I would ask for a row they wanted the database to refuse and the message they actually received. That evidence should include the specific constraint that rejected the row. A table with very few protections can accept an impressive amount of good data.\n\nStart with the list of business rules you developed when you were modeling. Choose one statement specific enough to test. A gift must have an amount greater than zero is a useful example. Write down an amount that should work and another that should fail. Keep the donor, department and date valid. If the purpose is to examine the amount, you want the amount to be the decisive difference.\n\nFor a lower boundary, try the smallest accepted value you can represent and the value immediately across the line. For a gift recorded in cents, a single cent should pass. Zero should fail. A negative amount is useful too, but notice what it misses. If a developer accidentally allowed zero, a test with a negative number would still produce the rejection you expected. The boundary case would expose the mistake.\n\nNow think about a date rule. We allow gifts beginning on a specified day. What examples would distinguish on or after from strictly after? Use the boundary date itself and the day before. A modern gift from last month gives you little information about that distinction. A good test can tell two plausible implementations apart.\n\nYou will see six statements in the worked example. Read the identifiers before you run anything. The first creates a valid practice gift. The second tries a negative amount with another fresh identifier. If you reused the first identifier, a duplicate key could become a second reason for rejection. We deliberately use separate numbers to keep the evidence clear.\n\nThe third statement assigns part of the first gift to the practice award. The next tries that same combination again. Here we do want the identifiers to repeat. Repetition is the very condition we are challenging. Changing only the dollar amount would still leave the same pair. Ask whether the rule concerns a repeated amount or a repeated relationship. The name of the primary key helps confirm the answer.\n\nThe last two statements create another gift and then try to assign zero from it. The new gift gives us a real parent and an unused pair. We can now interpret the failure of the allocation amount with confidence. Check which table appears in the message. The amount of a gift and the amount applied to an award belong to different records. A check on one does not automatically protect the other.\n\nWhat should your test record contain? Start with a brief description of the rule. Identify anything that must exist before the test begins. Say what you expect in plain language. Keep the exact statement and the actual result. Finally explain whether the result supports the rule. If you expected a particular failure but got a different one, mark the test as needing investigation.\n\nThere is a subtle issue with rerunning tests. A positive example that inserts a new record can change the starting conditions for the next run. On the second attempt you might get a duplicate key before you reach the behavior you planned to test. Choose a known starting dataset, isolate your practice identifiers and either undo the changes safely or rebuild the disposable fixtures before trying again.\n\nIn a browser, one deliberately failing statement can interfere with later instructions in the same batch. If your goal is to observe six separate outcomes, run the trials separately under the stated conditions. If your goal is to prove that a transaction rolls back, keep the related steps together. The way you submit the test is part of what you are measuring.\n\nTake a look at the eight proposals in the activity. Treat each as an independent attempt. Pay particular attention to the difference between leaving out a field with a default and explicitly supplying an empty value to a required field. Think about which rules belong to a pair and which belong to an individual gift. Two contributions on one day might be good news for the office.\n\nWhen you finish, choose the failure you found most surprising and explain how you would demonstrate it to a nontechnical colleague. Give them the one business fact you changed and the result the database produced. Then show a nearby example that worked. That pair gives the colleague enough information to question whether the rule matches the office’s intention. You are testing the implementation and giving the owner a chance to test the policy itself.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "build-it",
+      "title": "Build it: the Alumni Foundation from scratch",
+      "concept": "Back up your scripts and confirm the disposable course project. The v1.1 script removes dependent views and tables first and rebuilds parents before children. Run the M04 seed once. Compare all ten counts and then challenge three different rules. Preserve the clean Foundation state for M05. Assignment 4 in Canvas is a separate hand-written Riverbend build.",
+      "example": {
+        "title": "Sign off the reset",
+        "body": "Read the actual and expected columns side by side. Run the negative tests separately. Each must fail without adding a row.\n\n```\nSELECT 'department'          AS table_name, COUNT(*) AS row_count, 8  AS expected FROM department\nUNION ALL SELECT 'donor',               COUNT(*), 25 FROM donor\nUNION ALL SELECT 'alumni',              COUNT(*), 12 FROM alumni\nUNION ALL SELECT 'individual_donor',    COUNT(*), 7  FROM individual_donor\nUNION ALL SELECT 'business',            COUNT(*), 6  FROM business\nUNION ALL SELECT 'faculty',             COUNT(*), 12 FROM faculty\nUNION ALL SELECT 'degree',              COUNT(*), 14 FROM degree\nUNION ALL SELECT 'gift',                COUNT(*), 60 FROM gift\nUNION ALL SELECT 'scholarship',         COUNT(*), 12 FROM scholarship\nUNION ALL SELECT 'scholarship_funding', COUNT(*), 18 FROM scholarship_funding\nORDER BY table_name;\n```\n\n```\n      table_name     | row_count | expected\n---------------------+-----------+----------\n alumni              |        12 |       12\n business            |         6 |        6\n degree              |        14 |       14\n department          |         8 |        8\n donor               |        25 |       25\n faculty             |        12 |       12\n gift                |        60 |       60\n individual_donor    |         7 |        7\n scholarship         |        12 |       12\n scholarship_funding |        18 |       18\n(10 rows)\n```\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9100, 1, 1, 0, '2026-01-10');`\n\n```\nnew row for relation \"gift\" violates check constraint \"ck_gift_amount\"\nDETAIL:  Failing row contains (9100, 1, 1, 0.00, 2026-01-10, f).\n```\n\n`INSERT INTO department (department_id,name) VALUES (1,'Example');`\n\n```\nduplicate key value violates unique constraint \"pk_department\"\nDETAIL:  Key (department_id)=(1) already exists.\n```\n\n`INSERT INTO gift (gift_id, donor_id, department_id, amount, gift_date) VALUES (9101, 999999, 1, 1, '2026-01-10');`\n\n```\ninsert or update on table \"gift\" violates foreign key constraint \"fk_gift_donor\"\nDETAIL:  Key (donor_id)=(999999) is not present in table \"donor\".\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Close the lab",
+        "prompt": "Arrange the reset and verification milestones. The course DDL includes the initial removal step.",
+        "items": [
+          "Drop existing tables in reverse order",
+          "Run the DDL script",
+          "Run the seed data script",
+          "Check row counts per table",
+          "Test that bad rows are rejected"
+        ],
+        "rationale": "Remove dependents before their targets, reconstruct the definitions, populate, reconcile and test. No invalid row should survive."
+      },
+      "check": [
+        {
+          "question": "A reset fails when it tries to drop donor while gift still references it. Why remove gift first?",
+          "options": [
+            "To clear the donor IDs stored in subtype rows",
+            "To remove the reference that depends on donor",
+            "To release the sequence that generates donor IDs",
+            "To trigger removal of the parent through a cascade"
+          ],
+          "answer": 1,
+          "rationale": "Dropping gift removes its reference to donor. Other children still need separate handling. Gift does not own the donor sequence, and row deletion policies do not drop parent tables."
+        }
+      ],
+      "narration": "Let’s finish with a clean build. Think of this as handing your workspace to someone who will be doing the next week of analysis. That person needs a predictable set of tables and the same starting records as everybody else. They should not have to know which practice gifts you created, which experiments failed or how many times you tried a particular import.\n\nStart by saving the work you want to keep outside the database. That includes your own scripts, your notes on errors and the evidence of successful tests. A rebuild deliberately replaces the foundation structures. Read the project name out loud. If you see anything that belongs to a different course or a real organization, stop. The procedure we are about to use assumes a disposable practice environment.\n\nFind the course creation file. The opening part removes dependent objects before the tables they need. Some of those objects are views you will meet later. On a first build, the server may tell you that an object was absent and it skipped that removal. Read the message carefully. Skipping an optional removal is different from failing to create a required table.\n\nFollow the order of the definitions. The two independent roots give us somewhere to attach supporters and academic units. The special kinds of donor share an identifier. Faculty and degrees rely on academic information. Gifts and awards can then exist before the relation that connects them. Find the last table and point to both of its parents. If you can do that without looking at the arrows, you are beginning to see the structure in the script.\n\nRun the complete definition file in the course project when you are ready to reset. Confirm that the structures exist. Then run the classroom seed once. The seed deliberately supplies stable numbers so that when we discuss a gift in a later lesson, we are all talking about the same record. It also moves the number generators into position for future entries. Keep that part of the supplied file with the rest.\n\nRead the count report as ten separate comparisons. The first number beside each table is what the server sees. The last number is what we expected. Start with the eight departments and twenty five donors. Look at the three kinds of donor detail. They total twenty five in this file. Does that arithmetic alone prove each donor belongs to exactly one kind? A missing person and a duplicated membership could cancel each other out.\n\nNow find the academic records. Twelve graduates and fourteen degrees can coexist because a person can earn more than one degree. You should also see twelve faculty members. Check the sixty gifts, twelve scholarships and eighteen funding connections. Eighteen connections do not mean eighteen different awards. One award can receive money from several gifts and a contribution can support several awards.\n\nNext verify behavior. We challenge the positive gift amount, a department identifier already in use and a reference to a donor that does not exist. Run each example separately. Save the message and match it to the rule. Check the counts again. If a supposed failure actually added a row, stop and find out which protection was missing before treating the database as ready.\n\nWhat if all ten counts agree but your later totals differ from the class? Remember the difference between the number of records and the contents of records. A correction to an amount can leave every count unchanged. An assignment to the wrong department can do the same thing. The count report is an inexpensive opening check. It is only one part of our evidence.\n\nThere is a business question left open in the funding records. We have checked references and amounts on individual connections. We have not established that every combined total fits its authorization. Leave the common data intact. The next module will give you the query tools to locate an exception by grouping related facts and comparing totals. Your clean build makes that investigation repeatable.\n\nFor your own graded work, return to Canvas and read the Riverbend instructions. Bring your normalized design and the reasoning behind the rules. Write the database definitions yourself. Keep your practice work and your graded work clearly separated. If you ask a tool to explain an error, follow the disclosure policy and make sure you can explain your own correction. A diagram is useful guidance, but the graded construction is yours to write.\n\nBefore you close the browser, imagine I ask you for three pieces of evidence. Show me that you can rebuild from files, show me that the right records arrived and show me a mistake the database refused to accept. If one piece is missing, you have a specific task to finish. If you have all three, keep them together. Next week we will move from protecting the data to asking what the foundation can learn from it.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Build referenced keys before their dependents and reset only a disposable course database.",
+      "Choose exact types and name the constraint behind each rule.",
+      "Test both outcomes and inspect the actual failure.",
+      "Stage imports, reconcile counts and minimize personal data.",
+      "Group related writes and test competing transactions."
+    ],
+    "next": "In M05 you will ask the Foundation business questions with SELECT, joins and aggregation. One query will locate the over-funded award."
+  },
+  "presence": {
+    "overview": "Watch Brett’s weekly overview and look for the midweek Supabase setup check-in. Open the Canvas module page for your checklist, files and due dates.",
+    "discussion": "This week's discussion prompt, points and due date are on the Canvas module page. Post your own answer before you read classmates' posts, then reply to one."
+  }
+}

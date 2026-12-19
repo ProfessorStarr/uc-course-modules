@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M02-business-rules-and-erds",
+    "title": "Modeling the rules people don't say out loud",
+    "estimatedMinutes": 135,
+    "overview": "A dispatch rule discovered after launch can force changes to forms, packing tickets and customer promises. [NASA’s systems engineering handbook (2016, PDF)](https://www.nasa.gov/wp-content/uploads/2018/09/nasa_systems_engineering_handbook_0.pdf) explains why teams validate requirements with stakeholders early. Interview a fictional roaster, turn disputed language into rules and test what the finished diagram can actually answer.",
+    "objectives": [
+      {
+        "text": "Build a complete ER diagram from a written business narrative.",
+        "bloom": "Create"
+      },
+      {
+        "text": "Formulate the clarifying questions that resolve ambiguous business rules.",
+        "bloom": "Create"
+      },
+      {
+        "text": "Model weak entities, associative entities and supertype and subtype structures.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Detect fan traps, chasm traps and redundant relationships in an existing model.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Specify attribute detail: data types, optionality, cardinality and participation, and deletion behavior.",
+        "bloom": "Apply"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "messy-narratives",
+      "title": "Why real business narratives are messy",
+      "concept": "In M01 you distinguished independent facts and gave each instance a key. You also read relationships in both directions. Now inspect the evidence behind each line. Mark missing rules, elastic terms and incompatible claims separately. A gap needs a decision, a vague term needs a definition and a contradiction needs reconciliation.",
+      "example": {
+        "title": "A memo from Porchlight’s owner",
+        "body": "Please have dispatch prepare Friday deliveries from the new list of standing orders. Our regular customers expect coffee before their doors open. Each request names a cafe, a roast, a weekly quantity in whole kilograms and a first delivery date. Use the price agreed with the shop, even if the catalog price changes.\n\nSales says every new standing order must have a rep’s approval before it is confirmed. The night desk says it confirms new standing orders without any rep approval. Both teams are describing the same Friday service.\n\nEach cafe can request several roasts. Keep one current instruction per cafe and roast. Start deliveries on the agreed date. Print one packing ticket per shop and show each requested roast separately. The warehouse lead needs the confirmed list before loading begins. At our next morning planning meeting, bring me the questions that would change which bags go on the truck."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Read like a dispatcher",
+        "prompt": "Find a missing boundary, an ambiguous label and conflicting instructions before opening each response.",
+        "items": [
+          {
+            "label": "Which event is missing?",
+            "content": "We know when deliveries begin. Ask what suspends or ends them."
+          },
+          {
+            "label": "Who qualifies?",
+            "content": "Regular could mean frequent purchases or a current agreement. Test a frequent buyer who never subscribed."
+          },
+          {
+            "label": "Whose approval counts?",
+            "content": "Sales requires prior approval and the night desk confirms without it. Ask the owner whether either procedure is authorized."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A handbook says branches usually share a buyer. A second branch opens. What is the immediate modeling issue?",
+          "options": [
+            "Two sources impose incompatible maxima",
+            "The policy forbids an independent buyer",
+            "Usually leaves the permitted exceptions undefined",
+            "Every branch must share the same buyer"
+          ],
+          "answer": 2,
+          "rationale": "One vague qualifier cannot establish a maximum. We have neither competing sources nor an explicit prohibition or requirement."
+        }
+      ],
+      "narration": "A truck is waiting outside Porchlight. The driver has a pallet for a shop that isn't on the route sheet. The shop owner is on the phone saying she was promised a delivery every Friday. The person who usually handles her account is out today. Dispatch can see last Friday's shipment and a note that says regular customer. Would you put the pallet on the truck?\n\nTake a position before I tell you anything else. If your answer was yes, what promise do you believe the company made? If your answer was no, what evidence would change your mind? If you want to call somebody, tell me who and give me the first question you would ask. You've just started doing the part of database design that can be hardest to learn from a finished picture.\n\nLast week we practiced recognizing things a company needs to remember. We gave them identities, described them, and read the connections between them in both directions. Today we're going to find out what happens when the people telling us about those connections don't quite agree on what they mean. A diagram can be perfectly readable and still commit the company to something nobody intended.\n\nRead the owner's memo on your screen. I want you to imagine that your team has to build the form that will decide whether the next Friday shipment goes out. Read once for the overall story. On the second pass, slow down every time you feel yourself making a decision on behalf of the owner. Write the decision in the margin. That's where some very useful information is hiding.\n\nThere are three different problems to look for. The first is an absence. Somebody has explained how a regular delivery begins and left out what brings it to an end. You could assume it goes on forever. You could decide it ends after a missed payment. Either decision might sound reasonable to somebody who has worked in another business. Neither one follows from silence. You need an answer from someone who can make that commitment.\n\nThe second problem is a word that sounds familiar enough to escape attention. Regular might describe someone who has placed an order most weeks for a year. It might mean someone who signed up yesterday for the first time. It might describe a particular product on a menu. Try substituting each meaning into the sentence about dispatch. Would the same shops get a delivery in every version? If the list changes, the word is doing real work.\n\nThe third problem is a collision. One employee tells you a rep must approve every new arrangement. Another says the overnight team enters confirmed arrangements without approval. Before you accuse either person of being wrong, ask whether they're talking about the same kind of commitment at the same moment. If one is describing a request and the other is describing the point when it becomes binding, you may have uncovered a missing distinction. If they really are describing identical situations, somebody has to settle the conflict.\n\nHere's why I care about doing this early. Picture the project six months down the road. We've built a screen that treats regular as an automatic entitlement. We've also built a job that creates packing tickets, a report that projects revenue, and a customer message promising delivery. A decision that once involved changing a couple of words now means checking every place that acted on our interpretation. We may even owe someone a conversation about a promise we never meant to make.\n\nWhen I review a requirement, I like to put a concrete example beside it that would make two interpretations disagree. Try a cafe that buys every Friday but has explicitly declined automatic delivery. Compare it with a shop that signed an agreement yesterday and hasn't received anything yet. A simple count of past purchases points in one direction. Evidence of an agreement points in the other. Now we have a useful question for the owner.\n\nGo back to the driver. I still haven't told you whether to load that pallet. What I want from you is a short account of what you know, what you need to find out, and what would be different in the records if the answer went either way. If you can tell dispatch exactly which evidence is missing, you've made progress even before you have a final answer.\n\nKeep the memo nearby. We'll use the disputed wording to practice an interview, turn the answers into testable rules, and follow those rules into a model. As you work, mark a sentence whenever a different interpretation would change a key, a line, or the point at which the system allows someone to save a record. Those are especially good places to spend the next few minutes of an interview.\n\nOne practical trick is to write the competing decisions on separate packing tickets. Ask the owner to sign the one that should actually leave the building. If neither ticket is right, ask what would have to change. That third answer may be the rule everyone overlooked.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "asking-the-business",
+      "title": "Asking the questions that settle the rules",
+      "concept": "Ask the person who handles exceptions to walk through an actual decision using fictional details. Test zero, one and several from both directions. Ask what a blank means at entry, what changes later and which earlier facts must survive. Repeat a concrete interpretation and invite correction.",
+      "example": {
+        "title": "Five ways to improve the interview",
+        "body": "| Weak opening | Ask instead | Decision |\n| --- | --- | --- |\n| Is it required? | Can intake save a shop with no rep? | Minimum reps per shop |\n| Is this one to many? | Can one rep own several shops, and can two own the same shop? | Both maxima |\n| Is quantity nullable? | May a confirmed ticket omit kilograms? | Required amount at confirmation |\n| Is it historical? | After a price change, must we reconstruct last June’s promise? | Dated terms |\n| Is there an override? | Who may confirm an overnight request without prior approval? | Exception authority |"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Get a decision",
+        "prompt": "The owner says deliveries normally continue. Which question reveals the rule for a temporary closure?",
+        "options": [
+          {
+            "text": "Are standing orders kept in the system after a shop closes?",
+            "correct": false,
+            "feedback": "Persistence says little about the business action during closure."
+          },
+          {
+            "text": "Do most shops that close eventually reopen?",
+            "correct": false,
+            "feedback": "Frequency cannot determine which terms survive."
+          },
+          {
+            "text": "When a shop reopens, do the old terms resume?",
+            "correct": true,
+            "feedback": "The answer distinguishes suspension from a replacement agreement."
+          },
+          {
+            "text": "Should we add an end date column to standing orders?",
+            "correct": false,
+            "feedback": "That proposes an implementation before settling the policy."
+          }
+        ],
+        "rationale": "The reopening example tests a concrete consequence the owner can decide."
+      },
+      "check": [
+        {
+          "question": "Which question best settles whether a new product can exist before production?",
+          "options": [
+            "Can we list a roast before its first batch?",
+            "Should the batch foreign key be nullable?",
+            "Is production a dependent entity?",
+            "How many batches did we make last month?"
+          ],
+          "answer": 0,
+          "rationale": "Listing before production tests zero directly. Schema terms ask for design choices and last month’s volume cannot establish a minimum."
+        },
+        {
+          "question": "Why ask a dispatcher what must be visible after a territory transfer?",
+          "options": [
+            "To determine whether the rep code is numeric",
+            "To estimate the number of active territories",
+            "To choose the current territory’s display name",
+            "To test the need for history"
+          ],
+          "answer": 3,
+          "rationale": "A past assignment may need to survive the change. Format, count and labels do not tell us which period matters."
+        }
+      ],
+      "narration": "You've got fifteen minutes with the owner. You could spend most of that time explaining the drawing you brought to the meeting. I'd rather see you get the owner talking about a difficult day at work. Ask for the most recent time a delivery was held at the dock. Ask what the driver saw, what was missing, who made the call, and how the decision was recorded. Use a fictional example if the real story involves anything sensitive.\n\nListen to the difference between two openings. Do you have a mandatory relationship between a cafe and a sales representative? Now try this one. A new shop calls while the territory manager is away. Can the person on the phone save the shop before anyone agrees to take the account? The first question asks the owner to translate our vocabulary. The second asks the owner to describe an action somebody on the team has probably taken.\n\nSuppose the owner says yes. Let the silence last a moment. People will often fill it with the exception you most need to hear. Yes, we can save the name, but nobody can confirm a recurring shipment until the assignment is made. Now we have two points in a process. We have permission to save something early and a condition that has to be true a little later. A single required field on the first screen could get in the way.\n\nTurn the question around. Imagine a new rep joins on Monday. Can she finish orientation with no accounts? Could she eventually handle the shops on both sides of the river? Could one shop have two people who both count as the current owner? Notice how little technical vocabulary we needed to learn the lower and upper limits in both directions. The words one and current are doing quite a bit of work.\n\nLet's talk about blanks. Would you allow the person entering a standing request to leave the weekly quantity empty? A manager might say yes because the team starts a draft during the call. Ask whether that same blank can survive into a packing instruction. Ask what a blank means to the person who receives it. It might mean we haven't asked yet. It might mean follow a separate agreement. It could even be a convention for suspending the request. Those meanings would lead to different designs.\n\nAnother useful question begins with suppose it changes. The shop switches from the house blend to decaf in June. In July somebody asks what was promised in April. Are we expected to reconstruct that answer? If so, ask whether a copy of the actual shipment is enough. The warehouse could have shipped a replacement because the requested product was unavailable. What was promised and what went out the door might both matter.\n\nWhen you're asking about an exception, try offering two plausible outcomes without making one sound irresponsible. If a cafe closes for renovation, do we suspend its weekly request or end it and create another when the doors reopen? If the owner chooses suspension, ask who gets to restart it and whether the old terms still apply. You're looking for the business consequence that distinguishes the choices.\n\nAt this point I would draw a line through any question that's already been answered clearly. Respect the owner's time. Ask about the uncertainties that would make you change the design. You might be curious about how a roast got its name. If the answer won't change anything about the system you're responsible for, save it for the walk back to the lobby.\n\nHere's the part people skip when the meeting runs late. Read back your interpretation with a specific example. Let me make sure I have this right. On Tuesday I can save a new shop without a rep. If I try to confirm its first standing request before somebody takes responsibility, the system should stop me. Is there any situation where you would want it to let me continue? Then give the owner an opportunity to correct you.\n\nBefore you leave, identify the person who can settle whatever is still open. If two departments disagree, write down both answers and the decision each would affect. You can propose an assumption to keep the drawing moving, provided you make its provisional status visible. A quiet guess in a diagram can become a very expensive promise.\n\nFor the activity, judge each question by the answer it is likely to produce. If all you get is a polite yes and you still can't say which example the design should accept, try again. A strong question lets someone who knows the work draw a boundary you can actually test.\n\nTry recording your next interview question as a voice note to yourself. Play it back once. Count how many separate decisions the listener would have to make to answer it. If there are three, break the question into three short exchanges and let each answer guide the next one.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "writing-business-rules",
+      "title": "Writing business rules you can test",
+      "concept": "Give a rule a subject, a verb and a measurable limit. Specify when it applies. Keep a catalog that connects a decision maker to the element that implements the rule. A reviewer should be able to test both a permitted case and a violation.",
+      "example": {
+        "title": "Six confirmed decisions",
+        "body": "| Rule | Source | Model element |\n| --- | --- | --- |\n| R1. A cafe may have zero or one current rep. | Intake | Optional rep reference |\n| R2. A rep can manage zero or more cafes. | Sales | Cafe end permits many |\n| R3. An accepted order has exactly one buyer. | Dispatch | Required account reference |\n| R4. An accepted order contains at least one line. | Packing | Line minimum and confirmation check |\n| R5. Each cafe and roast pair has at most one current agreement. | Owner | Composite key |\n| R6. Each active agreement requests at least one whole kilogram weekly. | Warehouse | Positive integer |"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Sort the meeting notes",
+        "prompt": "Separate enforceable facts from imprecise statements and operating instructions that require no stored data.",
+        "categories": [
+          "Testable rule",
+          "Vague statement",
+          "Not a data rule"
+        ],
+        "items": [
+          {
+            "text": "Large accounts deserve frequent contact.",
+            "category": "Vague statement"
+          },
+          {
+            "text": "Every batch belongs to exactly one roast.",
+            "category": "Testable rule"
+          },
+          {
+            "text": "Knock softly on arrival.",
+            "category": "Not a data rule"
+          },
+          {
+            "text": "Each line has a positive line number.",
+            "category": "Testable rule"
+          },
+          {
+            "text": "A rep manages a reasonable portfolio.",
+            "category": "Vague statement"
+          },
+          {
+            "text": "A ticket has one issuing site.",
+            "category": "Testable rule"
+          },
+          {
+            "text": "Stack bags away from the door.",
+            "category": "Not a data rule"
+          },
+          {
+            "text": "New shops normally receive a call soon.",
+            "category": "Vague statement"
+          }
+        ],
+        "rationale": "Large, reasonable and soon lack thresholds. A roast owner, positive line number and issuing site have clear tests. Knocking and stacking describe actions without a recording requirement."
+      },
+      "check": [
+        {
+          "question": "Which wording lets two reviewers independently reject the same dispatch record?",
+          "options": [
+            "A route should cover nearby cafes",
+            "A confirmed route must include at least one stop",
+            "A driver normally takes several packages",
+            "The list should contain enough deliveries for the day"
+          ],
+          "answer": 1,
+          "rationale": "Confirmed establishes scope and at least one supplies the boundary. Nearby, normally and enough leave the decision open."
+        }
+      ],
+      "narration": "Here's a line from a meeting that feels like agreement. We'll make sure all the important customers are covered. You could put that in the minutes and everybody might sign off. Tomorrow morning a developer has to decide what the save button does. Give me an example of a record the developer should reject based on that sentence alone. It's a surprisingly difficult thing to do.\n\nA useful business rule lets two people inspect the same situation independently and arrive at the same decision. Start with a particular subject. Choose a verb that describes something the business cares about. Add a quantity or a boundary. Include the circumstance that makes the rule apply. Read the result out loud and listen for any word that still asks the reader to supply an opinion.\n\nTry this version. Every confirmed delivery route serves at least one cafe. Now we can test it. I have a route marked confirmed with no stops. Does it pass? No. What if the route is still a draft? We haven't said. Someone might be planning next month's schedule and want to save an empty draft. That's a separate question. The word confirmed kept us from making a broader claim than the person in the meeting was prepared to defend.\n\nLook at the small catalog on the screen. Each entry gives us a sentence, someone who can speak for it, and a place to look for its effect. That last part keeps the list useful as the design grows. If the owner calls and reverses a decision about the minimum order, I want to know which part of the drawing to revisit. I also want to know whether a change to one field will be enough.\n\nTake a rule about a weekly quantity. The warehouse lead says the team packs whole kilograms under these agreements and won't accept less than one. We can test a request for zero, a request for one, and a request for half a kilogram. Think about what each test proves. Zero checks the lower boundary. One checks that we haven't accidentally excluded the smallest legitimate amount. Half checks the unit and the decision to use whole numbers.\n\nNow consider a different rule. A particular shop can have at most one active arrangement for a particular roast. Two employees might each set up the same agreement during separate phone calls. Every value on each form could be perfectly reasonable. We'd have to compare the proposed combination with what already exists. That's a clue about an identifier, and it will matter when we turn a line into a record of its own.\n\nSome perfectly good instructions don't belong in a data model. Ask the driver to knock quietly before the cafe opens. That's an operational instruction. If Porchlight wants to save the instruction for each location, then we have a fact to store. If the requirement is simply about how people should behave, drawing another box won't make anybody knock more quietly. Separate the action from the evidence the organization needs to keep about it.\n\nImagine that two sources disagree. Sales says a new arrangement starts as soon as the owner calls. Dispatch says it starts after the next packing deadline. Don't average those answers. Find out whether one describes the date of agreement and the other describes the first eligible shipment. If that's the distinction, write two rules with different subjects. If it's a genuine disagreement about a single decision, mark it open and identify the person empowered to decide.\n\nYou don't need an elaborate application to maintain a useful catalog. A short table can carry a stable rule number, the current wording, the source and the affected part of the design. For a disputed item I also keep an example and a note about its status. When a decision changes, preserve enough context for somebody else to understand why an earlier test was replaced. That matters when you're maintaining software you didn't write.\n\nTry using the catalog in reverse. Pick a line in your drawing and find the sentence that justifies it. If you can't, you may have introduced a rule because it felt familiar. Pick a sentence and find its home in the design. If there's no visible mark for it, decide whether it belongs in a written constraint, an operational procedure, or a question for another interview.\n\nIn the activity, give each sentence a fair reading. A vague requirement about data is something you can often improve by naming a boundary. An instruction about behavior might already be perfectly clear while giving us nothing to store. The difference tells you whether to ask a sharper question or to send the instruction to the person responsible for the process.\n\nLeave one column for a test you haven't run yet. For the daily packing list, a good candidate is an agreement signed just after the cutoff. If two supervisors give different answers about which day it belongs on, make that the first item at your next meeting.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "participation",
+      "title": "Optional or mandatory: participation",
+      "concept": "Participation is the minimum. Ask whether a match must already exist. The maximum answers a different question about how many matches are allowed. A required foreign key can prevent a missing parent. It cannot by itself ensure a parent has at least one child.",
+      "example": {
+        "title": "Two drawings of the same assignment",
+        "body": "Draw SALES_REP (rep_id) and CAFE (cafe_id, rep_id). In both versions put a circle and fork beside CAFE. A rep manages zero or many cafes.\n\nApproved portfolio only — put two bars beside SALES_REP. Every cafe must have exactly one rep. Enter the rep before referencing it.\n\nIntake included — replace the inner bar at SALES_REP with a circle. Each cafe may have zero or one rep. An absent value is permitted. A supplied value must still match an existing rep."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Check both ends",
+        "prompt": "Each confirmed route includes one or more stops. A stop belongs to one route. Which endpoints work?",
+        "options": [
+          {
+            "text": "Route circle and bar, stop bar and fork",
+            "correct": false,
+            "feedback": "That permits an unattached stop."
+          },
+          {
+            "text": "Route two bars, stop circle and fork",
+            "correct": false,
+            "feedback": "A confirmed route could be empty."
+          },
+          {
+            "text": "Route bar and fork, stop two bars",
+            "correct": false,
+            "feedback": "That reverses the maximum counts."
+          },
+          {
+            "text": "Route two bars, stop bar and fork",
+            "correct": true,
+            "feedback": "Each stop has one owner. A route needs at least one stop."
+          }
+        ],
+        "rationale": "The destination end answers how many matches exist for one starting instance."
+      },
+      "check": [
+        {
+          "question": "A circle appears beside PAYMENT on a connection from INVOICE. What does it permit?",
+          "options": [
+            "A payment with no invoice",
+            "An invoice with at most one payment",
+            "An invoice with no payment yet",
+            "A payment covering several invoices"
+          ],
+          "answer": 2,
+          "rationale": "The minimum at PAYMENT applies when starting at an invoice. A circle supplies no upper limit and says nothing about the invoice end."
+        }
+      ],
+      "narration": "Put yourself at the front desk of a new wholesale business. It's the first day the system is available. There are no orders, no accounts and no employees entered yet. The manager wants to know which record you can enter first. You might think that is a question for whoever built the screens. In fact, the answer can be locked into the design long before anyone draws a screen.\n\nThink about the first shop that calls Porchlight. We know one shop can place many orders. That still leaves an important question unanswered. Are we allowed to know about the shop before we've sold it anything? If the business wants to track prospects, we need a way to save a shop with no order history. The number of matching purchases can begin at zero. That's optional participation for the shop in the act of ordering.\n\nNow hold one accepted order in your imagination and look for the buyer. Could dispatch agree to make a delivery without knowing which account should receive it? Under the policy we're using here, every accepted order needs one buyer. If we're drawing the line, the marks at the buyer end have to reflect that. You can allow an account with no orders while refusing an order with no account. There is no contradiction.\n\nThe easiest way to get confused is to ask whether the relationship is optional without saying where you're standing. Start a sentence with one particular order. Then start a fresh sentence with one particular account. If you hear yourself using the word each twice in the same breath, slow down and separate the directions. Each sentence needs its own smallest and largest permitted count.\n\nLet's revisit the rep assignment. Suppose we're loading a list of fully approved accounts from an old sales system. The director promises that every one of them has exactly one owner. We can make that a condition for accepting a row into that list. Load the reps first so that each number we put on an account points to somebody the system already recognizes. An unknown number should cause us to stop and investigate.\n\nNow switch to a list that includes shops still waiting for territory assignment. An empty reference is meaningful in this version. It says there is currently no owner. That's different from a reference to a person who doesn't exist. If the application sends a number, we'd still like to check it against the list of employees. A foreign key can protect that promise while allowing the absence of a value when the column permits it.\n\nThere's a tempting workaround when the team has already made the field required. Somebody creates an employee called Unassigned and routes every waiting shop there. What will the sales performance report say about that employee? Who gets the automatic messages? Can you tell whether the shop is waiting for a decision or somebody forgot to complete the form? A pretend employee has consequences in every place that treats employees as real people.\n\nHere's a more subtle case. An accepted order must have at least one line. Each line must belong to an order. If we put a required order reference on every line, have we proved that every order has a line? Imagine creating an order and walking away before entering anything else. There isn't a single bad reference to reject. There simply aren't any lines. The promise about the parent needs a separate check, perhaps when the user tries to confirm the order.\n\nThat distinction will come back when we build the database. A required reference on the child is something we can express quite directly. Counting all the children of a parent at a particular point in time may call for a different mechanism. Your job today is to make the promise visible even if you don't yet know exactly how a developer will enforce it.\n\nBefore you move on, rehearse the opening day of the business. Choose the first record the manager would like to enter and list what must already exist. Do the same for the next record. If you find that each of two records needs the other before either can exist, bring that example back to the owner. You may have discovered a missing draft state or an unnecessary requirement.\n\nFor the practice question, read the pair of ends as a pair of business sentences. A correct maximum with a wrong minimum still changes what the staff can do on opening day. Start with the case where nothing has happened yet. That's often the case that separates two plausible drawings.\n\nA helpful way to check your language is to give the shop owner two empty folders. Label one new accounts and the other confirmed orders. Ask which folder can receive the first piece of paper without anything in the other. Then show exactly where that permission appears on your drawing.",
+      "activityMinutes": 2,
+      "images": [
+        {
+          "src": "media/M02-sec4-participation.svg",
+          "alt": "The rep minimum changes from one to zero when intake is included.",
+          "caption": "Left end changes. The cafe end remains zero to many.",
+          "longDescription": "Two crow's foot diagrams of the same relationship, SALES_REP manages CAFE, drawn as a dashed line because it is non-identifying. SALES_REP has primary key rep_id; CAFE has primary key cafe_id and foreign key rep_id. In both, the CAFE end shows a circle and crow's foot: a rep manages zero or many cafes.\n\nTop, approved accounts only: the SALES_REP end shows two bars, so every cafe has exactly one rep, and the rep must exist before the cafe is entered.\n\nBottom, intake included: the SALES_REP end shows a bar and a circle, so each cafe has zero or one rep. The rep_id may be blank, but a rep_id that is filled in must match an existing rep."
+        }
+      ]
+    },
+    {
+      "id": "resolving-many-to-many",
+      "title": "Resolving many-to-many with an associative entity",
+      "concept": "A single foreign key on either parent cannot express arbitrary matches on both sides. Make the pairing a record. Give it references to both parents and a uniqueness rule that matches the business. Two one-to-many lines now describe the original commitment.",
+      "diagram": {
+        "title": "Resolving Porchlight's cafe-to-roast many-to-many",
+        "source": "erDiagram\n  CAFE ||--o{ STANDING_ORDER : holds\n  ROAST ||--o{ STANDING_ORDER : \"is ordered in\"\n  CAFE {\n    int cafe_id PK\n  }\n  ROAST {\n    int roast_id PK\n  }\n  STANDING_ORDER {\n    int cafe_id PK, FK\n    int roast_id PK, FK\n    int weekly_kg\n    date start_date\n  }",
+        "steps": [
+          {
+            "text": "**CAFE** and **ROAST** were linked many-to-many in M01.",
+            "highlight": [
+              "CAFE",
+              "ROAST"
+            ]
+          },
+          {
+            "text": "**STANDING_ORDER** names the pairing; each cafe holds zero or many standing orders.",
+            "highlight": [
+              "CAFE",
+              "STANDING_ORDER"
+            ]
+          },
+          {
+            "text": "Each roast is ordered in zero or many standing orders; each standing order is for exactly one roast.",
+            "highlight": [
+              "ROAST",
+              "STANDING_ORDER"
+            ]
+          }
+        ],
+        "description": "CAFE has primary key cafe_id. ROAST has primary key roast_id. STANDING_ORDER uses cafe_id and roast_id together as its primary key. Each is also a foreign key. A cafe holds zero or many standing orders and each standing order belongs to exactly one cafe. A roast appears in zero or many standing orders and each standing order names exactly one roast. Both connections identify the child. Weekly kilograms and start date describe the pair."
+      },
+      "example": {
+        "title": "From a promise to a row",
+        "body": "Before — one cafe (cafe_id) can request zero or many roasts (roast_id) regularly. A roast can be requested by zero or many cafes.\n\nAfter — the promises become rows, one per cafe and roast pair:\n\n| cafe_id | roast_id | weekly_kg | start_date |\n|---|---|---|---|\n| 101 | 12 | 4 | 2027-01-04 |\n| 101 | 15 | 10 | 2027-01-04 |\n| 204 | 12 | 6 | 2027-02-01 |\n\nCafe 101 appears twice because it holds two standing orders; roast 12 appears twice because two cafes order it. No pair can appear twice, because cafe_id and roast_id together are the key. Weekly kilograms and start date describe the pair, so they live here and nowhere else."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Resolve the line",
+        "prompt": "Reconstruct the design decisions for an ongoing supply agreement.",
+        "items": [
+          "Spot the many-to-many line",
+          "Name the thing the pairing represents",
+          "Create the associative entity",
+          "Give it both parent keys",
+          "Reconnect with two one-to-many lines",
+          "Read both lines back as sentences"
+        ],
+        "rationale": "First establish what one pairing means. Its parents supply the references. Then check the two new lines against the original promise."
+      },
+      "check": [
+        {
+          "question": "One active enrollment is permitted per employee and workshop. Which minimal key enforces that limit?",
+          "options": [
+            "Workshop code alone",
+            "Employee ID plus workshop code",
+            "Employee ID and registration date",
+            "Workshop, employee and payment timestamp"
+          ],
+          "answer": 1,
+          "rationale": "The pair identifies a permitted enrollment. Workshop alone blocks colleagues, dates omit the workshop and a timestamp lets a duplicate pair through."
+        }
+      ],
+      "narration": "Remember the request at the end of our first coffee lesson? A manager wanted a delivery this Thursday and a continuing arrangement for future Thursdays. We decided those two promises needed separate treatment. We drew a direct connection between a cafe and a roast for the ongoing arrangement. Today we'll give that connection enough structure to answer a question from the warehouse. How much of each roast should we prepare for each shop next week?\n\nImagine two cafe cards on your desk. Write North on one and South on the other. Now put down three roast cards labeled Dawn, Lake and Dusk. North wants Dawn and Lake. South wants Lake and Dusk. Try to record that arrangement by adding a single roast number to each cafe card. Where will you put North's second selection? Turn it around and give each roast one cafe number. Which shop gets Lake?\n\nWe could add another space every time a shop chooses a new product. You already know what that does to a design. We could put several numbers into a single piece of text. Then we have to take that text apart to check each reference and to attach the right quantity. A single ordinary reference in either parent can express only one choice at a time. We need somewhere to put as many individual choices as the customers make.\n\nTake four more cards. On each one write a single cafe and a single roast that belong together. Read them to yourself. North with Dawn. North with Lake. South with Lake. South with Dusk. Notice how we can represent four actual commitments without creating the other two possibilities. A drawing that permits many matches doesn't imply that every possible combination has occurred.\n\nGive the new cards a business name. I'm going to call each one a standing order for a particular roast at a particular cafe. Some teams would use the word bridge because the card gives you a route between two collections. You'll also hear associative entity. The reason I like a name that someone in the warehouse recognizes is that the next question becomes much easier. What do you need to know about this particular standing order?\n\nFor our current policy, a shop can have just one active instruction for a given roast. Put a finger over the cafe name on the card for North and Lake. Can you distinguish it from the other Lake arrangement? Now uncover that name and hide the roast. You can't tell which of North's two requests you're holding. Together the two references do the job. That makes the pair a sensible key for the current collection.\n\nLook closely at the solid lines on the diagram. Each parent contributes part of the child's identity. The cafe reference helps identify the standing order and also has to match a real cafe. The roast reference has the same two responsibilities. You'll see both labels beside each field. When we read from a standing order toward either parent, the answer has to be exactly one.\n\nRead in the other direction. We can add a new roast to the catalog before any shop agrees to buy it regularly. We can also have a cafe that prefers to call every time. Neither parent needs a standing order just to exist. Either can accumulate many of those records as new arrangements are made. We have turned one difficult connection into two familiar relationships.\n\nLet's test our work. South decides to stop the weekly delivery of Lake. Find the card you would remove from the active set. Does North still have its arrangement for Lake? Is Lake still a product the company offers? Can South still order Dusk? If a single change forces any of those other things to disappear, we've tied together more facts than we intended.\n\nThere is one question I would settle before sending this model to a builder. If South restarts the same arrangement next winter, do we keep both periods? Our pair of numbers would be identical on the old and new records. That's fine for a list that contains only the current agreement. It won't distinguish two separate periods of service. We may need another part of the identity or a separate history design.\n\nFor now keep one card per active pairing. Write a quantity on each and try reading the list first from the cafe's point of view and then from the production team's point of view. The same four records can support both questions. We didn't have to invent a new column or a new roast every time somebody placed an additional request.\n\nThere's a useful side effect of our four cards. Count them by shop and then count them by roast. Both sets of counts should add back to four arrangements. If one count is short, look for a request you lost while you were turning the original connection into two lines.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "relationship-attributes",
+      "title": "When the relationship has facts of its own",
+      "concept": "Hold each parent fixed and vary the other. If a fact changes in both experiments, it may describe the pairing. If it changes across time for the same pair, decide whether old terms must remain identifiable. A current rep reference becomes an assignment history when the office must reconstruct previous coverage.",
+      "example": {
+        "title": "One product, two bargains",
+        "body": "North pays 12 dollars per kilogram of Dawn and 15 for Lake. South pays 13 for Dawn. No single amount on North or Dawn works. Record the rate on the standing agreement. For multiple periods, distinguish effective periods and check for overlap."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Find the smallest owner",
+        "prompt": "Assume a single current agreement per pair, one address per shop and a common catalog.",
+        "categories": [
+          "CAFE",
+          "ROAST",
+          "STANDING_ORDER"
+        ],
+        "items": [
+          {
+            "text": "Weekly kilograms for this cafe and roast",
+            "category": "STANDING_ORDER"
+          },
+          {
+            "text": "Current shop address",
+            "category": "CAFE"
+          },
+          {
+            "text": "Product tasting description",
+            "category": "ROAST"
+          },
+          {
+            "text": "Negotiated rate for the pair",
+            "category": "STANDING_ORDER"
+          },
+          {
+            "text": "Standard package weight",
+            "category": "ROAST"
+          },
+          {
+            "text": "Trading name",
+            "category": "CAFE"
+          },
+          {
+            "text": "Date this shop began this particular selection",
+            "category": "STANDING_ORDER"
+          },
+          {
+            "text": "Shop opening date",
+            "category": "CAFE"
+          }
+        ],
+        "rationale": "Amount, rate and selection start require both references. Address, trading name and opening describe a shop. Tasting notes and package weight follow the product."
+      },
+      "check": [
+        {
+          "question": "A distributor lists several suppliers for each product. Which field belongs on the sourcing agreement?",
+          "options": [
+            "Supplier registration number",
+            "Product’s standard unit of measure",
+            "Supplier’s headquarters address",
+            "The negotiated unit rate"
+          ],
+          "answer": 3,
+          "rationale": "Only the quote depends on both parties. Registration and headquarters describe a supplier. The standard unit belongs to the product."
+        }
+      ],
+      "narration": "A buyer calls to challenge a price. She says the agreed amount for the house roast is lower than the amount on the latest packing slip. The person answering the phone opens the product catalog and reads the current price. The buyer says she knows what the catalog says. She's asking about the agreement her shop made with the sales team. Where would you look next?\n\nThis is one of my favorite ways to test whether a fact has found the right home. Hold the product constant and change the customer. Could the agreed amount change? At Porchlight, yes. A shop that takes a large quantity every week can negotiate a different rate. Now hold the shop constant and change the product. Could the agreed amount change again? Yes. A seasonal roast may cost more than the regular house blend. Knowing either side by itself leaves part of the question open.\n\nLet's make that visible with some numbers you can work through in your head. North agrees to pay twelve dollars a kilogram for Dawn and fifteen for Lake. South pays thirteen for Dawn. Put twelve next to North's name. How will you answer a question about Lake? Put twelve next to Dawn instead. What will you tell South? In either location you have to supply a missing piece of information before the price makes sense.\n\nNow take the standing order cards we just created. Find North and Dawn together and write twelve there. Put fifteen on the card for North and Lake. Put thirteen on South's agreement for Dawn. Try asking the question again. This time the person on the phone can find the applicable terms without guessing which shop or product you meant. You've located an attribute of a relationship.\n\nQuantity works the same way. A cafe can have a storage limit that applies to everything it buys. A roast can have a standard package weight that applies wherever it's sold. The amount this particular cafe requests each week for this particular roast is a different kind of fact. Don't put all three numbers together just because the warehouse measures all of them in kilograms. Units tell us how to interpret a value. They don't tell us who owns it.\n\nNow introduce a date. North renegotiates the Dawn price starting in September. A question about today's agreement and a question about last April's invoice are going to have different answers. If we overwrite the current agreed amount, what evidence will remain for the invoice? We might keep the actual billed amount on a purchase line. If the owner also wants the full history of what was promised, we need dated agreement records as well.\n\nSometimes this line of reasoning uncovers the need for another entity even when the original drawing looks simple. One shop has at most one current sales rep. It sounds like we can put a single reference on the shop and go home. Then the manager asks how many accounts a particular rep managed during the previous holiday season. You can't answer that from the current assignment if territories have changed.\n\nImagine a small card that records the shop, the rep, the day the assignment began and the day it ended. Ask whether the same rep can return to the same account after a year away. If that happens, we'll need a way to distinguish the two stretches of responsibility. Ask whether gaps between assignments are legal and whether two people can ever count as the owner on the same day. Those are rules about periods, beyond the simple question of which numbers identify the people involved.\n\nIt would be easy to add all that machinery to every relationship just in case somebody someday asks about history. Stop and consider the cost. Who will maintain the dates? How will the team correct a transfer that was entered late? If the organization has no reason to reconstruct the old assignments, the simpler current reference may be exactly right. A good interview finds out which questions are real before we take on those responsibilities.\n\nAs you sort the examples, try saying the value with the smallest amount of context that makes it meaningful. Can you finish the thought with the name of a roast? Do you need the shop instead? Do you find yourself saying the words for this shop and this roast together? That last phrase is a strong signal that the fact travels with the agreement. If you also need to know when, write a note to ask about history before you settle on a key.\n\nBefore you leave the example, consider a discount available to every cafe on its first purchase. Would you put that policy on every recurring agreement? The qualifying event is a first purchase. Naming that event out loud helps you avoid treating a general sales policy as a negotiated term for a particular pair.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "weak-entities",
+      "title": "Weak entities and identifying relationships",
+      "concept": "A weak entity needs its owner’s key plus a local discriminator. A solid identifying connection contributes to the child key. A dashed non-identifying connection can still be required. Associative describes a pairing, while weak describes identification. A record can play both roles.",
+      "example": {
+        "title": "Local numbers repeat",
+        "body": "ORDER_LINE uses order_id plus line_no. Line two recurs across orders. Its roast_id is a required reference outside the key. ROAST_BATCH uses roast_id plus batch_no. Each roast restarts numbering, coordinated across sites. The roastery is required but contributes no key part."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Test identity",
+        "prompt": "A theater gives productions, rooms and performers permanent independent codes. Scene numbering restarts within each production. Which is weak?",
+        "options": [
+          {
+            "text": "Room",
+            "correct": false,
+            "feedback": "Its permanent code works independently."
+          },
+          {
+            "text": "Scene",
+            "correct": true,
+            "feedback": "A scene number needs a production to distinguish it."
+          },
+          {
+            "text": "Production",
+            "correct": false,
+            "feedback": "The production supplies context for scenes and has its own code."
+          },
+          {
+            "text": "Performer",
+            "correct": false,
+            "feedback": "Participation can change while the performer code stays usable."
+          }
+        ],
+        "rationale": "A repeated local number needs its owner for identification."
+      },
+      "check": [
+        {
+          "question": "A drawer number restarts in each cabinet. What identifies a drawer across the archive?",
+          "options": [
+            "Cabinet ID and drawer number",
+            "Drawer number alone",
+            "Cabinet ID plus current contents",
+            "Archive name and drawer number"
+          ],
+          "answer": 0,
+          "rationale": "Only the owner and local number identify the drawer. Contents change and an archive can contain many cabinets."
+        },
+        {
+          "question": "Why describe a locally numbered invoice line as weak and a supplier-product agreement as associative?",
+          "options": [
+            "Both descriptions specify deletion policy",
+            "Every association needs a local line number",
+            "One describes identity and the other describes a pairing",
+            "Weak records always have exactly two foreign keys"
+          ],
+          "answer": 2,
+          "rationale": "A local line depends on its owner. The agreement records a match. Neither term fixes a delete action, local numbering convention or reference count."
+        }
+      ],
+      "narration": "A warehouse employee sends a message that says please correct line two. That's the entire message. How many people in the warehouse could act on it safely? You might know exactly what the employee means if you're both holding copies of the same document. Step away from that conversation and the little number two loses most of its power. It depends on a piece of context that was obvious to the sender.\n\nLet's put two receipts side by side. The first is order forty and the second is order eighty. Each has a first line and a second line. Circle both second lines. Point to the number you would have to read aloud to distinguish the one on the left from the one on the right. You need the order number. Now cover up the line numbers. You can tell which receipt you're holding, but you can't tell which item needs correction.\n\nTogether the order number and the line number give us a usable identifier. The line number only needs to distinguish entries inside one order. We call that local piece a partial key. The order supplies the rest of the identity. In our model the line is a weak entity because we rely on its owner to say which line we mean.\n\nThere's a subtle point here. Suppose the employee also tells you the product on the line was Dawn. Does that settle the question? Maybe both receipts include Dawn. Maybe one receipt includes two lines for Dawn because different amounts are going to be packed separately. Unless the business guarantees the product occurs only once in the relevant context, it doesn't give you a reliable way to pick the line.\n\nCompare the two references you'll find on a line. One points to the order. The other points to a roast. We need both for a valid item in this business. Only the order number is part of the chosen identity along with the line number. If we correct the roast on a draft, we can still talk about the very same line. If we move it to another order, line two has a different meaning.\n\nThat's the distinction behind the two line styles in our drawings. A solid connection indicates that a parent's key participates in identifying the child. A broken connection indicates that the parent is referenced without contributing to that key. Don't confuse the line style with whether a value is required. A line on an accepted order needs a valid roast even though the roast number isn't part of the line's primary key.\n\nBring the production supervisor into the conversation. The supervisor numbers each batch of a roast starting at one. The first run of Dawn and the first run of Lake can both be batch one. A complaint arrives about batch one. Which question will you ask? Under this policy we need the roast number. Now ask whether a second production site starts its own count for the same roast. If so, our pair may no longer distinguish every batch.\n\nFor the version we will build today, Porchlight coordinates batch numbers across both sites for each roast. That decision makes the roast and batch number sufficient. The actual production location still matters, but it doesn't help create the batch's identity. Try explaining that choice to the people printing the labels. If they say each site orders its own roll of numbered stickers, we need to revisit our assumption.\n\nNow compare a weak entity with the standing arrangement from the earlier lesson. We introduced the arrangement to represent a connection between two independent things. We introduced the order line because a locally numbered part of a purchase needs an owner. The words associative and weak answer different questions. One tells us what job the record does. The other tells us how the record gets its identity. Some designs meet both descriptions.\n\nOne more caution before you practice. A builder could assign every line a globally unique internal number. That would change the chosen identifier in the physical design. The warehouse might still require line numbers to be unique inside each receipt, and we would still have to protect that promise. An internal number doesn't make the business requirement disappear.\n\nWhen you're looking for evidence of weakness, listen for phrases like within this order or starting again for each product. Then construct two owners who both have an item with the same local number. If the owner is what lets you tell those items apart, show that contribution in the key and explain it in words. That explanation will save the next person a lot of guessing.\n\nYou can test your explanation with somebody who has never seen the drawing. Hand them two batch labels with the same local number and ask which one they would pull from the shelf. If they ask which roast you mean, you've just heard the reason for the composite identifier in ordinary language.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "recursive-relationships",
+      "title": "When an entity relates to itself",
+      "concept": "A recursive relationship uses one entity type in different roles. Name each role and ask both cardinality questions. A hierarchy with at most one parent uses a self-reference. A network with many matches in both directions needs a bridge with two role-specific references.",
+      "example": {
+        "title": "One list, two roles",
+        "body": "Draw CAFE once. Its key is cafe_id. The optional parent_cafe_id references another CAFE. Loop back from parent to branch, with circle and bar at parent and circle and fork at branch. Each branch has zero or one immediate parent. Each parent has zero or many branches. Forbid self-parenting and longer cycles separately."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Read the loop",
+        "prompt": "Name both roles and choose one-to-many or many-to-many.",
+        "items": [
+          {
+            "label": "An employee has at most one manager. Managers supervise several employees.",
+            "content": "Manager and direct report form one-to-many. A top manager can lack a parent."
+          },
+          {
+            "label": "Each blend uses several roasts. A roast can enter several blends.",
+            "content": "Blend and component form many-to-many. Record a proportion per pair."
+          },
+          {
+            "label": "A shop coordinates several kiosks. Each kiosk has one coordinator.",
+            "content": "Coordinator and branch form one-to-many. Both are shop records."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "In STAFF, mentor_id refers to another STAFF record. Which reading captures the two roles?",
+          "options": [
+            "A department owns each employee",
+            "One staff member mentors another",
+            "Each mentor is a separate kind of department",
+            "Mentoring makes the mentee’s key composite"
+          ],
+          "answer": 1,
+          "rationale": "Both roles come from STAFF. No department or change of identity follows from an optional reference."
+        }
+      ],
+      "narration": "The owner points at a cafe in the account list and tells you that three other shops report to it for purchasing. Your first instinct might be to draw a box for a parent shop and a second box for a branch. Before you commit to that drawing, ask whether the same shop could be a branch of a larger group and also coordinate purchases for smaller locations. If it could, what happens to the information you would keep in those two boxes?\n\nImagine a downtown cafe that handles the orders for two kiosks. The downtown cafe is itself part of a regional operation whose main account is at the market. If we give the downtown cafe a separate record for every role it plays, a simple change of address can bring back the update problem we saw last week. We need to distinguish what the shop is from the job it performs on a particular connection.\n\nA recursive relationship connects instances of the same entity type. That sounds abstract until you say it with a verb. One cafe coordinates purchases for another cafe. The first is playing the coordinating role. The second is playing the branch role. Both can come from the same list of cafes. Draw one box and let the line come back to it. Put a role name at each end so a reader knows which question to ask.\n\nStand at the downtown shop as a branch. How many immediate parents can it have? For our story the answer is at most one. At the very top of the group there may be no parent. Now stand at that same shop as a coordinator. How many branches can it oversee? It could have none or it could have many. That's a one to many connection even though there is only one kind of box on the page.\n\nPicture how the records might work. The market has an identifying number and no parent reference. Downtown has its own number and a reference to the market. Each kiosk has a separate number and a reference to downtown. Start at a kiosk and follow the parent reference. When you reach a shop without a parent, you have found the top of that particular chain. You didn't need a separate collection for every level.\n\nWhat if somebody changes the market's parent to one of the kiosks? Follow the chain again. You'll pass through downtown, reach the market, go back to the kiosk, and begin the same journey again. Every reference could point to a perfectly real shop. The rule about having at most one parent could also be satisfied. Neither check prevents a cycle. If we're building a hierarchy, we should record the prohibition on cycles explicitly.\n\nYou can see the same pattern in a list of employees. A person supervises several colleagues and reports to someone else. A rule that nobody can supervise themselves rules out one short loop. It doesn't prevent two employees from naming each other as their manager. Ask whether the business expects a tree, several separate trees, or a network where some cycles actually make sense.\n\nNow leave the sales organization and head to production. Porchlight makes a blend from several roasts. One component can appear in several blends. Ask the same two questions again. Starting from a blend, we can reach many components. Starting from a component, we can reach many blends. This time we need a separate record for each pairing. We'll use two references to the same product collection, one for the finished blend and the other for the ingredient.\n\nTry putting a percentage on the component itself. Would that percentage make sense if the same coffee represented a small share of one blend and half of another? It belongs on the pairing. We may also need a separate rule that the shares for a finished recipe add up to the intended total. That's another example of something the line by itself can't guarantee.\n\nWhen you read a diagram with a loop, resist the urge to call both ends by the name of the entity. Give yourself a sentence that starts with a particular person, shop or product in one role. Read the other end as a different role. Then reverse the sentence. If you can't tell which direction you just traveled, the next reader won't be able to either.\n\nFor the activity, listen for the job each participant performs and the maximum allowed from that position. The number of different nouns in a sentence can be a poor guide to how many relationships you have to design. A single kind of thing can have a very rich set of connections.\n\nFor a quick check, picture a new hire who already supervises a colleague but has not yet been assigned a manager. There is one person on our employee list playing two roles. The absence of a manager in one direction tells you nothing about how many people report in the other.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "ternary-relationships",
+      "title": "Three-way relationships, and when to avoid them",
+      "concept": "A ternary fact requires three participants together. Project the approved triples into pairs and recombine them. An extra combination proves the pairs lost information. Separate permissions are sufficient only if the policy guarantees the same combinations.",
+      "example": {
+        "title": "Who can quote Lake?",
+        "body": "Jo offers Dawn to North and Lake to South. Sam offers Lake to North. Joining pairs invents Jo offering Lake to North. Use OFFER (offer_id) referencing one rep, cafe and roast each. Each parent participates in zero or many offers. In contrast, if every assigned shop qualifies for every roast authorized for its rep, assignment and rep authorization alone determine eligibility."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Keep the authorization",
+        "prompt": "A sponsor approves specific speaker, venue and topic combinations. Which record preserves the approvals?",
+        "options": [
+          {
+            "text": "An approval with references to all three",
+            "correct": true,
+            "feedback": "One record preserves one authorized combination."
+          },
+          {
+            "text": "A speaker’s approved venues and a venue’s topics",
+            "correct": false,
+            "feedback": "This can combine permissions no sponsor gave."
+          },
+          {
+            "text": "A list of speakers and their topics",
+            "correct": false,
+            "feedback": "It drops the venue restriction."
+          },
+          {
+            "text": "Each venue’s speakers plus separate topic permissions",
+            "correct": false,
+            "feedback": "Independent pairs cannot prove a specific triple."
+          }
+        ],
+        "rationale": "One occurrence needs the speaker, venue and topic together."
+      },
+      "check": [
+        {
+          "question": "When can a policy about agent, region and product be reconstructed safely from pair lists?",
+          "options": [
+            "Most agents happen to work in only one region",
+            "All three pair lists share unique row numbers",
+            "A sample of this month's data reconstructs correctly",
+            "The policy allows every combination the pairs imply"
+          ],
+          "answer": 3,
+          "rationale": "The guarantee must cover all legal cases. Frequencies and samples can change. Row numbers alone do not constrain combinations."
+        }
+      ],
+      "narration": "Sales is running a promotion. A rep can offer a particular roast to a particular cafe at a special price. The director would like a report listing exactly which offers were authorized. Someone on the project team says we already know which shops each rep visits, which products each rep can sell, and which products each shop buys. Surely we can put those lists together and save ourselves another record. Would you sign off on that?\n\nLet's try to prove the suggestion wrong with a very small example. You'll want a piece of paper for this one. Write three headings across it. The first is who made the offer. The second is which shop received it. The last is which roast was involved. Leave enough room for three actual offers. We'll use short names so you can keep the whole example in front of you.\n\nJo offers Dawn to North. On the second row Jo offers Lake to South. On the third row Sam offers Lake to North. Those are all the offers the director approved. Before we do anything else, point to the evidence that Jo offered Lake to North. There isn't any. That combination sounds familiar because you've heard every word in it, but you never heard those three words in the same row.\n\nNow let's give the project team the benefit of the doubt. Did Jo have an offer involving North? Yes, look at the first row. Did Jo have an offer involving Lake? Yes, look at the second. Did North receive an offer involving Lake? Yes again, that's the third row. The three separate lists would all support a claim that Jo was allowed to offer Lake to North. We know from the original paper that the director never approved it.\n\nYou've just produced an example of a false combination. We took a fact that needed three participants together and reduced it to pairs. When we reconstructed the possibilities, we gained a claim that wasn't there to begin with. This is why a report can look so convincing and still authorize a discount the company never intended to give. Every name and every individual pairing in the result can look legitimate.\n\nThe word ternary tells us that three roles participate together. We can make the offer a thing we record and connect it to one rep, one cafe and one roast. Each of those parents might take part in many offers. We can record the approved price with the offer because the three participants together establish which bargain we're discussing. The director can now find the exact authorization before anyone quotes the price.\n\nWould the three references be enough to identify an offer? Ask whether the same rep can make a second offer for the same roast to the same shop next season. If the answer is yes, the combination tells you the participants but leaves the occasion unresolved. You could give each approval its own number and keep a rule about overlapping dates. Once again, the number of people or things involved and the key we choose are separate decisions.\n\nNow I want to give the original proposal a fair chance. Imagine a different policy. Each cafe has one assigned rep. Every rep is authorized to offer every product on that rep's approved list to every assigned shop. No individual exception is possible. Under that rule, do we need to store a separate permission for every triple? We can derive eligibility by looking up the shop's rep and checking that rep's list. The policy itself gives us the missing guarantee.\n\nEven then, knowing what somebody is allowed to do doesn't tell us what they actually did. A manager asking how often a promotion was presented needs evidence of an event. A manager asking which promotions an employee could present may be satisfied with the permissions. Make sure the verb on your diagram matches the question someone will ask.\n\nHere's a good way to challenge a complicated connection in a review. Write down a few approved combinations. Hide one of the participants at a time and keep the distinct pairs. Ask a partner to reconstruct the allowed combinations using only those pairs. Compare the result with the original list. If an extra row appears, you have a concrete reason to preserve the original fact.\n\nAnd if the little sample happens to work, don't stop there. Ask the person who owns the policy what stops an exception next month. A guarantee in the business rules can justify splitting the information. A lucky example can't. Take that distinction into the next question and look for the design that preserves exactly what the director authorized.\n\nThink of the three original offers as signed slips of paper. Would you be willing to pay a commission on the fourth offer without a signed slip? If the answer is no, the approval itself is doing work that an eligibility list simply cannot do. Give that work a place in the model.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "supertypes-and-subtypes",
+      "title": "Supertypes and subtypes: when they're warranted",
+      "concept": "A supertype supplies shared identity and common facts. Subtypes hold distinctive properties or relationships. Disjoint means at most one subtype, overlapping permits several. Total means at least one, partial permits none. A label alone seldom needs a subtype.",
+      "diagram": {
+        "title": "Porchlight accounts as a supertype with two subtypes",
+        "source": "erDiagram\n  ACCOUNT ||--o| CAFE_ACCOUNT : \"is a\"\n  ACCOUNT ||--o| GROCERY_ACCOUNT : \"is a\"\n  ACCOUNT {\n    int account_id PK\n    string account_name\n    string account_type\n  }\n  CAFE_ACCOUNT {\n    int account_id PK, FK\n    string machine_model\n  }\n  GROCERY_ACCOUNT {\n    int account_id PK, FK\n    string distributor_code\n  }",
+        "description": "ACCOUNT is the supertype, with account_id as its key, account_name and account_type (the discriminator). CAFE_ACCOUNT and GROCERY_ACCOUNT are subtypes. Each subtype row shares its account_id with exactly one ACCOUNT row, which is both its primary key and a foreign key to ACCOUNT. Each account is at most one cafe account and at most one grocery account; the business rule that every account is exactly one of the two (disjoint and total) is stated in words because crow's foot notation in this tool has no subtype symbol.",
+        "steps": [
+          {
+            "text": "**ACCOUNT** holds what every account shares, plus a type code.",
+            "highlight": [
+              "ACCOUNT"
+            ]
+          },
+          {
+            "text": "**CAFE_ACCOUNT** adds cafe-only facts and shares the account's key.",
+            "highlight": [
+              "ACCOUNT",
+              "CAFE_ACCOUNT"
+            ]
+          },
+          {
+            "text": "**GROCERY_ACCOUNT** adds grocer-only facts the same way.",
+            "highlight": [
+              "ACCOUNT",
+              "GROCERY_ACCOUNT"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Classify the agreement, not the building",
+        "body": "Every ACCOUNT has a name, account_id and program code. CAFE_ACCOUNT adds machine model and barista training date. GROCERY_ACCOUNT adds shelf slots and distributor code. Each commercial account belongs to exactly one program, so membership is disjoint and total. A mixed retailer can have separate accounts."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Route each field",
+        "prompt": "Place the field where it applies to all instances of that type.",
+        "categories": [
+          "ACCOUNT (supertype)",
+          "CAFE_ACCOUNT",
+          "GROCERY_ACCOUNT"
+        ],
+        "items": [
+          {
+            "text": "Barista training date",
+            "category": "CAFE_ACCOUNT"
+          },
+          {
+            "text": "Billing name",
+            "category": "ACCOUNT (supertype)"
+          },
+          {
+            "text": "Shelf slots",
+            "category": "GROCERY_ACCOUNT"
+          },
+          {
+            "text": "Account number",
+            "category": "ACCOUNT (supertype)"
+          },
+          {
+            "text": "Espresso machine model",
+            "category": "CAFE_ACCOUNT"
+          },
+          {
+            "text": "Distributor code",
+            "category": "GROCERY_ACCOUNT"
+          },
+          {
+            "text": "Account opening date",
+            "category": "ACCOUNT (supertype)"
+          },
+          {
+            "text": "Grocery aisle designation",
+            "category": "GROCERY_ACCOUNT"
+          }
+        ],
+        "rationale": "Training and equipment apply to cafes. Shelf, aisle and distributor details belong to groceries. Billing name, number and opening apply to both."
+      },
+      "check": [
+        {
+          "question": "Which change gives the strongest case for a subtype instead of a category code?",
+          "options": [
+            "A new reporting label",
+            "A different mailing group for one month",
+            "A permit history for one group",
+            "An additional value on a standard discount scale"
+          ],
+          "answer": 2,
+          "rationale": "Permits introduce a relationship specific to a subset. Labels, mailing groups and scale values alone can be codes."
+        }
+      ],
+      "narration": "Porchlight has a new channel for selling coffee. A grocery chain wants to put bags on its shelves. Until now the sales team has been able to think of every customer as a cafe. The first time somebody tries to open the grocery account, the form asks for the model of the espresso machine and the last date of barista training. What would you type?\n\nYou could make up a machine called grocery store. You could tell the new employee to leave half the form blank. Before we settle for either, let's ask which parts of the relationship are the same regardless of who buys the coffee. We still need to identify the account. We still want a name people recognize. A rep may take responsibility for it. We want a way to trace orders back to the buyer. Those promises give us a good reason to talk about an account in general.\n\nNow ask the grocery buyer what the team needs to remember that's particular to this kind of customer. The buyer talks about the number of shelf slots and the code used by a distributor. The person who provides training to cafes has no use for either piece of information. The two groups share an identity and part of a process, but each has details that only make sense in its own context.\n\nWe can put what they share in a supertype. We'll call it account. Then we can describe a cafe account and a grocery account as more specific kinds of that same thing. Those are subtypes. A cafe account doesn't get a second independent identity just because we're recording additional information about it. The number you use to find the account is the number you use to find its cafe details.\n\nThere are two separate decisions to make about membership. Here's the first. Could the same account count as both a cafe and a grocery account at once? Think about a grocery store with a coffee bar inside. Someone in sales is going to bring it up, so let's deal with it now. Are we classifying physical buildings, legal organizations, or the agreements under which we do business? The answer might be different for each.\n\nFor this exercise the owner wants separate commercial accounts for the two programs. A single organization can operate both businesses, but any particular account belongs to at most one program. That's what we mean by disjoint. If the owner wanted a single account to collect both sets of details at the same time, we would call the membership overlapping. A single choice between two labels would then be inadequate.\n\nHere's the second decision. Can an account exist without belonging to either program? The owner says the program has to be chosen when we create the account. That makes the classification total. Every account belongs somewhere in the split. A company that lets staff save an unclassified prospect would have a reason to allow partial membership during intake. Being unassigned to a sales rep is a separate matter. We can know what type of account we have without knowing who will take it.\n\nRead the two connections on the diagram carefully. For one general account there can be at most one matching cafe detail record. There can also be at most one matching grocery detail record. Do those two limits by themselves stop you from creating both? Do they force you to create at least one? Neither. The rule about exactly one program has to appear alongside the drawing so a builder knows what the combination of lines is intended to mean.\n\nWould I do this for every label in the sales office? Suppose the owner wants to sort accounts into bronze, silver and gold for a quarterly mailing. The mailing uses the same fields and follows the same process for every group. A simple category could be enough. Look for a difference in the facts you must keep or the relationships a particular group can enter before you add a whole new structure.\n\nA similar question about shared identity will come up when we return to the foundation. Hold off on drawing that example. Today the useful habit is asking two independent questions about any proposed set of categories. Can one instance belong to more than one? Can one instance belong to none?\n\nTry answering those questions for the shop inside the grocery store twice. First treat the building as the thing you are classifying. Then treat the commercial account as the thing you are classifying. If your answers change, you've discovered why a precise statement of what one record means is essential before choosing a symbol.\n\nYou can also try the two questions with a temporary account created during a trade show. Is the program known immediately? Could the buyer join both programs under one number? If the answer differs from our current policy, identify the exact membership rule that would have to change before opening registration.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "implementing-subtypes",
+      "title": "Three ways to build a subtype hierarchy",
+      "concept": "Choose storage after settling membership rules. A single table needs conditional checks. Class-table inheritance stores common rows once and joins subtype details. Concrete tables repeat shared columns and combine separate lists for general reports. Protect the total, disjoint rule across all writes.",
+      "example": {
+        "title": "Three ways to list every buyer",
+        "body": "| Layout | Porchlight implementation | All accounts |\n| --- | --- | --- |\n| Single | ACCOUNT includes type and optional program fields | Scan one table and ignore inapplicable fields |\n| Class | ACCOUNT plus CAFE_ACCOUNT and GROCERY_ACCOUNT sharing its key | Read ACCOUNT alone for names. Join for detail |\n| Concrete | Each program table repeats number and name | Combine both projections and coordinate codes |"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Pick the trade-off",
+        "prompt": "Programs have many specialized facts. The director wants a single buyer list and one target for order references. Which design avoids irrelevant fields?",
+        "options": [
+          {
+            "text": "One wide table with nullable details",
+            "correct": false,
+            "feedback": "Easy to list buyers, but unrelated detail columns remain."
+          },
+          {
+            "text": "Common accounts plus keyed program details",
+            "correct": true,
+            "feedback": "Orders point to one table. Details require a join only when requested."
+          },
+          {
+            "text": "Separate complete program tables",
+            "correct": false,
+            "feedback": "The director must combine lists and coordinate identities."
+          },
+          {
+            "text": "Two full tables plus a manually maintained list",
+            "correct": false,
+            "feedback": "Now common facts can disagree across copies."
+          }
+        ],
+        "rationale": "A common parent handles shared reads and a stable reference. Separate details avoid columns for unrelated programs."
+      },
+      "check": [
+        {
+          "question": "What cost grows as more specialized programs enter a single account table?",
+          "options": [
+            "Joining each program to its parent",
+            "Combining a separate table per program",
+            "Coordinating unrelated account number generators",
+            "Validating fields that apply to only some programs"
+          ],
+          "answer": 3,
+          "rationale": "The wide layout must validate fields by category. Parent joins belong to class tables and combined lists and separate generators arise with independent concrete tables."
+        }
+      ],
+      "narration": "We've decided that Porchlight recognizes two kinds of account. Now the person responsible for building the database asks how many tables we're going to create. If you say three because you see three boxes, you might end up with a very good design. I'd still like you to know why you picked it. A business distinction can be implemented in several ways, and the differences show up in the everyday work of the people using the system.\n\nLet's start with a single sheet of paper that has every field we could possibly need for either program. Give each account one row. Somewhere near the beginning put a code that tells us which program the row represents. A cafe fills in the machine information and leaves the grocery spaces empty. A grocery account does the reverse. Reading the whole customer list is straightforward because it's already in one place.\n\nNow add a rule. The distributor code is required for every grocery account. Can we simply make the whole column required? That would force a cafe to provide a value that doesn't apply. We need a condition that looks at the program first. We may also want to prevent an employee from entering grocery information on a cafe row. Imagine adding a dozen more program details. You can see how the conditions and the number of empty spaces grow together.\n\nFor a small difference between otherwise similar programs, this can still be a perfectly sensible design. Empty values don't automatically mean a mistake. Ask whether a reader can distinguish a fact that doesn't apply from a fact that applies but hasn't been collected. If an espresso machine field is empty, a person preparing a training visit needs to know which situation they're looking at.\n\nNow take a clean sheet for the facts every account shares. Put the account number and name there. Give the cafe team another sheet for the details they collect, and give the grocery team its own sheet. Use the account number from the first sheet to identify the corresponding entry on whichever detail sheet applies. That's the shared parent and separate detail approach we'll encounter again when we work with the foundation.\n\nWhat does the sales director have to do to get a list of all account names? Just read the common sheet. What does the trainer have to do to get the names of cafes alongside their machine models? Match the cafe details back to the common sheet using the account number. We've moved some of the complexity from blank spaces and conditional checks into joining the right rows and keeping them consistent.\n\nWatch what happens if the application saves a general account and crashes before it writes the matching details. The reference from a detail to its parent protects us from a detail with no parent. It doesn't automatically supply the missing detail. We need a reliable way to save the related changes together and check that membership agrees with the chosen program. That's especially important when every account has to belong to exactly one category.\n\nFor the third approach, imagine the two sales teams work almost independently. Each has a complete sheet with the common fields repeated in the layout. There's no general account sheet. The cafe team can answer a cafe question without looking anywhere else. That can be attractive if most work stays inside one program. But now ask the director for that company wide list again.\n\nSomeone has to take the shared fields from both lists and combine the results. If each team issues its own account numbers, we also have to decide whether a number from one list could collide with a number from the other. And if the company adds a new field that applies everywhere, both layouts need to change. An order that could belong to either program also needs a clear way to identify its buyer.\n\nWhen you're weighing the options, start with the questions people ask most often and the rules the company cannot afford to break. For Porchlight I want one place to find any buyer and a way to keep the many specialized details with the people who know them. I can live with a join when we need a detailed training roster. Another business with one extra field and a very simple category rule might choose differently.\n\nFor practice, imagine a third program arrives next year. Walk through each layout and point to what you'd add, what you'd have to change, and which existing report you'd want to test first. If you can explain those consequences without writing a line of code, you're ready to have a useful conversation with a database developer about the trade you're making.\n\nIf the director insists on one continuous sequence of account numbers, include that requirement in your comparison. Someone has to coordinate numbers across independent lists. A central account record gives us a natural place to do it, even when the detailed information is maintained by people in different parts of the company.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "attribute-detail",
+      "title": "Specifying attributes: types, domains and blanks",
+      "concept": "Specify the unit, type, size or precision, allowed values, presence, default and uniqueness. Text preserves code formatting. Exact decimal stores currency to a chosen scale. Dates support calendar comparisons. A default is an assertion about missing input and needs approval.",
+      "example": {
+        "title": "A builder’s field specification",
+        "body": "| Field | Type and domain | Required | Default | Unique |\n| --- | --- | --- | --- | --- |\n| ROAST.roast_id | Positive integer | Yes | Generated | Yes |\n| ROAST.label | Text, 1–60 characters | Yes | None | No |\n| ROAST.notes | Text, up to 300 characters | No | Absent | No |\n| STANDING_ORDER.account_id | Integer matching an account | Yes | None | With roast_id |\n| STANDING_ORDER.roast_id | Integer matching a roast | Yes | None | With account_id |\n| STANDING_ORDER.weekly_kg | Integer at least 1 | Yes | None | No |\n| STANDING_ORDER.start_date | Calendar date | Yes | None | No |\n| STANDING_ORDER.agreed_price | Decimal(8,2), positive dollars per kg | Yes | None | No |"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a type",
+        "prompt": "Use the business operation and unit to select a representation.",
+        "categories": [
+          "Exact decimal",
+          "Text",
+          "Date",
+          "Integer"
+        ],
+        "items": [
+          {
+            "text": "Postal code with leading zeros",
+            "category": "Text"
+          },
+          {
+            "text": "Price per kilogram to cents",
+            "category": "Exact decimal"
+          },
+          {
+            "text": "First eligible shipping day",
+            "category": "Date"
+          },
+          {
+            "text": "Count of sealed cartons",
+            "category": "Integer"
+          },
+          {
+            "text": "Route label containing letters",
+            "category": "Text"
+          },
+          {
+            "text": "Contract expiration day",
+            "category": "Date"
+          },
+          {
+            "text": "Invoice amount in dollars and cents",
+            "category": "Exact decimal"
+          },
+          {
+            "text": "Whole shelf slots",
+            "category": "Integer"
+          }
+        ],
+        "rationale": "Codes and labels retain characters. Prices and amounts need exact fractions. Start and expiration refer to calendar days. Cartons and slots are whole counts."
+      },
+      "check": [
+        {
+          "question": "Why store a postal code as text even if every example contains digits?",
+          "options": [
+            "Leading zeros are part of the code",
+            "Text enforces valid service areas",
+            "Postal codes must be globally unique",
+            "Text guarantees a standard length"
+          ],
+          "answer": 0,
+          "rationale": "Text preserves formatting. It does not establish service coverage, uniqueness or valid length without separate rules."
+        },
+        {
+          "question": "What does an exact decimal with two fractional places contribute to invoicing?",
+          "options": [
+            "It identifies the currency automatically",
+            "It selects a tax policy for fractional cents",
+            "It represents in-range cent amounts exactly",
+            "It makes negative charges impossible"
+          ],
+          "answer": 2,
+          "rationale": "Decimal scale represents cents directly. Currency, tax decisions and sign constraints still need separate rules."
+        }
+      ],
+      "narration": "The warehouse sends a request that sounds almost too small for a meeting. Please add quantity to the standing order. Before you type anything, imagine the first three values somebody might enter. One person types four. Somebody else types four and a half. The next person types two cases. Can you add those values to tell production how much coffee to prepare on Monday?\n\nWe need a little more information than the name of a field. Start with what it measures and the unit everyone agrees to use. For these standing requests the warehouse wants whole kilograms per week. That's different from the number of bags a retail customer buys or the shipping weight including packaging. Put the unit into the description and choose a name that reminds the next person what the number means.\n\nAn integer gives us whole numbers. It doesn't prevent a negative amount, and it doesn't tell us whether zero is a legitimate way to suspend a delivery. The warehouse says an active arrangement must request at least one kilogram. If the team wants to pause deliveries, it needs a separate decision about status. We can now describe the permitted set of values, sometimes called the domain, more precisely than the type alone would allow.\n\nLet's move to the agreed price. Imagine a price of twelve dollars and thirty five cents per kilogram. We want calculations on billed amounts to follow a defined decimal convention. A binary floating point value can only approximate some ordinary decimal fractions. If you add enough of those approximations, comparisons or rounding at the boundary can surprise you. An exact decimal type lets us represent the agreed digits directly within the chosen precision.\n\nIf you see a decimal declaration with eight and two in parentheses, read it as eight digits in total with two places after the decimal point. That leaves room for six digits before the point. Ask whether the largest legitimate amount will fit. Ask what should happen when somebody sends a price with three decimal places. Rejecting it and rounding it are different business choices. Choosing a type doesn't excuse us from asking about the rounding policy.\n\nNow take a postal code that begins with zero. What happens when we store it as a number and then print it without special formatting? The leading zero can disappear. Nobody adds two postal codes to calculate a third one. We care about an exact sequence of characters. Text preserves that sequence and can also accommodate formats that include letters or separators if the business serves other markets.\n\nDates deserve the same attention. The first day an agreement applies is a calendar date. We might need to compare it with the Monday we're planning for, or find every arrangement that starts next month. Storing the date as whatever string someone typed makes those questions harder. If instead the question concerns the precise instant a shipment was authorized across time zones, a date alone loses information. Match the type to the question.\n\nLet's talk about defaults. A designer suggests that every new agreement should start today because the field is usually filled in that way. What happens when a shop signs today for a launch three weeks from now? If nobody notices the automatic value, production could send coffee long before the shop opens. I would leave the date for the person confirming the agreement unless the owner explicitly approves a default. A convenient guess can look exactly like a verified fact.\n\nUniqueness is another independent decision. Lots of roasts can have the same price. Two products might even use the same friendly label during a transition. The identifying number must distinguish them. For a standing arrangement, the combination of the shop and the product is what we have promised to keep unique. Making either reference unique by itself would break a perfectly legitimate part of the business.\n\nLook down the specification on the screen as if someone else were going to build it while you were unavailable. Can they tell what to do with a missing value? Can they tell whether a repeated value is allowed? Could they choose a boundary example that must be accepted and one that must fail? If the answer is no, you still have an interview question.\n\nAs you choose types in the activity, imagine the first calculation or comparison a user will perform. Will they count, add money, compare dates, or reproduce a label exactly as supplied? The appearance of the sample value is often the least useful clue. The operation and the promise you made about the result are much better guides.\n\nThere's a difference between a sensible example and a good boundary test. A request for ten kilograms might succeed under several competing rules. A request for exactly one kilogram tells you whether the smallest permitted order really is permitted. A request for zero tells you whether the lower limit is enforced.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "deletion-behavior",
+      "title": "What happens when something is deleted",
+      "concept": "Ask what should remain after removing a parent. Restrict blocks removal while references remain. Cascade removes dependent rows. Set null clears an optional reference while keeping the child. Decide separately whether removal is permitted at all. M04 implements ON DELETE choices.",
+      "example": {
+        "title": "Follow four proposed removals",
+        "body": "1. Restrict removing a roast referenced by past order lines to preserve invoice meaning.\n2. Cascade an authorized deletion of a duplicate draft order to its dependent lines.\n3. Set the optional current rep reference to null when removing a rep whose accounts await assignment.\n4. Restrict removing a cafe with an active standing order until the business resolves the commitment."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Trace the consequence",
+        "prompt": "Assume physical removal is authorized only where the stated rule permits it.",
+        "categories": [
+          "Restrict",
+          "Cascade",
+          "Set null"
+        ],
+        "items": [
+          {
+            "text": "Discard a draft and its draft-only notes.",
+            "category": "Cascade"
+          },
+          {
+            "text": "Preserve the product behind every paid invoice.",
+            "category": "Restrict"
+          },
+          {
+            "text": "Keep desks but clear a departing occupant.",
+            "category": "Set null"
+          },
+          {
+            "text": "Prevent dropping a site with open shipments.",
+            "category": "Restrict"
+          },
+          {
+            "text": "Discard a duplicate checklist and all its entries.",
+            "category": "Cascade"
+          },
+          {
+            "text": "Keep projects unassigned after a coordinator is removed.",
+            "category": "Set null"
+          }
+        ],
+        "rationale": "Draft notes and checklist entries disappear with their owners. Invoices and shipments need their referenced records. Desks and projects survive with optional references cleared."
+      },
+      "check": [
+        {
+          "question": "A posted invoice must retain its original product link. Which action protects that evidence when removal is attempted?",
+          "options": [
+            "Cascade from the product",
+            "Restrict product deletion",
+            "Clear the product reference",
+            "Replace it with a default product"
+          ],
+          "answer": 1,
+          "rationale": "Restrict preserves both records and their connection. Cascade loses history while clearing or substituting loses the original identity."
+        }
+      ],
+      "narration": "Imagine a rep leaves Porchlight on Friday. Somebody in administration asks you to remove the rep from the system. Before you do it, look at all the shops that currently point to that employee. What should happen to those accounts on Monday morning? If your answer is that the shops should disappear too, I suspect the sales director would like a quick word with you.\n\nDeletion is one of the best ways to discover whether you understand a relationship. Start with a parent someone proposes to remove and ask about the records that currently refer to it. Should the system refuse the request? Should the dependent records go away with the parent? Or should they remain while the connection is cleared? Each answer tells us something about the meaning of the information we're keeping.\n\nLet's go back to the rep. We already agreed that a shop can be waiting for an owner. If the only purpose of the reference is to identify today's rep, we can clear that reference and leave the shop available for reassignment. In database terms that's a set null action. Try it on paper. Erase the rep number on the shop card. Can someone still find the shop and its purchases? Yes. Can you still tell who managed it last year? Only if you kept that history somewhere else.\n\nThat last question is a good reason to be careful about the original request. Maybe the manager simply wants a former employee removed from the list of people who can take new assignments. We could mark the person inactive and keep the record needed for old reports. Closing access, ending responsibility and erasing a record are three different actions. Ask which one the person actually wants before choosing how a physical deletion should behave.\n\nNow the product team asks us to remove a roast that appears on old orders. If we erase the product, how will someone explain an old invoice? We might want to prevent the removal while any line still refers to the roast. That's a restriction. The database can refuse the action and leave the records as they were. The team can still retire the item from future sales by changing its availability.\n\nHere's a different situation. Somebody creates a duplicate practice order while training and has permission to discard it. Its lines are meaningful only within that order. If the order really is removed, there is no business reason to retain the individual lines in this exercise. We can let the removal travel to those dependents. That's a cascade. Notice the direction. Removing a single line doesn't automatically remove the entire order, and it certainly shouldn't erase the product catalog.\n\nBefore you approve a cascade, follow the next connection too. One child might have children of its own. A change that looks small at the top of a diagram can affect a surprising number of records further down. I like to write a handful of imaginary identifiers on the board and ask the team to cross out exactly what would go away. If the people in the room disagree, you've found a decision the project needs to settle.\n\nNow try to clear the order number on a line whose identity is its order number and position. What would you call that line afterward? Its owner contributes to the primary key, so an empty reference is incompatible with this design. We either need to keep the owner, remove the dependent when appropriate, or rethink what that record represents. We can't have a required identifying value and simultaneously promise to leave it empty.\n\nIn the fourth module we'll express these choices in the database. You'll see words attached to a reference that tell the engine what to do when the referenced record is deleted. Today keep the distinction between the action a user is allowed to request and the consequence if the action is permitted. A database can describe how to clean up dependent details even when the ordinary application never offers a delete button for a completed transaction.\n\nFor the sorting exercise, read each situation twice. On the first pass name the thing being removed. On the second pass tell me what should be left tomorrow. If the dependent must stay connected to valid history, protect the parent. If the dependent should survive without a current owner, see whether an empty reference is permitted. If the dependent has no independent purpose, ask whether it may safely disappear.\n\nThe question that matters to the manager is simple. After the change, what will the next person still need to know? Start there and the database terminology becomes much easier to remember.\n\nTry the reversal test before leaving the example. A clerk removes an incorrect line from an editable order. Would you expect the roast itself to disappear from the catalog? If your reading of the rule says yes, put a finger on the parent and trace the direction of the action again.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "fan-and-chasm-traps",
+      "title": "Fan traps and chasm traps",
+      "concept": "A fan trap creates unsupported combinations across branches. A chasm trap loses required cases across an optional step. Test one parent with multiple children on both sides, then test a legitimate missing link. Specify the expected result before tracing it.",
+      "diagram": {
+        "title": "A fan trap at Porchlight",
+        "source": "erDiagram\n  ROASTERY ||..o{ SALES_REP : employs\n  ROASTERY ||..o{ CAFE : supplies",
+        "steps": [
+          {
+            "text": "**ROASTERY** employs many sales reps.",
+            "highlight": [
+              "ROASTERY",
+              "SALES_REP"
+            ]
+          },
+          {
+            "text": "**ROASTERY** also supplies many cafes.",
+            "highlight": [
+              "ROASTERY",
+              "CAFE"
+            ]
+          },
+          {
+            "text": "Both lines fan out from **ROASTERY**, so the model can't say which **SALES_REP** serves which **CAFE**. The fix is a direct relationship between them.",
+            "highlight": [
+              "SALES_REP",
+              "ROASTERY",
+              "CAFE"
+            ]
+          }
+        ],
+        "description": "Entity-relationship diagram showing a fan trap. ROASTERY employs zero or many sales reps; each sales rep is employed by exactly one roastery. ROASTERY supplies zero or many cafes; each cafe is supplied by exactly one roastery. Both relationships fan out from ROASTERY, so the model cannot say which sales rep serves which cafe. Keys are roastery_id for ROASTERY, rep_id for SALES_REP and cafe_id for CAFE. Site references are non-identifying."
+      },
+      "example": {
+        "title": "Too many assignments, too few orders",
+        "body": "ROASTERY (roastery_id) employs zero or many SALES_REP (rep_id) and supplies zero or many CAFE (cafe_id). Each rep and cafe has one site here. Two reps and two cafes yield four candidate matches. Store the actual assignment. An order for a shop now awaiting reassignment can vanish from a matched-only report. Preserve all orders and label missing owners. Historical approval requires separate evidence."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Which path fails?",
+        "prompt": "Predict the error and the smallest repair.",
+        "items": [
+          {
+            "label": "A department has many projects and engineers. Which engineer worked on each project?",
+            "content": "Fan trap. Department membership cannot prove assignments. Record the project and engineer pairs."
+          },
+          {
+            "label": "A list of all shipments follows an optional carrier and drops local pickups.",
+            "content": "Chasm trap. Include shipments without a carrier and display the known pickup status."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A campus owns several labs and employs several researchers. Which question exposes a fan trap in those two facts?",
+          "options": [
+            "Which campus owns this lab?",
+            "How many labs does each campus own?",
+            "Which researchers work for this campus?",
+            "Who uses each lab?"
+          ],
+          "answer": 3,
+          "rationale": "Usage pairs two independent branches. Ownership, counts and employment each follow a single recorded connection."
+        }
+      ],
+      "narration": "A regional manager asks for a list of the cafes each rep serves. You open a diagram and find a line from a production site to the people it employs. You also find a line from the same site to the cafes it supplies. There's a route from one side of the page to the other. Does that mean you can answer the manager's question?\n\nDraw a little example. The east site employs Jo and Sam. It supplies North and South. You know that Jo actually handles North and Sam handles South. Keep those assignments in your head for a moment. On the paper, record only what the two lines in the drawing allow you to record. Put both employees under the east site and both shops under that site.\n\nStart with Jo. Follow the line to the east site. Now follow the other line to every shop it supplies. You find North and South. Repeat the trip for Sam. You find the same two shops. The report now suggests four possible assignments even though you know there are only two actual assignments. Every step followed a valid connection. The problem is what we claimed the whole trip meant.\n\nThis is a fan trap when we try to infer who serves whom from those two branches. A common parent tells us the shops and employees share a site. It gives us no evidence about the particular pairings. If the manager had asked which employees might be available at the site supplying North, the very same drawing could be useful. Always name the question before you call the shape a problem.\n\nHow would you repair the assignment report? Record which rep actually manages each account. If the business needs assignments over time, record the periods we talked about earlier. If you also need the site that physically supplies the shop, keep that fact for its own purpose. Trying to remove duplicate rows from the report won't tell you which two of the four pairings are true. The missing evidence has to come from somewhere.\n\nNow let's make a different mistake. Imagine we've added the current rep reference and the manager asks for every order with the current rep's name where available. A shop placed an order on Friday. Its rep left at the end of the day. On Monday the account is waiting for reassignment. Follow the order to the account and try to keep going to a rep. The path stops.\n\nIf the report keeps only rows with a match at every step, Friday's order disappears. That's the sort of gap we call a chasm trap. The record is still in the database. The route we chose for the question fails for a legitimate case. This can be especially hard to notice when the missing orders are exactly the ones the manager wanted to investigate.\n\nWhat should we do? First ask whether the absence of a current rep is itself a valid answer. If so, keep every order and show an explicit unassigned status where the match is absent. Later we'll use a kind of join that preserves the starting records. We don't have to invent an employee to make the path continuous. We need to represent the missing assignment honestly.\n\nChange the question slightly. Who approved Friday's order at the time it was accepted? A report that preserves every row and displays unassigned still hasn't answered that question. Even a shop with a new rep could give us the wrong name. We need evidence of the approval at the time of the event, or a reliable history that establishes the answer under the agreed policy. The right repair depends on the verb and the time period.\n\nWhen I'm checking a model, I try two small experiments. First I give one parent several children on each side and see whether a trip across those branches invents combinations. Then I remove a match that the business allows us to leave empty and see which starting records disappear. These examples are small enough to reason through without writing a query.\n\nKeep the results side by side. On one page you've got extra possibilities masquerading as actual assignments. On the other you've lost an order you promised to include. Both reports might look fine on a quiet day when each site has one rep and every shop is assigned. Feed the model examples that exercise the full range of behavior it allows. A drawing earns our confidence by surviving those examples, not by having a path that looks convenient.\n\nHere's a useful question for the person validating your report. How many distinct orders should survive this trip before we start counting anything about employees? Agree on that starting population first. Then put the report beside the original list and identify every missing order and every unexpected repetition by its number.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "redundant-relationships",
+      "title": "Redundant relationships",
+      "concept": "Compare verbs, time periods, coverage and permitted exceptions. Remove a shortcut when another route always establishes the identical fact. Keep it when an example can legitimately produce different answers. Storing the same statement twice creates opportunities for conflicting updates.",
+      "example": {
+        "title": "The transfer test",
+        "body": "The current rep’s office follows from cafe to rep to employer. A second office reference can go stale after a transfer. A physical supply site may differ from that office or exist before a rep is assigned. Give that connection its own name."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Keep the shortcut?",
+        "prompt": "Every route has one dispatcher. Each dispatcher has one current office. A route field repeats precisely the current dispatcher’s office. Should it be independent?",
+        "options": [
+          {
+            "text": "Yes, because offices serve many dispatchers.",
+            "correct": false,
+            "feedback": "Sharing an office does not change the route’s single answer."
+          },
+          {
+            "text": "Yes, because a report uses it every day.",
+            "correct": false,
+            "feedback": "A frequent query can derive the fact without a second editable assertion."
+          },
+          {
+            "text": "No, the existing path always determines it.",
+            "correct": true,
+            "feedback": "A transfer would require changing redundant copies."
+          },
+          {
+            "text": "No, because routes cannot have any direct site relationships.",
+            "correct": false,
+            "feedback": "A departure site could carry genuinely different information."
+          }
+        ],
+        "rationale": "The guarantee of identical meaning, complete coverage and one answer makes this particular shortcut redundant."
+      },
+      "check": [
+        {
+          "question": "When is a direct order-to-site link justified alongside the account’s current site?",
+          "options": [
+            "It captures the actual packing site at shipment",
+            "A dashboard displays the current site often",
+            "The current site name is especially long",
+            "A second copy simplifies the monthly report"
+          ],
+          "answer": 0,
+          "rationale": "The historical location can differ from today’s site. Display frequency, width and convenience do not define new business facts."
+        }
+      ],
+      "narration": "Someone reviewing the Porchlight model asks for a shortcut. We already know which rep manages a cafe and which roastery employs that rep. The reviewer would like a direct connection from the cafe to a roastery so people can get the answer more quickly. Before you add the line, ask the reviewer to finish a sentence. This is the roastery that does what for this cafe?\n\nSuppose the answer is that it's the home office of the person who currently manages the shop. Pick a cafe whose owner is Jo. Follow Jo's employment record to the east site. Under the rules of this example, each rep has one current home office. We've already got the answer. If we put east on the cafe as well, we now have two places that claim to tell us the same thing.\n\nOn Tuesday Jo transfers to the west site and keeps the shop. Somebody updates the employment record. The person responsible for the cafe list is out of the office. What will the director see on Wednesday? One route through the system gives west and the direct reference still gives east. Both sites are real. Both references can pass the basic check that a site exists. The conflict concerns whether they are supposed to mean the same thing.\n\nTake away the shortcut and ask the question again. If we always calculate the home office through the current rep, one change to Jo's record gives us a consistent result. The director can still have a convenient screen. A developer can present the derived information in a report or a view. We don't need two independently maintained statements just to save the reader a few steps.\n\nNow suppose the reviewer meant the site responsible for actually shipping coffee to the shop. During a busy season the east site handles sales for the region while the west site has spare production capacity. The shop receives coffee from west even though its rep works at east. Should the two answers agree? No. They describe different responsibilities. Removing the direct supply connection simply because another route exists would throw away useful information.\n\nThere's another test that matters because we allow new shops to wait for a rep. Can a shop already have a supply site while it's waiting for a sales assignment? If so, the path through the rep won't give you a site at all. A direct statement about supply may have its own starting date, its own owner, and its own rules about whether it can be missing. Those differences are evidence of a distinct fact.\n\nTime can also rescue a connection that looks redundant in a small drawing. Imagine that we record the site that packed an order on the day it left the warehouse. Today the shop has moved to a different service region. Following today's account assignment won't necessarily take you back to the place that handled the shipment. When the question is historical, preserve the evidence that was true at the time or a reliable way to reconstruct it.\n\nHere's an exercise for the next design review you attend. Write the question answered by the direct link on a slip of paper. Write the question answered by the longer path on another. Hand both to somebody who knows the process and ask for a situation in which the answers should differ. If they can give you one, label the lines so the next reader understands which fact each route provides.\n\nIf the owner insists the two answers must always agree, test a few more conditions. Does the path return exactly one result whenever the shortcut would? Does it handle missing assignments the same way? Are we asking about the same instant? Does the policy guarantee the match even after a transfer? Only after those checks would I feel comfortable removing a redundant assertion.\n\nOccasionally a builder will have a measured performance problem and propose storing a calculated value for speed. That's a separate engineering decision. Ask which record is authoritative, how the copy gets refreshed, how old it can be, and how the team will detect disagreement. A deliberate, controlled copy for a particular use carries obligations. It shouldn't quietly become a second place where a user can set policy.\n\nLook at the situation in the activity and read the verbs carefully. Employed by, supplied by, and packed at can all point toward a roastery. If you replace each of them with related to, you've thrown away exactly the words you need to decide whether a shortcut belongs. Preserve those words and try the transfer experiment before you settle on an answer.\n\nFor a final check, picture a new warehouse opening across the river. The company moves deliveries there but leaves the sales operation where it is. If your design forces all the reps to transfer just to reroute a truck, you've found a particularly clear example of two responsibilities that need separate names.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "full-worked-erd",
+      "title": "Putting it together: a complete model from a narrative",
+      "concept": "Extend R1–R6 to all accounts. Each account belongs to one program and has at most one current rep. Rename CAFE_ORDER to CUSTOMER_ORDER. Use account_id in the standing pair. Require positive whole weekly kilograms and a start date. Number lines within an order and batches within a roast. The diagram shows key fields. Check a grocery buyer with no orders, then try tracing a purchase to one particular batch. That last question needs allocation data outside this scope.",
+      "diagram": {
+        "title": "Porchlight Coffee Roasters: complete ER diagram",
+        "source": "erDiagram\n  ACCOUNT ||--o| CAFE_ACCOUNT : \"is a\"\n  ACCOUNT ||--o| GROCERY_ACCOUNT : \"is a\"\n  SALES_REP |o..o{ ACCOUNT : manages\n  ACCOUNT ||..o{ CUSTOMER_ORDER : places\n  CUSTOMER_ORDER ||--|{ ORDER_LINE : contains\n  ROAST ||..o{ ORDER_LINE : \"appears on\"\n  ACCOUNT ||--o{ STANDING_ORDER : holds\n  ROAST ||--o{ STANDING_ORDER : \"is ordered in\"\n  ROASTERY ||..o{ ROAST_BATCH : roasts\n  ROAST ||--o{ ROAST_BATCH : \"is produced in\"\n  ACCOUNT {\n    int account_id PK\n    int rep_id FK\n  }\n  CAFE_ACCOUNT {\n    int account_id PK, FK\n  }\n  GROCERY_ACCOUNT {\n    int account_id PK, FK\n  }\n  SALES_REP {\n    int rep_id PK\n  }\n  CUSTOMER_ORDER {\n    int order_id PK\n    int account_id FK\n  }\n  ORDER_LINE {\n    int order_id PK, FK\n    int line_no PK\n    int roast_id FK\n  }\n  ROAST {\n    int roast_id PK\n  }\n  STANDING_ORDER {\n    int account_id PK, FK\n    int roast_id PK, FK\n  }\n  ROASTERY {\n    int roastery_id PK\n  }\n  ROAST_BATCH {\n    int roast_id PK, FK\n    int batch_no PK\n    int roastery_id FK\n  }",
+        "steps": [
+          {
+            "text": "The **ACCOUNT** hierarchy and the **SALES_REP** who manages each account.",
+            "highlight": [
+              "ACCOUNT",
+              "CAFE_ACCOUNT",
+              "GROCERY_ACCOUNT",
+              "SALES_REP"
+            ]
+          },
+          {
+            "text": "Orders: **CUSTOMER_ORDER** with weak **ORDER_LINE** rows, each naming a **ROAST**.",
+            "highlight": [
+              "ACCOUNT",
+              "CUSTOMER_ORDER",
+              "ORDER_LINE",
+              "ROAST"
+            ]
+          },
+          {
+            "text": "The associative **STANDING_ORDER** links accounts and roasts.",
+            "highlight": [
+              "ACCOUNT",
+              "STANDING_ORDER",
+              "ROAST"
+            ]
+          },
+          {
+            "text": "Production: weak **ROAST_BATCH** rows link each roast to the **ROASTERY** that roasted it.",
+            "highlight": [
+              "ROAST",
+              "ROAST_BATCH",
+              "ROASTERY"
+            ]
+          }
+        ],
+        "description": "ACCOUNT has primary key account_id and optional foreign key rep_id. SALES_REP has primary key rep_id. A rep manages zero or many accounts and an account has zero or one current rep.\n\nCAFE_ACCOUNT and GROCERY_ACCOUNT each use account_id as both primary key and foreign key to ACCOUNT. Each detail belongs to exactly one account. An account has zero or one cafe detail and zero or one grocery detail, with exactly one of the two required overall. Both subtype links are identifying.\n\nCUSTOMER_ORDER has primary key order_id and foreign key account_id. An account places zero or many orders. Each order belongs to one account. ORDER_LINE has composite primary key (order_id, line_no). Its order_id is also a foreign key to CUSTOMER_ORDER. An order contains one or many lines and each line belongs to exactly one order. This link is identifying.\n\nROAST has primary key roast_id. Each line references exactly one roast through foreign key roast_id. A roast appears on zero or many lines. STANDING_ORDER has composite primary key (account_id, roast_id), both foreign keys. An account holds zero or many standing orders and each standing order belongs to one account. A roast occurs in zero or many standing orders and each standing order names one roast. Both standing order links are identifying.\n\nROASTERY has primary key roastery_id. ROAST_BATCH has composite primary key (roast_id, batch_no) and foreign keys roast_id and roastery_id. A roast has zero or many batches and each batch represents one roast. This link is identifying. A roastery produces zero or many batches and each batch is made at one roastery. All remaining links are non-identifying."
+      },
+      "example": {
+        "title": "One order traced through the model",
+        "body": "Follow a single week at Lantern Cafe through the tables.\n\n1. **ACCOUNT** 101, Lantern Cafe, rep_id 7. Its **CAFE_ACCOUNT** row also has account_id 101, so the two rows are one account seen at two levels.\n2. **SALES_REP** 7 manages account 101. If Lantern had come in through intake with no rep yet, rep_id would be blank and the model would still accept it.\n3. **STANDING_ORDER** (101, 15) says Lantern takes 10 kg of roast 15, House Espresso, every week.\n4. **CUSTOMER_ORDER** 5002 belongs to account 101. Its **ORDER_LINE** rows are (5002, 1) for 6 kg of roast 12 and (5002, 2) for 10 kg of roast 15. Each line's key starts with the order number, which is why the line can't exist without its order.\n5. **ROAST_BATCH** (15, 88) is the batch of House Espresso roasted at **ROASTERY** 2 that week.\n\nQuestions the owner cares about, such as who manages Lantern, what it orders every week and which roastery made its espresso, can now be answered by following keys."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Rebuild the method",
+        "prompt": "Order the work from an initial interview to a reviewable model.",
+        "items": [
+          "Catalog the business rules",
+          "Find entities and identifiers",
+          "Resolve many-to-many and weak entities",
+          "Decide on supertypes",
+          "Set cardinality and participation",
+          "Specify attributes",
+          "Check for traps and read back"
+        ],
+        "rationale": "Confirm the rules, identify instances, resolve identity and category choices, set limits and detail the fields. Test representative paths before presenting the result."
+      },
+      "check": [
+        {
+          "question": "What test most directly exposes a chasm in a report of all buyers?",
+          "options": [
+            "Give each buyer two purchases",
+            "Trace a buyer without an optional rep",
+            "Check each order for a valid buyer key",
+            "Check every primary key for duplication"
+          ],
+          "answer": 1,
+          "rationale": "Missing rep matches can drop legitimate buyers. Purchases test multiplicity and neither key check tests the optional path."
+        }
+      ],
+      "narration": "Let's bring the pieces together. The owner wants both cafes and grocery buyers on one account list. Each account joins exactly one program. A rep may be assigned later. Customers place individual orders and can make a standing arrangement for each roast. Production tracks batches at the two sites. We're going to use that paragraph to test a complete drawing. Keep a pencil nearby and give yourself permission to pause after each part.\n\nStart with a short list of promises. I want one account number that works across the company. I want to know which program applies even when the rep hasn't been chosen. I want every accepted order to have something on it. I want to distinguish a promise to deliver regularly from a purchase that already happened. I also want to find the site that produced a particular batch. Those promises tell us what we should be able to demonstrate before we finish.\n\nLook at the first group of boxes. The general account has the identity we use everywhere else. A cafe detail record borrows that same identity. So does a grocery detail record. For any one account we require exactly one of those two alternatives. Cover the subtype boxes with your hand. Can you still see where to find the rep for a grocery buyer? Yes. The connection belongs to the shared account because the sales team serves both programs.\n\nNow add a grocery buyer who hasn't been assigned a rep. Keep that buyer on the page as we go. It's our test for an optional path. A rep can be waiting for a first account as well. When we ask who is responsible for a particular buyer, we expect at most one current name. A history of previous assignments would be a different requirement. We're keeping the current view in this version.\n\nFollow an order from a cafe to its contents. We gave the order an identity that works across customers. Inside that order we can number the lines locally. If you see line three, you need to know which order you're holding. That's why the order number does two jobs on the line. It points back to the parent and it helps identify the item. The roast number tells us what the customer requested without becoming part of the line's identity.\n\nFind the other route between an account and a roast. The standing agreement has a separate job. One row records the current commitment for that combination. Think about a grocery account that wants weekly deliveries of a seasonal roast before the first shipment goes out. Can we record that promise with no purchase history? We can. Try the opposite situation too. A one time order doesn't enroll the buyer in a recurring service.\n\nMove over to production. Each roast has its own sequence of batch numbers. Each batch also has one actual production site. The site doesn't contribute to the batch number under our agreement that the numbering is coordinated across sites for each roast. Now ask whether we could identify the exact batch that filled line three of a customer's purchase. Trace the route and stop when you reach the roast.\n\nYou might find several batches there. The picture tells you which product was ordered and which batches of that product exist. It doesn't say which batch went into that particular bag. If the owner needs recall tracing, we'll have to record an allocation at fulfillment. If a line can draw from several batches, we'll want to know how much came from each. Don't quietly add that promise to a diagram that can't keep it.\n\nA complete review also checks the details we left out of the compact key drawing. In your notes give the weekly amount a unit and a minimum. State how to record a starting date. Decide what to do if a product still referenced by past purchases is retired. The person who builds the database will need those answers even if the screen is easier to read without every property visible.\n\nFinish with a verbal tour. Start with an account and trace one purchase. Then start with a roast and trace the standing requests. Finally, start with a batch and find where it was made. Ask a partner to interrupt whenever a choice is possible. How many matches could there be? Could there be none? What fact would distinguish the candidates?\n\nIf you can tell the owner what this version answers and where its evidence runs out, you've done something quite valuable. You've turned a drawing into a testable description of a business. Keep the unresolved recall question in the catalog so the next conversation starts with a concrete decision instead of an unexplained extra line.\n\nGive the new grocery buyer one standing request and no individual purchases. Try producing an order count for that account. The correct count is still zero. If your explanation turns the agreement into a completed purchase, go back to the verbs on those two paths and separate the commitments.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "reviewing-a-model",
+      "title": "Reviewing a model with the business, and what's next",
+      "concept": "Read each connection to the owner in plain language and ask for a counterexample. Log the answer, source, decision and test case. Export the Lucidchart diagram to PDF, check the marks and pair it with text naming keys and both directions. Open Assignment 2 in Canvas for Riverbend. M03 begins with the complete Alumni Foundation model.",
+      "example": {
+        "title": "Two decisions change",
+        "body": "Designer — Must a new shop already have a rep? Owner — We can save it while the territory is vacant. Change R1 from one required owner to zero or one. Designer — Should deleting a roast cancel its standing requests? Owner — Block removal until we have contacted those shops. Replace cascade with restrict for active commitments and add a refusal test."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Ask about the boundary",
+        "prompt": "Choose a concrete question after each proposed rule.",
+        "items": [
+          {
+            "label": "Each batch uses one site.",
+            "content": "Can one numbered batch ever finish at a second site?"
+          },
+          {
+            "label": "Each account has one program.",
+            "content": "When a grocery adds a coffee bar, do you issue a second account?"
+          },
+          {
+            "label": "An accepted order has at least one line.",
+            "content": "May the last line be removed while the order stays confirmed?"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What gives the strongest evidence that a disputed rule was understood?",
+          "options": [
+            "Send the diagram for general approval",
+            "Ask engineering to pick a convenient default",
+            "Confirm a disputed case with the owner",
+            "Collect the most common pattern from last quarter"
+          ],
+          "answer": 2,
+          "rationale": "A boundary decision and read-back reveal intent. General agreement, implementation preferences and frequent cases cannot establish an exception policy."
+        }
+      ],
+      "narration": "You have five minutes left with the owner. The diagram is on the screen and everybody in the room looks tired. You ask whether it looks right. Three people nod. One person asks if you can send a copy. Would you be comfortable telling the development team that every rule in that picture has now been confirmed?\n\nI would spend those minutes differently. Pick a decision that would be expensive to reverse and tell a story that brings it into focus. Imagine a shop calls at closing time on Friday. The territory manager is already gone. The person on the phone wants to save the account so the team can follow up on Monday. Should we allow that? Wait for an answer. Then ask whether the same person should be able to confirm a standing shipment before anybody takes responsibility.\n\nIf the owner changes an earlier answer, treat that as useful work. Pull the rule up alongside the drawing. Read the old version first and then propose the replacement. Ask whether the change applies to every account or just to the period before activation. Record the person who confirmed it, when the decision was made, and an example that would have failed under the old rule. You now have a reason for the change that the next reviewer can understand.\n\nTry a second story about removing information. We have a new roast that nobody has ordered yet. A team member discovers a spelling mistake and proposes deleting the product and entering it again. What if somebody has already set up a standing agreement? What if the product appears on an invoice from last year? You can get three different answers from the same manager without any inconsistency because the consequences are different.\n\nSuppose the owner thought deleting the roast would remove the agreements as well. The warehouse lead points out that those are promises the team has to resolve with customers. The owner changes the decision. We should prevent removal while there are active commitments. Write down the revised action and the condition that triggers it. Then check the instructions for the person who wanted to fix the spelling. A correction to a label might be all they needed in the first place.\n\nNow hand the owner the text version of your drawing. Start with one example they recognize. Let them follow the account to an order and then to a product. If they ask what a symbol means, translate it into the choices available to the person doing the work. Can I leave the space empty? Can I add a second one? What happens to the rest of the record if I remove this one? Those questions make the rules visible without asking anyone to learn a diagramming tool.\n\nBefore you submit a model, take a few minutes to compare the two representations. In the drawing, find every field marked as part of the primary key. In the written version, make sure you've named all the parts together. Then count your connections. A sentence in one direction is only half of the explanation. Give each direction its own minimum and maximum. If you have a recursive line, make sure the two roles sound different when you read them.\n\nExport your work and open the actual file. Check the marks nearest the edges of the page. A tiny missing circle can turn permission into an obligation. Follow the longest connector from beginning to end and make sure a crossing hasn't made the destination ambiguous. Then put the diagram aside and try sketching it from your text alone. Anywhere you have to rely on memory is a good candidate for a clearer sentence.\n\nYour next independent case is Riverbend. The instructions are in Canvas. Give yourself time to read the story before opening the drawing tool. Make a short list of decisions the story settles, questions it leaves open, and rules that need to accompany the picture in writing. Keep the actual answers yours. I'm interested in how you justify a choice when more than one reading seems possible.\n\nIn the next module we'll return to the foundation and start from a complete example. We'll ask whether a collection of tables that looks convincing can still let a routine change create conflicting facts. That's where the formal work of normalization comes in.\n\nFor now, think of the question you would ask if you could get the owner back for one more minute. Choose the one whose answer would make you change the drawing. Write down both possible outcomes. That's a much stronger close to a design review than a room full of polite nods.\n\nMake the question part of your handoff. Leave the next reader a proposed rule, the person who can confirm it, and one example that would force a different design. Someone picking up the work next week should be able to resume the conversation without having to reconstruct everything you were thinking today.",
+      "activityMinutes": 2
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Ask about exceptions, timing and the first permitted record.",
+      "Give each rule a source, a test and a home in the design.",
+      "Use the facts that distinguish individual occurrences to choose keys.",
+      "State both limits at each end and decide what survives a deletion.",
+      "Test for invented combinations, lost records and competing versions of the same fact."
+    ],
+    "next": "Next we start from the complete Alumni Foundation model. Functional dependencies and normalization will help us test whether each fact lives in the right place."
+  },
+  "presence": {
+    "overview": "Watch Brett’s weekly video in Canvas. Look for the “What I saw in Assignment 1” post after submissions close. Return to the Canvas module page for the checklist and due dates.",
+    "discussion": "This week's discussion prompt, points and due date are on the Canvas module page. Post your own answer before you read classmates' posts, then reply to one."
+  }
+}
