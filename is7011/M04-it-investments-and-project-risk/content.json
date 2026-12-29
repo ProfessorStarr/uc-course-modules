@@ -1,0 +1,1253 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M04-it-investments-and-project-risk",
+    "title": "Paying for IT, and why projects blow up",
+    "estimatedMinutes": 135,
+    "overview": "A public register planned at A$4.2 million launched four years late with a revised budget of A$11.8 million. [Australia’s 2025 audit](https://www.anao.gov.au/work/performance-audit/procurement-and-contract-management-of-the-new-federal-register-of-legislation-project) gives us a decision to revisit. How much should you commit before you know what delivery will take? Build a business case, compare suppliers and test whether your company could absorb an extreme overrun.",
+    "objectives": [
+      {
+        "text": "Build a simple business case with total cost of ownership.",
+        "bloom": "Create"
+      },
+      {
+        "text": "Compare build, buy, SaaS and outsourcing options against business criteria.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Evaluate a project's risk of a large overrun and propose mitigations.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "why-projects-blow-up",
+      "title": "Why IT projects blow up",
+      "concept": "A **cost overrun** measures the amount above the original budget as a percentage of that budget. A distribution has a **fat tail** when extreme observations occur more often than a thin-tailed model would suggest. In [Flyvbjerg and Budzier’s 2011 study (the HBR article is in the course pack; this is the authors’ free research paper)](https://arxiv.org/abs/1304.0265), a minority of IT projects experienced extraordinary overruns. An average gives little protection against a loss large enough to threaten other commitments. Before funding, identify a credible severe outcome, what the business would sacrifice and where it could still change direction.",
+      "example": {
+        "title": "Four extra years for a public register",
+        "body": "[Australian National Audit Office, 2025, summary paragraphs 5–6](https://www.anao.gov.au/work/performance-audit/procurement-and-contract-management-of-the-new-federal-register-of-legislation-project) reports a January 2020 target and A$4.2 million initial budget for replacing the Federal Register of Legislation. It launched in January 2024 with a revised estimate of A$11.8 million. The increase was A$7.6 million, about 181% of the original budget. The audit gives a revised budget and separate contract values. Neither establishes a final paid total."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Rank these three projects by potential for a loss that spreads across the business. Which deserves the toughest stress test?",
+        "items": [
+          {
+            "label": "A branch pilots a returns screen with a working fallback.",
+            "content": "The trial contains exposure if the fallback works. Test whether returns entered during the pilot survive reversal."
+          },
+          {
+            "label": "All depots change billing on one night using a single untested converter.",
+            "content": "This is the most concerning combination. One shared failure can disrupt every depot and deprive the team of a safe place to keep trading."
+          },
+          {
+            "label": "Three stores replace printers with locally stocked spares.",
+            "content": "Local substitutes limit disruption. Confirm that the new drivers work with the existing terminals before calling the job routine."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A firm can absorb several minor overruns. One delayed conversion could exhaust its credit line. What should directors examine before committing?",
+          "options": [
+            "The average cost overrun across business units",
+            "The share of projects completed without extra staff",
+            "The largest credible cash shortfall",
+            "The median project duration"
+          ],
+          "answer": 2,
+          "rationale": "A severe cash gap threatens survival. Typical duration, averages and staffing success do not show whether credit covers it."
+        }
+      ],
+      "narration": "The finance director slides a piece of paper across the table. It says four million dollars. You’ve been asked to replace the system that takes every order your company receives. You can ask for a little extra money in case something goes wrong. How much would you ask for?\n\nBefore you answer, imagine coming back to that same table two years from now. The old system is still running. You’ve spent the four million. The new service works at one location, and your supplier says it will take another five million to finish. The company was counting on that money to open a warehouse. Who is going to tell the warehouse manager?\n\nThat conversation is fictional. Here’s a public project that gives us a sense of the scale involved. Australia publishes its federal legislation through a register. An office responsible for that register set out to replace the technology behind it. The initial plan called for a launch at the beginning of twenty twenty. The new register went live on the first day of twenty twenty four. Think about how many annual budgets came and went while people waited.\n\nAccording to the Australian National Audit Office, the early budget was four point two million Australian dollars. By launch, the revised estimate was eleven point eight million. Take the second number and subtract the first. The difference is seven point six million. Now divide that difference by the four point two million they started with. You get about one point eight one. Express that as a percentage and the budget has grown by roughly a hundred and eighty one percent.\n\nWatch the language. If I told you the new figure was a hundred and eighty one percent of the original, I’d be leaving out the original budget itself. The revised figure is about two hundred and eighty one percent of the original. And I’ve been careful to say budget. An authorized amount, a supplier contract and money actually paid can be three different numbers. When you brief a board, say which one you have.\n\nHow should a case like this influence the amount you ask for? One instinct is to look up an average overrun and add that much to every request. Bent Flyvbjerg and Alexander Budzier give us a reason to be cautious. Their work on technology projects found a group of very large misses hidden inside a much calmer looking average. You’ll hear this described as tail risk.\n\nImagine lining up projects from the biggest saving on the left to the largest overrun on the right. You can walk a long way along that line before you reach a project capable of consuming the entire reserve for the year. The far end on the right is the tail we care about. A few cases out there can do more damage than the rest of the line put together.\n\nLet’s bring the idea back to your order system. What could turn a manageable delay into a very expensive one? Suppose the warehouse can’t move until the billing system changes. Billing can’t change until a supplier certifies a new data format. The supplier has one testing window each quarter. A week of work missed in March could cost you three months. During those months you pay the old supplier, keep the new team together and postpone the warehouse savings.\n\nAsk what else happens in those three months. The people who know the old system may be preparing to leave. The customer who agreed to test with you may be entering its busy season. The next attempt can be harder than the first. A schedule made by adding independent task estimates can miss the way those setbacks reinforce one another.\n\nWe’ll work through three choices. First, we’ll build a case that includes the expense of operating a service and eventually leaving it. Then we’ll decide which parts we want to own and which we can pay somebody else to handle. Finally, we’ll decide what evidence would justify handing over the next installment of money.\n\nFor now, go back to the four million on that piece of paper. Write a second question beside the request for extra funds. What could we learn before we sign the part of the agreement that’s hardest to undo? Perhaps the supplier will run a real billing test with one warehouse before you commit to all of them. Suppose the warehouse can rent a test facility for a month. If the trial exposes a problem, you still have the choice to revise the design, switch suppliers or leave the old system in place. Once every branch has trained on a single design, those choices become much more expensive. That test has a price. Compare it with the cost of finding out two years later that the warehouse can’t move.\n\nThat’s a decision you can make today even if you can’t predict the exact cost of finishing. You can choose how much to expose before you learn something important.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "business-case-basics",
+      "title": "What a business case has to answer",
+      "concept": "A business case is a request for a specific decision supported by a comparison. Define the problem in observable terms. Describe what will happen if the organization continues its current approach, including any unavoidable spending. Compare feasible alternatives over the same period, state when benefits start and identify who owns them. Include the most important uncertainty and the evidence that would change the recommendation. A well-supported request may ask for a small experiment when the evidence cannot yet justify full implementation.",
+      "example": {
+        "title": "The Northline order desk",
+        "body": "Fictional Northline Parts corrects 240 orders a month at $35 each in extra freight. That is $100,800 a year. Compare keeping the desk unchanged, fixing order entry and replacing the system. A replacement that prevents half the errors avoids $50,400 annually at full adoption. Request $8,000 for a trial at two branches. The operations director will compare errors per thousand orders and return with five-year costs before rollout."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Challenge the recommendation",
+        "prompt": "A proposal names the error rate, projected improvement, owner, cost, timing, risks and requested vote. Its only option is replacement. What omission most weakens the investment decision?",
+        "options": [
+          {
+            "text": "Detailed biographies of the supplier team",
+            "correct": false,
+            "feedback": "Credentials help with delivery risk but cannot show whether replacement beats a smaller repair."
+          },
+          {
+            "text": "The sequence of the training sessions",
+            "correct": false,
+            "feedback": "That schedule helps implementation once the business has chosen a route."
+          },
+          {
+            "text": "A longer breakdown of the license price",
+            "correct": false,
+            "feedback": "More precision on one option still leaves the relative cost unanswered."
+          },
+          {
+            "text": "A comparison with repair and current operations",
+            "correct": true,
+            "feedback": "A baseline and feasible repair could change whether any replacement is warranted."
+          }
+        ],
+        "rationale": "The sponsor needs incremental value, which depends on what would happen under the alternatives."
+      },
+      "check": [
+        {
+          "question": "A manufacturer claims a new portal saves $80,000 annually. The current system will require a $20,000 upgrade if retained. Where does the upgrade belong?",
+          "options": [
+            "In the cost of keeping the current system",
+            "In the portal’s annual recurring savings",
+            "In both options’ implementation costs",
+            "In the cost of training new portal users"
+          ],
+          "answer": 0,
+          "rationale": "Only the current path triggers this one-time expense. Charging both, treating it as training or repeating the saving annually distorts the comparison."
+        },
+        {
+          "question": "A pilot request provides costs and alternatives. Which addition makes the next funding decision most actionable?",
+          "options": [
+            "A product roadmap for the next year",
+            "A comparison of every available software feature",
+            "A detailed roster of implementation staff",
+            "A threshold for expansion and a named sponsor"
+          ],
+          "answer": 3,
+          "rationale": "The threshold and authority specify what will trigger a decision. Roadmaps, staffing and features alone leave the vote undefined."
+        }
+      ],
+      "narration": "Your company sells replacement parts to repair shops. This morning a customer opened a box expecting a pump for a commercial dishwasher. Inside was a pump for a washing machine. The order desk arranged another shipment, the warehouse processed a return and somebody paid for an extra delivery. By lunch the customer had the right part. At the end of the month the two deliveries showed up in separate accounts. Nobody looking at either account could tell you what the mistake cost.\n\nWelcome to Northline Parts. We’ll use this fictional company to build a request you could take to a finance meeting. The sales director wants a new ordering system. She’s brought a demonstration, a supplier estimate and three letters from angry customers. You have one page to tell the executive team what to do next.\n\nI’d start with the number of times that pump story happens. Pull the original order, the correction and the freight charge together. Suppose you find two hundred and forty corrections in a typical month. Extra freight averages thirty five dollars each. Multiply two hundred and forty by thirty five and you get eighty four hundred dollars a month. Twelve months puts you at a hundred thousand eight hundred dollars a year.\n\nThat’s a useful starting point. Is it the amount a new system would save? Try following ten errors back to the people who first handled the order. Two customers gave us the wrong model. Three orders were correct until someone picked the wrong bin. The other five involved a confusing choice on the order screen. Only those last five are obvious candidates for a change to the screen.\n\nTen cases are enough to suggest a question. They’re a shaky basis for promising savings across the company. Suppose for the moment that half the freight could go away. Half of a hundred thousand eight hundred is fifty thousand four hundred dollars a year. Put the assumption next to the figure. Someone reading your page needs to know which number came from invoices and which one came from a small investigation.\n\nNow give the executive team a choice. One option is to leave things alone. Estimate what Northline will pay if it keeps the current service and continues correcting orders. Ask if the supplier will still provide support and whether volumes are growing. The cost of keeping things as they are can change every year.\n\nA second option is to change the wording on the existing order screen and add a picture of each pump. A third is to replace the application. The replacement may do a better job with several product lines, but it could take a year to move the records and teach everyone to use it. The screen repair might be available next month. You can lose a year of modest savings waiting for a bigger improvement.\n\nWhat would you need to know before choosing? Check whether the current software lets Northline change the screen. Find the people who maintain the catalog. Ask what pieces of information make a part easy to distinguish at the counter. An experienced agent may tell you that every complaint involves the same two model numbers. That could change the whole size of the problem.\n\nHere’s where your one page earns its keep. Ask for eight thousand dollars to try the cheaper repair at two branches. Give the operations director responsibility for collecting results. Count mistakes per thousand orders so a quiet month doesn’t look like an improvement. Compare similar branches still using the old screen. Also measure how long customers spend waiting while agents look at the pictures.\n\nMake the next decision explicit. If the repair eliminates most of the errors it was designed to catch without slowing service, price a wider rollout. If errors barely move, investigate the warehouse and the customer’s part identification process before spending more on software. The experiment buys you a way to choose between those paths.\n\nA director asks whether the trial delays a replacement everyone knows is coming. That’s a fair challenge. If support ends in six months and the replacement takes twelve, the first decision may have to be an extension. Add that fact to the page and change the request. A good business case can survive a change in the question because you’ve shown your assumptions.\n\nGive the page to an agent who handles corrections before you send it upstairs. She may point out that the freight account includes emergency deliveries customers actually requested. Removing those charges could change both the size of the opportunity and the type of repair worth trying.\n\nWhen you leave the room, listen to the decision someone writes in the minutes. Would a person who missed the meeting know how much money was released, who can spend it and what evidence must come back? If all they hear is that leadership supports modernization, you still don’t know whether you can order the pictures of those pumps.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "total-cost-of-ownership",
+      "title": "Total cost of ownership",
+      "concept": "**Total cost of ownership**, or TCO, adds what it takes to acquire, introduce, operate, adapt and retire a service. Set the period, volume and service level before comparing bids. Include internal work and flag whether it requires new cash or uses existing capacity. Running costs resume after each change. Retirement may require both suppliers for a time. Count each cost once, even if it fits several labels. See the [US Government Accountability Office’s 2020 cost estimating guide](https://www.gao.gov/products/gao-20-195g) for a broader estimating method.",
+      "diagram": {
+        "title": "Where the money goes over a system's life",
+        "source": "flowchart LR\n  A[Acquire] --> I[Implement]\n  I --> R[Run]\n  R --> C[Change]\n  C --> R\n  R --> X[Exit]",
+        "steps": [
+          {
+            "text": "Acquisition leads to implementation, including migration and training.",
+            "highlight": [
+              "A",
+              "I"
+            ]
+          },
+          {
+            "text": "Implementation leads into regular operation and its recurring charges.",
+            "highlight": [
+              "I",
+              "R"
+            ]
+          },
+          {
+            "text": "Operation creates change requests. Each completed change returns to operation.",
+            "highlight": [
+              "R",
+              "C"
+            ]
+          },
+          {
+            "text": "Operation eventually leads to exit, including transition and retirement.",
+            "highlight": [
+              "R",
+              "X"
+            ]
+          }
+        ],
+        "description": "Acquisition leads to implementation, including migration and training. Implementation leads into regular operation and its recurring charges. Operation creates change requests. Each completed change returns to operation. Operation eventually leads to exit, including transition and retirement."
+      },
+      "example": {
+        "title": "Five years of ordering software",
+        "body": "Northline’s fictional five-year subscription estimate, in dollars.\n\n- Setup costs $20,000. Integration and data migration add $30,000. Training adds $10,000. Initial total is $60,000.\n- Subscription and support cost $36,000 plus $6,000 annually. Five years cost $210,000.\n- A year-three change costs $15,000.\n- Parallel operation and retirement at exit cost $12,000 plus $3,000.\n- Total is $60,000 + $210,000 + $15,000 + $15,000 = **$300,000**. Training, migration, overlap and shutdown are easy omissions."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Find the omissions",
+        "prompt": "The bid includes setup, hardware purchase, support and licenses. Use Commonly forgotten for omitted costs first. For included costs, classify by frequency.",
+        "categories": [
+          "One-time",
+          "Recurring",
+          "Commonly forgotten"
+        ],
+        "items": [
+          {
+            "text": "Initial device purchase",
+            "category": "One-time"
+          },
+          {
+            "text": "Annual support renewal",
+            "category": "Recurring"
+          },
+          {
+            "text": "Initial setup fee",
+            "category": "One-time"
+          },
+          {
+            "text": "Staff coverage during migration training",
+            "category": "Commonly forgotten"
+          },
+          {
+            "text": "Temporary overlap with the old service",
+            "category": "Commonly forgotten"
+          },
+          {
+            "text": "Monthly license charge",
+            "category": "Recurring"
+          }
+        ],
+        "rationale": "Devices and setup are paid once. Support and licenses repeat. Coverage and overlap are missing from this bid and need pricing even though they also have a timing pattern."
+      },
+      "check": [
+        {
+          "question": "A subscription costs $15,000 a year for four years. Setup costs $9,000 and exit costs $6,000. What is the undiscounted total?",
+          "options": [
+            "$66,000",
+            "$75,000",
+            "$60,000",
+            "$69,000"
+          ],
+          "answer": 1,
+          "rationale": "Four payments total $60,000. Add both $9,000 and $6,000. The alternatives omit exit, both additions or setup."
+        },
+        {
+          "question": "An incumbent’s fee includes migration. A rival itemizes it separately. What produces a fair comparison?",
+          "options": [
+            "Compare recurring charges and ignore setup",
+            "Include migration once in each total",
+            "Add the separate quote to both offers",
+            "Deduct migration from both bids"
+          ],
+          "answer": 1,
+          "rationale": "Match scope and count each cost once. Excluding migration hides a difference, while adding it again penalizes the inclusive bid."
+        }
+      ],
+      "narration": "A supplier offers to run Northline’s new order system for three thousand dollars a month. The sales director multiplies by twelve, then by five. A hundred and eighty thousand dollars. She’s ready to put that figure in the business case. What could be missing?\n\nAsk the supplier what you get on the first morning of the contract. You may have an account and an empty application. You want a service that knows which pump fits a customer’s machine, what the customer pays and where the box needs to go. The distance between those two descriptions is where we’ll find the first group of costs.\n\nWe’re going to calculate total cost of ownership. People often shorten that to TCO. We’ll use five years of service at a constant order volume. We’ll add dollars without adjusting for when they’re spent. Later we’ll take timing into account. For this exercise assume every amount is an additional cash expense and none of the items overlap.\n\nStart with twenty thousand dollars for setup. The supplier will configure the application for Northline. Then we need to connect it to the warehouse and move the existing product and customer records. Connecting systems so they can exchange information is called integration. Moving records and checking them in their new home is migration. Together those jobs cost another thirty thousand.\n\nAre the agents ready to use it? Let’s spend ten thousand dollars on instruction and temporary coverage while agents learn. Add twenty thousand, thirty thousand and ten thousand. We’ve spent sixty thousand dollars getting ready before we’ve paid for any of the five years of regular service.\n\nNow go back to the monthly price. Three thousand times twelve gives us thirty six thousand dollars a year. We also need six thousand a year for support outside the supplier’s basic hours. That brings the annual amount to forty two thousand. Five payments of forty two thousand give us two hundred and ten thousand. Add the sixty thousand we started with and we’re at two hundred and seventy thousand dollars.\n\nImagine it’s the third year. A major distributor changes the way it sends Northline product codes. We need a new interface, which is the part of the service that lets the two systems talk. We’ve allowed fifteen thousand dollars for that change. After the change, we keep paying the normal subscription. We already counted all five years, so leave those payments alone. Our running total is two hundred and eighty five thousand.\n\nAt the end of year five we plan to move to a different service. We’ll pay twelve thousand dollars in additional costs to keep both systems available long enough to compare orders. Another three thousand pays for archiving the records we need and shutting down the account. That makes fifteen thousand to leave. The five year total comes to three hundred thousand dollars.\n\nHow much did the first estimate leave out? Subtract the original subscription total of a hundred and eighty thousand from three hundred thousand. The gap is a hundred and twenty thousand dollars. If a competing supplier includes training and migration in its price, you can now compare those offers without penalizing the supplier who showed you more of the bill.\n\nThere’s an important distinction when you do this at work. Suppose the people teaching the classes are already on payroll. You might value their time at ten thousand dollars because they could be doing other work. That doesn’t mean an extra ten thousand will leave the bank account. Show the time in your resource estimate and identify the part you’ll actually spend on replacement staff or overtime. Don’t send finance two claims for the same hours.\n\nTest the comparison with one change to the offer. A competitor wants another six thousand dollars a year in subscription fees but includes the thirty thousand dollars of integration and migration. Over five years the additional fees equal the upfront saving. Before choosing, ask when the fees start and precisely which records the competitor agrees to move.\n\nWhat happens if Northline doubles in size? Read the price schedule. A monthly minimum may include only a certain number of orders. Support may have to cover another shift. The cost of moving the data out may grow with the volume of records. Recalculate the pieces that change. Doubling every line would be just as misleading as freezing every line.\n\nAsk the supplier to mark what is included and have the implementation lead confirm the rest. Those two estimates often cover different work.\n\nOne last question for the sales director. We estimated fifty thousand four hundred dollars in annual freight savings under a favorable assumption. Even five full years would give us two hundred and fifty two thousand. Can that alone justify three hundred thousand? We need to know what old costs disappear, what other benefits we can defend and whether a cheaper option achieves the same result. The total tells us what to compare. It leaves the choice open.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "benefits-you-can-bank",
+      "title": "Benefits you can bank",
+      "concept": "A **cash saving** changes a payment the organization would otherwise make. **Freed capacity** gives people time for other work. **Avoided risk** reduces the chance or size of a loss. Assign a baseline, a date and an owner to each claim. A shorter task can become a cash saving when it eliminates paid overtime. Counting both the full value of those hours and the avoided overtime duplicates the benefit. Keep revenue opportunities separate until you can estimate the additional contribution after costs.",
+      "example": {
+        "title": "Three promises from a supplier",
+        "body": "A supplier claims $150,000 of annual savings. Northline can cancel a $30,000 contract. Another $100,000 represents 2,000 staff hours valued at $50 each, with no payroll change. The last $20,000 assumes a $200,000 incident becomes ten percentage points less likely each year. Report **$30,000 cash**, **2,000 hours available** and **$20,000 estimated reduction in expected annual loss** if that probability change holds."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What changes on the books?",
+        "prompt": "Classify the direct result. Assume all effects are independent.",
+        "categories": [
+          "Cash",
+          "Capacity",
+          "Avoided risk"
+        ],
+        "items": [
+          {
+            "text": "Agents finish faster with the same shifts",
+            "category": "Capacity"
+          },
+          {
+            "text": "A leased server is returned and payments end",
+            "category": "Cash"
+          },
+          {
+            "text": "A backup reduces the likelihood of lost orders",
+            "category": "Avoided risk"
+          },
+          {
+            "text": "A second carrier reduces exposure to shipping interruptions",
+            "category": "Avoided risk"
+          },
+          {
+            "text": "A signed amendment removes an annual support fee",
+            "category": "Cash"
+          },
+          {
+            "text": "Staff can answer more calls without changing payroll",
+            "category": "Capacity"
+          }
+        ],
+        "rationale": "Ending the lease and fee removes payments. Faster agents and extra calls use existing time. Backup and carrier diversity change uncertain losses."
+      },
+      "check": [
+        {
+          "question": "An application frees 600 staff hours. The firm cuts 150 overtime hours paid at $40 and keeps all other pay unchanged. What can finance count as avoided payroll?",
+          "options": [
+            "$24,000",
+            "$0",
+            "$18,000",
+            "$6,000"
+          ],
+          "answer": 3,
+          "rationale": "Only 150 paid hours disappear. Valuing all 600 or the remaining 450 overstates cash. Zero ignores overtime."
+        },
+        {
+          "question": "A backup cuts annual incident probability from 8% to 3%. Each incident costs $200,000 and at most one occurs. What changes?",
+          "options": [
+            "Expected annual loss falls by $16,000",
+            "The expected saving is $6,000",
+            "Expected annual loss falls by $10,000",
+            "The annual cash budget falls by $10,000"
+          ],
+          "answer": 2,
+          "rationale": "Five percentage points times $200,000 is $10,000. The other amounts are starting and remaining loss. Cash in any year can vary."
+        }
+      ],
+      "narration": "A salesperson tells you the new service will save a hundred and fifty thousand dollars a year. Your finance director leans forward and asks which account she should reduce by that amount. There’s a long pause. You’ve probably heard some version of this conversation. Both people can be acting in good faith and still be talking about different things.\n\nLet’s go through the supplier’s calculation. The first line is a service Northline pays somebody else to perform. The new system can do the same work. The old agreement costs thirty thousand dollars a year. If we cancel it, that invoice goes away. You’ve found a candidate for a cash saving.\n\nCheck the date. Suppose the agreement automatically renews unless we give notice by the end of March. We plan to launch in July. Are we willing to cancel before we know the new service works? If we wait and the contract renews for another year, the saving moves out. Put the notice decision on somebody’s calendar and show the first month the payment actually disappears.\n\nThe next line is a hundred thousand dollars of staff time. The supplier watched agents enter orders and found a way to save two thousand hours a year. Somebody multiplied those hours by fifty dollars an hour. The arithmetic works. The bank account hasn’t changed. All the agents will be here on Monday, and we’ll pay them the same amount.\n\nWhat else could we get for those hours? Call the service manager. She has a stack of orders that need a call back before customers can confirm delivery. More calls could bring more sales. Ask how many calls an agent can make in an hour, how many result in an additional order and what each additional order contributes after the cost of filling it. Follow a sample through to payment. That gives you a way to turn available time into a testable revenue claim.\n\nYou may discover another obstacle. Two thousand hours sounds like a person you can put on the phone for most of a year. What if the time arrives in twenty second pieces across several hundred people? You can’t collect all those seconds in a bucket and hand them to the service manager. Watch the work. Can agents finish enough earlier to take another call? Can you reorganize shifts so someone can own the backlog?\n\nNow suppose four hundred of those hours replace paid overtime that costs sixty dollars an hour. That could avoid twenty four thousand dollars in actual payments. What happens to the remaining time? Subtract four hundred from two thousand. You have sixteen hundred hours left to put to another use. If the proposal still claims the full two thousand hours for callbacks, ask which people will be doing two things at once.\n\nThe last line in the original pitch is twenty thousand dollars for fewer disruptions. A serious incident would cost two hundred thousand dollars. The supplier thinks the chance of one such incident in a year could fall from fifteen percent to five percent. We’ll assume at most one for this simple calculation.\n\nFifteen percent of two hundred thousand is thirty thousand. Five percent of the same loss is ten thousand. The difference is twenty thousand dollars in expected annual loss. Expected here means a probability weighted average across many possible years. In any one year the company could still have the incident. It might also go a year without any incident under either system.\n\nAsk where those probabilities came from. If they came from a salesperson’s impression, show a range. A reduction of only two percentage points would be worth four thousand dollars on the same assumptions. An operations specialist may have information about loss size that matters even more. Check whether some of the claimed losses already appear in your estimate of avoided freight.\n\nThink back to the different ways technology creates value. An efficiency improvement can free time. A better service can produce new revenue. A protection can reduce exposure. Keeping a future opportunity open can have value before you earn anything from it. Each calls for different evidence.\n\nOn your working sheet, put an owner beside each amount. For a canceled service, ask to see the last invoice. For released time, watch what the next shift actually does. For a reduction in exposure, ask who will update the estimate when an incident occurs.\n\nSo what do you tell finance? In the original case we have thirty thousand dollars in annual payments we can stop once the contract allows it. We have two thousand hours we need a plan to use. We have a risk estimate to challenge. Ask the purchasing manager, service manager and operations lead to return with evidence on their own lines. The company may get a great deal of value from this proposal. Now you know what to look for when the first year ends.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "payback-and-npv",
+      "title": "Payback and net present value, simply",
+      "concept": "**Simple payback** measures how long cumulative net cash receipts take to recover the initial outlay. It ignores later cash and the time value of money. **Net present value** (NPV) discounts future net cash to today and subtracts the investment. Divide a year’s net receipt by one plus the annual discount rate raised to the number of years until receipt. Use the organization’s rate for comparable decisions. A positive NPV indicates value above that required return under the stated assumptions. Test how easily the sign changes.",
+      "example": {
+        "title": "An investment that nearly breaks even",
+        "body": "Pay $100,000 now. Receive $40,000 net in each of three years.\n\n1. With even receipts, simple payback is $100,000 ÷ $40,000 = 2.5 years. With year-end checks, recovery occurs at the third check.\n2. For NPV assume year-end checks and a 10% rate. Divide $40,000 by 1.10, 1.21 and 1.331 to get $36,363.64, $33,057.85 and $30,052.59.\n3. Add the unrounded values, then subtract $100,000. NPV is **−$525.92**. Rounded components can differ by a cent."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Two competing checks",
+        "prompt": "Both projects cost $100 today. A pays $121 at the end of year two. B pays $112 at the end of year one. At 10%, with equal risk and no other flows, which has higher NPV?",
+        "options": [
+          {
+            "text": "B, because its receipt is worth about $101.82 today",
+            "correct": true,
+            "feedback": "Divide 112 by 1.10. B’s net gain is about $1.82 versus zero for A."
+          },
+          {
+            "text": "A, because it returns $21 above the initial outlay",
+            "correct": false,
+            "feedback": "That compares undiscounted amounts and ignores the second year of waiting."
+          },
+          {
+            "text": "A, because both receipts should be divided by 1.10",
+            "correct": false,
+            "feedback": "The second year adds another factor of 1.10 to A’s divisor."
+          },
+          {
+            "text": "Both, because each recovers the original $100",
+            "correct": false,
+            "feedback": "Recovering principal doesn’t establish the same present value."
+          }
+        ],
+        "rationale": "Use the date of each payment. A’s $121 divided by 1.21 is exactly $100."
+      },
+      "check": [
+        {
+          "question": "A system costs $90,000 today and saves $36,000 net per year evenly. What is simple payback?",
+          "options": [
+            "Two and a half years",
+            "Two years",
+            "Four-tenths of a year",
+            "Three years"
+          ],
+          "answer": 0,
+          "rationale": "Divide $90,000 by $36,000. Two years leaves a gap. Three assumes whole years. Reversing the division gives 0.4."
+        },
+        {
+          "question": "Pay $100 now and receive $132 at the end of year two. At 10% annually, what is NPV to the nearest dollar?",
+          "options": [
+            "$32",
+            "$109",
+            "$9",
+            "$20"
+          ],
+          "answer": 2,
+          "rationale": "Discount $132 twice by 1.10 to get about $109, then subtract the $100 outlay. $32 skips discounting, $20 discounts only once and $109 omits the outlay."
+        }
+      ],
+      "narration": "Would you pay a hundred thousand dollars today for three checks of forty thousand dollars each? Before you answer, ask me when the checks arrive. If I hand you all three tomorrow, you’ll probably give me a different answer than if I make you wait twenty years.\n\nWe’ll use a small equipment scheduling project. You can follow the numbers with a pencil. The company pays a hundred thousand dollars now. For the next three years it expects to spend forty thousand dollars less each year after paying all additional operating costs. That word after matters. If you start with a gross saving and forget the annual fee, every calculation that follows will look too good.\n\nBegin with a question a treasurer might ask. How long before the cash we get back covers what we put in? That’s payback. Imagine for a moment that the saving comes in steadily throughout each year. After one year we’ve recovered forty thousand. A second year brings us to eighty thousand. There’s twenty thousand left. At forty thousand a year, we need another half year. The simple payback is two and a half years.\n\nChange the arrangement so that a supplier sends a single rebate check at the end of each year. When do we have our money back? Halfway through year three we still have only two checks. We won’t cross the line until the third check arrives. The precise timing of the cash can be important if the company also needs money for another investment.\n\nNow finance tells us that a project with this kind of uncertainty needs to earn ten percent a year. We’ll use ten percent as a classroom assumption. This is our discount rate. It tells us how to translate a payment in the future into an equivalent amount today at the return the company expects.\n\nStart with a dollar today. If it earns ten percent, it becomes a dollar and ten cents a year from now. To go the other way, divide the future amount by one point one. Take the first forty thousand dollar check and divide by one point one. It’s worth about thirty six thousand three hundred and sixty four dollars today.\n\nFor the second check, we have two years to unwind. Multiply one point one by itself and you get one point two one. Forty thousand divided by one point two one gives you about thirty three thousand and fifty eight dollars. It’s the same size check, but we wait longer to use it.\n\nFor the last check, multiply one point two one by one point one. That’s one point three three one. Divide forty thousand by that number. You get about thirty thousand and fifty three dollars. Those three amounts are called present values.\n\nUse the unrounded numbers on your calculator and add them. The total is about ninety nine thousand four hundred and seventy four dollars. The hundred thousand we pay today is already in today’s dollars. Subtract it. We’re short by about five hundred and twenty six dollars. That difference is the net present value.\n\nWhy did we come up short when we collected a hundred and twenty thousand in checks? Waiting has a price. The project gives us our money back in ordinary dollars, yet those checks fall just shy of the return finance asked us to earn.\n\nHow strongly would you defend a rejection based on five hundred and twenty six dollars? Ask how the forty thousand was estimated. A thousand dollars more on the first check alone adds about nine hundred and nine dollars in present value. That would flip the answer. A small installation delay could move it the other way. A very precise calculation can sit on top of a very uncertain forecast.\n\nTry a second rate. At zero percent you’d give every future dollar its full face value. The three payments total a hundred and twenty thousand. Subtract the initial outlay and the net value is positive twenty thousand. As the required rate rises, the later checks lose more weight. That’s why long implementations with benefits far into the future deserve a hard look at timing.\n\nBefore you put either number in a recommendation, ask what happens after year three. If equipment keeps producing savings, include a defensible estimate for the remaining years. If it takes money to shut down, include that too. Payback stops asking questions once the original money comes back. Your business still has to live with everything that happens afterward.\n\nTry one last check. If the initial payment fell by a thousand dollars with everything else unchanged, that improvement would count in full today. Compare that with a thousand arriving in the third year. The date alone changes the value of a concession.\n\nFor our three check offer, I’d ask the sponsor to verify the rebate terms and the first payment date before making a close call. Those two facts could be worth more to the committee than another decimal place.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "cloud-economics",
+      "title": "Cloud costs and FinOps",
+      "concept": "Cloud spending depends on quantities consumed, prices paid and the mix of services. Idle equipment can still incur charges. Moving data can cost money even when storage looks cheap. **FinOps** brings engineers, finance and business owners together to manage technology value. The [FinOps Foundation’s phase guide, checked in 2026](https://framework.finops.org/framework/phases/) describes a repeating cycle. **Inform** makes cost and usage visible. **Optimize** identifies and evaluates improvements. **Operate** puts decisions into practice and checks their effects. Compare spending with a useful unit of work and service quality before judging a change.",
+      "example": {
+        "title": "The month the bill doubled",
+        "body": "Fictional Northline’s monthly bill rises from $40,000 to $80,000 as completed orders grow from 20,000 to 25,000. Cost per order rises from $2 to $3.20. Scheduling idle test systems saves $12,000, resizing busy systems saves $8,000 and removing duplicate transfers saves $5,000. With no overlap, the next comparable bill is $55,000, or $2.20 per order. Confirm that speed and reliability held up."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Which FinOps phase?",
+        "prompt": "Classify the main work in each action using the Foundation’s phase definitions.",
+        "categories": [
+          "Inform",
+          "Optimize",
+          "Operate"
+        ],
+        "items": [
+          {
+            "text": "Assign untagged charges to the right product",
+            "category": "Inform"
+          },
+          {
+            "text": "Compare two ways to reduce idle hours",
+            "category": "Optimize"
+          },
+          {
+            "text": "Calculate spending per completed shipment",
+            "category": "Inform"
+          },
+          {
+            "text": "Deploy an approved shutdown schedule",
+            "category": "Operate"
+          },
+          {
+            "text": "Estimate the saving from a smaller machine",
+            "category": "Optimize"
+          },
+          {
+            "text": "Run a recurring review of implemented changes",
+            "category": "Operate"
+          }
+        ],
+        "rationale": "Attribution and unit costs explain current use. Comparing alternatives and estimating savings identify improvements. Implementation and recurring follow-through put decisions to work."
+      },
+      "check": [
+        {
+          "question": "A cloud bill rises 20% while completed orders rise 50%. What happens to cost per completed order?",
+          "options": [
+            "It stays unchanged",
+            "It falls by 30%",
+            "It drops by 20%",
+            "It rises by 20%"
+          ],
+          "answer": 2,
+          "rationale": "Divide 1.20 by 1.50 to get 0.80. Subtracting growth rates is inaccurate, and bill growth alone ignores volume."
+        },
+        {
+          "question": "A team has identified a cheaper machine. Which action belongs most clearly to Operate?",
+          "options": [
+            "Compare prices for two smaller machines",
+            "Estimate the monthly savings",
+            "Map unassigned invoices to owners",
+            "Deploy it with a response-time alert"
+          ],
+          "answer": 3,
+          "rationale": "Deployment and follow-up enact the change. Estimation and comparison explore options. Mapping charges makes current use visible."
+        }
+      ],
+      "narration": "Your phone rings on the second working day of the month. Finance has just closed the books. The cloud bill went from forty thousand dollars to eighty thousand. The finance director wants to know who authorized the extra forty thousand. The engineering lead says nobody bought anything.\n\nBoth statements could be accurate. Imagine a service that charges for each hour a computer is available. A developer starts a set of machines to test the holiday order system. The machines stay available all weekend, even though the developer went home on Friday. No purchase order crossed the director’s desk. Something the company already had permission to use kept accumulating charges.\n\nStart with the business. What did Northline get for the money? In the earlier month it completed twenty thousand orders. Divide forty thousand dollars by twenty thousand and each completed order carried two dollars in cloud costs. In the new month there were twenty five thousand orders. Divide eighty thousand by twenty five thousand and you get three dollars and twenty cents.\n\nThat’s a more interesting conversation. Order volume rose by a quarter. The bill doubled. If the old cost per order had held, twenty five thousand orders would have cost fifty thousand dollars. The actual bill is thirty thousand higher than that simple benchmark. You now have a question to take to the teams without assuming every extra dollar was wasted.\n\nA practice called FinOps helps organize that conversation. Think of finance, operations and the people who build the service sharing responsibility for the economics of what they run. The FinOps Foundation describes three phases. We’ll walk through them with the people who can actually change this bill.\n\nThe first phase is Inform. Ask finance for the bill by type of service. Ask engineering to connect the charges to the applications that used them. A tag is a label attached to a resource. It might identify the team, the product and whether the resource serves real customers or a test. Some costs have no useful labels. Leave those visible while you find the owner. Spreading them across every team in proportion to headcount can make a report look complete while hiding the cause.\n\nIn this example, three things stand out. Test computers run during hours with no tests. A customer service application uses machines larger than it appears to need. Finally, the reporting team sends the same order data to two locations every night. The storage line looks small. The charge for moving the data is much larger than anybody expected.\n\nThe next phase is Optimize. Put a price and a risk beside each possible improvement. Automatically stopping idle test machines could save twelve thousand a month. Check whether any long tests run overnight. Moving the customer service application to smaller machines could save eight thousand. Test the smaller size under a busy hour before changing it everywhere. Removing a duplicate transfer could save five thousand. Establish that the second copy isn’t the one operations relies on during a failure.\n\nYou can also negotiate a lower price in exchange for a spending commitment. Be careful about the order of those decisions. If you promise to buy the current amount of computing power for three years and then discover you can turn half of it off, the discount may keep you paying for capacity you no longer need.\n\nNow Operate. Put a named owner on each change. Run the schedule, switch a small share of traffic to the smaller machines and remove the redundant transfer once its purpose has been checked. Agree on an alert if customer response time deteriorates. Arrange a review after the next complete billing period.\n\nAssume all three savings arrive, they don’t overlap and volume stays at twenty five thousand. Twelve plus eight plus five gives us twenty five thousand dollars. Subtract that from eighty thousand. We’re at fifty five thousand. Divide by the orders and we’re paying two dollars and twenty cents each. Better than three twenty, still above the earlier two dollars.\n\nWould you insist on getting back to two dollars? Suppose the extra twenty cents buys a live stock check that prevents a much more expensive return. The product lead should bring evidence of that effect. Otherwise, keep investigating.\n\nOne practical detail can spoil this comparison. If you count every attempt to place an order, a broken checkout that makes buyers try twice can make the cost per attempt look better. Use completed orders, keep a separate count of failures and check that finance and engineering use the same definition of completion.\n\nNext month the reporting team could already be operating its new process while finance is still trying to identify those untagged costs. These phases can run at different speeds. What matters is that someone can follow a dollar from a business activity to a technical choice and back to a result the customer experiences.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "build-buy-or-subscribe",
+      "title": "Build, buy, subscribe or outsource",
+      "concept": "**Build** means designing and maintaining your own solution. **Buy** means acquiring a package you can configure and typically operate yourself. With **software as a service** (SaaS), a supplier runs the application you subscribe to. **Outsourcing** contracts another organization to perform a function. These choices can coexist. Start with what makes the business different, then check service fit, time, control, available skills and responsibility after launch. A standard component may support a distinctive service. Keep an internal owner able to judge results and act if a provider fails.",
+      "diagram": {
+        "title": "A first pass at the sourcing choice",
+        "source": "flowchart TD\n  Q{Does it differentiate us?} -->|yes| B[Build or heavily configure]\n  Q -->|no| S{Is a standard service good enough?}\n  S -->|yes| SaaS[Subscribe to SaaS]\n  S -->|no| P[Buy and configure, or outsource]",
+        "steps": [
+          {
+            "text": "Start by asking whether this capability distinguishes the business.",
+            "highlight": [
+              "Q"
+            ]
+          },
+          {
+            "text": "A distinctive capability warrants considering a build or extensive configuration.",
+            "highlight": [
+              "Q",
+              "B"
+            ]
+          },
+          {
+            "text": "Otherwise ask whether a standard service fits. If it does, consider subscribing to software as a service.",
+            "highlight": [
+              "Q",
+              "S",
+              "SaaS"
+            ]
+          },
+          {
+            "text": "If a standard service falls short, examine buying and configuring a package or outsourcing the work.",
+            "highlight": [
+              "S",
+              "P"
+            ]
+          }
+        ],
+        "description": "Start by asking whether this capability distinguishes the business. A distinctive capability warrants considering a build or extensive configuration. Otherwise ask whether a standard service fits. If it does, consider subscribing to software as a service. If a standard service falls short, examine buying and configuring a package or outsourcing the work."
+      },
+      "example": {
+        "title": "Netflix split the work",
+        "body": "[Netflix’s 2016 engineering account of Open Connect](https://about.netflix.com/en/news/how-netflix-works-with-isps-around-the-globe-to-deliver-a-great-viewing-experience) describes using Amazon Web Services for general computing capacity while engineering specialized equipment and software for delivering video near viewers. The company drew a boundary between rented infrastructure and a capability it wanted to shape. Renting infrastructure differs from subscribing to a finished application. This historical account illustrates the boundary rather than every aspect of Netflix’s current architecture."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Who should run payroll?",
+        "prompt": "A firm needs standard payroll in eight weeks. A hosted application passed local tests. The firm wants its employees to process payroll but has nobody to maintain software. Which option fits?",
+        "options": [
+          {
+            "text": "Buy a package and operate it on company servers",
+            "correct": false,
+            "feedback": "The deadline and maintenance gap make self-operation difficult."
+          },
+          {
+            "text": "Contract a provider to process every payroll run",
+            "correct": false,
+            "feedback": "That transfers the work the company wants to retain."
+          },
+          {
+            "text": "Build a small application around existing pay rules",
+            "correct": false,
+            "feedback": "Custom work adds testing and maintenance to a short schedule."
+          },
+          {
+            "text": "Subscribe to the tested payroll application",
+            "correct": true,
+            "feedback": "Employees run payroll while the provider operates the application."
+          }
+        ],
+        "rationale": "The company wants a standard application with supplier operations and internal process ownership."
+      },
+      "check": [
+        {
+          "question": "A lab needs a standard application on its own equipment. Internal specialists can maintain a licensed package that meets every requirement. Which route best avoids custom development while meeting the hosting rule?",
+          "options": [
+            "Subscribe to a hosted service",
+            "Buy the supported package",
+            "Build a local version from scratch",
+            "Transfer hosting to a specialist"
+          ],
+          "answer": 1,
+          "rationale": "A package fits local operation and standard needs. Remote hosting fails the rule, while custom development duplicates available functions."
+        },
+        {
+          "question": "A retailer outsources returns processing. Which responsibility should it retain?",
+          "options": [
+            "Decide acceptable customer outcomes",
+            "Manage the provider’s internal training calendar",
+            "Schedule the supplier’s daily shifts",
+            "Assign each case to an individual agent"
+          ],
+          "answer": 0,
+          "rationale": "The buyer owns service expectations. Shifts, case distribution and training schedules can sit with the operator."
+        }
+      ],
+      "narration": "The head of sales says, nobody understands our customers the way we do. We have to build this ourselves. The finance director says, we sell parts for a living. Why would we ever write software? I’d invite both of them to sit with an experienced order agent for an hour.\n\nWatch what happens when a repair shop calls. The agent signs in. She finds the shop’s account. She asks for the serial number on the broken machine. Now she does something interesting. She knows that on a particular batch of dishwashers the manufacturer changed the connector halfway through the production run. She asks the customer to count the pins before recommending a pump.\n\nWhich part of that experience makes a repair shop call Northline again? It could be the ability to find the right part on the first try. Does that mean Northline should build its own sign in screen, customer directory and billing engine? Break the experience into parts before choosing who should supply them.\n\nOne route is to build. Northline could assemble its own knowledge about part compatibility, create a way for agents to record corrections and write software that prompts the next person to ask about the pins. That gives Northline control over how quickly a new observation reaches every branch. It also means someone has to maintain the rules, fix defects, test updates and train the next generation of people who will run it.\n\nA second route is to buy a packaged application. Imagine a warehouse product that runs on computers Northline operates. Northline buys a license, sets up the product and decides when to install supported updates. The company can change some settings. If it rewrites large portions of the package, every supplier update may require a fresh round of work. Ask what happens to your changes when the supplier releases a new version.\n\nA third route is to subscribe to an application the supplier operates. That’s software as a service, often pronounced sass. You might use it to schedule meetings or collect routine expense reports. The provider handles the underlying application. Your company still decides who gets access, which information enters the service and how to handle a change the provider introduces just before your busiest week.\n\nA fourth route is to outsource a business function. A service company might staff the overnight order desk, train agents and supervise their work. You’re paying for a result delivered by people and systems together. Ask who handles the customer who calls twice about the same wrong part. A clause about average call length gives you little help with a complicated complaint.\n\nIt’s useful to hear how a real company divided a service. In twenty sixteen Netflix described two different choices. It used computing resources from Amazon Web Services for many general needs. It also developed specialized equipment and software through a program called Open Connect. That system put video closer to people watching it. A viewer pressing play experienced a single service. Behind that button, Netflix had made different sourcing decisions about different pieces.\n\nThere’s a subtle point here. Renting computing resources is like renting space and equipment for a kitchen. Subscribing to a finished application is closer to ordering a prepared meal. In the first arrangement, you still have to decide what to make and how to make it. You can run software you wrote yourself on somebody else’s computers.\n\nBack at Northline, ask first whether the ability sets the company apart. If it does, examine building or configuring something that preserves the distinctive knowledge. If it doesn’t, test a standard service against real tasks. A good fit may make a subscription attractive. If the standard service fails a requirement, evaluate a package you can adapt or a provider with the right operating skills.\n\nThe hardest question is often who will run the service next year. Suppose only one person knows how the parts rules work. She’s planning to retire in six months. A custom system could capture what she knows, or it could leave you with an application nobody can safely update. Include a second maintainer and a rehearsal of the handover in the price.\n\nImagine the supplier of the standard order application gets acquired. The new owner gives you six months to change how the application connects to your parts rules. Who reads that notice, estimates the change and negotiates a transition? That’s a useful way to discover whether the plan includes enough people to manage the supplier.\n\nTry finishing the debate between sales and finance with a specific recommendation. Keep control of the parts knowledge and the process for correcting it. Test whether a standard order service can call on that knowledge at the right moment. Give a named Northline manager responsibility for whether customers actually receive the right pump. You can buy a great deal of help. The repair shop is still calling you.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "sourcing-criteria",
+      "title": "Comparing options on business criteria",
+      "concept": "A weighted comparison makes priorities visible. First exclude options that fail a mandatory requirement. Allocate 100 points of importance across cost over the service life, time to value, control, fit, risk and exit. Define what higher ratings mean, including for cost and risk. Agree on weights before reviewing bids. Multiply each rating by its weight, add the products and divide by 100. Recheck the result with a plausible alternative weighting. A narrow lead calls for evidence about the assumption most likely to change the choice.",
+      "example": {
+        "title": "A close vote on sourcing",
+        "body": "Northline uses weights of 25, 20, 15, 20, 10 and 10 in the order above. Ratings run from 1 (poor) to 5 (excellent).\n\n- Build rates 2, 2, 5, 5, 3, 4. Weighted points are 50 + 40 + 75 + 100 + 30 + 40 = 335, or 3.35.\n- SaaS rates 4, 5, 2, 3, 4, 3. Total 100 + 100 + 30 + 60 + 40 + 30 = 360, or 3.60.\n- Outsource rates 3, 4, 2, 4, 3, 2. Total 75 + 80 + 30 + 80 + 30 + 20 = 315, or 3.15."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Match evidence to a sourcing route",
+        "prompt": "Choose the option most directly supported by each finding. Assume acceptable basic controls.",
+        "categories": [
+          "Build",
+          "SaaS",
+          "Outsource"
+        ],
+        "items": [
+          {
+            "text": "The buyer needs another firm to staff night shifts",
+            "category": "Outsource"
+          },
+          {
+            "text": "Payment depends on completed claims handled by a specialist",
+            "category": "Outsource"
+          },
+          {
+            "text": "Staff need a ready-made online tool with supplier updates",
+            "category": "SaaS"
+          },
+          {
+            "text": "Competitors cannot reproduce the firm’s proprietary matching logic and it has a skilled team",
+            "category": "Build"
+          },
+          {
+            "text": "A standard hosted service passes every critical workflow on trial",
+            "category": "SaaS"
+          },
+          {
+            "text": "The buyer needs full control of a unique algorithm and can maintain it",
+            "category": "Build"
+          }
+        ],
+        "rationale": "Staffed operations favor outsourcing. Ready applications with provider updates favor subscriptions. Distinctive logic and the means to sustain it strengthen the build case."
+      },
+      "check": [
+        {
+          "question": "Delivery speed has weight 30 out of 100. A supplier’s rating drops from five to three with all else fixed. How much does its normalized score fall?",
+          "options": [
+            "0.60 points",
+            "60 points",
+            "0.30 points",
+            "2.00 points"
+          ],
+          "answer": 0,
+          "rationale": "Two lost rating points times 30 divided by 100 gives 0.60. Other figures use one point, omit weighting or omit normalization."
+        },
+        {
+          "question": "A cheaper offer fails a mandatory record-retention test. What should the team do before weighted scoring?",
+          "options": [
+            "Lower its cost score by one point",
+            "Trade the failure against a quicker launch",
+            "Raise the weight on retention for this bid",
+            "Require proof of compliance to admit it"
+          ],
+          "answer": 3,
+          "rationale": "A mandatory threshold determines eligibility. A scoring penalty, changing weights and faster delivery all allow trading away the requirement."
+        }
+      ],
+      "narration": "You’re walking into a supplier demonstration. A salesperson has spent the morning preparing a version of the product with your logo on the screen. It looks terrific. Before you watch the demonstration, how will you decide whether looking terrific is worth anything?\n\nLet’s design a comparison for Northline’s order service. We have three proposals left. We can build it, subscribe to an application, or pay a specialist to run the process. There’s a fourth offer on the original list, a package that can’t exchange required records with our warehouse. Assume that requirement is essential and there’s no affordable workaround. Set that option aside. A high score for appearance shouldn’t rescue a service we can’t use.\n\nFor the remaining three, get the people affected by the choice to agree on what they care about. Give them a hundred points to distribute. More points mean a stronger influence on the choice. Those points are the weights. If everyone declares that everything is equally critical, ask which of two real benefits they’d be willing to give up for the other.\n\nAt Northline we’ll give twenty five points to the five year cost. Twenty go to how soon we’ll see useful results. Fifteen go to our ability to control changes. Twenty go to how well the service fits the work. Ten go to managing exposure to failure. The last ten go to how easily we could leave. Add them and you get a hundred.\n\nNow give each proposal a rating from one to five on each of those six dimensions. Make five the desirable end every time. For cost, a five means an attractive total price. For risk, a five means we have good reason to expect limited exposure. If one person gives a risky option five because the risk is large, your spreadsheet will reward the wrong thing.\n\nGive people examples of what each score means. For time, you might give a five when a supplier can demonstrate a working branch inside a month, a three for a quarter and a one for a year. Decide how to treat the times in between. For fit, try actual orders, including a return and a substitution. That gives you something better than a promise to score.\n\nLet’s do the arithmetic for the subscription. It earns four of five on cost. Four times twenty five gives a hundred points. A five on time adds another hundred. We give it two on control because we have little say over upgrades. Two times fifteen adds thirty. Three on fit adds sixty. Four on risk adds forty. Three on exit adds thirty.\n\nAdd a hundred, a hundred, thirty, sixty, forty and thirty. That’s three hundred and sixty. Divide by the hundred points of weight and we get three point six on our five point scale. Under the same rules, building gets three point three five and outsourcing gets three point one five. The subscription leads by a quarter of a point over building.\n\nWould you award the contract? Try changing one assumption before you answer. The subscription has a five on time. That assumes our warehouse connection works as soon as the supplier promises. If the warehouse requires a quarter of testing, that five becomes a three. We’ve lost two rating points on a dimension weighted at twenty. That’s forty weighted points, or four tenths after division. The subscription drops to three point two. Building moves ahead.\n\nWe’ve just learned exactly what to test. Ask the supplier to connect a sample branch and process a return. Require evidence that the warehouse can schedule its part of the work. The demonstration with our logo can wait.\n\nHere’s a different challenge. Suppose the board puts more weight on control. Move five points from time to control, leaving the total at a hundred. Start with the original scores. Building gains five times the difference between a five on control and a two on time. That’s fifteen points. The subscription loses fifteen because those ratings are reversed. Building now has three hundred and fifty points. The subscription has three hundred and forty five. A small change in priorities changes the ranking.\n\nThis is why I’d keep a record of the original weights. You want to know whether the recommendation changed because a supplier produced new evidence or because someone decided control mattered more. Both can be legitimate reasons. They call for different conversations.\n\nLook for double counting as well. If you’ve included the expense of leaving in your cost estimate, make the exit rating about something else, such as how quickly you could recover usable records. Otherwise the same fee quietly gets a vote in two places.\n\nAsk the person delivering the recommendation to state the condition that would make the runner up a better choice. If they can tell you that, the comparison has done more than produce a winner. It has shown you where your decision is vulnerable.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "lock-in-and-exit",
+      "title": "Lock-in and the exit plan",
+      "concept": "**Lock-in** is the practical cost of leaving an arrangement. It can arise from contract terms, unfamiliar data formats, specialized skills or connections that only work with one provider. Specify the records, history, attachments and relationships a replacement must receive. Agree on time limits, fees and help during transition. Test whether a different team can rebuild a useful service from the export. A low monthly price may hide a large future cost if only the incumbent can interpret the records.",
+      "example": {
+        "title": "A subscriber list caught in a dispute",
+        "body": "[A 2014 account of Your Response and Datateam by Gowling WLG](https://gowlingwlg.com/en-gb/insights-resources/articles/2014/i-want-my-data-back) describes a magazine publisher unable to obtain its subscriber database while the parties disputed fees. The agreement did not spell out handover on termination. For a new purchase, negotiate access during disputes, delivery milestones, a price for assistance and a rehearsal using sample records. This is a historical business example. Have qualified advisers review actual contracts."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Name the transition cost each clause could create before checking the explanation.",
+        "items": [
+          {
+            "label": "The supplier delivers current balances only.",
+            "content": "Reconstructing credits and transaction histories could require a separate paid extraction or manual work."
+          },
+          {
+            "label": "Access ends immediately when notice is given.",
+            "content": "The buyer may have to arrange a separate overlap period to test the replacement without interrupting service."
+          },
+          {
+            "label": "Assistance is billed at the rate in force at exit.",
+            "content": "The price is uncertain exactly when help is essential. Seek a rate schedule or a cap and defined deliverables."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A provider promises a full export. Which demonstration best establishes that Northline can actually leave?",
+          "options": [
+            "Measure the time needed to download the data",
+            "Inspect the supplier’s sample field list",
+            "Recreate a credited order in another system",
+            "Count every row in the exported file"
+          ],
+          "answer": 2,
+          "rationale": "Rebuilding the order tests meaning and relationships. Counts, descriptions and transfer speed cannot establish usability alone."
+        },
+        {
+          "question": "A new supplier needs three months of overlap. The old service costs $7,000 per extra month and export support costs $9,000 once. What additional exit cost belongs in the case?",
+          "options": [
+            "$21,000",
+            "$30,000",
+            "$16,000",
+            "$48,000"
+          ],
+          "answer": 1,
+          "rationale": "Three times $7,000 plus $9,000 is $30,000. Other totals omit support, use one month or repeat the one-time fee."
+        }
+      ],
+      "narration": "Imagine arriving at work on the first day with your new order service. The old supplier has sent a file with a million rows. Every customer has a number. Every order has a number. What you don’t have is the information that tells you which orders belong to which customer.\n\nDid the supplier give you your data? It may have delivered exactly what the agreement required. Can you run the business? That’s a harder question. You’re discovering the price of leaving a service at the moment when you have the least bargaining power.\n\nThere’s an older example worth remembering. Datateam Business Media, a magazine publisher, had an outside company called Your Response managing subscriber information. A published account from twenty fourteen describes a dispute over fees as the relationship ended. The provider withheld the database while it sought payment. The publisher wanted access before paying. The agreement left the handover unresolved.\n\nPut yourself in charge of sending the next issue. Which subscribers paid for another year? Who changed addresses? Which readers asked you to stop delivery? You may have a warehouse full of magazines and a working postal service. Without the information that connects a reader to a subscription, you have a different kind of service interruption.\n\nI’m interested in the business choices you can make before reaching that point. Bring people from purchasing, technology and the receiving department into the conversation while two suppliers are still competing for your business. Ask each supplier to show you a sample of what you’d receive if you decided to leave.\n\nThe first thing to check is completeness. You want active records and the history needed to interpret them. Imagine a customer who paid for a replacement part and then received a partial credit. If you get only the current balance, you may be unable to explain it. Ask for the original charge, the credit, the dates and the link between them. Ask how you’ll receive pictures, correspondence and documents that live outside the main records.\n\nNext, check usability. A data dictionary explains what fields mean and which values are allowed. One supplier uses the letter C to mean closed. Another uses it for canceled. Those differences matter when someone is waiting for a shipment. Give the files and the dictionary to someone who hasn’t worked on the old system. Have them recreate a statement and explain the balance without calling the original supplier.\n\nThen test the clock. The old company sends a full copy on Friday evening. A customer changes an order on Saturday. The new system opens Monday. Who carries the weekend changes across? You may need a second delivery containing just the changes since Friday, plus a way to check for omissions and duplicates. Put those steps into the transition rehearsal.\n\nNow put a price on the exit. Suppose a supplier charges twenty thousand dollars to prepare the export. The receiving team needs a hundred hours at a hundred dollars an hour to convert and check it. That’s another ten thousand. Two months of overlapping service cost six thousand each in extra payments. Add twenty, ten and twelve thousand. Your exit already costs forty two thousand dollars, before anyone teaches the staff a new process.\n\nIf the handover takes another month, what costs keep running? The overlap could add six thousand. The specialist doing the conversion may be booked elsewhere. If you must renew the old service for a full year to get that extra month, the effect could be much larger. Look for the point where a small delay causes a large jump in cost.\n\nA purchasing manager can ask for a schedule of transition fees, a named support team and access to exports while commercial issues are being resolved. Ask your advisers to turn the business needs into workable terms. Give someone at Northline responsibility for verifying that the promised export continues to work after major updates.\n\nThere’s a reasonable argument for accepting some dependence. A provider may offer a capability that takes years to reproduce and creates real value while you use it. Compare that value with the cost of switching, including the chance that a customer or regulator changes what you must do. A relationship can be difficult to leave and still be worth entering.\n\nDecide who holds the most recent tested copy and who can open it when the usual administrator is away. A backup stored inside the account you’re about to lose may disappear at exactly the same time as the live data. Include that question in the rehearsal.\n\nWhen the supplier says you can take your records whenever you want, ask to spend an afternoon trying it. Pick a messy transaction, follow it out of the old system and back into a working statement. Your ability to explain that one customer’s balance can tell you more about the exit than a long list of supported file formats.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "fat-tail-in-numbers",
+      "title": "The fat tail in numbers",
+      "concept": "[Flyvbjerg and Budzier’s free research paper behind the course-pack article](https://arxiv.org/abs/1304.0265) reports a 27% average cost overrun across 1,471 IT projects. Roughly one in six fell into an extreme group averaging 200% over budget and nearly 70% beyond schedule. Those are historical sample results. They supply neither a probability for your investment nor a fixed reserve percentage. Examine typical performance, exposure in dollars and the consequences of several losses occurring together. An average of project percentages gives each project equal weight regardless of size.",
+      "example": {
+        "title": "Ten jobs and one large loss",
+        "body": "Ten fictional projects each budget $100,000. Nine finish exactly on budget. The tenth costs $250,000, an excess of $150,000 or 150%. Average overrun is (9 × 0% + 150%) ÷ 10 = 15%. The portfolio spends $1,150,000 against $1 million. One project accounts for the entire excess. A 15% reserve held separately by each project gives the troubled one just $15,000."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "One reserve, several claims",
+        "prompt": "Three programs depend on one supplier’s quarterly release. Each sponsor says a typical delay is affordable. Which response best tests the company’s exposure?",
+        "options": [
+          {
+            "text": "Use each sponsor’s midpoint estimate for the reserve",
+            "correct": false,
+            "feedback": "Separate midpoints miss a delay that hits several teams together."
+          },
+          {
+            "text": "Divide the current reserve equally among the teams",
+            "correct": false,
+            "feedback": "Allocating money doesn’t test whether the total is enough."
+          },
+          {
+            "text": "Price a missed window across all three programs",
+            "correct": true,
+            "feedback": "A shared scenario reveals overlapping extension costs and demands on staff."
+          },
+          {
+            "text": "Increase the largest project’s reserve by its average overrun",
+            "correct": false,
+            "feedback": "The largest budget alone leaves the other affected work out."
+          }
+        ],
+        "rationale": "The dependency can cause simultaneous losses. Price the combined demand before assigning the reserve."
+      },
+      "check": [
+        {
+          "question": "A $3 million program is stress-tested at a 200% cost overrun. What total funding would that scenario require?",
+          "options": [
+            "$6 million",
+            "$3 million",
+            "$12 million",
+            "$9 million"
+          ],
+          "answer": 3,
+          "rationale": "Twice the budget is the extra $6 million. Add the original $3 million once. The other totals omit or duplicate part of the exposure."
+        },
+        {
+          "question": "Two portfolios with equal total budgets have identical mean percentage overruns. What helps identify which threatens a fixed cash reserve?",
+          "options": [
+            "The average project duration",
+            "The proportion using outside suppliers",
+            "The number of sponsors sharing a common supplier",
+            "The largest combined overrun in dollars"
+          ],
+          "answer": 3,
+          "rationale": "Combined dollar exposure tests the reserve. Sponsor count, duration and supplier mix may explain risk but do not quantify the cash gap."
+        }
+      ],
+      "narration": "Your company finished ten projects last year. A colleague reports that the typical project met its budget. The finance director reports that the company spent a hundred and fifty thousand dollars more than planned. Who’s right?\n\nLet’s reconstruct the year. Put ten envelopes on the table. Each holds a hundred thousand dollars. Nine teams finish their work for exactly what’s in their envelope. The last team needs two hundred and fifty thousand dollars to finish. It has a hundred thousand. Somebody needs to find another hundred and fifty thousand.\n\nIf you arrange the results from lowest to highest, both projects in the middle came in on budget. That middle result is called the median. It gives a reasonable description of what happened to an ordinary team. Now look at the company’s checkbook. Nine payments of a hundred thousand make nine hundred thousand. Add the last payment of two hundred and fifty thousand. You spent a million one hundred and fifty thousand against a plan of one million.\n\nThe company is fifteen percent over. You can get the same number by averaging the ten individual overrun percentages in this particular example. Nine are zero. The last is a hundred and fifty percent over. Divide a hundred and fifty by ten and you get fifteen. The two calculations agree because every team started with the same money.\n\nHere’s where an executive can make a costly mistake. Give each project next year an extra fifteen thousand dollars and forbid transfers between projects. You’ve set aside a hundred and fifty thousand in total. If last year repeats, the project that needs help can get only fifteen thousand. You have enough cash in the building and a policy that leaves the team a hundred and thirty five thousand short.\n\nWould a central reserve solve the problem? It would help if the same loss happened again and a decision maker could release money quickly. But now imagine the tenth project had a million dollar budget of its own. The other nine still get a hundred thousand each. The tenth goes a hundred and fifty percent over again. This time it needs an extra million and a half.\n\nThe average of the ten percentages is still fifteen percent. The planned spending was one million nine hundred thousand. Divide the extra million and a half by that plan and the portfolio is nearly seventy nine percent over. The size of the troubled project matters enormously to the person paying for it.\n\nThis is the difference I want you to hear when you read about research on technology risk. In their twenty eleven Harvard Business Review article, Flyvbjerg and Budzier reported on fourteen hundred and seventy one projects. The average cost increase in their sample was twenty seven percent. Roughly one project in six belonged to a group with much more severe trouble. Within that group, cost overruns averaged two hundred percent and delays averaged almost seventy percent of the planned duration.\n\nTry translating the cost finding into a board conversation. A two hundred percent overrun on a five million dollar plan adds ten million. The total would be fifteen million. Would the company still be able to make payroll, invest in its factories and meet commitments to customers? This is a stress test. The research doesn’t tell you that your particular plan has a one in six chance of costing fifteen million dollars.\n\nAlso ask whether the projects depend on each other. Suppose five teams need a vendor to deliver the same piece of software. If the vendor misses a deadline, all five teams may ask for the central reserve together. You could have five project managers reporting separate risks that are really one shared event. Ask for the supplier’s name behind every critical dependency and see which names recur.\n\nWhat should the board do with that information? It might reserve money centrally, limit the amount committed to one supplier or postpone the second rollout until the first works under real conditions. It might decline a proposal whose failure would threaten the rest of the business even though its average return looks attractive.\n\nSet a limit on how much of the central reserve one sponsor can draw without a fresh vote. If the largest program asks for all of it, show what protection would remain for the other nine teams. Directors can then weigh a rescue against the new exposure it would create elsewhere in the business.\n\nIf directors ask for one number, give them the amount that would force a second decision about which commitments to suspend.\n\nGo back to the person who reported that the typical team met its budget. That statement can stay in the report. Beside it, show the largest loss, the share of the company’s money exposed and the commitments that would be crowded out if the loss happened again. Now the statement describes the year without hiding the part directors most need to hear.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "outside-view",
+      "title": "Taking the outside view",
+      "concept": "**Reference-class forecasting** starts with observed results for comparable work. Define the class before inspecting winners and losers. Match the stage at which the original estimates were made, what they included and the kind of delivery involved. Calculate the spread of actual costs relative to those estimates. Locate the proposed budget in that spread. Adjust for differences supported by evidence and show the original comparison alongside the adjustment. [Homes England’s 2024 guidance on optimism bias and contingency](https://www.gov.uk/government/publications/optimism-bias-and-contingency-at-homes-england/optimism-bias-and-contingency-at-homes-england-accessible-version) explains the method and the importance of comparable baselines.",
+      "diagram": {
+        "title": "Forecasting from the outside in",
+        "source": "flowchart LR\n  RC[Similar past projects] --> D[Their actual outcomes]\n  D --> P[Where ours likely sits]\n  P --> A[Adjust for real differences]",
+        "steps": [
+          {
+            "text": "Select comparable projects and collect actual outcomes against original plans.",
+            "highlight": [
+              "RC",
+              "D"
+            ]
+          },
+          {
+            "text": "Use the spread of those outcomes to locate a plausible range for this investment.",
+            "highlight": [
+              "D",
+              "P"
+            ]
+          },
+          {
+            "text": "Adjust that range only for differences supported by evidence.",
+            "highlight": [
+              "P",
+              "A"
+            ]
+          }
+        ],
+        "description": "Select comparable projects and collect actual outcomes against original plans. Use the spread of those outcomes to locate a plausible range for this investment. Adjust that range only for differences supported by evidence."
+      },
+      "example": {
+        "title": "The four million dollar forecast",
+        "body": "A team estimates $4 million. Five comparable projects cost 1.0, 1.1, 1.3, 1.6 and 2.0 times their initial estimates. The middle ratio gives $4 million × 1.3 = $5.2 million. Four of five finished at or below 1.6 times plan, suggesting a $6.4 million stress case. Five observations illustrate a range. They cannot establish a reliable 80% confidence level for this project."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "What counts as outside evidence?",
+        "prompt": "Which estimate gives the strongest outside view for a first funding request?",
+        "options": [
+          {
+            "text": "The lead engineer’s detailed estimate plus a delivery buffer",
+            "correct": false,
+            "feedback": "A buffer still starts with this team’s forecast."
+          },
+          {
+            "text": "The median quote from three competing vendors",
+            "correct": false,
+            "feedback": "Quotes compare offers. They don’t establish what similar work eventually cost."
+          },
+          {
+            "text": "Actual costs relative to initial estimates on comparable replacements",
+            "correct": true,
+            "feedback": "Matching initial estimates and observed results gives the right comparison."
+          },
+          {
+            "text": "The final revised budgets for projects that launched on time",
+            "correct": false,
+            "feedback": "Late revisions contain information unavailable now, and the sample excludes failures."
+          }
+        ],
+        "rationale": "Look for comparable starting points and outcomes, including disappointing ones."
+      },
+      "check": [
+        {
+          "question": "A team is requesting initial funding. Which historical baseline best supports a comparable forecast?",
+          "options": [
+            "Final budgets after all change orders",
+            "Estimates at the same approval stage",
+            "Winning supplier quotes after design",
+            "Latest revisions before each launch"
+          ],
+          "answer": 1,
+          "rationale": "Matching the information available at initial approval reduces hindsight effects. Revisions, later quotes and final budgets embed later knowledge."
+        },
+        {
+          "question": "A comparable group’s median actual-to-plan ratio is 1.4. The new estimate is $5 million. What is the unadjusted median comparison?",
+          "options": [
+            "$5.4 million",
+            "$3.57 million",
+            "$7 million",
+            "$2 million"
+          ],
+          "answer": 2,
+          "rationale": "Multiply five by 1.4. Two is the uplift alone, 5.4 adds a ratio as dollars and 3.57 divides instead."
+        }
+      ],
+      "narration": "How long does it take to drive to the airport? You might add the time to reach the highway, the time on the highway and the time to park. Or you might open your calendar and look at how long the last ten trips took when you left the office on a Friday afternoon. I’d like both answers before I book a flight.\n\nThe first method is an inside view. You know the steps. You estimate each one and put them together. A project team does that when it breaks a system replacement into design, conversion, testing and launch. The detail is valuable because it tells you what people plan to do. It’s also easy to leave out a delay that has no box of its own on the schedule.\n\nThe second method is an outside view. Start with the experience of other trips that resemble this one. For a technology investment, the group of projects you choose to compare is called a reference class. The care you take in choosing that group matters more than the sophistication of the spreadsheet.\n\nSuppose a team asks for four million dollars to replace the order system across several branches. The proposed amount includes converting customer records and connecting the warehouse. It excludes ongoing support. The team is asking for its first approval. Which records would you ask the finance department to find?\n\nLook for other replacements with several sites, old records and a similar need to keep trading during the move. A brand new system at a business with no existing customers might miss the hardest part of your job. A small upgrade that leaves all the old connections in place has the same problem. You want a broad enough group to learn something, but the jobs need to face similar obstacles.\n\nCheck the date on each estimate. A budget issued after all the difficult testing is complete has information you don’t have at first approval. Comparing that mature estimate with an early one will make your early forecast look safer than it is. Retrieve the original request and the eventual spending for the same work. If you can only find the last approved revision, label that limitation.\n\nWe’ll use five records to see how the calculation works. In each case divide actual cost by the early estimate. A project estimated at two million that finished at two million six hundred thousand has a ratio of one point three. That means it used a dollar thirty for every dollar originally planned.\n\nArrange the five ratios in order. They are one, one point one, one point three, one point six and two. Take the middle number, one point three. Multiply our four million by that number. You get five million two hundred thousand. That’s a million two hundred thousand above the team’s request.\n\nLook further along the line. Four of those five comparisons finished at or below one point six times their estimates. Multiply four million by one point six. That’s six million four hundred thousand. You might ask how the company would handle that amount. With only five projects, one more observation could change the picture considerably. Avoid promising the board an eighty percent chance of staying under that figure.\n\nSomebody on the team objects. This time the customer records have already been cleaned. That’s a real difference if you can demonstrate it. Ask for the results of a trial conversion. How many records needed manual repair? How much did that work contribute to the misses in the other projects? Reduce the allowance for that specific problem if the evidence supports it. Keep the allowance for unrelated risks, like a supplier missing a delivery.\n\nNow imagine the team’s argument is simply that everyone is highly experienced and committed. Ask whether the earlier teams were experienced too. What exactly will this team do differently? A difference you can observe gives you a basis for changing the estimate. Enthusiasm tells you very little about the cost of conversion.\n\nOne more question for finance. What happened to projects that were stopped? A canceled effort may have spent a great deal without producing a working system. If your file contains only successful launches, the comparison hides an important possibility. Record abandoned work and what it cost separately so the board can see the risk of buying no usable result.\n\nLook closely at currency and dates too. A supplier’s price from several years ago may include very different wage rates. Cost ratios help with scale. They won’t fix a comparison in which one team included five years of support and another stopped counting on launch day.\n\nBring both views back to the meeting. Keep the team’s four million and its detailed plan. Put the five point two million comparison beside it. Ask the team to explain the gap with evidence. That conversation is where a forecast starts to improve.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "warning-signs",
+      "title": "Early warning signs",
+      "concept": "A **warning sign** matters when it changes the likelihood of meeting a commitment or reduces the time available to respond. Compare status with the original plan, changes in scope and evidence of working results. Repeated milestone resets, departures from critical roles and testing squeezed against an immovable launch date deserve investigation. A single late routine task may have little effect if there is time to recover. Require the owner to explain what changed, which dependency is exposed and what decision is needed.",
+      "example": {
+        "title": "The report that stayed green",
+        "body": "A fictional distributor reports “on track.” The original trial was due in May and is now scheduled for July. Two acquired branches have joined the rollout without additional staff. The promised September launch still stands, but testing has fallen from eight weeks to three. Ask for a working sample, a revised capacity estimate and a decision on which branches can safely proceed. The status label alone cannot answer those questions."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Investigate or monitor?",
+        "prompt": "Mark a Red flag when the stated facts threaten delivery or hide evidence. Treat a contained event with no remaining effect as Ordinary noise.",
+        "categories": [
+          "Red flag",
+          "Ordinary noise"
+        ],
+        "items": [
+          {
+            "text": "A class moves a day and all learners still finish before launch",
+            "category": "Ordinary noise"
+          },
+          {
+            "text": "The supplier loses its only conversion specialist",
+            "category": "Red flag"
+          },
+          {
+            "text": "Returns testing disappears while the launch date holds",
+            "category": "Red flag"
+          },
+          {
+            "text": "A corrected typo leaves the forecast unchanged",
+            "category": "Ordinary noise"
+          },
+          {
+            "text": "Two new sites join without any capacity review",
+            "category": "Red flag"
+          },
+          {
+            "text": "Leadership sees only the latest dates after repeated resets",
+            "category": "Red flag"
+          },
+          {
+            "text": "A spare replaces a failed device during planned setup with no lost time",
+            "category": "Ordinary noise"
+          },
+          {
+            "text": "A deputy who passed the rehearsal covers a planned absence",
+            "category": "Ordinary noise"
+          }
+        ],
+        "rationale": "Lost expertise, missing tests, unpriced scope and erased schedule history warrant investigation. Training, wording, equipment and staffing changes here have functioning substitutes or no remaining impact."
+      },
+      "check": [
+        {
+          "question": "Defect counts fall while the release date holds. Which finding most undermines confidence in the decline?",
+          "options": [
+            "Returns were dropped from the test set",
+            "A second tester joined",
+            "Developers fixed routine errors earlier",
+            "The same cases now run twice a day"
+          ],
+          "answer": 0,
+          "rationale": "Removing coverage can conceal failures. Staffing, earlier fixes and frequent comparable tests do not themselves show lost coverage."
+        },
+        {
+          "question": "The lead vendor analyst leaves a week before conversion. What evidence best reduces concern about the handoff?",
+          "options": [
+            "The contract includes replacement terms",
+            "A deputy completed a conversion alone",
+            "The vendor filled the vacant position",
+            "The vendor supplied a transition checklist"
+          ],
+          "answer": 1,
+          "rationale": "Independent completion demonstrates transferable skill. A filled position, a checklist or a contract remedy does not establish readiness."
+        }
+      ],
+      "narration": "On the first Monday of every month, a project manager sends a one page update. For five months the same phrase has appeared at the top. On track. This month the warehouse supervisor calls you directly. She wants to know why the project team just canceled the only weekend her staff had reserved to try the new system.\n\nBefore you accuse anybody of hiding something, ask what the words on track refer to. The project manager may be comparing progress with a schedule approved last Friday. The warehouse supervisor is comparing it with the schedule she used to arrange shifts two months ago. The difference between those schedules could be the most useful part of the report.\n\nLet’s examine a distributor planning a September launch. In the original plan, the first working branch would be ready in May. That gave the company the summer to fix problems before its busiest season. The latest plan puts the trial in July. Read the two dates out loud and ask what work now has less room.\n\nA milestone is a point where you should be able to demonstrate something important. The value of a working branch in May was the chance to learn how real orders would move through the warehouse. A July demonstration may still happen on the newly promised day. Two months of learning time have already disappeared.\n\nNow ask whether the amount of work stayed the same. The distributor acquired two branches. Sales promised both of them the new service. The project team didn’t get additional people. The list of locations is longer and the calendar is shorter. This is scope growth. Scope describes what the team has agreed to deliver. An extra branch might be easy if it follows the same process. Ask whether it uses the same product numbers, payment terms and warehouse software.\n\nThe third change is harder to see. Testing used to take eight weeks. The new plan shows three. Have the engineers found a way to run the same tests faster, or have they stopped testing some of the cases? Ask them to show you which orders were included last time and which ones will be included now. If returns and partial shipments disappeared from the list, the risk has moved to the first customers who try them.\n\nConsider another piece of news. A supplier’s lead engineer has left. Is that a reason to stop? It depends on the work. If two people have already performed the conversion independently and a replacement is ready, watch the transition. If the departing engineer is the only person who knows how old customer numbers map to new ones, the departure could block every branch. A personnel count can look unchanged while critical knowledge disappears.\n\nHow do you avoid reacting to every small stumble? Suppose a training room is unavailable on Tuesday. The facilitator moves the class to Wednesday. Everyone can still attend and the first branch opens on the same day. That’s probably ordinary variation. Now suppose Wednesday is the last day before seasonal staff arrive and the room holds half as many people. Ask who will be working without training. The same one day slip can carry different consequences.\n\nYou need a small set of facts you can compare over time. Keep the original date, the current estimate and the actual date when something works. Record the number of locations promised and the number that have completed a real transaction. Show how many serious problems remain, how long they’ve been open and how often a repair fails when tested again.\n\nBeware of a pleasing trend that hides a change in what gets counted. If the team closed fifty simple issues but the three defects that stop invoicing are still there, ask about those three. A graph of total defects might make the month look like a success. A customer waiting for a correct invoice will have a different view.\n\nWhat do you do with the July trial? One option is to protect a full test period by holding the acquired branches for a later release. Another is to move the launch date and price the extra time. You might also fund a second testing team if there’s independent work for it and enough time to teach them.\n\nTry asking the supplier to show the last complete order that crossed every system. If the answer is a demonstration from six weeks ago, find out what has changed since then. A connection that worked before the acquisition may still be waiting for a test with the new branches’ records.\n\nAsk who owns the decision to drop a test. A change to coverage deserves the same visibility as a change to the date.\n\nGive the operations sponsor a choice with consequences. Name the date by which the warehouse needs an answer to organize shifts. The point of noticing an early warning is to leave somebody with enough time to do something useful about it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "mitigations",
+      "title": "Making big projects smaller",
+      "concept": "A **mitigation** changes the likelihood or consequence of a problem. Deliver a useful slice of service, exercise it under realistic conditions and require evidence before expanding. Independent assurance gives someone outside the delivery team authority to challenge readiness. Contingency is money or time held against uncertainty, sized using comparable outcomes and released under agreed rules. Smaller releases help when each one can teach something meaningful and a failure can be contained. They add risk if the business cannot safely operate two systems together.",
+      "example": {
+        "title": "A smaller release that can teach us something",
+        "body": "A distributor proposes moving all 12 branches over one weekend. Instead, rehearse a representative branch with orders, returns and billing. Run a limited live pilot with a tested fallback. An independent controller reconciles totals. Release three more branches only after the sponsor accepts evidence. Divide the remaining eight into two groups of four. Budget temporary connections and support for branches still on the old service."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What does each control change?",
+        "prompt": "Choose the primary problem the intervention addresses.",
+        "categories": [
+          "Scope and size",
+          "Estimate optimism",
+          "Delivery visibility"
+        ],
+        "items": [
+          {
+            "text": "An independent reviewer selects transactions to verify",
+            "category": "Delivery visibility"
+          },
+          {
+            "text": "The sponsor must see a real return and refund before approving expansion",
+            "category": "Delivery visibility"
+          },
+          {
+            "text": "Move one location before exposing the other eleven",
+            "category": "Scope and size"
+          },
+          {
+            "text": "Leave optional product lines on the existing platform",
+            "category": "Scope and size"
+          },
+          {
+            "text": "Use historical overruns to challenge a supplier’s contingency",
+            "category": "Estimate optimism"
+          },
+          {
+            "text": "Replace best-case staffing assumptions with comparable actual effort",
+            "category": "Estimate optimism"
+          }
+        ],
+        "rationale": "Demonstrations and independent selection expose progress. Limiting locations or products contains scope. Historical costs and staffing records challenge optimism."
+      },
+      "check": [
+        {
+          "question": "A pilot succeeds at a small site with no returns. The next group handles many returns. What should precede expansion?",
+          "options": [
+            "Increase the budget for launch support",
+            "Add more sales-only branches",
+            "Extend the pilot with the same mix",
+            "Test a return through the credit process"
+          ],
+          "answer": 3,
+          "rationale": "A return tests the missing path. More of the same activity and extra money do not demonstrate that credits work."
+        },
+        {
+          "question": "A team’s estimate assumes one conversion pass. Similar projects needed three. What directly addresses the estimate risk?",
+          "options": [
+            "Price the likely extra passes",
+            "Assign a senior executive sponsor",
+            "Reduce the number of progress meetings",
+            "Move training back"
+          ],
+          "answer": 0,
+          "rationale": "Historical effort challenges the one-pass assumption. Sponsorship, meeting changes and rescheduling leave the estimate unsupported."
+        }
+      ],
+      "narration": "A program director says there’s only one way to replace the warehouse system. Close all twelve branches on Friday evening, move the records over the weekend and open on Monday with everybody using the new service. What would have to be true for you to say yes?\n\nThere are situations where a single move makes sense. Imagine two systems that can each promise the same last item to a customer. If they can’t share reservations reliably, running both at once could create errors that never happen on either system alone. A staged rollout needs a way to handle those shared decisions. Price that work before you promise the board that smaller releases will be cheaper.\n\nFor our distributor, suppose we can keep one reliable inventory record while changing how branches place orders. That gives us room to try a different approach. Start by identifying the smallest piece of the business that can tell us whether a real customer will receive the right item and a correct bill.\n\nA screen that accepts an order is too small for this purpose. It tells us the agent can type. We need to follow the order into the warehouse, through shipping and into finance. Then have a customer send one item back and check the credit. A small release that crosses those boundaries can teach us more than a demonstration of every menu in the application.\n\nWhich branch would you pick? The smallest location looks attractive because a failure would affect fewer people. Suppose it sells only standard parts and never handles returns. A successful week there could tell us very little about the other eleven locations. Look for a manageable branch with a mix of work that resembles the next group. Arrange extra coverage and tell staff how to get help.\n\nBefore accepting any live orders, practice the switch with realistic records in a controlled environment. Then practice going back. During a rehearsal, enter an order after the change and see whether you can recover that order on the old service. If the team restores yesterday’s records and loses today’s sale, the rehearsal has just earned its cost.\n\nAgree on a decision point. The pilot branch must process a full billing cycle. Finance must be able to reconcile the money, which means matching the amounts recorded in both places and explaining every difference. The branch manager must demonstrate that staff can handle a return during a busy period. A controller outside the delivery team reviews the evidence and can challenge the conclusion.\n\nWhy pay for an independent review? The people who built the service know it best. They also know which paths work smoothly and may naturally pick those paths for a demonstration. Give the controller a selection of actual transaction types and the authority to choose which examples to trace. Ask the controller to report directly to the person who can delay the next release.\n\nIf the pilot passes, bring three more branches across. You now have four on the new service and eight left. Split those eight into two groups of four. Before each group moves, review what happened in the last one. A problem that affects one branch might be easy to correct by hand. Multiplying the workload by four can make that same workaround impossible.\n\nWhere does the extra money come from if you find a problem? Return to the comparable projects. Suppose your base estimate is four million and a serious but plausible comparison puts the cost at six million four hundred thousand. The gap is two million four hundred thousand. You might not reserve that entire amount. You do need to explain who can release additional money, which work can shrink and when you would stop instead.\n\nBe careful about buying the same protection twice. If you’ve already paid for six months of parallel support in the base estimate, check what the historical overruns included. An allowance for the identical six months would overstate your need. Additional months beyond those six are a different risk.\n\nWrite down which risk each protection is supposed to reduce. A second estimate can expose a weak assumption about effort. It can’t keep a bad order from reaching a customer. A pilot can limit the number of affected customers. It can’t tell you what a supplier will charge next year. Choose a combination that covers the important gaps.\n\nGive each control a deadline as well. Once the supplier has ordered equipment for every site, a trial may still improve training but it can no longer prevent that purchase.\n\nEvery protection has a price. The staged plan adds temporary interfaces, staff time and repeated launch weekends. Set those costs beside the damage if every branch loses access at once. Ask which serious problems the pilot could actually expose and which ones appear only at full volume. For a volume problem, add a separate load test. Now each dollar of protection has a job you can explain.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decisions-not-outcomes",
+      "title": "Judge the decision, not just the outcome",
+      "concept": "**Outcome bias** means letting the eventual result distort an assessment of the earlier choice. Review the alternatives, evidence, uncertainty and safeguards available at the decision date. Then use the result to improve future estimates. A bad result deserves investigation even when the original choice was reasonable. A favorable result can conceal an unsupported assumption. From Brett’s bookshelf, [Annie Duke’s Thinking in Bets (optional book)](https://www.penguinrandomhouse.com/books/552885/thinking-in-bets-by-annie-duke/9780735216358/) offers a practitioner’s perspective on separating a decision from the luck that followed it.",
+      "example": {
+        "title": "Two launches, opposite lessons",
+        "body": "One retailer skips a recovery rehearsal despite an unresolved defect. Quiet trading keeps the defect hidden. Another rehearses recovery, verifies staffing and limits its pilot. A previously unknown supplier failure still interrupts service. The first launch succeeds and the second struggles. Reward the stronger preparation, investigate the interruption and ask whether the second team could reasonably have detected the dependency."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Before reading the decision record, ask what would change your assessment of the result.",
+        "items": [
+          {
+            "label": "Launch was smooth despite a known defect.",
+            "content": "The manager skipped an available retest of a serious payment fault. Quiet trading protected the result. The choice left customers unnecessarily exposed."
+          },
+          {
+            "label": "A trial stopped after an unexpected disruption.",
+            "content": "The lead had rehearsed recovery and stopped at the agreed threshold. The decision was defensible on that evidence. Investigate earlier warnings before concluding."
+          },
+          {
+            "label": "A supplier missed a delivery window.",
+            "content": "The delay alone tells little. Look for the supplier’s earlier reliability record, contingency time and who accepted the remaining risk."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A system launched without incident after the manager waived a failed recovery test. What should reviewers examine first to assess the waiver?",
+          "options": [
+            "The risks and options known then",
+            "Actual sales in the next quarter",
+            "The number of launch-day complaints",
+            "The recovery tools introduced a year later"
+          ],
+          "answer": 0,
+          "rationale": "The earlier choices and available evidence establish decision quality. Later sales, complaints and tools can inform learning but were unavailable then."
+        },
+        {
+          "question": "A team suffered a supplier failure despite a rehearsal. Which fact most challenges the claim that the failure was unforeseeable?",
+          "options": [
+            "A later investigation identified the cause",
+            "The supplier paid a service credit",
+            "The sponsor had an advance warning",
+            "Coverage improved after the interruption"
+          ],
+          "answer": 2,
+          "rationale": "The prior warning was actionable at the time. Later diagnosis, improvements and compensation do not establish earlier knowledge."
+        }
+      ],
+      "narration": "You have two managers up for promotion. One launched a service on time with no customer complaints. The other delayed a launch after an interruption that made the local news. The chief executive wants to give the first manager a bigger program. What do you want to see before you agree?\n\nI’d ask for the material each person had the afternoon before launch. Give me the test results, the alternatives, the unresolved problems and the notes from the decision meeting. Hold the final incident reports for a few minutes. I want to try making the choice with the information they had.\n\nThe first manager runs a retailer’s checkout project. On Thursday the test team reports that when a card payment times out, a second attempt can create a duplicate charge. The supplier believes it fixed the problem. The test environment is booked for another project. The manager could move the launch a week and repeat the test. The marketing department has already bought advertising for Saturday.\n\nImagine you’re in that meeting. What’s the cost of waiting? Some of the advertising could be wasted. You may have to staff another weekend. What’s the cost of going ahead? A duplicate charge might tie up money a customer needs for groceries. People will call the bank and the retailer. The team hasn’t established how it would locate every affected payment and put the money back.\n\nThe manager approves the launch without arranging another check or a way to contain the problem. Saturday turns out to be unusually quiet. Nobody encounters the timeout. At Monday’s meeting everyone congratulates the team.\n\nHere’s the second manager. Her team is introducing a delivery scheduling service. It has tried the new process at one location, measured the load, practiced restoring the old service and verified that someone can reach the supplier after hours. The business sponsor agrees to expand to a small group of customers and signs off on the limit. The team knows when to stop taking reservations.\n\nOn Saturday an unexpected failure at a supplier interrupts scheduling. The manager stops the expansion, switches to the backup process and contacts affected customers. A few deliveries are late. The next launch moves out a week. It’s a painful weekend, and the manager has some explaining to do.\n\nWhose judgment would you trust? If you find yourself going back to the headlines, try exchanging the outcomes. Imagine the duplicate charge appears on the very first order and the scheduling supplier has an uneventful weekend. Neither manager has changed a single thing about the decision. If your rating of their preparation changes, you’ve caught a bit of outcome bias in your own thinking.\n\nThere’s a danger in taking this exercise too far. Calling something bad luck can become an excuse to stop investigating. Ask the second team whether the supplier had reported similar problems to other customers. Did somebody know the backup used the same underlying service? Was there a reasonable test the team could have performed? A fact discovered after the event may show you where to look for evidence that existed earlier.\n\nSeparate those dates carefully. A supplier bulletin issued on Friday morning could have been available before the vote. A root cause identified for the first time on Monday could help the next team without making Friday’s decision irresponsible. Record when the evidence became available and who could reasonably have obtained it.\n\nA simple decision record helps. While you’re making the choice, write down what you expect to happen, how confident you are and what would cause you to change course. Include the strongest argument for waiting and the person who made it. That gives you a record of genuine disagreement before success or failure changes everyone’s memory.\n\nOver several launches you can compare confidence with experience. If managers describe ten releases as almost certain to go smoothly and five require emergency intervention, ask how they’re assigning confidence. One unusual weekend tells you little about a person’s skill. A repeated gap between predictions and results gives you a reason to change the review process.\n\nThere’s one useful question for the chief executive, too. What behavior will the promotion reward? If a manager gets credit for avoiding a delay even when an unresolved defect puts customers at risk, the next manager may learn to keep a test result out of the meeting. Consider what you want them to bring you next time.\n\nWhat would you tell the two managers on Monday? Ask the first to verify the payment repair while traffic is still manageable and establish a recovery procedure. Ask the second to trace the supplier dependency and show how customers were protected when the service went down. Both have work to do. You can recognize sound judgment, correct weak judgment and still take responsibility for every customer who had a bad experience.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "kill-criteria",
+      "title": "Kill criteria: deciding in advance when to stop",
+      "concept": "**Stop criteria** are conditions agreed in advance that end a particular investment or approach. Set review points, evidence requirements and authority before spending builds pressure to continue. A partial result can justify a pause or a bounded change of direction. A serious breach can require immediate suspension. **Sunk costs** are past expenses that cannot be recovered. Compare future costs and benefits of continuing, changing or leaving, including unavoidable wind-down costs. Preserve useful work and assign responsibility for customers even when the project ends.",
+      "diagram": {
+        "title": "A decision point with criteria set in advance",
+        "source": "flowchart TD\n  W[Work to the next decision point] --> E{Evidence meets the criteria?}\n  E -->|yes| C[Continue]\n  E -->|partly| R[Redirect]\n  E -->|no| S[Stop]\n  C --> W\n  R --> W",
+        "steps": [
+          {
+            "text": "Work proceeds to a decision point where evidence is tested against agreed criteria.",
+            "highlight": [
+              "W",
+              "E"
+            ]
+          },
+          {
+            "text": "A pass means continue working to the next review.",
+            "highlight": [
+              "E",
+              "C",
+              "W"
+            ]
+          },
+          {
+            "text": "A partial result calls for a change of direction and another period of work before review.",
+            "highlight": [
+              "E",
+              "R",
+              "W"
+            ]
+          },
+          {
+            "text": "Failure to meet a critical requirement ends this approach. There is no automatic return to work.",
+            "highlight": [
+              "E",
+              "S"
+            ]
+          }
+        ],
+        "description": "Work proceeds to a decision point where evidence is tested against agreed criteria. A pass means continue working to the next review. A partial result calls for a change of direction and another period of work before review. Failure to meet a critical requirement ends this approach. There is no automatic return to work."
+      },
+      "example": {
+        "title": "When a missed target changes funding",
+        "body": "Before a pilot, Northline requires 100 sampled invoices to reconcile, zero duplicate charges and handling time below four minutes on average. A single duplicate suspends live processing immediately. If controls pass but service is slow, the sponsor may authorize one $10,000 repair and retest. A repeat duplicate on retest ends this design. The operations chief owns the funding decision. The duty lead can stop live work."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "A failed retest",
+        "prompt": "A live pilot is already safely suspended. The board must resolve a reported repeat defect. Arrange the steps so each has the evidence it needs.",
+        "items": [
+          "Verify the repeat defect against the original transaction records",
+          "Apply the pre-agreed stop rule to the verified finding",
+          "Compare future wind-down and replacement costs for the triggered exit",
+          "Have the authorized sponsor select and record the funded exit route",
+          "Assign the chosen transition tasks and notify affected branches"
+        ],
+        "rationale": "Verification establishes the event. The rule closes the failed design. Costed exit alternatives support an authorized choice before teams implement it."
+      },
+      "check": [
+        {
+          "question": "A failed pilot has consumed $600,000 that cannot be recovered. Which amount should affect the next vote?",
+          "options": [
+            "The original software purchase price",
+            "A fee payable only on termination",
+            "Staff costs already incurred",
+            "Past consulting payments"
+          ],
+          "answer": 1,
+          "rationale": "The exit fee varies with today’s choice. The other payments have already been incurred under either path."
+        },
+        {
+          "question": "A team misses a speed target while all safety controls pass. The charter permits one capped repair. What response follows that charter?",
+          "options": [
+            "Expand under the original budget",
+            "Change the target to match observed speed",
+            "Restart the pilot with no deadline",
+            "Authorize a bounded repair and retest"
+          ],
+          "answer": 3,
+          "rationale": "A bounded correction preserves the agreed test. Expansion, indefinite work and changing the target avoid it."
+        }
+      ],
+      "narration": "The supplier’s account manager calls just before the steering meeting. You’ve already spent nine hundred thousand dollars, he says. Surely you’re not going to throw that away over a ten thousand dollar fix.\n\nIt’s an effective argument because everyone in the room can picture the nine hundred thousand. Several people signed the original request. The finance director defended it to the board. Nobody wants to explain why it didn’t work. That’s exactly why I’d like to have this conversation before the first payment goes out.\n\nLet’s design the rules for a pilot at Northline. We’ll use the new ordering process at one branch. The operations chief can authorize the next round of spending. The person on duty can suspend live processing immediately if a customer might be charged twice. Those are different decisions. A service team shouldn’t have to wait until the next funding meeting to protect a customer.\n\nWhat will count as ready? Ask finance to select a hundred invoices from the pilot, including substitutions and returns. Match each invoice with the order and payment records. We need to explain every difference. We also need zero duplicate charges and an average handling time below four minutes. Write down how the team will measure time, including the work somebody does after the customer leaves.\n\nNow set a date to look at the evidence. If all the requirements are met, the operations chief can release funding for the next group of branches. That permission goes only as far as the next review. The team needs to bring back evidence from the larger group because a single branch can’t tell us everything about scale.\n\nSuppose all the money matches and nobody is charged twice. The average transaction takes four minutes and twenty seconds. What should we do? A slower process could create long lines at busy branches. Perhaps the extra time comes from a field that agents have to enter twice. Give the sponsor permission to spend up to ten thousand dollars on one correction and a repeat test if the expected improvement justifies it. Keep the wider rollout on hold.\n\nHere’s a more serious result. An agent retries a payment and the customer gets two charges. The duty lead stops live processing, arranges help for the customer and preserves the information needed to investigate. Use the established alternative for other orders. Only after the immediate problem is contained should the sponsor consider a controlled retest. If the same failure recurs in that retest, this design ends under the agreed rule.\n\nWhy distinguish a pause from a stop? A pause needs an unanswered question, a way to answer it, an owner and a time limit. Otherwise the team keeps spending money while the organization avoids saying no. A stop closes that path. It may still leave you with a useful list of requirements, a cleaner product catalog or a better way to test another design.\n\nNow let’s return to the supplier’s call. The nine hundred thousand dollars already paid is a sunk cost if you can’t recover it. It’s gone whichever way you vote. The ten thousand is still yours to spend. What else will you have to pay if the fix works? Suppose the supplier also needs another two hundred thousand for rollout and the branch staff need six weeks of training. Put those commitments into the comparison.\n\nStopping may cost money too. You might owe a termination payment or need a support extension. Some expenses are unavoidable under both options. Show those separately so the board can see which amounts actually change because of today’s vote. A refund available only if you stop today belongs in that comparison as well.\n\nWhat if the sponsor wants to change the rule after a miss? New evidence can justify revisiting a criterion. Record the original rule, the result, the new information and the person authorized to change it. Have someone outside the team challenge the explanation. A supplier’s confidence that next month will be better deserves a test before it deserves a new limit.\n\nSuppose the supplier offers the repair for free. Would that change the safety threshold? You might be more willing to pay for another afternoon in a test environment. The customer facing a second charge still needs the same protection. Keep the commercial negotiation separate from the evidence required before a branch can resume live transactions.\n\nConsider what the sponsor would say to the next team in line for funding. Every extra month spent on this pilot is a month the company may have to postpone a different improvement.\n\nAt the end of the meeting, the branch manager needs an operational answer. Which service will agents use tomorrow? Who will look after customers already in the system? What happens to the next invoice from the supplier? A decision to stop has to travel all the way from the boardroom to the desk where somebody takes the next order.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "overrun-case",
+      "title": "Case: a public overrun",
+      "concept": "A business case can lose its usefulness while progress reporting continues. [The Australian National Audit Office’s 2025 audit, paragraphs 2.5–2.8 and note 8](https://www.anao.gov.au/work/performance-audit/procurement-and-contract-management-of-the-new-federal-register-of-legislation-project), found gaps in the original assessment of delivery alternatives and procurement risk. The office responsible for the register supplied internal reviews covering delays and budget effects. The original planning documents remained unchanged. A sponsor facing a missed launch should require an updated comparison of remaining work, alternatives and risk before making a new commitment. That recommendation is a teaching judgment.",
+      "example": {
+        "title": "Australia’s Federal Register of Legislation",
+        "body": "[Australian National Audit Office 2025 audit, summary and paragraphs 1.6–1.8](https://www.anao.gov.au/work/performance-audit/procurement-and-contract-management-of-the-new-federal-register-of-legislation-project) give three different measures.\n\n- The 2017 plan targeted January 2020 at A$4.2 million.\n- The January 2024 launch carried a revised estimate of A$11.8 million.\n- Thirteen related contracts had reported amended values totaling A$13 million by June 2025. Their scope and timing differ from the launch estimate.\n\nUse the first two figures to measure budget growth. Keep the contract figure separate."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The release target has passed",
+        "prompt": "Imagine the Register sponsor reaches January 2020 without launch. The original plan lacks a comparison of delivery options. What should precede the next large commitment?",
+        "options": [
+          {
+            "text": "Request a more frequent summary of progress",
+            "correct": false,
+            "feedback": "Frequent updates still leave the alternatives unpriced."
+          },
+          {
+            "text": "Renew the full plan once the supplier gives a new date",
+            "correct": false,
+            "feedback": "A date alone gives no evidence about remaining cost or ability to deliver."
+          },
+          {
+            "text": "Require a fresh comparison of options and a working trial",
+            "correct": true,
+            "feedback": "A trial and revised comparison test the case for continuing while alternatives remain."
+          },
+          {
+            "text": "Judge the plan against the January 2024 launch cost",
+            "correct": false,
+            "feedback": "That later information was unavailable, and the revised budget is not a final cost."
+          }
+        ],
+        "rationale": "The strongest intervention changes what decision makers can know before spending more."
+      },
+      "check": [
+        {
+          "question": "A director calls A$13 million the final cost of launching the Register. What must be checked first?",
+          "options": [
+            "Which vendor operated the hosting service",
+            "Which minister approved the original budget",
+            "Whether scope and payment dates match",
+            "How many visitors used the new register after launch"
+          ],
+          "answer": 2,
+          "rationale": "Contract scope, dates and payments determine comparability. The approving minister, demand and supplier identity cannot establish the final bill."
+        },
+        {
+          "question": "Internal reviews reported delay but the original plan stayed unchanged. What evidence would best support a new funding vote?",
+          "options": [
+            "Costs and options still open then",
+            "The later public launch announcement",
+            "A list of completed steering meetings",
+            "The original release target"
+          ],
+          "answer": 0,
+          "rationale": "A forward comparison supports a choice at the time. The original target and meeting count omit alternatives, and the announcement came later."
+        }
+      ],
+      "narration": "Let’s return to that public register. This time you’re going to sit in a funding meeting. I’ll give you a date and ask you to leave everything you learned after that date outside the room. You’ll get to bring it back when we review the choice.\n\nThe date is the start of January twenty twenty. Australia’s Office of Parliamentary Counsel has been working on a new version of the Federal Register of Legislation. The original target for release has arrived. The replacement hasn’t launched. Imagine a sponsor asks you whether the office should keep going under the existing plan.\n\nWhat do you know? The original project budget was four point two million Australian dollars. The initial plan was prepared in twenty seventeen. The office still needs a way for people to find legislation. Reaching the target date without the planned release gives you a reason to reopen the case. It doesn’t tell you how many years the delay will last.\n\nHere’s how I’d prepare for that conversation. Ask for the most recent demonstration of a working service. Choose a piece of legislation that has changed over time. Can someone find the version that applied on a particular date? Can the people responsible for publishing a change verify what users will see? Those are proposed tests for our discussion. We don’t know from the missed date alone which features were causing trouble.\n\nAsk a second question. What choices did the original plan compare? The Australian National Audit Office later examined the planning record. It found that the office hadn’t examined alternative delivery approaches in its planning. The auditors also identified gaps in assessing risk, including the organization’s ability to manage a purchase of this kind. Those are features of the original planning process that a reviewer could have asked about at the time.\n\nTry stating a real alternative. One path is to continue with the full replacement as planned. Another is to complete a limited service in a controlled setting and seek an independent assessment of the remaining work. A third might involve buying specialist help for an area where the office lacks experience. You would have to establish whether those choices were feasible. A recommendation to get another opinion is more useful if you name the question the specialist must answer.\n\nWhat would you want the budget page to show? Start with work already paid for and commitments you cannot cancel. Put the remaining cost of each option in a separate column. Include the cost of maintaining the existing service until the new one can take over. Ask which people are needed on both efforts. If the same publishing specialists must keep current information available and test the replacement, you may have a staffing constraint that extra developers can’t solve.\n\nMy recommendation at this imagined meeting would be to authorize a bounded period of work while protecting the existing service. Require a working demonstration and an independently challenged estimate before committing to the rest. Set a date for the decision and make the consequences of a failed demonstration clear. Somebody else could reasonably favor continuing at full pace if they could show that stopping would put access to legislation at greater risk.\n\nNow let the later evidence back into the room. The register launched in January twenty twenty four, four years after the target. The estimated budget had reached eleven point eight million Australian dollars. The audit also reports thirteen related contracts with amended values totaling thirteen million dollars by June twenty twenty five. These are different measures from different dates. Adding the contract values to the budget would risk counting the same work twice.\n\nThere’s an important detail in a note to the audit. The office supplied eight internal reviews covering a period from November twenty eighteen through May twenty twenty three. They included information on delays and the budget. The auditors also found that the planning documents prepared in twenty seventeen weren’t revised as the project changed. It would be inaccurate to say nobody was reviewing progress.\n\nThink about the difference between two documents. One tells you where the project stands. The other tells you why the next commitment still makes sense compared with your alternatives. A team can produce a great many updates and leave the second question unanswered.\n\nImagine receiving a report that adds three months to the schedule. Ask what those months buy, what will happen if the work fails to deliver and whether another route would now cost less. Those questions turn a schedule revision into a decision about the next commitment.\n\nFinally, the new register did launch. A review after implementation identified lessons for future work. You can recognize that accomplishment while asking whether the earlier funding choice had enough evidence behind it. What would have changed your vote in January twenty twenty? Keep your answer tied to evidence somebody could have produced then.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: fund it or not",
+      "concept": "Harbor Street is a fictional distributor serving 240 clinics. Its 16-year-old order system loses support in 18 months. A four-hour outage disrupted visibility and left two days of reconciliation. A similar disruption could cost $120,000. Frequency is unknown. For this exercise, protect continuity before funding growth. Use at most $2 million and 12 team-months over the next year. Approve proven needs, condition uncertain commitments on evidence and defer lower priorities. A team-month uses the entire implementation team for one month.",
+      "example": {
+        "title": "Harbor Street Medical Supply",
+        "body": "First-year costs include operations. One possible allocation follows.\n\n- Extend support by month 6 for $300,000 and one team-month. Improve recovery for $350,000 and two months.\n- Reserve $1.2 million and seven months for one replacement depot, subject to evidence. Another $900,000 and six months would be needed for phase two.\n- Defer portal repair ($450,000, three months) and AI drafting ($200,000, two months).\n- Total reserved is $1.85 million and ten team-months. The remaining $150,000 and two months cannot cover either deferred option."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Apply a continuity-first policy",
+        "prompt": "Use the worked allocation. Give priority to continuity and require evidence before irreversible migration work. Two depot decisions share one authorization. Do not count it twice.",
+        "categories": [
+          "Fund",
+          "Fund with conditions",
+          "Defer"
+        ],
+        "items": [
+          {
+            "text": "Release the first depot funds once the conversion plan passes independent review",
+            "category": "Fund with conditions"
+          },
+          {
+            "text": "Secure the support extension before the offer expires",
+            "category": "Fund"
+          },
+          {
+            "text": "Begin recovery rehearsal and duplicate checks",
+            "category": "Fund"
+          },
+          {
+            "text": "Commit to the portal stock repair this year",
+            "category": "Defer"
+          },
+          {
+            "text": "Complete the depot rollout within its allocation after successful reconciliation",
+            "category": "Fund with conditions"
+          },
+          {
+            "text": "Start the drafting pilot with the remaining cash",
+            "category": "Defer"
+          }
+        ],
+        "rationale": "Support and recovery address immediate continuity needs. Both depot decisions depend on evidence and share the $1.2 million allocation. Portal work exceeds both remaining limits. Drafting exceeds the remaining cash."
+      },
+      "check": [
+        {
+          "question": "Harbor Street reserves $1.85 million and ten months of its $2 million and twelve months. A $200,000 pilot needs two months. What prevents it fitting unchanged?",
+          "options": [
+            "Two missing team-months",
+            "A $50,000 cash gap",
+            "A $150,000 cash gap",
+            "One missing team-month"
+          ],
+          "answer": 1,
+          "rationale": "The remaining $150,000 falls $50,000 short. Two months are available, so neither schedule shortfall applies."
+        }
+      ],
+      "narration": "The board chair has a question. If we give you two million dollars, will the next clinic that calls during an outage get an answer? Take a moment before you say yes. Buying a new system for one depot and restoring visibility across the company are different promises.\n\nYou’re at Harbor Street Medical Supply. The company serves two hundred and forty clinics. Its ordering system is sixteen years old. The most recent interruption lasted four hours. Trucks kept moving, but employees lost sight of orders and spent two days sorting out duplicates. A similar disruption could cost a hundred and twenty thousand dollars. We don’t know how often it will happen.\n\nThere’s another clock running. Supplier support ends in eighteen months. You have twelve months of work from a single team this year. Each month that team spends on one initiative is a month it can’t give to another. The two million covers new work and its first year operating costs. The company has already paid a million dollars for a portal. Leave that past payment out of today’s choice.\n\nI’ll work through one recommendation that puts continuity first. You could defend another one if you can explain how it covers the deadlines and the risks. Start with the option to extend support. It costs three hundred thousand dollars and a month of the team’s time. The offer expires at the end of month six. Exercising it adds a year after month eighteen. That buys us until month thirty. The old service can still go down tomorrow.\n\nNext I’d spend three hundred and fifty thousand dollars and two months on recovery. Aim to restore service in an hour. Separately, test what happens to orders entered during the interruption. A fast restart that leaves two days of duplicate cleanup would solve only part of the problem. Before promising savings, ask how much of the last incident cost depended on the length of the outage and how much came from reconciliation.\n\nNow consider starting replacement. The first depot costs a million two hundred thousand dollars and seven months. Add that to the three hundred thousand for support and the three hundred and fifty thousand for recovery. We’ve reserved a million eight hundred and fifty thousand. One month plus two plus seven uses ten months. A hundred and fifty thousand dollars and two months remain.\n\nWould you release all the replacement money today? I’d make the first commitment conditional on an independent check of the conversion plan and a credible way to restore the old process. Before expanding beyond the depot, require that orders, credits and shipments reconcile in a rehearsal. If a second attempt still loses orders, stop expanding and bring the design back to the board.\n\nThe second phase would need another nine hundred thousand dollars and six months. Together the two replacement phases cost two million one hundred thousand. Add recovery and extended support and we’re looking at two million seven hundred and fifty thousand across both phases. That’s a subtotal of the known commitments if we proceed. We still need estimates of future operation and retirement costs to call it a complete cost of ownership.\n\nWhat are we giving up? Only a fifth of orders use the existing portal. Repairing stock visibility costs four hundred and fifty thousand dollars and three months. At fifty thousand status calls a year, a thirty percent reduction would avoid fifteen thousand calls. Multiply by six dollars of staff time each. That’s ninety thousand dollars of annual capacity at full effect. It becomes a cash saving only if spending changes.\n\nThe drafting assistant costs two hundred thousand dollars and two months. If both changes eventually work, thirty five thousand calls remain after the portal improvement. At six dollars each, that’s two hundred and ten thousand dollars of staff time. A twenty percent reduction could free another forty two thousand dollars annually if time and cost move together. Measure that after a person checks every reply. A late launch leaves less time to earn either benefit this year.\n\nUnder our continuity plan, the assistant fits the remaining calendar but misses the remaining money by fifty thousand dollars. The portal repair misses both limits. You’d have to change a priority to fund either one.\n\nIf the board chooses to hold the remaining two months in reserve, put an owner on that reserve. Decide whether a failed recovery rehearsal or a delayed depot trial gets first claim. Otherwise both managers may quietly count the same two months in their own plans.\n\nSo what can we promise the clinic? We can test a faster recovery, check that orders survive the switch and keep support available while we learn whether the first depot is ready. Tell the board which person can stop the next move and what you’d need to see to change your advice. The next time a clinic calls, a working answer will matter more than the number of projects we started.",
+      "activityMinutes": 4
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Compare the full cost of each path with the cost of continuing. Separate spendable savings, time and exposure.",
+      "Set priorities before scoring suppliers. Test whether your people can run the service and recover their records.",
+      "Use comparable outcomes to stress-test the budget. Limit the next commitment and agree in advance when to stop."
+    ],
+    "next": "Visit the Module 4 page in Canvas for next steps and links before we turn to cyber risk and resilience."
+  },
+  "presence": {
+    "overview": "Find Brett’s overview on the Module 4 page in Canvas. Check Canvas for his individual written feedback on your Harbor Street plan."
+  }
+}

@@ -1,0 +1,1301 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M04-semi-structured-data",
+    "title": "Data that arrives in boxes inside boxes",
+    "estimatedMinutes": 141,
+    "overview": "Millrace's shopping app sends each purchase as one document, and opening its item list makes a report overstate delivery fees. Learn to read JSON, model and query nested data in BigQuery, predict changes in grain and choose when to keep related information together.",
+    "objectives": [
+      {
+        "text": "Read a JSON document and predict its schema.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Query nested fields and flatten arrays with UNNEST in BigQuery.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Detect the double counting that flattening can cause, by checking the grain before and after.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Decide when to keep data nested and when to flatten it.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "boxes-in-boxes",
+      "title": "Data that arrives in boxes",
+      "concept": "Millrace's new shopping app sends one JSON document per order, including a customer, delivery address, item list and payment list. Opening a list changes the grain: one order can become several item rows. An order-level amount copied onto those rows is no longer additive. This is the same cardinality risk as Module 3's joins, hidden inside a record rather than between tables.",
+      "example": {
+        "title": "One parcel order, one delivery fee",
+        "body": "Fictional app order M401 contains a hat costing $22 and a scarf costing $38, with one delivery fee of $7. Merchandise = $60, fee = $7, combined charge = $67 (assume no tax or discount).\n\n| Flattened row | Item amount | Order fee |\n|---|---:|---:|\n| Hat | 22 | 7 |\n| Scarf | 38 | 7 |\n| Column sum | 60 | 14 |\n\nThe flattened result has two rows. Adding both columns would report $74 instead of $67. The extra $7 was never charged."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Who needs which part?",
+        "prompt": "For a curbside pickup order that has substitution preferences, pickup instructions and payment authorization details, predict which information each role needs most.",
+        "items": [
+          {
+            "label": "Fulfillment associate",
+            "content": "The requested products and substitution preferences help the associate choose what to prepare."
+          },
+          {
+            "label": "Finance analyst",
+            "content": "The authorization and captured payment details help establish what was collected; the item list alone does not establish that fact."
+          },
+          {
+            "label": "Customer service agent",
+            "content": "The pickup instructions and contact details help answer how and where the customer expects to receive the purchase."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A travel service sends a booking with traveler details, flight legs and contact preferences in one message. What is a practical reason for this representation?",
+          "options": [
+            "Related information can travel together as one booking",
+            "The receiver can infer every future reporting definition",
+            "The message guarantees unique traveler identifiers",
+            "All destination tables must use the booking's grain"
+          ],
+          "answer": 0,
+          "rationale": "The document can preserve context and related details in transit. It does not establish every analytical definition, key constraint or destination grain."
+        },
+        {
+          "question": "An equipment rental record includes a list of inspection findings. A query returns one row per finding, retaining the rental ID. What has changed?",
+          "options": [
+            "The grain changes from rental to finding",
+            "The grain becomes one row per customer",
+            "The rental identifier becomes a unique row key",
+            "The findings are summarized at rental grain"
+          ],
+          "answer": 0,
+          "rationale": "Each output represents a finding associated with a rental. It is not a customer or a rental summary, and repeated rental identifiers are expected."
+        }
+      ],
+      "narration": "Imagine that Millrace Outfitters has launched a shopping app. Its developers have chosen to send each purchase as a document. The document includes the information needed to understand that order, including the customer, the destination, the products being purchased and the payments associated with it. Rather than sending several independent tables, the application sends a collection of related information together.\n\nThe analytical team receives these documents and wants to combine the new activity with its existing reports. An analyst opens the item lists so that each item occupies its own row. That is a useful transformation when the question concerns individual products. However, another column contains an amount that belongs to the entire purchase. The analyst adds up that column after opening the lists, and the reported amount is much higher than the amount collected. The query completes without an error. Its output looks like a perfectly ordinary table.\n\nThis should sound familiar. In Module Three, we predicted the number of matching pairs created when joining two tables. If a transaction matched several reference records, its original amount could appear several times. Here the repeated information is not immediately visible in a separate table. It is inside the original record. Opening the list produces a similar change in the relationship between rows and business facts. The engine has carried out the operation we requested; we have to decide whether the resulting calculation makes sense.\n\nLook at the fictional order in our example. One hat costs twenty-two dollars and one scarf costs thirty-eight dollars. There is a single delivery fee of seven dollars. For this simplified example, the combined charge is sixty-seven dollars. We are simply tracing the amounts that the customer was charged under the stated assumptions.\n\nWhen we open the order into product rows, each item has its own amount. The parent identifier and the fee can be copied beside each item. That gives the analyst enough context to associate a product with its purchase. It also means that the fee appears twice. Adding the item amounts still gives sixty dollars. Adding the repeated fee values gives fourteen dollars. Combining those two sums produces seventy-four dollars, although the customer was charged sixty-seven. The difference comes from counting the fee a second time.\n\nThe important question is what one row represents. Before opening the list, a row describes an order. After opening it, a row describes an item occurrence associated with an order. The fee belongs to the earlier grain. The product amount belongs to the later grain. A column name does not tell us which of those facts it represents, so we must understand the source contract and the transformation.\n\nWhy would an application use a document in the first place? Consider an operation that needs to send all relevant information about a completed purchase to another service. A structured message can carry the related fields and lists in a single representation. The receiving service can read the information together, while the producer can describe optional attributes and collections naturally. This does not mean that the message is an ideal design for every analytical question. A representation that is convenient for an application may need to be prepared differently for reporting.\n\nThe format we will focus on is JSON. It is a text-based representation of values, groups of named values and lists. You may already have seen it in a configuration file or an application response. You do not need to be a programmer to understand its basic structure. We will learn to read from the outside of a document toward its inner parts, then translate those parts into a warehouse schema and into SQL expressions.\n\nBigQuery supports several ways to work with this kind of information. We can preserve a document as a JSON value, model known fields with nested types or publish separate flat tables. Each option gives the team a different balance between flexibility, validation and ease of use. We will examine how to select a nested field without changing the row population, and how to turn a list into records when a question requires those records.\n\nThroughout the module, use a simple habit. Before running a query, say what one row will mean. Predict how many rows a list should produce. Identify which amounts belong to the parent and which belong to an individual entry. Afterward, compare the result with those expectations. These steps help prevent both an inaccurate total and the loss of records that were supposed to remain in a report.\n\nRemember our work on versioned business logic and tests. A good transformation is not merely one that returns a plausible number today. It is one that other people can review, run again and validate as the application evolves. The goal of this module is to make the hidden structure visible enough to do that. By the end, you should be able to explain when keeping related information together is useful, when opening it is necessary and what can go wrong when we treat every resulting row as an independent business event.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "read-json",
+      "title": "Reading a JSON document",
+      "concept": "JSON objects use curly braces and named properties; arrays use square brackets and ordered entries. Values may be strings, numbers, booleans, null, objects or arrays. JSON has no native date type. Read the outer entity, its single-valued fields and its potentially repeating collections. See [BigQuery JSON data](https://docs.cloud.google.com/bigquery/docs/json-data).",
+      "diagram": {
+        "title": "One order, opened up",
+        "source": "flowchart TD\n  O[Order document] --> C[Customer: one object]\n  O --> A[Delivery address: one object]\n  O --> I[Items: a list]\n  I --> I1[Item 1]\n  I --> I2[Item 2]",
+        "steps": [
+          {
+            "text": "The **order document** is the outer box. It describes one order.",
+            "highlight": [
+              "O"
+            ]
+          },
+          {
+            "text": "It holds one **customer** and one **delivery address**, each with its own named values.",
+            "highlight": [
+              "O",
+              "C",
+              "A"
+            ]
+          },
+          {
+            "text": "The **order document** also holds **items**, a list that can have any number of entries.",
+            "highlight": [
+              "O",
+              "I"
+            ]
+          },
+          {
+            "text": "Here the **items** list has two entries: **item 1** and **item 2**.",
+            "highlight": [
+              "I",
+              "I1",
+              "I2"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "An app purchase document",
+        "body": "Fictional document:\n```json\n{\n  \"order_id\": \"M402\",\n  \"placed_on\": \"2027-02-05\",\n  \"customer\": {\"id\": \"C17\"},\n  \"delivery\": {\"city\": \"Dayton\", \"postal\": \"45402\"},\n  \"items\": [\n    {\"sku\": \"T10\", \"qty\": 2},\n    {\"sku\": \"K12\", \"qty\": 1}\n  ],\n  \"gift_wrap\": false,\n  \"note\": null\n}\n```\nOne outer order; one customer object; one delivery object; two item entries representing three units. The date and postal code are strings, quantities are numbers, gift_wrap is Boolean and note is explicitly null. JSON syntax permits arrays of mixed types; a modeled BigQuery ARRAY has a single element type."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Read the fulfillment contract",
+        "prompt": "A furniture order contract records one warehouse, one promised date and one currency, and may record several package IDs, assembly requests and promotion redemptions. Classify each field's cardinality.",
+        "categories": [
+          "Once for each order",
+          "Many times for each order"
+        ],
+        "items": [
+          {
+            "text": "Package identifiers",
+            "category": "Many times for each order"
+          },
+          {
+            "text": "Fulfillment warehouse",
+            "category": "Once for each order"
+          },
+          {
+            "text": "Promised date",
+            "category": "Once for each order"
+          },
+          {
+            "text": "Assembly requests",
+            "category": "Many times for each order"
+          },
+          {
+            "text": "Transaction currency",
+            "category": "Once for each order"
+          },
+          {
+            "text": "Promotion redemptions",
+            "category": "Many times for each order"
+          }
+        ],
+        "rationale": "The stated contract establishes a single warehouse, date and currency; packages, requests and redemption events can occur repeatedly."
+      },
+      "check": [
+        {
+          "question": "A device message includes `\"alerts\": []`. What does the punctuation establish about alerts?",
+          "options": [
+            "It is an object with unnamed properties",
+            "It is a string whose value is missing",
+            "It is an array with no entries",
+            "It is a scalar value that must be numeric"
+          ],
+          "answer": 2,
+          "rationale": "Square brackets identify an array. Empty brackets contain zero entries, not an object, missing string or number."
+        },
+        {
+          "question": "A transport message has fields `\"km\": 42`, `\"ready\": true`, `\"fee\": 9.5`, and `\"day\": \"2027-03-01\"`. Which value is a JSON string?",
+          "options": [
+            "The distance in kilometers",
+            "The readiness indicator",
+            "The numerical fee",
+            "The calendar day"
+          ],
+          "answer": 3,
+          "rationale": "The quoted day is a string in JSON. The distance and fee are numbers and the readiness value is Boolean."
+        }
+      ],
+      "narration": "JSON can look like code the first time you see it. Think of it as a description of information. The punctuation tells us how that information is organized and where one value ends and another begins.\n\nStart at the outside. A pair of curly braces encloses an object. Within the object, a property name is followed by a colon and a value. Commas separate the properties. Property names in standard JSON are strings enclosed in double quotation marks. A value might also be a quoted string, but it could be a number, a Boolean value, null, another object or an array.\n\nNow look at the example. The outer object describes a particular Millrace order. Its identifier is enclosed in quotation marks. We want to treat it as a label, not a number on which we perform arithmetic. The placed-on field also contains a quoted value. Its characters resemble a date, but JSON itself does not have a distinct date value type. We need an agreed format and a conversion if our analytical schema should contain a date.\n\nNext comes a customer property. Its value is another object. The inner object holds a customer identifier. The delivery property also contains an object, with a city and a postal code. These groups express the relationship between their fields and the outer order. We can understand which city is meant without having to invent a long flat name for every property in the source document. The example contains one customer object and one delivery object.\n\nThen we reach the items property. Square brackets enclose an array, which represents an ordered list. Within that list, each entry in our example is an object describing an item. The first has a product code and a quantity of two. The second has another product code and a quantity of one. The array has two entries, while the sum of the quantities is three. Those are different facts. A count of list entries is not automatically a count of units.\n\nThe gift-wrap property has the value false, which is a Boolean value rather than the string false. The note has the value null. That is an explicit indication that the document contains the property with a null value. It is not the same syntax as an empty string, an empty object or an empty array. We will return to the consequences of those distinctions when designing a schema.\n\nA JSON array can contain different kinds of values. For example, the JSON syntax does not require every entry to be a number. A useful application contract usually imposes more structure than the syntax requires. Our item list is expected to contain objects with particular fields. When we model it as a typed array in BigQuery, all entries must have a compatible element type. That is one reason that reading the document and designing a schema are separate activities.\n\nThere are three questions to ask whenever you receive an unfamiliar document. First, what does the whole document describe? It could describe an order, a device observation, a support request or an event. Establish the business entity or event represented by the outer object. Second, which attributes belong to that entity once? The order identifier is an example. A group such as the delivery address can contain several named attributes while still representing a single associated object. Third, which parts can repeat? An array might describe products, activities, observations or other child records.\n\nPay attention to the difference between a document containing one array entry and a field that is defined to hold at most one value. A particular order may contain only one item, but the item property is still a list because other orders can contain more. A data model based on one convenient sample may incorrectly convert that list into a single field. Always examine the contract and representative examples before deciding which fields are repeated.\n\nJSON is a syntax, not a complete specification of business meaning. A number can represent a price, a measurement, a code or a quantity. The syntax does not establish the unit or currency. A date-like string does not establish a time zone. A property named customer does not establish whether it describes a current customer profile or a snapshot at the time of purchase. Those facts need to come from the producer and the relevant business owner.\n\nWhen reading a document on screen, indentation can help you recognize the boundaries of objects and arrays. Indentation is primarily for the reader; the punctuation establishes the structure. A document can be represented on one line or across several lines without changing the logical values. Do not confuse a physical line of text with an analytical row. A file containing multiple documents needs a defined framing convention, which we will consider during ingestion.\n\nPractice identifying the outer object, the named values and the repeating parts before attempting to write any SQL. If you can describe those relationships in ordinary business language, you can begin to make sensible decisions about how to store and query the data. The punctuation becomes much less intimidating when you understand what each group of values is intended to represent.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "predict-the-schema",
+      "title": "Predicting the schema",
+      "concept": "A modeled schema specifies each field's name, type and mode: REQUIRED, NULLABLE or REPEATED in BigQuery. A source contract must distinguish absent properties, explicit JSON null and empty arrays when they matter. BigQuery persisted repeated fields do not preserve a separate NULL-array state; retain raw data or a presence flag if needed. Auto-detection samples source records and may infer unintended types. See [schema auto-detection](https://docs.cloud.google.com/bigquery/docs/schema-detect) and [nested and repeated schemas](https://docs.cloud.google.com/bigquery/docs/nested-repeated).",
+      "example": {
+        "title": "Two versions of an order",
+        "body": "Fictional input documents (separate JSON objects):\n```json\n{\"order_id\":\"M403\",\"postal\":\"41011\",\"items\":[{\"sku\":\"L4\",\"qty\":1}]}\n```\n```json\n{\"order_id\":\"M404\",\"postal\":\"02108\",\"items\":[{\"sku\":\"R8\",\"qty\":3}],\"pickup_note\":\"Ring bell\"}\n```\n| Field | BigQuery type | Mode |\n|---|---|---|\n| order_id | STRING | REQUIRED |\n| postal | STRING | NULLABLE |\n| items | RECORD | REPEATED |\n| items.sku | STRING | REQUIRED |\n| items.qty | INT64 | REQUIRED |\n| pickup_note | STRING | NULLABLE |\n\nAssume the producer guarantees identifiers and item fields, while postal and pickup_note may be absent. Both documents fit. The leading zero remains in the second postal code. One array entry is present per order, even though M404 has three units."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Model multiple contact channels",
+        "prompt": "A customer export contract normalizes each customer's preferred notification channels to a list of text labels, including when there is just one or none. Which modeled field fits?",
+        "options": [
+          {
+            "text": "STRING with REPEATED mode",
+            "correct": true,
+            "feedback": "Each label is a string, and the field holds a collection."
+          },
+          {
+            "text": "STRING with NULLABLE mode",
+            "correct": false,
+            "feedback": "A scalar string does not represent a typed list of separate labels."
+          },
+          {
+            "text": "RECORD with REQUIRED mode",
+            "correct": false,
+            "feedback": "One mandatory group of named fields is not the described collection."
+          },
+          {
+            "text": "INT64 with REPEATED mode",
+            "correct": false,
+            "feedback": "The labels are text, not integer measurements."
+          }
+        ],
+        "rationale": "The normalized contract requires a repeated string field; a producer that sometimes sends a bare scalar needs normalization before loading."
+      },
+      "check": [
+        {
+          "question": "A supplier message omits its certifications property; a second supplies an empty certifications array. What can the consumer establish from the syntax alone?",
+          "options": [
+            "Both messages confirm there are no certificates",
+            "One is absent; the other is an empty list",
+            "Both properties contain an explicit null value",
+            "The first message has a malformed JSON structure"
+          ],
+          "answer": 1,
+          "rationale": "Absence differs from a present empty list. Neither syntax establishes the producer's business meaning by itself."
+        },
+        {
+          "question": "A parts catalog uses code `\"00073\"` as a lookup key. Why choose STRING rather than INT64?",
+          "options": [
+            "Text ensures the key is unique in the entire catalog",
+            "Integer columns cannot participate in equality joins",
+            "Text guarantees all future codes are valid",
+            "Text preserves the significant leading zeros"
+          ],
+          "answer": 3,
+          "rationale": "The identifier's representation matters. Text preserves zeros; it does not guarantee uniqueness or validity, and integer keys can participate in joins."
+        }
+      ],
+      "narration": "Reading a document gives us an initial picture of the information. Designing a schema turns that picture into a set of explicit expectations. In a warehouse, a schema describes the names, types and structural properties of the columns.\n\nBegin with the business definition of the outer record. In the example, each source document describes one order. The order identifier should therefore be available as part of every valid document. We also need to know whether several documents might describe different versions of the same order. A schema can require the presence of an identifier, but that requirement alone does not establish that the table contains one unique row per order. The team must establish the delivery and versioning contract separately.\n\nNext consider the types of each field. A postal code consists of characters used to identify a location or delivery area. It is not an amount. Even when all the characters happen to be digits, the code may contain a significant leading zero. In our second example, the postal code begins with zero. Converting it to an integer would remove that character. The appropriate modeled type is text, unless a particular business contract defines another representation that preserves its meaning.\n\nA field that looks numeric is not necessarily a quantity. Ask whether it makes sense to add the values together, calculate an average or compare them as magnitudes. Do not assume that an automatic inference mechanism can make that business judgment.\n\nNow look at the item field. It contains a list of objects. The BigQuery schema describes this as a repeated record. Within each record there is a product identifier and a quantity. The identifier is a string and the quantity is an integer under the stated source contract. An order containing one entry in the list has not become a different kind of document from an order containing several entries. The mode describes the permitted structure, not the number of entries in one example.\n\nA BigQuery field can be required, nullable or repeated. A required scalar field is expected to have a value. A nullable field can contain a missing SQL value. A repeated field represents a collection of zero or more elements. In SQL expressions, the corresponding structured type is an array, with a defined element type. A repeated record is commonly represented as an array of structs.\n\nOptional attributes deserve deliberate attention. The second document contains a pickup note that the first lacks. If we had designed the schema using only the first record, we might not have included the property. The schema in the example makes it a nullable string. Both source records can be represented without changing their order grain. The field is available where provided, and its absence is represented according to the modeling contract.\n\nDistinguish three source conditions. An absent property is not present in the object at all. A property whose value is explicitly null exists but has no supplied value. An empty array is present and has no entries. These distinctions can express different business states. An absent field may indicate that an older producer did not capture the information. A null might mean that the application captured the field but did not know its value. An empty list may indicate that there were no associated events. The producer must define these meanings; JSON syntax does not assign them automatically.\n\nWhen we load a typed table, some source distinctions can be lost. A nullable scalar column may represent both an absent property and an explicit null using the same SQL null. BigQuery also represents null arrays as empty arrays in persisted table results. If a business process needs to distinguish an unknown list from a known empty list, preserve the raw representation or an explicit status attribute. Later in this module we will discuss how empty or null arrays behave within a query.\n\nAutomatic schema detection can help a team get started. BigQuery samples data and infers field types and nested structures for supported inputs. A sample might contain only numeric-looking identifiers or omit a rare optional property. The inferred result may therefore differ from the intended business contract. Inspect the proposed schema and supply explicit types and modes for fields that matter. The workload benefits from the convenience of inference only when we verify the resulting assumptions.\n\nThink about what will happen when the application changes. If the producer begins sending a quantity as a fractional number, is that a legitimate new business requirement or a defect? If a previously required field becomes optional, which downstream uses are affected? A schema is a shared agreement about what the consumer expects. It should be reviewed and versioned along with the code and tests that depend on it.\n\nA useful first step for an unfamiliar document is to make a small schema table like the one in our example. Identify each field, type, mode and any relevant business meaning. Mark which guarantees come from the producer rather than inferring them from a few rows. That preparation gives the team a reference against which it can validate a load, explain an unexpected value and review future changes.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "when-json-changes",
+      "title": "When the document changes shape",
+      "concept": "Schema drift occurs when a producer adds, renames, moves or changes the type of a field. A typed load can reject incompatible values; a permissive mapping can instead emit NULL and conceal the change. Effects depend on load configuration and transformations. Agree on versioned contracts, retain permitted raw source evidence and test expected presence and conversion failures before publication.",
+      "example": {
+        "title": "The renamed promotion amount",
+        "body": "A fictional Millrace mapping looks up `promo_amount` by name in each raw app document and converts it to NUMERIC. Version 1 uses:\n```json\n{\"order_id\":\"M405\",\"promo_amount\":6}\n```\nVersion 2 uses:\n```json\n{\"order_id\":\"M406\",\"discount_amount\":9}\n```\nAssume both orders require a populated promotion amount and version 2 renamed the same business fact. The old mapping produces 6 and SQL NULL. A report using `COALESCE` to treat missing amounts as zero publishes 6 rather than 15, a $9 understatement. A not-null test on the staged required measure returns M406, blocking that report. A strict typed load may instead reject unknown fields; this example uses a permissive extraction, not an assertion about all loads."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Predict the contract impact",
+        "prompt": "Classify each change under its stated ingestion behavior and agreed contract.",
+        "categories": [
+          "Fails loudly",
+          "Passes silently",
+          "Harmless if agreed"
+        ],
+        "items": [
+          {
+            "text": "A mapped optional attribute moves to another object, but the mapping still looks in the old place",
+            "category": "Passes silently"
+          },
+          {
+            "text": "A strict integer load receives the value forty written as a word",
+            "category": "Fails loudly"
+          },
+          {
+            "text": "A new optional flag is introduced with a compatible schema and consumer agreement",
+            "category": "Harmless if agreed"
+          },
+          {
+            "text": "Object properties are reordered, and consumers match them by name",
+            "category": "Harmless if agreed"
+          },
+          {
+            "text": "A strict scalar Boolean column receives an object instead",
+            "category": "Fails loudly"
+          },
+          {
+            "text": "A safe numeric conversion returns NULL for a new nonnumeric measurement label",
+            "category": "Passes silently"
+          }
+        ],
+        "rationale": "Strict incompatible mappings can reject the load; permissive extraction or safe conversion can yield missing values. Agreed compatible additions and name-based reordering preserve meaning."
+      },
+      "check": [
+        {
+          "question": "A service app begins emitting a new status code. The staging rule maps unrecognized codes to NULL, and a report requires status. Which check detects the problem at the mapping boundary?",
+          "options": [
+            "Assert that required staged statuses are populated",
+            "Compare the number of bytes in each source file",
+            "Check that the source event IDs remain unique",
+            "Verify the names of all published report columns"
+          ],
+          "answer": 0,
+          "rationale": "The required-value assertion directly detects the NULL mapping. File size, key uniqueness and column names can all remain acceptable."
+        },
+        {
+          "question": "A meter payload changes a reading from watts to kilowatts and the modeled column has already been populated using the old assumption. Why retain the permitted original message and its version?",
+          "options": [
+            "It guarantees that all later measurements are calibrated",
+            "It automatically converts historical output to the new unit",
+            "It supports a corrected transformation and reprocessing",
+            "It replaces the need for an approved unit definition"
+          ],
+          "answer": 2,
+          "rationale": "The original value and version allow a corrected mapping and replay. They do not prove calibration, convert data automatically or establish the approved definition."
+        }
+      ],
+      "narration": "Applications evolve. A team adds a feature, revises the information collected during checkout or changes the way an attribute is represented. The analytical consumers need to know about these changes because their transformations depend on assumptions about the documents they receive.\n\nWe refer to unexpected changes in the shape or type of incoming data as schema drift. Documents make it especially important to distinguish a change in the source representation from a change in the underlying business event. A document may remain valid JSON even though a consuming program no longer interprets it correctly.\n\nConsider the fictional promotion example. The original application version sends a field named promo amount. A later version uses a different property name for the same fact. The analytical team has a transformation that looks for the original name. When the new document arrives, that lookup no longer finds a value. The query returns a SQL null. It has not received a malformed document, and it has not necessarily encountered an execution error. The mapping simply does not find the named property in the new object.\n\nThe first source record contains an amount of six dollars, and the second contains nine dollars under the new name. The intended combined amount is fifteen dollars. The existing mapping produces the first value and a missing value for the second record. If the reporting logic replaces a missing amount with zero, it publishes a total of six dollars. The missing nine dollars becomes a business discrepancy, even though the transformation finished successfully.\n\nA manager may attribute the decrease to a change in customer behavior. The analyst may not discover the problem until somebody compares it with an authoritative source. A test of the required field's presence would identify the second order before the report was published. The response is to investigate the change, not merely force the missing value into a plausible number.\n\nNot every schema change has the same consequences. A strictly configured typed load may reject an unknown property or an incompatible value. A load configured to ignore certain unknown fields may accept the document while discarding those fields. A transformation that looks up selected fields by name in a raw document may continue to run when a property is renamed. The behavior depends on the loading and mapping mechanism. Before predicting the result of a change, establish which mechanism the team actually uses.\n\nAdding a new optional field can be compatible when the contract and the receiving mechanism permit it. Existing consumers may continue to use the fields they understand. A renamed required property is more dangerous when the old property disappears. Moving a value into another object changes where the mapping has to look for it. Changing the type can cause a typed load or conversion to fail, or it can lead to a missing result under a safe conversion. None of these changes is inherently harmless just because the source can still produce valid JSON.\n\nThere are several practical protections. First, establish a contract with the producer. Identify the required fields, optional attributes, list structure, allowed types and relevant business definitions. When a change is planned, give the consumers enough notice to evaluate its effect. If old and new application versions can operate at the same time, the transformation may need to support both versions during the transition.\n\nSecond, identify the document version. A version field or another reliable source indicator can help the transformation choose the appropriate mapping. Avoid inferring a version solely from a property that might also be missing due to a source error. Record how the version is established and how unsupported versions are handled. Test the mapping against representative documents for each supported version.\n\nThird, preserve authorized source evidence. If the original document remains available, the team can examine what was actually sent and repair the mapping. If only the incomplete modeled result remains, the missing information may be much harder to recover. As always, retention and access must follow the organization's policies. Preserving raw data is not permission to keep prohibited attributes or private records indefinitely.\n\nFinally, use executable checks. The test logic from Module Two applies here. Check that required values are populated after mapping, that expected conversion operations succeed and that the population arriving from each source is plausible. For a versioned contract, an unexpected version should be visible. A useful check can return the relevant identifiers and reason for the violation, without sending sensitive payloads into an unapproved alert channel.\n\nDecide what happens when a check fails. For a critical measure, block publication of the invalid candidate and preserve or withhold the previously validated result according to its freshness policy. Notify the appropriate owner. A producer may have introduced a legitimate change, in which case the consumer needs an approved revision rather than a permanent exception. Record the new logic and its tests in version control.\n\nChanges to a document's shape should be reviewed with the same care as changes to a calculation. We want new features to reach users without allowing a valid-looking document to quietly change the meaning of an important report.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "where-to-keep-it",
+      "title": "Three ways to store it",
+      "concept": "A native JSON column holds parsed flexible documents; typed nested columns define STRUCT and ARRAY fields; flat tables publish separate grains linked by keys. Preserve authorized original text separately if exact bytes matter. BigQuery cannot partition or cluster directly on a JSON column. See [BigQuery JSON data](https://docs.cloud.google.com/bigquery/docs/json-data).",
+      "diagram": {
+        "title": "From raw document to usable table",
+        "source": "flowchart TD\n  J[JSON from the app] --> R[Raw JSON column]\n  R --> N[Nested table: one row per order]\n  R --> F[Flat tables: orders and items]\n  N --> U[Reports]\n  F --> U",
+        "steps": [
+          {
+            "text": "**JSON from the app** lands in a **raw JSON column** as a parsed value. Keep original authorized text separately when exact bytes matter.",
+            "highlight": [
+              "J",
+              "R"
+            ]
+          },
+          {
+            "text": "From the **raw JSON column**, a team can build a **nested table** with one row for each order.",
+            "highlight": [
+              "R",
+              "N"
+            ]
+          },
+          {
+            "text": "Or it can build **flat tables**, one for orders and one for items, from the same **raw JSON column**.",
+            "highlight": [
+              "R",
+              "F"
+            ]
+          },
+          {
+            "text": "**Reports** can read the **nested table** or the **flat tables**. What matters is knowing what one row means.",
+            "highlight": [
+              "N",
+              "F",
+              "U"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "One purchase, three representations",
+        "body": "Fictional M407 has three lines: boots, socks and laces, and currency USD. Raw: one JSON document in one row. Nested: one order row with three typed item structs. Flat: one orders row and three lines rows across two tables. The raw version permits investigating new attributes; the nested version makes currency and list length accessible; the flat version makes independent product analysis convenient. Four physical rows across the flat tables represent one order and three lines, not four orders."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Match the representation",
+        "prompt": "Choose the best fit for each primary need.",
+        "categories": [
+          "Raw JSON column",
+          "Nested columns",
+          "Flat tables"
+        ],
+        "items": [
+          {
+            "text": "A warranty dashboard expects one simple row per claim decision",
+            "category": "Flat tables"
+          },
+          {
+            "text": "Investigators need rarely used properties from evolving device messages",
+            "category": "Raw JSON column"
+          },
+          {
+            "text": "Expense reviewers read a bounded group of typed approval attributes with each report",
+            "category": "Nested columns"
+          },
+          {
+            "text": "An experimental producer sends diagnostic properties not yet modeled",
+            "category": "Raw JSON column"
+          },
+          {
+            "text": "Billing analysts independently query invoice and credit-note facts",
+            "category": "Flat tables"
+          },
+          {
+            "text": "A reservation is usually read with its short list of typed passenger entries",
+            "category": "Nested columns"
+          }
+        ],
+        "rationale": "Raw JSON supports flexible exploration, nested columns retain related typed values, and flat tables serve independently used grains."
+      },
+      "check": [
+        {
+          "question": "An analytics team leaves monetary values in JSON and extracts them in every dashboard. What is its main recurring burden?",
+          "options": [
+            "Maintaining a foreign key for each document",
+            "Rebuilding the schema for every added property",
+            "Creating separate files for every extracted field",
+            "Repeating extraction, conversion and validation"
+          ],
+          "answer": 3,
+          "rationale": "Every report must interpret the source paths and types. The other activities are not required by native JSON."
+        },
+        {
+          "question": "A parcel service retains original messages and a trusted delivery model. What is the benefit?",
+          "options": [
+            "Source evidence plus a consistent reporting view",
+            "Two independent definitions of delivery completion",
+            "Automatic correction of inaccurate source events",
+            "Identical storage costs across both layers"
+          ],
+          "answer": 0,
+          "rationale": "Original messages support recovery, while the model provides consistent rules. The arrangement does not guarantee correction or equal costs."
+        }
+      ],
+      "narration": "A team receiving application documents has several choices about the representation it will use for analytics. We can preserve flexible documents, describe familiar fields with warehouse types or publish tables with separate grains. A useful pipeline may retain one representation for recovery and another for everyday analysis.\n\nStart with the native JSON type in BigQuery. A table can contain an ingestion timestamp or identifier alongside a column holding a parsed document. The producer can supply different optional properties without requiring the data team to define a new typed column for every attribute. This is useful when the source is changing or when many properties are rarely used. It does not mean that the incoming records satisfy their business contract. The team must still establish what it intends to use and validate that information.\n\nA native JSON value preserves the logical content of a parsed document, not necessarily its exact original characters. Whitespace and the original arrangement of named properties are not a reliable part of that representation. If an audit requires the precise message that arrived, preserve the authorized original bytes or text separately. The JSON column can make investigation convenient, while the original source serves a different evidentiary purpose. Retention and access still need to follow the organization's policies.\n\nThe next choice is to model stable information as typed nested columns. Suppose Millrace knows that a purchase has a text identifier, a currency and a list of product records. Each entry contains a product code and quantity. Those fields can be represented using declared warehouse types. Each order remains one row. A query can access the currency directly or calculate the length of the list. The field definitions make the expected kinds of values visible to the analyst.\n\nThe typed model also establishes some useful structural expectations. A monetary amount should be converted and validated before publication in the trusted model. The quantity should use a type consistent with the business unit of measure. A required identifier should be present. However, a number does not prove that an amount is correct, and an array of records does not prove that the line identifiers are unique.\n\nThe third choice is to publish flat tables. An orders table contains information about each order, while a separate line table contains one record for each order line. A key on the detail record identifies the related order. This representation is familiar to analysts using relational systems. It also permits people to analyze the lines independently. When the question needs information from both tables, the query establishes the relationship using an appropriate join.\n\nLook at the fictional purchase in our example. It contains three distinct lines. The raw representation occupies one table row containing the document. The nested representation also occupies one order row, with three entries inside its collection. The flat design has an order row and three separate line records. The four physical rows across those two tables describe the same purchase and its details. They do not mean that the company has received four orders.\n\nImagine a person investigating a new attribute introduced by the app. A preserved JSON document can make the source information available even before the analytical model includes that property. A report that regularly reads related attributes and a small list together may benefit from a typed nested model. A product analytics team that normally operates on independent lines may prefer a conventional line table. Those consumers can share the same source without having to use the same final representation.\n\nThere are recurring costs to relying entirely on flexible documents. Each report may have to extract paths, convert values and account for changes in producer versions. Independent authors may implement the same conversion differently. BigQuery does not permit the JSON column itself to be a partitioning or clustering key. Frequently used attributes may therefore deserve separately modeled columns. Consider which fields the workload uses and which assumptions the team needs to enforce.\n\nWe can connect these options with the layers from Module Two. Keep permitted source evidence in the raw layer. Prepare consistent fields in the transformation layer. Publish the nested or flat model suited to the business purpose. If a mapping needs correction, the original document does not need to be rewritten. Review and test the corrected transformation, then rebuild the affected model from the authorized evidence.\n\nThe diagram illustrates two possible paths from the raw document to a report. A team can use a nested order representation and expose a flat view for analysts who expect individual lines. Another team might maintain separate governed tables and assemble a nested representation when an interface needs it. Both approaches require a clear owner for each business definition. Avoid creating independently maintained versions of the same measure without an agreed reconciliation process.\n\nBefore choosing a design, describe what each row represents and how the consumers will use it. Identify how the original source is retained and which transformations establish trusted values. This makes the discussion about business requirements and operational responsibilities. The objective is to make information usable and recoverable, rather than to declare that one representation is appropriate for every workload.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "reading-raw-json",
+      "title": "Pulling values out of raw JSON",
+      "concept": "A path starts at the outer JSON value (`$`). `JSON_VALUE` extracts a scalar as SQL STRING; `JSON_QUERY` can retain a JSON object or array (and scalar JSON). A valid path with no match returns SQL NULL; invalid syntax can error. Keys are case-sensitive. `SAFE_CAST` returns NULL on runtime conversion failure. Count missing and failed conversions. See [GoogleSQL JSON functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/json_functions).",
+      "example": {
+        "title": "Extract a return authorization",
+        "body": "Assume `app_returns` has one row per message and `payload` is JSON.\n```json\n{\"return_id\":\"R51\",\"destination\":{\"city\":\"Akron\"},\"refund\":\"42.50\"}\n```\n```sql\nSELECT JSON_VALUE(payload, '$.return_id') AS return_id,\n       JSON_VALUE(payload, '$.destination.city') AS city,\n       SAFE_CAST(JSON_VALUE(payload, '$.refund')\n                 AS NUMERIC) AS refund,\n       JSON_QUERY(payload, '$.destination') AS destination\nFROM app_returns;\n```\nExpected: R51, Akron, numeric 42.50, JSON object containing city Akron. The first two expressions extract strings, the third converts the amount, and the last retains the object."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Diagnose a path mismatch",
+        "prompt": "A device payload contains `\"Serial\":\"A8\"`. The extraction uses `$.serial` and produces NULL. What should be corrected first?",
+        "options": [
+          {
+            "text": "The partitioning configuration",
+            "correct": false,
+            "feedback": "Partitioning does not locate keys."
+          },
+          {
+            "text": "The numeric conversion target",
+            "correct": false,
+            "feedback": "The identifier is text."
+          },
+          {
+            "text": "The property's case in the path",
+            "correct": true,
+            "feedback": "Match the capital S."
+          },
+          {
+            "text": "The source table's row count",
+            "correct": false,
+            "feedback": "Row count cannot establish a correct path."
+          }
+        ],
+        "rationale": "JSON names are case-sensitive."
+      },
+      "check": [
+        {
+          "question": "A subscription analyst extracts a monthly charge using JSON_VALUE. What makes it suitable for SUM?",
+          "options": [
+            "Use JSON_QUERY to preserve its object",
+            "Convert the extracted string to NUMERIC",
+            "Group strings by their displayed value",
+            "Select the containing object's path"
+          ],
+          "answer": 1,
+          "rationale": "The scalar result is text. Numeric conversion enables arithmetic; the other operations do not establish a numeric amount."
+        },
+        {
+          "question": "A quality report has NULL for a newly mapped sensor location. How can the team distinguish an absent value from an incorrect extraction?",
+          "options": [
+            "Compare yesterday's and today's storage sizes",
+            "Substitute a default location label",
+            "Inspect raw messages and trace the exact path",
+            "Count distinct sensors in the final report"
+          ],
+          "answer": 2,
+          "rationale": "Source evidence and the path establish whether the property exists at that location. Defaults may conceal the problem; other counts do not diagnose it."
+        }
+      ],
+      "narration": "Imagine that the warehouse team has landed a collection of application messages in a column whose type is JSON. How do we identify the desired part without treating the entire document as an ordinary string?\n\nA path describes a route from the outer JSON value to a selected part of it. The dollar sign represents the starting point. A dot followed by a property name identifies a value in an object. Another property name can take us inside that value when it is another object. Think of the path as an address. That address must agree with the actual structure and spelling of the source document.\n\nIn our example, the first path identifies the return identifier. The second goes through the destination object to its city property. The third reaches the refund property. The query uses these paths with a function called JSON value. It retrieves a scalar as a SQL string. Even if the original JSON number is represented numerically rather than as quoted text, the function returns a SQL string for a scalar result. We can then convert the value for the intended analysis.\n\nThe return identifier and city naturally remain text. The refund is a monetary amount that the team may want to aggregate. Leaving it as a string is unsuitable for that arithmetic. The example applies a safe cast to the extracted text, targeting the BigQuery numeric type. The quoted forty-two dollars and fifty cents becomes a decimal value. The result can participate in a calculation under the stated currency and scale assumptions.\n\nWhat happens if a producer supplies the word pending in the refund field? The extracted text cannot be interpreted as the expected amount. An ordinary cast can fail at runtime. A safe cast can instead return a SQL null for a conversion failure. This permits a staging process to inspect the records and identify invalid values. It does not establish that the missing amount is acceptable. A report that silently treats it as zero could conceal an incomplete business event.\n\nThe final expression in the example uses JSON query. It retrieves the entire destination object rather than its city alone. Because the source column has the native JSON type, the result remains a JSON value. This function is useful when another step needs a group of properties or a list. It is not interchangeable with scalar extraction. Applying JSON value to an object or array produces a SQL null rather than a string containing its nested members.\n\nA valid path that does not find the requested property can also return SQL null, even when the document itself is present. Invalid path syntax can produce an error. The absence of an extracted result is therefore not conclusive evidence that the original message lacks the business information. Inspect a representative raw document and verify that the path follows its actual hierarchy. Check the spelling and case of each property name.\n\nCase is significant in JSON. A producer might use a property whose name starts with a capital letter. A path referring to its lowercase counterpart can miss it. Two differently capitalized names could even occur in the same object. Do not solve a mapping problem by changing all property names to lowercase unless the producer and the consumers have agreed on a mapping that prevents name collisions.\n\nAn explicit JSON null and a SQL null deserve care as well. The document can contain a property with a JSON null value. Scalar extraction represents that condition as SQL null. A JSON query over native JSON can preserve an explicit JSON null. These differences matter when the business distinguishes an unknown value from a value the producer has not supplied. We do not need an extensive catalog of null functions today; retain evidence if these distinctions matter.\n\nWhen developing an extraction, write down what you expect to obtain from a known message. Examine additional examples containing a required property that is absent, a value with an unexpected type, and a supported older version. Count the records that fail to produce a required modeled value. Retaining the extracted string alongside the converted value during staging can help the team distinguish a missing scalar from a conversion failure.\n\nThe process is useful during review. The path identifies the source value. The extraction function establishes the kind of result. The conversion establishes its analytical type. The test checks whether the required records meet the contract. Maintain those rules with the transformation, rather than making every dashboard author discover the appropriate paths independently. If a producer changes its representation, the team can revise the shared mapping and verify the effect.\n\nBigQuery supplies other JSON functions, including functions for converting JSON arrays into SQL arrays. We will not memorize a large reference list. These three operations are sufficient for the decisions in this section: select a scalar, retain a JSON structure or convert extracted text into the appropriate type. When a new workload requires another function, consult the current documentation and test the relevant behavior. The skill we need is recognizing what kind of value we have and what kind of value the next operation requires.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "structs",
+      "title": "Boxes with names: structs",
+      "concept": "A STRUCT is one typed group of named fields. Dot notation selects a field without expanding the parent row. Different structs can each contain a field with the same name. Selecting a field from a NULL struct yields NULL. See [nested and repeated schemas](https://docs.cloud.google.com/bigquery/docs/nested-repeated).",
+      "example": {
+        "title": "Count deliveries by city",
+        "body": "Assume `app_orders` has one row per order and nullable STRUCT `delivery` with city STRING.\n\n| Order | delivery.city |\n|---|---|\n| M408 | Mason |\n| M409 | Mason |\n| M410 | Newport |\n| M411 | Newport |\n| M412 | NULL |\n\n```sql\nSELECT o.delivery.city AS city, COUNT(*) AS orders\nFROM app_orders AS o\nGROUP BY city;\n```\nResult: Mason 2, Newport 2, NULL 1. Five input orders form three groups. Grouping, not field selection, changes the row count."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Select a contact attribute",
+        "prompt": "A service request has a nullable `requester` struct with a `phone` field. Which expression selects the phone field?",
+        "options": [
+          {
+            "text": "`requester`",
+            "correct": false,
+            "feedback": "Returns the full struct."
+          },
+          {
+            "text": "`phone.requester`",
+            "correct": false,
+            "feedback": "Reverses the hierarchy."
+          },
+          {
+            "text": "`phone`",
+            "correct": false,
+            "feedback": "Omits the struct that contains it."
+          },
+          {
+            "text": "`requester.phone`",
+            "correct": true,
+            "feedback": "Selects the field inside its parent."
+          }
+        ],
+        "rationale": "Use dot notation to access the named field."
+      },
+      "check": [
+        {
+          "question": "An inspection table has a nullable location struct. Selecting only its region field, with no filter or aggregation, has what effect on row count?",
+          "options": [
+            "It stays equal to the input count",
+            "It becomes the number of known regions",
+            "It becomes the distinct region count",
+            "It increases with the number of attributes"
+          ],
+          "answer": 0,
+          "rationale": "Scalar field access preserves every row, including NULL values. Filtering, distinct and expansion have different effects."
+        },
+        {
+          "question": "A contract contains seller and buyer structs, each with an id field. What is useful about this design?",
+          "options": [
+            "Both IDs become globally unique",
+            "A join condition is no longer necessary",
+            "Both IDs acquire the same definition",
+            "The parent paths distinguish the IDs"
+          ],
+          "answer": 3,
+          "rationale": "The two paths identify their roles. Nesting does not imply uniqueness, a join relationship or identical semantics."
+        }
+      ],
+      "narration": "A delivery address contains several related attributes. We could put each of them in a separate column of an order table. We could also keep those attributes together as one structured value. BigQuery calls this SQL type a struct.\n\nA struct contains named fields with defined types. It is not a list of repeating records. A row containing a delivery struct still represents one order. The group can contain several attributes, but selecting one of them does not create several rows.\n\nLook at the fictional example. There is one row for each of five orders. Each row has a field named delivery, whose type is a struct. Within that struct is a field called city. The query identifies the table using an alias, then accesses the delivery field and its city. The dots express the hierarchy of those names. They do not instruct the engine to join to a separate address table.\n\nFor each input row, the expression produces one value. A delivery in Mason produces the string Mason. A delivery in Newport produces Newport. An order with a missing delivery struct produces SQL null when we select its city. If the query only selected the field, it would return a value for each original row, including the missing one. Selecting the field does not remove the order.\n\nOur query also performs a grouping operation. That operation is what changes the grain of the output. Two orders belong to Mason and two belong to Newport. The fifth order has no known delivery city and forms a null group. The three output records represent those grouping values. The counts add up to the five original orders. We should not interpret the null group as a real destination; its meaning needs to be documented.\n\nSelecting a nested field does not eliminate the usual requirements of an analytical query. If the source table contains several versions of the same order, counting its rows does not establish the count of distinct business orders. The example assumes one unique row per order. In a different environment, the team may need to prepare the relevant versions before counting. A nested type does not enforce uniqueness of the parent identifier.\n\nOne benefit of named groups is that related attributes remain organized by their roles. A purchase may have a billing address and a delivery address. Both can include a city field. Their parent names allow the expression to identify the particular city that the report needs. In a flat table, we could assign different column names to distinguish those roles. Either design can be correct; the struct makes the hierarchy explicit.\n\nThere can be several levels of structured fields. A shipment may have a destination group containing a geographic group and a region code. Dot notation can follow the named hierarchy. Each step selects one value from one structured group. As long as the path does not encounter a repeated collection, this access does not inherently create more rows. Identify the type of each field before choosing an operation.\n\nA typed struct is different from a flexible JSON object. Both represent groups of named values, but the warehouse schema declares the fields and their types for a struct. We can reference those defined fields directly. A raw JSON object may contain a different set of properties across producer versions. The analytical mapping needs to extract and interpret those values. Our examples separate that mapping work from queries on the modeled representation.\n\nConsider what happens when a filter uses a nested field. If delivery is missing, its city is also missing. A predicate requiring a specific city will not be true for that order. The filter can therefore remove it. That is a consequence of the condition, not the dot notation itself. If the report must retain orders whose destinations are unresolved, design its conditions to account for them. Do not confuse a missing field with a missing outer record.\n\nNested fields can also be convenient for a column-oriented analytical warehouse. A query that needs a city's name does not necessarily need to process every unrelated attribute in the address group. BigQuery supports nested and repeated columns and can exploit their organization in suitable workloads. Actual performance depends on the query and physical representation. We should not promise a particular saving just because a model uses a struct.\n\nDuring a review, trace the expression from the outer table toward the selected value. Ask whether each part identifies one field or a collection of entries. A single struct is the appropriate place to use simple field access. A collection requires a different decision, based on whether we want to keep the parent row or create detail records.\n\nThe skill in this section is small but important. We can select a property that lives inside a named group while retaining the original row population. A later filter or grouping may change that population, but the field access itself does not. This lets analysts use an organized structure without treating every nested attribute as an independent row. In the next section we will consider lists, where the choice of operation really can change the grain.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "arrays",
+      "title": "Lists inside a row: arrays",
+      "concept": "An ARRAY holds ordered elements of one type. `ARRAY_LENGTH` counts entries without expanding the result. A scalar comparison cannot directly access an array of structs as a single struct. Use `IN UNNEST` for scalar membership or correlated `EXISTS` for matching entries without multiplying qualifying parent rows. See [work with arrays](https://docs.cloud.google.com/bigquery/docs/arrays).",
+      "example": {
+        "title": "Count gift selections",
+        "body": "Fictional `bundles` contains one row per request and selections is ARRAY of STRING.\n\n| Bundle | selections | Length |\n|---|---|---:|\n| B71 | tea, mug | 2 |\n| B72 | card | 1 |\n| B73 | soap, towel, tin | 3 |\n\n```sql\nSELECT bundle_id, ARRAY_LENGTH(selections) AS entries\nFROM bundles;\n```\nThree rows; six entries. This query returns only B71:\n```sql\nSELECT bundle_id FROM bundles\nWHERE 'tea' IN UNNEST(selections);\n```\nFor an array of structs with sku, this separate illustrative query retains each qualifying source order once, even with multiple matching entries:\n```sql\nSELECT order_id FROM app_orders AS o\nWHERE EXISTS (SELECT 1 FROM UNNEST(o.items) AS i\n              WHERE i.sku = 'T10');\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Parent question or detail question?",
+        "prompt": "Classify the required output, not the internal evaluation.",
+        "categories": [
+          "Keep the list closed",
+          "Open the list"
+        ],
+        "items": [
+          {
+            "text": "Number of attachments associated with each application",
+            "category": "Keep the list closed"
+          },
+          {
+            "text": "One result row per laboratory specimen inside a case",
+            "category": "Open the list"
+          },
+          {
+            "text": "Whether a route includes a specified stop",
+            "category": "Keep the list closed"
+          },
+          {
+            "text": "Total weight by material across the individual pieces in several loads",
+            "category": "Open the list"
+          },
+          {
+            "text": "Export each named attendee as a separate record",
+            "category": "Open the list"
+          },
+          {
+            "text": "Whether an invoice lists any disputed charge",
+            "category": "Keep the list closed"
+          }
+        ],
+        "rationale": "Length and membership can preserve parent rows. Detail outputs and cross-parent entry summaries can use expanded records."
+      },
+      "check": [
+        {
+          "question": "An incident table has an array of structured observations. Why does a scalar predicate on observations.severity fail?",
+          "options": [
+            "The severity field must first be converted to text",
+            "The collection is not a single observation struct",
+            "The incident identifier must be selected as well",
+            "The warehouse requires the table to be partitioned"
+          ],
+          "answer": 1,
+          "rationale": "An array of structs needs element-aware evaluation. Text conversion, selecting the key and partitioning do not resolve the type mismatch."
+        },
+        {
+          "question": "A training table contains nine course records, each listing several prerequisites. With no expansion, filter or aggregation, how many records does selecting the course key and list return?",
+          "options": [
+            "The total prerequisite count",
+            "The distinct prerequisite count",
+            "The number of distinct prerequisite sets",
+            "Nine course records"
+          ],
+          "answer": 3,
+          "rationale": "Selecting the parent key and array preserves the nine source rows. The other counts describe different populations."
+        }
+      ],
+      "narration": "We have learned to retrieve one attribute from a named group of fields. Now consider a field that holds a list of values. BigQuery calls this SQL type an array. Each entry has the same declared element type. An array can hold strings, numbers or structs.\n\nThe list remains part of its containing row. If the table contains one row per order, having several items in each order does not mean that the outer table has several rows per order. The collection is still inside a single field. We can perform some useful operations on that collection while retaining the grain of the outer result.\n\nLook at our bundle requests. The first contains two selected products, the second contains one and the third contains three. There are three rows in the table. There are six selection entries inside the arrays. A count of table rows gives the number of bundle requests under the stated contract. Adding the lengths of the collections gives the number of selection entries.\n\nBigQuery provides a function called array length. It returns the number of elements in the supplied collection. An empty array has length zero. A SQL null array within a query has a null length, although repeated fields stored in a table do not retain a separate null-array state. Choose how to interpret missing source collections according to their business definition. The length of a list does not necessarily represent the sum of a quantity recorded inside each entry.\n\nSometimes we want to find parents based on whether their lists contain a particular value. In our example, we want requests that contain tea. We do not need a separate output record for every product in the request. We need an answer to a membership question for each parent. The in-unnest expression tests whether the specified scalar value occurs in the array. It returns a condition rather than an expanded set of detail rows.\n\nAn array of structs requires us to identify the element and the field inside it. Suppose an order's item list contains objects with a product code and quantity. We cannot compare that whole list to one product code as though the list were an ordinary scalar field. A correlated subquery can inspect the elements for the current order and test whether any one of them has the requested value.\n\nThe exists expression in the second illustration does this. For the current parent row, the inner query examines its own collection. If any entry has the specified code, the predicate is true and the outer query retains the row. If several entries match, the existence condition remains true. We do not receive several copies of the order merely because there are several matches inside it.\n\nPreserving the parent grain does not mean that the number of output rows must always equal the number of input rows. A membership filter excludes parents that do not satisfy the condition. If the input has several versions of a parent, the expression does not resolve that issue. The original table still needs the intended grain before the query can produce a trustworthy parent-level result.\n\nThe order of entries in an array can also matter. A collection of stops along a delivery route could have a meaningful sequence. Opening an array into SQL rows does not itself guarantee that the output will be displayed in the array's original order. When position matters, BigQuery can provide the element offset. An explicit ordering can then establish the desired sequence in a query result.\n\nBefore choosing an array operation, identify the intended question. Do we need the number of entries associated with each parent? The length function can answer that directly. Do we need to identify parents containing a particular value or an entry satisfying a condition? A membership or existence expression may be appropriate. Do we need an actual record for every entry, or a group total across entries from several parents? Opening the collection may fit that task.\n\nThese are different questions. Treating every one of them as a request to expand the entire input makes the logic more difficult to review. It may also cause unrelated parent attributes to be repeated. A reviewer then needs to determine whether the final calculation correctly returns to the intended grain. Expressing a membership question as a membership predicate is often clearer than expanding all entries and attempting to remove duplicates later.\n\nA production table could contain a large number of parent records, each with its own collection. The same relationship still holds. We should not assume that a particular expression is always faster; performance is a separate question that requires evidence about the workload. We can establish the correct population before considering that evidence.\n\nThe practical habit is to read the type and the desired output together. A repeated field is a collection even when a particular row contains only one element. If the question belongs to the parent, use an operation that returns information about that parent. If the question belongs to its entries, deliberately choose the expansion that creates those records. The next section shows how to predict that expansion.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "open-the-list",
+      "title": "Opening the list: UNNEST",
+      "concept": "A correlated `UNNEST` in FROM expands each parent array into its own entries. The parent key and selected parent attributes repeat on each resulting row. For a cross join with no additional filters, predicted rows equal the sum of array lengths, treating NULL arrays as zero. Use `WITH OFFSET` and explicit ordering when position matters. See [BigQuery array operations](https://docs.cloud.google.com/bigquery/docs/arrays).",
+      "diagram": {
+        "title": "UNNEST turns entries into rows",
+        "source": "flowchart TD\n  A[Order 1: two items] --> A1[Row: order 1, item A]\n  A --> A2[Row: order 1, item B]\n  B[Order 2: one item] --> B1[Row: order 2, item C]",
+        "steps": [
+          {
+            "text": "Before opening the lists, there are two rows: **order 1** and **order 2**.",
+            "highlight": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "text": "**Order 1** has two items, so it becomes two rows: **item A** and **item B**.",
+            "highlight": [
+              "A",
+              "A1",
+              "A2"
+            ]
+          },
+          {
+            "text": "**Order 2** has one item, so it becomes one row: **item C**. Two rows became three.",
+            "highlight": [
+              "B",
+              "B1"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Open packing slips",
+        "body": "Fictional `packing` table: one row per slip, with `pieces` an ARRAY of STRING.\n\n| Slip | Pieces |\n|---|---|\n| P21 | box, sleeve |\n| P22 | pouch |\n| P23 | tube, carton, envelope |\n\n```sql\nSELECT p.slip_id, piece, pos\nFROM packing AS p\nCROSS JOIN UNNEST(p.pieces) AS piece WITH OFFSET AS pos\nORDER BY p.slip_id, pos;\n```\n\n| Slip | Piece | pos |\n|---|---|---:|\n| P21 | box | 0 |\n| P21 | sleeve | 1 |\n| P22 | pouch | 0 |\n| P23 | tube | 0 |\n| P23 | carton | 1 |\n| P23 | envelope | 2 |\n\nPredicted and enumerated count: 2+1+3=6. Three slip IDs remain represented. The position is zero-based within each slip."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Predict a reading export",
+        "prompt": "A monitoring table has four daily device records with 4, 2, 5 and 1 readings. An unfiltered correlated cross join opens readings. How many output rows?",
+        "options": [
+          {
+            "text": "Four, one per original device-day",
+            "correct": false,
+            "feedback": "This counts the parent records."
+          },
+          {
+            "text": "Twelve, one per reading occurrence",
+            "correct": true,
+            "feedback": "Add 4+2+5+1."
+          },
+          {
+            "text": "Twenty, using the longest list for each day",
+            "correct": false,
+            "feedback": "The lists have different lengths."
+          },
+          {
+            "text": "Three, using the average readings per day",
+            "correct": false,
+            "feedback": "The average is not the total."
+          }
+        ],
+        "rationale": "Each parent contributes its own list length."
+      },
+      "check": [
+        {
+          "question": "An export uses each entry's array position as its permanent ID. What can go wrong?",
+          "options": [
+            "Two parents can no longer have lists of equal length",
+            "Positions are stored as text and cannot be sorted",
+            "A new first entry shifts every later position",
+            "The parent key is dropped when a position is added"
+          ],
+          "answer": 2,
+          "rationale": "A position describes one snapshot of the list. Inserting an entry at the front renumbers the rest, so a stable identifier from the source is safer. Positions are integers, and lists of equal length are fine."
+        },
+        {
+          "question": "A route log lists several checkpoints and stores a route date at the parent level. After opening checkpoints, which value repeats for each entry?",
+          "options": [
+            "The checkpoint's individual arrival time",
+            "The parent route's date",
+            "The checkpoint's individual identifier",
+            "The checkpoint's position in the list"
+          ],
+          "answer": 1,
+          "rationale": "Parent date is copied to every associated entry. The other attributes belong to particular checkpoint occurrences."
+        }
+      ],
+      "narration": "We are ready to turn a collection inside a record into a collection of output rows. This is an essential operation when the business needs information at the level of the individual entries. In BigQuery the operation is called unnest. Its elements become rows that can participate in ordinary relational operations.\n\nThink of a packing slip at Millrace. One record describes the slip and includes a list of pieces that the fulfillment team expects to prepare. The outer record has a slip identifier. Each entry in the list identifies a piece. If the team wants a detail export with one row for each piece, keeping the list in a single column may not be the most convenient representation. Opening it produces a useful detail table.\n\nLook at the query. It starts with the packing table, which contains one row for each slip. The next expression refers to the pieces field of the current row. That field contains the array to be expanded. We give the resulting element a name so the select list can refer to it. We also keep the identifier from the parent row, allowing the detail records to be associated with their original slip.\n\nAlthough the query uses a cross join, it does not pair every slip with all the pieces from all the other slips. The expression is correlated with the parent row. For each slip, it opens that particular slip's array. A cross join between two independent tables can produce all combinations of their records. Here the right input is derived from the current left record. The combinations are limited to the entries belonging to that record.\n\nThe three slips in the example contain collections of two, one and three pieces. The first becomes two detail records, the second becomes one and the third becomes three. The predicted output count is six. We can enumerate the records and check the result directly. The slip identifier for the first parent appears beside both of its pieces. The third identifier appears beside each of its three pieces. The count of distinct slip identifiers remains three, because all three arrays contain entries.\n\nNotice the offset in the query. An array has an order, but an SQL result is not automatically returned in that order. BigQuery can expose the position of each element using an offset. The first element is at position zero, and subsequent positions increase within that array. Our explicit order by expression arranges the output first by slip identifier and then by offset. Without that ordering, we would not promise the displayed sequence even if the same set of records were returned.\n\nThe offset can be useful when the source has a meaningful sequence, such as instructions to be followed in order. It can also help identify an occurrence within one snapshot of an array. Do not assume that the offset is a permanent business identifier. If a producer inserts a new entry at the beginning of a list, later positions can change. A stable identifier supplied by the business process may be more appropriate for identifying the same detail over time.\n\nThe basic prediction method is simple. For an unfiltered correlated cross join, add the number of entries from each parent array. We are counting actual occurrences, not unique descriptions. If a list contains the same value twice, both occurrences enter the result. If a list contains no entries, it contributes no rows. We will examine the latter behavior in more detail in the next section, because it can be surprising when the question concerns parents rather than details.\n\nFor a collection of structs, the resulting element is itself a group of named fields. We can select the attributes needed for the analysis, using the field names of that element. For example, a piece could have a type and weight rather than only a name. The expansion would still create one row for each piece occurrence. The number of attributes inside an element does not multiply its row count.\n\nThis operation should remind you of the one-to-many joins we examined in Module Three. A parent record can appear beside several associated details. The difference is that the detail collection is already stored within the parent. A parent attribute is useful context, but its repeated appearance does not create additional parent-level events.\n\nBefore you run a query that opens an array, write down the expected population. Identify the parent key and, where possible, a useful detail identifier. Predict the number of rows using the list lengths. If a filter will be applied, distinguish the unfiltered expansion from the intended filtered result. This lets you compare an actual result to a concrete expectation rather than merely deciding that the number of rows seems plausible.\n\nThe purpose of opening a list is to produce a representation suited to the question. If a detail export or analysis requires individual entries, unnest is a natural tool. If the question concerns only the containing record, we may prefer a length, membership or correlated calculation instead. Choose the operation deliberately, and carry the parent identity into the result when downstream users need it.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "vanishing-orders",
+      "title": "Orders that vanish",
+      "concept": "A correlated CROSS or INNER JOIN to `UNNEST` drops parents with empty or NULL arrays. `LEFT JOIN UNNEST` with `ON TRUE` preserves those parents as one NULL-extended detail row. A condition on the details belongs in `ON`; in `WHERE` it drops the NULL-extended parents. Predict cross rows as sum of lengths; left rows as sum of the larger of each length and one. Count parent keys or actual non-null child identifiers instead of treating `COUNT(*)` as a detail count. See [GoogleSQL correlated joins](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax).",
+      "example": {
+        "title": "A gift-card purchase has no merchandise lines",
+        "body": "Fictional `app_orders` contains unique order_id and items ARRAY of STRUCT with required line_id.\n\n| Order | Line IDs |\n|---|---|\n| M413 | L1, L2 |\n| M414 | L3 |\n| M415 | empty (gift card recorded elsewhere) |\n| M416 | L4, L5, L6 |\n\n```sql\nSELECT COUNT(*) AS rows_out,\n       COUNT(DISTINCT o.order_id) AS orders_out,\n       COUNT(i.line_id) AS lines_out\nFROM app_orders AS o\nCROSS JOIN UNNEST(o.items) AS i;\n```\nCross: 6 rows, 3 orders, 6 lines. Replace the CROSS JOIN line with:\n```sql\nLEFT JOIN UNNEST(o.items) AS i ON TRUE;\n```\nLeft: 7 rows, 4 orders, 6 lines. The extra row for M415 has NULL line_id. A NULL array expression has the same join behavior as an empty array."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Retain every appointment",
+        "prompt": "A scheduling report must show every booked appointment beside its optional preparation instructions, including appointments with none. What query design fits?",
+        "options": [
+          {
+            "text": "Left join to the instruction array",
+            "correct": true,
+            "feedback": "Retains appointments with no matching instruction."
+          },
+          {
+            "text": "Cross join to the instruction array",
+            "correct": false,
+            "feedback": "Drops appointments without instructions."
+          },
+          {
+            "text": "Inner join and count distinct appointments",
+            "correct": false,
+            "feedback": "Distinct cannot restore missing parents."
+          },
+          {
+            "text": "Filter to appointments with positive list length",
+            "correct": false,
+            "feedback": "This removes the required empty cases."
+          }
+        ],
+        "rationale": "Preserve all parents while exposing their available details."
+      },
+      "check": [
+        {
+          "question": "A grant report opens each application's reviewer comments. It should include all submitted applications. Which result signals missing parent coverage?",
+          "options": [
+            "Fewer distinct application IDs than in the source",
+            "More comments than there are application records",
+            "A comment field appearing as NULL in the result",
+            "Several comments associated with one application"
+          ],
+          "answer": 0,
+          "rationale": "Compare distinct parent coverage. Many comments per application can be normal, and a NULL detail can be a preserved parent."
+        },
+        {
+          "question": "A road survey has a LEFT JOIN to its optional defect list. What does COUNT(*) measure in the expanded result?",
+          "options": [
+            "The number of distinct roads inspected",
+            "Only defect records with populated IDs",
+            "All result rows including null-extended roads",
+            "The number of roads with no reported defects"
+          ],
+          "answer": 2,
+          "rationale": "COUNT(*) counts matching detail rows and the extra rows for unmatched parents. It is neither a distinct-parent nor an actual-defect count."
+        }
+      ],
+      "narration": "In the packing example, every slip had at least one piece. We could open the arrays and still find every original slip identifier somewhere in the output. A real dataset may contain parents without any details in the collection. Whether those parents should remain in the result depends on the question. We must be careful because an ordinary array expansion can remove them without an execution error.\n\nSuppose a Millrace customer buys only a gift card through the app. Under our fictional source contract, gift-card activity is represented separately from the merchandise line array. The purchase record exists, and there may be a payment associated with it, but its merchandise list is empty. A query that opens the merchandise list with a correlated cross join has no detail record to pair with that order.\n\nThis behavior follows from the operation we studied last time. Each parent contributes one output record for every entry in its own array. A parent whose collection has zero entries contributes zero records. A SQL null array expression also produces no entries when unnested. The parent is not marked as invalid and the query does not fail. It simply does not contribute to the expanded result. That may be exactly what we want for a merchandise detail question.\n\nLook at the four fictional purchases. One contains two merchandise lines, another contains one, the gift-card order contains none and the final purchase contains three. Adding the list lengths gives six. Those records represent only three of the four purchase identifiers. A product report that is designed to include only merchandise lines can reasonably use that population. A report intended to count all purchases cannot assume the expanded population represents all four.\n\nBigQuery supports a correlated left join to the unnested collection. It retains each parent row even when there is no matching detail. For a parent with entries, the resulting rows contain the individual entries. For a parent with no entries, the join creates a row with missing values for the detail fields. This is similar to the ordinary left join behavior we examined in the previous module.\n\nIn the example, replacing the cross join with the left join retains the gift-card order. The other three parents still contribute their six detail rows. The empty parent contributes one additional row with no line identifier. We now have seven result rows and four represented orders. The number of actual merchandise lines has not changed. It is still six. The extra row represents a parent that lacked a matching entry, not a seventh piece of merchandise.\n\nThis distinction matters when we choose a count expression. Counting all rows after the left join includes the null-extended row. Counting a populated line identifier counts the actual merchandise entries under the contract that every real line has that identifier. Counting distinct order identifiers counts the represented orders, provided that the identifiers are valid and populated. These are three different measures. A report column labeled count is not sufficiently clear about which measure it contains.\n\nThe missing detail also affects other expressions. A sum of a numeric detail field generally ignores SQL null values. If a group has no populated values to sum, its result may be null rather than zero. Replacing that result with zero is appropriate only when the source is complete and the absence of details is known to mean zero for the measure. A missing collection might instead indicate that the source has not supplied the information yet.\n\nBe aware that filtering after a left join can undo its preservation behavior. Imagine that we retain only rows whose detail category is a particular merchandise class. The null-extended row does not satisfy that ordinary equality condition. Applying that condition in the outer where clause removes the parent from the output. If the business needs all parents while considering only details that meet a condition, put the detail condition in the ON clause of the left join instead of the where clause. The join then matches only the qualifying details and still keeps each parent that has none. Alternatively, a parent-level subquery may be clearer.\n\nWhat if the business needs to count parents and does not need detail attributes at all? In that case, we may not need to open the list. Counting from the closed table under the correct parent grain is often simpler. A left join is useful when we need to display detail records alongside all their parents, including the parents that have no details. It is not a requirement for every calculation involving a nested table.\n\nBefore publishing an expanded result, compare the represented parent keys with the intended population. If the closed table includes four purchases and the report is intended to represent all four, a count of three represented purchases signals a problem. A comparison of overall row counts alone would not necessarily reveal it, since a parent with several entries may produce additional rows that offset the missing one.\n\nThe lesson is not that a cross join is wrong and a left join is always right. They answer different questions. When the measure is about details, the collection of actual entries may be sufficient. When the measure includes parents without details, the query must preserve or separately count those parents. Make the choice explicit and test the cases that exercise the difference.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "double-counting",
+      "title": "The fee that was counted twice",
+      "concept": "An order-level value repeats on every selected detail row. Its sum after an unfiltered expansion weights the parent by its list length. Detail amounts can be added at detail grain when each entry appears once and the measure is additive. Reconcile parent values separately. A successful query and plausible total do not establish correctness.",
+      "diagram": {
+        "title": "Where the extra fee comes from",
+        "source": "flowchart TD\n  O[Order: fee is 5 dollars] --> R1[Item row 1: fee 5]\n  O --> R2[Item row 2: fee 5]\n  R1 --> T[Fee total: 10 dollars]\n  R2 --> T",
+        "steps": [
+          {
+            "text": "The **order** has one delivery fee of 5 dollars.",
+            "highlight": [
+              "O"
+            ]
+          },
+          {
+            "text": "Opening its list copies the fee from the **order** onto **item row 1** and **item row 2**.",
+            "highlight": [
+              "O",
+              "R1",
+              "R2"
+            ]
+          },
+          {
+            "text": "Adding up **item row 1** and **item row 2** gives a **fee total** of 10 dollars. The customer paid 5.",
+            "highlight": [
+              "R1",
+              "R2",
+              "T"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two orders, different list sizes",
+        "body": "Fictional M417 has lines worth $14, $21 and $35 and a $4 delivery fee. M418 has one line worth $29 and a $6 fee. No tax or discounts.\n\n| Order | Line amount | Fee copied from order |\n|---|---:|---:|\n| M417 | 14 | 4 |\n| M417 | 21 | 4 |\n| M417 | 35 | 4 |\n| M418 | 29 | 6 |\n| Sum | 99 | 18 |\n\nCorrect merchandise: 14+21+35+29=$99. Correct fees: 4+6=$10. Wrong flattened fee total: 4+4+4+6=$18, overstated by $8. Correct combined charge $109, wrong $117. Four detail rows, two distinct orders. The example assumes each line's amount is already its complete extended amount."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Which measures belong to the detail?",
+        "prompt": "A maintenance report opens each job's list of labor entries. Each job has one callout amount, fixed permit charge and job-level credit. Each labor entry has its own hours, extended labor charge and consumables amount. Classify the fields for a sum over the expanded rows, assuming every job has multiple entries and each entry occurs once.",
+        "categories": [
+          "Safe to add up",
+          "Counted too often"
+        ],
+        "items": [
+          {
+            "text": "Callout amount",
+            "category": "Counted too often"
+          },
+          {
+            "text": "Hours worked on the entry",
+            "category": "Safe to add up"
+          },
+          {
+            "text": "Fixed permit charge",
+            "category": "Counted too often"
+          },
+          {
+            "text": "Extended labor charge",
+            "category": "Safe to add up"
+          },
+          {
+            "text": "Consumables amount for the entry",
+            "category": "Safe to add up"
+          },
+          {
+            "text": "Job-level credit",
+            "category": "Counted too often"
+          }
+        ],
+        "rationale": "The three labor-entry measures belong to each row. Job-level amounts repeat and must be counted at job grain."
+      },
+      "check": [
+        {
+          "question": "A venue expands each event's seating sections and sums its one-time positive booking charge. Which events contribute the largest overstatement?",
+          "options": [
+            "Events with large charges and many sections",
+            "Events with only one section and a large charge",
+            "Events with many sections and no booking charge",
+            "Events whose section labels are all unique"
+          ],
+          "answer": 0,
+          "rationale": "The extra contribution is the charge times the number of extra appearances. One section or a zero charge contributes no overstatement; labels do not determine it."
+        },
+        {
+          "question": "A completed reimbursement report adds a claim-level allowance after expanding supporting receipts. Why might routine monitoring miss the error?",
+          "options": [
+            "Receipt expansion changes every amount to text",
+            "A plausible number can still pass the tests",
+            "Every receipt carries a different claim identifier",
+            "The final grouping guarantees one charge per claim"
+          ],
+          "answer": 1,
+          "rationale": "Valid types and plausible totals do not prove grain. A grouping does not automatically remove repeated contributions."
+        }
+      ],
+      "narration": "We have examined how opening a list creates a useful detail population. Now let us return to the mistake that motivated this module. An analyst needs to summarize amounts from a nested order table. Some of those amounts describe the entire order, while others describe an individual line. The same query can calculate one of those measures correctly and the other incorrectly.\n\nConsider the diagram. It shows one order with a delivery fee of five dollars. When its two item entries become two output records, each can carry the same delivery fee beside it. If we sum that column, we obtain ten dollars. But the customer paid the fee only once.\n\nA parent record could contain a total amount, a one-time charge, a balance or another measure that applies to the whole event. Opening a list can repeat any of those values beside its entries. We must know the business grain of the measure even when the column is physically present in a detail table. A value that is available on a row is not necessarily additive over those rows.\n\nOur worked example uses two orders with different list sizes. The first purchase has three lines with amounts of fourteen, twenty-one and thirty-five dollars. The line amounts add to seventy. Its delivery fee is four dollars. The second purchase has one line worth twenty-nine dollars and a delivery fee of six. The correct merchandise total is ninety-nine dollars, and the correct fee total is ten.\n\nNow imagine opening both merchandise lists and displaying each line beside its parent fee. The first order contributes three detail rows and the second contributes one. Each detail record contains its own line amount. Adding those line amounts still gives ninety-nine dollars, because each line occurs once in the output. But the fee associated with the first order appears three times. The second appears once. Adding the repeated values yields eighteen dollars.\n\nThe inflated fee total is eight dollars higher than the actual ten-dollar fee total. The correct combined charge is one hundred and nine dollars, while the incorrect calculation gives one hundred and seventeen. There is no indication in the column's numeric type that one value was counted too often. A structural test that simply confirms every amount is populated might also pass.\n\nThe size of the error depends on the number of entries associated with each parent and the value that is repeated. In the example, the order with more entries produces the overstatement. An order containing just one entry contributes its fee once. If a population includes parents with no entries, a cross join can omit their amounts entirely. The aggregate may then contain both omissions and repetitions. A single overall total can sometimes hide these opposing problems.\n\nIt is useful to write the calculation as a weighted sum in your mind. When a parent has several details, its value appears that many times. If the value is positive, each extra appearance contributes an additional positive amount. If the parent amount represents a negative adjustment, repeating it could instead make the resulting total more negative. The direction of the error depends on the measure and population. Do not assume that every mistake leads to an overstatement.\n\nWhich values can we add at the detail grain? A quantity associated with an individual purchase line is often additive when each line appears once and the quantities use compatible units. An extended line amount may also be additive when the currency and definition agree. A price per unit, however, is not necessarily a meaningful amount to add. The fact that a value belongs to the detail does not automatically make every aggregation appropriate. Establish the operation as well as the grain.\n\nIn Module Three, an order amount could be repeated for multiple matching rows. Here the parent and collection begin in the same record. The expansion creates the same kind of risk. In both cases, the remedy begins by identifying the intended population and the level where the measure is defined.\n\nA useful review question is whether a value should change if the parent is represented by a different number of details. Suppose a packing process splits a line into two records while keeping the total amount and fee unchanged. The fee measure should not increase merely because the representation changed. A calculation that produces a different fee total in that situation is not measuring the original business fact.\n\nBefore approving a report, compare at least one important parent-level measure with the result calculated from the parent population directly. If the report is intentionally filtered to a subset of parents, apply the same business restriction to that population before comparing. It is not enough to compare totals that refer to different questions.\n\nIn the next section we will look at several ways to produce trustworthy parent and detail measures together. The important lesson here is the distinction between context and contribution. Repeating a parent attribute beside a detail can be useful for interpretation. Summing it as though every appearance were a separate charge is a different operation, and often the wrong one.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "safe-totals",
+      "title": "Getting both totals right",
+      "concept": "Calculate detail totals in a correlated subquery to retain parent grain, aggregate detail results before joining them to unique parent rows, or use separate queries for separate measures. `SUM(DISTINCT fee)` removes equal values, not repeated parent identities. Allocating an order charge to its details requires an approved rule. Use zero for an empty aggregate only when the contract establishes zero.",
+      "example": {
+        "title": "A safe order-level calculation",
+        "body": "Different fictional app orders M419 and M420: M419 has line amounts $16 and $24 and fee $8; M420 has no merchandise lines and fee $3 (a documented non-merchandise service). Assume complete inputs, non-null line amounts, one row per order and zero merchandise for an empty list. `amount` and `fee` are NUMERIC.\n```sql\nWITH per_order AS (\n  SELECT o.order_id, o.fee,\n    COALESCE((SELECT SUM(i.amount)\n              FROM UNNEST(o.items) AS i), 0) AS merchandise\n  FROM app_orders AS o\n)\nSELECT order_id, fee, merchandise FROM per_order;\n```\n| Order | Fee | Merchandise |\n|---|---:|---:|\n| M419 | 8 | 40 |\n| M420 | 3 | 0 |\n| Total | 11 | 40 |\nTwo parent rows remain; fee total $11 and merchandise $40. The second order stays in the result even without merchandise. To obtain the overall totals, select `SUM(fee)` and `SUM(merchandise)` from per_order instead."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Prepare a contract summary",
+        "prompt": "A cleaning company needs one row per contract with its fixed monthly administration charge and total hours from the list of completed visits. Which design meets the stated grain?",
+        "options": [
+          {
+            "text": "Open visits and sum both columns",
+            "correct": false,
+            "feedback": "The parent charge can repeat."
+          },
+          {
+            "text": "Open visits and sum distinct charges",
+            "correct": false,
+            "feedback": "Equal charges across contracts are legitimate."
+          },
+          {
+            "text": "Assign an administration charge to each visit",
+            "correct": false,
+            "feedback": "An allocation changes the measure and grain."
+          },
+          {
+            "text": "Sum visit hours within each contract row",
+            "correct": true,
+            "feedback": "The parent row retains its charge once."
+          }
+        ],
+        "rationale": "A correlated aggregate can calculate hours while preserving each contract's parent measure."
+      },
+      "check": [
+        {
+          "question": "Two independent permit records each have a valid charge of $18. Why does SUM(DISTINCT charge) fail as a repair for repeated permit records?",
+          "options": [
+            "It counts the number of permit records",
+            "It preserves all repeated charge occurrences",
+            "It counts the equal charge only once",
+            "It groups records by permit identifier"
+          ],
+          "answer": 2,
+          "rationale": "Distinct on the numeric value yields 18 instead of 36. It does not identify the permits or preserve every occurrence."
+        },
+        {
+          "question": "A company wants to attribute an annual membership charge to each of a member's service visits. When does the proposed equal split require approval?",
+          "options": [
+            "Only when visits occur in different regions",
+            "Only if the split produces fractional cents",
+            "When the split defines a new attributed measure",
+            "When the original charge is absent from the source"
+          ],
+          "answer": 2,
+          "rationale": "An attributed measure needs an approved allocation definition, irrespective of geography or rounding. Missing source charges are a separate quality problem."
+        }
+      ],
+      "narration": "We know that summing a parent amount after opening a collection can produce a wrong result. The next question is how to produce a report that includes both parent and detail measures. There are three sound approaches. Each begins with the desired output grain, and each preserves the business meaning of the amounts rather than trying to repair a number after the fact.\n\nThe first approach is to calculate a detail measure inside the parent row. Imagine that a report needs one record for every order, with its delivery charge and its merchandise total. The merchandise amount is stored in a list of line entries. A correlated subquery can open that list for the current order and aggregate its amounts. The outer query receives one calculated value for that order, not a collection of new outer rows.\n\nLook at the example. We begin with two distinct orders, each represented by one record in the source. The first contains two merchandise entries valued at sixteen and twenty-four dollars. It also has a fee of eight dollars. The second has no merchandise entries and a fee of three dollars under the stated service contract. We want to report the charges associated with both purchases, including the one that contains no merchandise.\n\nThe inner sum refers to the items belonging to the current outer order. For the first order, that sum returns forty dollars. For the second order, the aggregate has no values to add and returns null. The source contract in this example establishes that an empty merchandise list means no merchandise amount, so the outer expression converts that result to zero. If absence meant an unavailable source rather than a confirmed empty population, the same substitution would be misleading.\n\nThe named intermediate result contains the order identifier, fee and calculated merchandise amount. Both monetary fields now belong to the order grain. The report can sum the fees across the two rows to obtain eleven dollars and sum the merchandise values to obtain forty dollars. We do not need to expand the outer result to calculate either aggregate.\n\nA second approach is useful when the detail transformation is more complex or its output will be reused. Build an intermediate result containing one calculated record per parent key. A separate result contains the parent attributes at the same grain. Combine them using the key and an appropriate join. Establish uniqueness in both inputs before joining; otherwise the multiplication risk from Module Three returns. Decide how to represent parents that have no detail aggregate.\n\nThe detail model can be reviewed, tested and owned independently. For example, a team might maintain a governed measure of valid merchandise activity rather than duplicate the logic in several dashboard queries. A dependency between the models makes the required order of preparation visible.\n\nA third approach is to calculate the measures separately. If one dashboard card presents an overall fee amount and another presents a product-level merchandise amount, there may be no need to combine them into one detail table. The fee calculation can use the parent population. The product calculation can open the entries and group them by product. Document the relationship between the reporting populations, especially if filters differ.\n\nAvoid a tempting shortcut: summing distinct values. Suppose two different transactions have the same charge. Both charges are legitimate business contributions. A distinct sum retains a particular numeric value only once, so it would omit one of those contributions. That operation does not know which rows belong to the same parent. It cannot generally repair repeated parent amounts.\n\nAnother suggestion is to divide a parent amount among its details. This can be legitimate when the organization wants an allocated measure. A shipping charge might be assigned to products according to weight or another approved basis. An equal division can be a reasonable rule in some circumstances. But it introduces a new definition, not a recovery of the original detail facts. It also needs a policy for empty collections, rounding differences and changes to the allocation basis.\n\nThe owner of the measure needs to approve such a rule. Otherwise a report might imply that a particular product generated an amount that was never independently charged. Preserve the original parent measure and label the allocated detail measure so users can understand the distinction. Check that allocated amounts reconcile to the original under the agreed policy.\n\nWhen choosing among these approaches, ask where the report needs to end. If it needs one row for each parent, a correlated aggregate or a prepared one-row-per-parent result can fit. If the two measures serve separate questions, separate queries may be simpler. If it needs an attributed measure at detail grain, define that allocation explicitly. The output should express the business requirement rather than conceal the consequences of an earlier expansion.\n\nThe common principle is to aggregate each measure at the grain where it belongs. Keep its identity and definition intact as you move between representations. Then use the checks from Module Two to establish that the proposed implementation preserves those properties. A well-structured query makes the intended calculation visible enough for a reviewer to verify.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "two-lists",
+      "title": "Two lists in one order",
+      "concept": "Opening two independent sibling arrays in one parent produces every pair of entries: lengths m and n yield m×n rows under correlated cross joins. Both detail amounts can repeat. Aggregate each sibling separately at parent grain. A child array within an outer element instead follows that element's own collection; sum the inner lengths. BigQuery does not directly support arrays of arrays; use an intervening struct.",
+      "diagram": {
+        "title": "Two lists multiply",
+        "source": "flowchart TD\n  O[One order] --> I[Items: three]\n  O --> P[Payments: two]\n  I --> X[Opened together: six rows]\n  P --> X\n  I --> S[Totaled apart: one row]\n  P --> S",
+        "steps": [
+          {
+            "text": "**One order** holds two separate lists: three **items** and two **payments**.",
+            "highlight": [
+              "O",
+              "I",
+              "P"
+            ]
+          },
+          {
+            "text": "**Opened together**, every one of the **items** meets every one of the **payments**, which makes six rows.",
+            "highlight": [
+              "I",
+              "P",
+              "X"
+            ]
+          },
+          {
+            "text": "**Totaled apart**, **items** and **payments** each give one figure, and they meet in one row for the order.",
+            "highlight": [
+              "I",
+              "P",
+              "S"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Items meet payments",
+        "body": "Fictional M421 has three line amounts $12, $23, $45 and two captured payments $30, $50; both legitimate totals are $80. Opening both independent arrays produces:\n\n| Item amount | Payment amount |\n|---:|---:|\n| 12 | 30 |\n| 12 | 50 |\n| 23 | 30 |\n| 23 | 50 |\n| 45 | 30 |\n| 45 | 50 |\n| 160 | 240 |\n\nSix pairs; wrong item sum $160 and wrong payment sum $240. The correct amounts are $80 each. Assume one order row, complete arrays, NUMERIC amounts.\n```sql\nSELECT o.order_id,\n  (SELECT SUM(i.amount) FROM UNNEST(o.items) AS i) AS item_total,\n  (SELECT SUM(p.amount) FROM UNNEST(o.payments) AS p) AS paid_total\nFROM app_orders AS o;\n```\nFor M421 the result is one row with 80 and 80. These are two measures, not two components of a combined revenue amount."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Predict a resource pairing",
+        "prompt": "A training event record has a list of four room options and a separate list of three possible time slots. A planner intentionally opens both to enumerate all options for that event. How many combinations result?",
+        "options": [
+          {
+            "text": "Seven, adding the two list lengths",
+            "correct": false,
+            "feedback": "This is a stack, not a pairing."
+          },
+          {
+            "text": "Twelve, pairing each room with each slot",
+            "correct": true,
+            "feedback": "4×3=12 combinations."
+          },
+          {
+            "text": "Four, using the room list as the output",
+            "correct": false,
+            "feedback": "Each room meets all three slots."
+          },
+          {
+            "text": "Three, matching by time slot only",
+            "correct": false,
+            "feedback": "The lists have no stated one-to-one relationship."
+          }
+        ],
+        "rationale": "Independent sibling lists produce a cross product for the parent."
+      },
+      "check": [
+        {
+          "question": "A hospital case has a list of treatment charges and a separate list of insurance remittances. Which approach produces trustworthy case-level totals?",
+          "options": [
+            "Open both and group the resulting pairs by case",
+            "Pair entries according to their array offsets",
+            "Sum distinct monetary values from the pairs",
+            "Aggregate each list by case, then combine"
+          ],
+          "answer": 3,
+          "rationale": "Separate aggregates count each legitimate contribution once. Grouping pairs retains multiplication, offsets do not establish a business match, and equal amounts may be valid."
+        },
+        {
+          "question": "A research project has several experiments, and each experiment holds its own list of observations. What determines the row count when both levels are opened with cross joins?",
+          "options": [
+            "The number of experiments times all observations",
+            "The sum of observation counts within experiments",
+            "The number of distinct observations across projects",
+            "The number of experiments plus all observations"
+          ],
+          "answer": 1,
+          "rationale": "The inner collection belongs to the current experiment. Each contributes its own length rather than every observation in the outer record."
+        }
+      ],
+      "narration": "An application can store more than one collection inside the same document. At Millrace, a purchase can contain a list of merchandise lines and a separate list of captured payments. Both collections refer to the same order, but they describe different business activities.\n\nImagine a customer who purchases several products and pays using two methods. The merchandise entries represent what was purchased. The payment entries represent how the amount was collected. Unless the source provides an explicit allocation, we cannot assume that one particular payment belongs to one particular product. The fact that the collections occur inside the same order does not establish a matching relationship between their individual entries.\n\nConsider a query that opens both lists using correlated cross joins. It begins with one parent record, opens the merchandise array and produces its individual entries. For each of those resulting records, the query also opens the payment array associated with that same parent. Every merchandise entry therefore meets every payment entry.\n\nLook at the diagram. An order with three items and two payments produces six combinations when both independent collections are opened together. It is like joining two detail tables on their common parent key. The difference is that the separate collections were originally hidden in one containing row.\n\nOur fictional purchase contains merchandise amounts of twelve, twenty-three and forty-five dollars. Their sum is eighty dollars. The payments are thirty and fifty dollars, also totaling eighty. We assume for this example that the two measures are comparable and that the purchase has no additional charges or discounts. The equality is a property of these particular facts, not a general rule about payments and merchandise.\n\nAfter the expansion, each merchandise amount appears once for each payment. It is repeated twice. Adding those values gives one hundred and sixty dollars. Each payment appears once for every merchandise entry, so each is repeated three times. Adding those values gives two hundred and forty dollars.\n\nNotice that the incorrect totals do not even agree with each other. If a team were comparing merchandise with collections, it might conclude that some payment discrepancy had occurred. In reality, the problem was created by the query. The source amounts reconcile in our example. Predicting the number of pairs and understanding which measure is repeated help identify the cause before a report is published.\n\nThe repair is to calculate each collection separately. In the example, one correlated aggregate sums the merchandise amounts for the current order. Another sums its payments. The outer select returns both values beside the parent identifier. Each aggregate operates on the collection to which its measure belongs. We now have one record for the order, containing the two correct amounts.\n\nThe same strategy can be implemented with separate prepared tables. The merchandise result contains one record per order. The payment result contains one record per order.\n\nAn empty array introduces another risk. If either collection is empty, opening both with cross joins can eliminate the parent entirely, even when the other collection contains valid information. A purchase with no captured payments might still contain merchandise activity that is important to an operational report. Decide independently how each collection should be represented and how an empty or unavailable collection affects its measure.\n\nThere is another kind of nested collection that behaves differently. Suppose a parent has a list of shipments and each shipment contains a list of its own tracking observations. If the query opens shipments and then opens the observations belonging to each shipment, the second expansion depends on the current shipment, not merely on the outer parent. The total count comes from adding the lengths of the observation collections within those shipments. We are not pairing every shipment with every observation of all shipments.\n\nBigQuery does not directly permit an array whose element type is another array. A structured element can contain a field that is an array, which represents the hierarchical relationship in the shipment example. The query follows the outer element into its own inner collection. Inspect the path of the second expansion. If it refers back to an independent collection on the outer parent, the multiplication rule applies. If it refers to a child collection of the current element, count the entries under that element.\n\nA reviewer should be able to describe each arrow in the relationship. Which collection belongs to which record? Which identifiers establish a legitimate match? What is the desired output grain? When two sibling collections supply independent measures, calculate them at a suitable common grain before combining them. When the business genuinely needs combinations of the entries, a cross product may be intentional, but explain why those combinations represent the required facts.\n\nThis lesson is especially useful because the danger can be invisible in the original table's row count. A million outer records do not tell us how many pairs a query will create. The lengths of their collections and the relationships among them determine the result. Predict those relationships before executing the transformation, and test the intended measures after it runs.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "check-the-grain",
+      "title": "Checks that catch it",
+      "concept": "Before expansion, establish parent rows and key coverage; predict the expanded count. After expansion, compare actual rows and distinct parent keys, then reconcile an additive parent measure against the same intended parent population. A matching row count can conceal a lost parent and a repeated parent. Return discrepancies as violations, not a silent correction. Module 6 develops broader finished-table tests and deduplication.",
+      "example": {
+        "title": "Equal row counts hide two errors",
+        "body": "Fictional `app_orders`, one unique row per order. A service_credit amount is a single order-level value.\n\n| Order | Item count | Credit |\n|---|---:|---:|\n| M422 | 2 | 9 |\n| M423 | 1 | 2 |\n| M424 | 0 | 5 |\n| M425 | 1 | 7 |\n\nClosed: 4 rows, 4 distinct orders, credits $23. Cross expansion: predicted 2+1+0+1=4 rows; actual by enumeration 4, distinct orders 3; credits 9+9+2+7=$27. One missing order and an extra copy cancel in the row count, but not in coverage or credits.\n```sql\nWITH closed AS (\n  SELECT SUM(service_credit) AS total FROM app_orders\n), opened AS (\n  SELECT SUM(o.service_credit) AS total\n  FROM app_orders AS o CROSS JOIN UNNEST(o.items) AS i\n)\nSELECT closed.total AS expected, opened.total AS observed\nFROM closed CROSS JOIN opened\nWHERE closed.total IS DISTINCT FROM opened.total;\n```\nExpected violation: 23, 27. This check compares the proposed sum against the full intended parent population. It does not identify all affected keys; compare parent coverage too."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Plan the expansion checks",
+        "prompt": "Put the investigation in order for a new inventory-detail report.",
+        "items": [
+          "Establish the closed inventory record count and key coverage",
+          "Predict expansion size from the detail collections",
+          "Run the proposed expansion and count its rows",
+          "Compare represented inventory keys with the required population",
+          "Reconcile an inventory-level measure to its closed-table calculation"
+        ],
+        "rationale": "The source contract supports a prediction; actual rows, coverage and reconciliation then provide different evidence about the result."
+      },
+      "check": [
+        {
+          "question": "A policy report has the predicted number of rows after opening its endorsements. The analyst suspects annual premiums have repeated. Which additional test targets that concern?",
+          "options": [
+            "Reconcile premium sums at the policy grain",
+            "Check the count of populated endorsement descriptions",
+            "Verify that each output column has a declared type",
+            "Compare source and result column ordering"
+          ],
+          "answer": 0,
+          "rationale": "A comparison to the correctly calculated policy-level amount detects repetition of premiums. The other checks do not establish that monetary contribution."
+        },
+        {
+          "question": "A report covers April orders only. Which expected total should its fee check use?",
+          "options": [
+            "Fees for every order in the closed order table",
+            "April fees added up over the opened item rows",
+            "April fees copied from last week's report",
+            "April fees added up from the closed order table"
+          ],
+          "answer": 3,
+          "rationale": "The expected value must cover the same orders and count each fee once. All orders is a different population, the opened rows repeat fees, and last week's report is not an independent source."
+        }
+      ],
+      "narration": "A query that runs has not yet been checked. A check establishes whether the result behaves as the business definition requires. For a query that opens nested data, we can develop a compact set of checks before running it.\n\nBegin by understanding the source grain. Suppose a table is intended to contain one row for every order. Establish how many source rows it contains and how many distinct order identifiers those rows represent. If those counts disagree unexpectedly, resolve the source issue before interpreting changes caused by the array expansion.\n\nNext predict the number of result rows. For a correlated cross join with no additional filters, sum the array lengths, treating a null array as having no entries for the purpose of this prediction. A left join retaining every parent contributes at least one row for each original record. If the query has another condition or opens a second collection, adjust the prediction to reflect that operation. The prediction is about the particular query, not every possible transformation on the table.\n\nLook at our four fictional orders. One has two items, another has one, another has none and the final one has one. The closed table has four records. Adding the collection lengths gives four as well. If a simple count were the only check, the analyst might conclude that the expansion had preserved the source's row population. But the first order now contributes twice, while the empty order contributes nothing.\n\nCount the distinct parent identifiers after the expansion. The result contains three different orders instead of four. That tells us that the expanded population does not represent every source order. This might be acceptable for a merchandise question, but the stated credit report needs the whole parent population. The check therefore identifies a violation of the intended coverage.\n\nNow examine the credits. The four original credit amounts are nine, two, five and seven dollars. Their total is twenty-three. After the expansion, the first order contributes nine dollars twice, the second contributes two, the empty order contributes nothing and the last contributes seven. The proposed sum is twenty-seven. The difference of four dollars is the net result of an extra nine-dollar contribution and a missing five-dollar contribution.\n\nThe difference is not an additional credit event. It is an artifact of the transformed population. The example shows why a reconciliation must be interpreted alongside the coverage check. Two errors could even cancel in a total if their amounts happen to agree. A correct aggregate comparison does not necessarily prove that every individual contribution is correct. A useful set of checks addresses distinct risks.\n\nWe can turn the credit comparison into an executable assertion. Calculate the approved parent-level amount directly from the closed table. Calculate the candidate amount using the proposed expanded expression. Compare the two values and return a record if they differ. The example uses a comparison that treats differences involving null explicitly, rather than depending on an ordinary inequality whose result might be unknown. When the stated comparison passes, the assertion produces no violation rows.\n\nAs we learned in Module Two, distinguish an executed assertion with no violations from a test that was never run or could not complete. Record its result with the relevant source boundary and transformation revision. If the measure is required to reconcile before publication, use the result as a gate. Do not overwrite the candidate total with the expected number merely to make the check pass. Investigate the transformation that produced it.\n\nThe comparison must use the same intended business population. If the report is supposed to include only orders from a particular period, calculate the expected amount using that period too. If it includes only orders that contain an eligible item, establish the eligible parent population using a suitable membership condition. A total from all orders may legitimately differ from a total for a defined subset. The assertion needs to represent the actual contract.\n\nFor the same reason, the prediction of row counts should account for the chosen expansion. An item report that excludes empty parents can be correct, even though its distinct order count is lower. A left expansion for a complete parent report should preserve their coverage. We do not want an assertion to flag appropriate filtering as an error. Write down the expected behavior before choosing the rule.\n\nWhen reviewing the candidate, begin with the basic evidence. Did we receive the intended source population? Does the actual expansion count agree with the prediction? Are the required parents represented? Does a parent-level measure reconcile to its authoritative calculation? If one of those answers is unexpected, investigate the relevant relationship. Keep the tests with the reviewed transformation so subsequent changes receive the same scrutiny.\n\nIn Module Six we will examine more detailed techniques for investigating finished tables, validating keys and resolving repeated records according to a source contract. For now, focus on recognizing the expected effects of opening a list and establishing a few targeted checks at that boundary. The earlier we detect an unintended population change, the less likely it is to reach a report that somebody uses to make a decision.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "keep-or-flatten",
+      "title": "Keep it nested, or flatten it?",
+      "concept": "Choose a nested model when related entries are bounded, usually read with their parent, and maintained at compatible lifecycles. Choose a separate detail table when entries are independently queried, numerous or frequently updated. A flat view can expose detail grain from a nested source. BigQuery recommends nested and repeated fields for frequently queried hierarchical relationships, especially when cardinality is not high. Measure representative queries instead of assuming faster execution. See [nested-field performance guidance](https://docs.cloud.google.com/bigquery/docs/best-practices-performance-nested).",
+      "diagram": {
+        "title": "Nested or flat?",
+        "source": "flowchart TD\n  L[A list inside a record] --> Q{Read with its parent?}\n  Q -->|Yes| G{Does it stay small?}\n  Q -->|No| F[Flatten to its own table]\n  G -->|Yes| N[Keep it nested]\n  G -->|No| F",
+        "steps": [
+          {
+            "text": "For **a list inside a record**, ask first: is it usually **read with its parent**?",
+            "highlight": [
+              "L",
+              "Q"
+            ]
+          },
+          {
+            "text": "If it isn't **read with its parent**, **flatten it to its own table**.",
+            "highlight": [
+              "Q",
+              "F"
+            ]
+          },
+          {
+            "text": "If it is **read with its parent**, ask whether **it stays small**.",
+            "highlight": [
+              "Q",
+              "G"
+            ]
+          },
+          {
+            "text": "If **it stays small**, **keep it nested**. If it keeps growing, **flatten it**.",
+            "highlight": [
+              "G",
+              "N",
+              "F"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two Millrace design decisions",
+        "body": "| Decision factor | App order items | Customer support messages |\n|---|---|---|\n| Usually read with parent? | Yes, during purchase analysis | No, agents search messages across cases |\n| Collection bounded? | Usually a small basket | May grow for months |\n| Lifecycle? | Snapshot of purchased items | Messages arrive independently |\n| Consumer interface? | Order-level analysis with occasional line view | Independent message-grain search and reporting |\n\nKeep the typed item list with each order if the stated workload holds; expose a governed line view. Store support messages separately, keyed to the case. Reconsider if representative workload measurements or operational requirements change."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a consumer design",
+        "prompt": "For each stated workload, choose a reasonable starting representation for the collection.",
+        "categories": [
+          "Keep nested",
+          "Flatten"
+        ],
+        "items": [
+          {
+            "text": "Security events accumulate continuously by host and are searched across hosts",
+            "category": "Flatten"
+          },
+          {
+            "text": "A recipe snapshot is read together with its short ingredient list",
+            "category": "Keep nested"
+          },
+          {
+            "text": "A signed lease contains a bounded schedule usually read with that lease",
+            "category": "Keep nested"
+          },
+          {
+            "text": "A long-running experiment produces independently analyzed measurements",
+            "category": "Flatten"
+          },
+          {
+            "text": "A discussion platform appends posts indefinitely and searches them globally",
+            "category": "Flatten"
+          },
+          {
+            "text": "A dispatch instruction includes a short sequence of steps always read together",
+            "category": "Keep nested"
+          }
+        ],
+        "rationale": "Frequently co-read bounded details suit nesting; independently consumed or continuously growing details favor a separate grain."
+      },
+      "check": [
+        {
+          "question": "A governed line view cross-joins each order to its items. A manager wants the number of orders. What should the analyst count?",
+          "options": [
+            "Every row in the line view",
+            "Rows in the closed order table",
+            "Distinct order IDs in the line view",
+            "Distinct item codes in the line view"
+          ],
+          "answer": 1,
+          "rationale": "The closed table has one row per order, including orders with no items. The view repeats orders with several items and leaves out orders with none, so even distinct IDs can come up short."
+        },
+        {
+          "question": "A team maintains a nested warranty model and exposes a flat view of covered components. What does the view provide?",
+          "options": [
+            "A stored second copy with its own independent refresh",
+            "An assurance that every warranty has a component",
+            "A component-grain interface for conventional SQL analysis",
+            "A guarantee that parent-level costs are additive by component"
+          ],
+          "answer": 2,
+          "rationale": "The view provides a detail interface without requiring separate stored data. It does not guarantee coverage, refresh a copy or make repeated parent costs additive."
+        }
+      ],
+      "narration": "When we began the module, we considered three ways to keep application documents in a warehouse. We have now seen how to query structured fields and repeated collections. We are in a better position to decide which representation should become a trusted analytical model. The choice should follow the business workload and the behavior of the information rather than a general preference for flat or nested designs.\n\nStart with the relationship between the parent and its details. Are those details usually read when somebody reads the parent? Consider Millrace's purchases. A team might need to examine an order and its associated line items as part of an investigation. The number of entries is usually modest. The purchased items represent a snapshot of the business event. Keeping those records together in a typed nested model can be convenient for that workload.\n\nA different situation arises with customer support messages. A support case can remain open for a long time, and the participants may send additional messages over several months. An analyst may need to search across messages from many cases, not simply retrieve the details of one case. The collection grows independently of the original record. In that situation, a separate message table may offer a clearer representation and operating model.\n\nThe decision diagram starts with whether the detail is normally used with the parent. If the detail has its own frequent uses, a separate table is a reasonable candidate. If the two are generally read together, consider whether the collection remains small enough for that representation to be practical. A bounded relationship can be a good fit for nested fields. An unbounded or very large collection may call for another design. These are decision questions, not hard rules about a particular maximum count.\n\nBigQuery's documentation recommends considering nested and repeated fields for hierarchical relationships that are frequently queried together. The arrangement can preserve related information without requiring a separate join each time. It can also allow a column-oriented engine to focus on the fields needed for the calculation. But a star schema may already be effective for an analytical workload. Additional nesting is not a guarantee of improved performance. Evaluate the specific queries, data distribution and existing design.\n\nThink about the lifecycle of the information. A captured order may be relatively stable after its preparation, while a case's discussion history continues to change. Maintaining a growing array can introduce different update and operational concerns from appending separately identified message records. The team needs to understand the source change contract and how the analytical model is refreshed. This matters particularly when a pipeline needs to replay updates or respond to a late-arriving record.\n\nAlso consider the consumer interface. A dashboard designer may be familiar with a conventional table containing one row per business fact. That person should not need to rediscover the semantics of array expansion in every report. A team could publish a governed flat view over a nested base table. The view's definition specifies the intended detail population and retains its parent key. This makes the interface useful without requiring a separately stored copy solely for that purpose.\n\nThe view still performs the relevant transformation when queried. It does not eliminate the cost or semantic implications of opening the list. A detail view can intentionally exclude empty parents. An analyst must not use that view as the authoritative parent population unless the contract establishes that this is appropriate. Include the grain and coverage in the model's documentation, and expose a separate parent-level interface for parent measures.\n\nIf a materialized result is more appropriate for the workload, the team may choose to store a separate flat table. That introduces a refresh and validation responsibility. The table needs a reliable connection to the source version and a way to account for changes. A view and a stored table can present similar shapes while having different operational behavior. Evaluate those differences rather than treating the term flat as a physical storage decision.\n\nOur two fictional cases illustrate four questions. First, are the details usually consumed with the parent? Second, does the collection have a manageable size? Third, how does it change over time? Fourth, what interface do the users and their tools require? The answers in the example support a nested representation for app order items and a separate table for support messages. Another organization with different workload requirements might make different choices.\n\nAfter selecting a candidate, test it. Use representative questions and equivalent definitions. Measure the relevant bytes processed, elapsed time and operating effort rather than comparing unlike results. If the team maintains two views of the same underlying facts, verify that their parent coverage and relevant totals agree. Preserve ownership of the shared business definitions so the representations do not evolve independently.\n\nThe lesson is to distinguish source structure from analytical design. An application may naturally produce a document because that suits its communication needs. The warehouse can preserve the original authorized source and model a different representation for reporting. A good design makes common questions easy to express and uncommon questions possible to investigate, while protecting the meaning of each measure.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "before-the-lab",
+      "title": "Before the lab: flat and nested, side by side",
+      "concept": "The guided lab is Explore flat and nested data types in BigQuery, in [Data Management and Storage in the Cloud](https://www.skills.google/paths/420/course_templates/1304) (lab requires sign-in). Observe how schemas represent repeated values, what a row means, and how expansion changes counts. Menus and instructions may change. The title supports this conceptual preparation, not claims about specific lab tables or results.",
+      "example": {
+        "title": "Keep a small observation note",
+        "body": "An illustrative observation, not a lab result:\n\n| Table or query | Grain | Rows before | Predicted rows after | Rows after (fictional) |\n|---|---|---:|---:|---:|\n| Audit visits with finding lists of 3, 0, 2 | Visit → finding | 3 | 5 | 5 |\n\nA cross expansion returns five findings and represents two of the three visits. An actual observation note should use the schema and values in the environment you are examining. This is an aid to your own reasoning."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Observe the representation",
+        "prompt": "Predict how you would answer these questions when examining an unfamiliar dataset, then reveal the guidance.",
+        "items": [
+          {
+            "label": "Where is repetition visible?",
+            "content": "Inspect the schema for repeated mode or an ARRAY type. A single RECORD or STRUCT alone is not a repeating collection."
+          },
+          {
+            "label": "What is the output entity?",
+            "content": "Identify the containing key and the entry key or occurrence. A flat detail result and a closed parent table represent different entities."
+          },
+          {
+            "label": "What establishes a trustworthy total?",
+            "content": "Use the approved population and count each contribution at its own grain. Compare equivalent definitions across designs."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Before an analyst runs a new nested-table query in an evaluation, what information makes the observed row count useful?",
+          "options": [
+            "A row prediction written before the query",
+            "The number of menus used to locate the source data",
+            "A record of which table has the most column names",
+            "The runtime of an unrelated flat-table query"
+          ],
+          "answer": 0,
+          "rationale": "A prior prediction supports a comparison with actual results. Interface details, column counts and unrelated timings do not establish expected cardinality."
+        }
+      ],
+      "narration": "This week's guided exercise is called Explore flat and nested data types in BigQuery. We will focus on the questions that remain meaningful when the environment changes, rather than try to remember a particular sequence of menu choices.\n\nBegin with the schema. When you examine a table, identify what its records represent before you concentrate on the column names. A flat table might contain one row for each individual event. A nested table might contain one row for a larger entity with a collection of those events. The same business information can appear in both representations. The counts of their physical records can be different without either representation being incomplete.\n\nLook for the fields that are groups of named attributes and the fields that are collections. In BigQuery a repeated mode indicates a collection, and a record field identifies a structured group. In SQL type notation you may see an array whose elements are structs. Do not conclude that a nested field repeats just because it has several child attributes. A single address group and a collection of addresses have different cardinalities. The schema and the business contract help us distinguish them.\n\nNext consider the question that a query answers. If you need a value from a single structured group, selecting that value can preserve the outer row population. If you need the number of entries associated with each parent, the length of a typed array can be useful. If you need a record for each individual entry, an expansion can produce that representation. Identify the result you want before selecting the operation.\n\nOur observation note illustrates a simple method. Imagine three audit visits with finding collections containing three, zero and two entries. The table begins with three visit records. A cross expansion should produce five finding occurrences. Only two visits are represented in that expanded population, because the visit with no findings contributes no entry. Those numbers are invented for practice and do not describe the guided lab. The note shows the kind of reasoning that you can apply to a different dataset.\n\nWhen the actual result is available, compare it to your prediction. If they disagree, investigate the conditions and relationships used by the query. Perhaps the result is filtered to only certain entries, or perhaps another collection has also been opened. The goal is not to force every query to return the sum of the original list lengths. The goal is to establish the expected population for the particular operation and understand any difference.\n\nAlso examine the measures that could be calculated from the result. A count of findings is different from a count of visits. A value that belongs to a complete visit might appear beside each finding after expansion. If the business needs a total of that parent value, the calculation should preserve or reestablish its intended grain. Identify the source of each contribution before accepting an aggregate simply because the query returned a number.\n\nYou may encounter a query in a flat representation and a similar query in a nested representation. Compare the intended results rather than just the syntax. A detail table may permit grouping its individual entries directly. A nested table may require opening its collection or calculating within each parent. If the two designs describe the same population and use the same business definitions, we can compare their results. Differences may signal that the queries are not equivalent or that their input snapshots differ.\n\nConsider ease of use as well. Which representation makes a particular question more direct? A parent-level question might fit a nested representation because its attributes and small collection are already available together. A question across independent details might be more direct in a flat table. These are observations about the stated task. They are not a universal ranking of the representations.\n\nIt is tempting to make a performance conclusion from a small example. But an exercise may not reflect the amount of data, distribution, layout and concurrent work found in a production system. The time needed to prepare a query can also differ from its actual execution cost. If a company is deciding which representation to adopt for an important workflow, it should evaluate representative equivalent queries and the effort needed to maintain the data. A small comparison helps us understand the mechanics, not establish a general benchmark.\n\nAs you work, try to explain each result in ordinary business language. State the outer entity, the repeated collection, the new grain if it has been opened, and the meaning of any count or sum. You do not need to memorize every interface detail to acquire that skill. A person who can reason about those relationships can adapt to another warehouse or a different source format.\n\nThe purpose of this preparation is to make your practical experience more transferable. When you later encounter a new application document or a new nested table at work, you will know how to read its structure, predict the result of a transformation and choose a representation that matches the business question. Those are the capabilities we want you to take from the guided exercise.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: the app revenue report",
+      "concept": "The app revenue discrepancy has two independent causes: a cross expansion removes orders without merchandise, and repeated parent fees distort the total. Establish the full intended order population and calculate each amount at its proper grain. Preserve source evidence, model typed order records, expose a line view and gate publication on coverage and reconciled amounts.",
+      "example": {
+        "title": "Five sentences to the report owner",
+        "body": "Fictional app sample: M426 has four merchandise entries and one $5 fee; M427 has two entries and one $3 fee; M428 has no merchandise and a $4 service fee. Cross expansion yields 6 detail rows, represents 2 of 3 orders, and sums fees to 4×5+2×3=$26 rather than 5+3+4=$12, an overstatement of $14.\n\n**Review note:** The report opens merchandise arrays and sums charges that belong to the order, while losing orders with no merchandise. In the sample it reports two orders rather than three and $26 rather than $12 in fees. Keep the complete order population and calculate merchandise within each order before combining measures. Gate publication on parent coverage and reconciliation of fees against the closed-table calculation and the comparable payment-provider definition. Retain authorized raw messages and publish a typed nested order model with a governed line view because the bounded item collections are normally read with their orders."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Investigate a travel expense report",
+        "prompt": "A travel expense dashboard disagrees with its source claim register after opening receipt arrays. Put the investigation steps in a useful order.",
+        "items": [
+          "Identify the grain of the dashboard's query",
+          "Compare represented claim identifiers with the source register",
+          "Locate claim-level values repeated beside receipts",
+          "Repair coverage and aggregation, then rerun the checks",
+          "Select a model and document its consumer interface"
+        ],
+        "rationale": "Understand the output, isolate coverage and contribution problems, verify repairs, then choose the representation."
+      },
+      "check": [
+        {
+          "question": "A clinic's report uses a LEFT JOIN to open each visit's procedures, then sums the visit fee. What is still wrong?",
+          "options": [
+            "Visits without procedures are missing",
+            "Fees repeat for visits with several procedures",
+            "Fees for visits without procedures become NULL",
+            "Procedures appear once for every other visit"
+          ],
+          "answer": 1,
+          "rationale": "The left join keeps every visit, and the fee stays on the parent, so it is not lost. It still appears once per procedure. The expansion is correlated, so visits do not mix."
+        },
+        {
+          "question": "A council is considering flattening every source collection. Which reason is weakest?",
+          "options": [
+            "The details need independent search and reporting",
+            "The collection grows throughout the parent lifecycle",
+            "Consumers need a documented detail-level interface",
+            "Every list should be opened simply because SQL uses rows"
+          ],
+          "answer": 3,
+          "rationale": "The representation should reflect workload and grain. SQL can work directly with nested fields; opening every list is not inherently beneficial."
+        }
+      ],
+      "narration": "We started this module with a new shopping app and a report that could not be reconciled to the amounts customers had paid. Imagine that you are asked to review the proposed transformation before it is used in Millrace's weekly meeting. You need to explain what went wrong, repair the calculation and recommend a design that reduces the chance of repeating the mistake.\n\nThe first step is to establish the business definition. The report is intended to cover app purchases, including purchases that do not contain merchandise entries under the source contract. A delivery or service fee is recorded once at the purchase level. The merchandise entries describe what was purchased. The captured payment records describe a different event, so we should not assume that every payment comparison is equivalent until the definitions and timing agree.\n\nNow read the source representation. Each original record describes one purchase. It contains named groups and lists of related details. A raw document can preserve the logical information supplied by the app, while a modeled table can express the agreed types and grain. Establish that the modeled population contains the intended unique order records. Without that assumption, the rest of the investigation cannot distinguish errors in the source preparation from errors introduced by expanding the list.\n\nThe query in question opens each merchandise collection and returns detail records. For parents with merchandise, the output associates the order identifier and fee with every entry. For parents whose collection is empty, the cross expansion produces no records.\n\nLook at the sample. The first order contains four merchandise entries and has a fee of five dollars. The second contains two entries and has a fee of three dollars. The final order contains no merchandise and has a service fee of four dollars. The correct parent population contains three orders. The fees add up to twelve dollars.\n\nOpening the merchandise lists creates four records for the first order and two for the second. The final order disappears. There are six detail records but only two represented order identifiers. The first fee appears four times, contributing twenty dollars. The second fee appears twice, contributing six dollars. The final fee is absent. The incorrect result sums to twenty-six dollars, fourteen dollars above the correct total.\n\nThe calculation illustrates why we need more than one repair. Changing the cross join to a left join can restore the missing parent to a detail representation. But that alone does not prevent the other fees from appearing several times. Similarly, correcting the summation for the represented parents alone would not restore the order that vanished. Address both the intended coverage and the proper grain of the measure.\n\nA clear approach is to retain one row per order and calculate the merchandise total from its own list. The fee stays on the parent row, where it contributes once. When the collection is confirmed empty and the contract establishes that merchandise is zero, represent that measure accordingly. If a list is unavailable rather than known empty, investigate it instead of automatically substituting zero. Preserve the business distinction where it matters.\n\nOnce the transformation is prepared, test the required population. Compare its parent key coverage with the closed table for the same intended period. Predict any detail-view expansion and compare the actual row count. Reconcile fees at the order grain. Compare the appropriate amounts to the payment provider using compatible definitions and timing. A payment provider might report captured or settled amounts rather than charges assessed, so an unexplained difference requires investigation rather than an arbitrary adjustment.\n\nVersion the corrected logic and its tests. In Module Two we learned to review a proposed change using its purpose, expected impact and evidence. The author of this correction should be able to describe why some records reappear and why the fee amount changes. A reviewer should verify a fixture with a parent containing several details and another with no details. Protect the previous approved result or withhold publication according to the freshness policy until the candidate passes.\n\nFinally, evaluate the storage design. Under our fictional workload, app orders and their bounded item collections are usually read together. A typed nested representation is a reasonable candidate. Preserve permitted original source messages for recovery and expose a governed flat line view for analysts who need individual items. Document that the line view does not itself establish a complete parent population and that parent charges are not additive over its detail rows.\n\nThis design can serve different consumers without asking them to maintain their own interpretation of the application document. What matters is that the representation and transformation express the same approved business facts.\n\nThe lesson returns us to a principle from Module One. A trustworthy report begins with understanding what the data describes and what the decision requires. A warehouse can execute a valid query that answers the wrong question. Our responsibility is to make the grain, population, calculation and evidence explicit. Next we will examine events that arrive separately and sometimes out of order, where preserving those definitions becomes important in a different way.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Read JSON from the outer entity to its single-valued and repeating parts.",
+      "Choose types and modes deliberately; monitor source changes and preserve permitted evidence.",
+      "Use dot notation for structs and UNNEST for arrays; predict the resulting grain and population.",
+      "Calculate amounts at their proper grain; validate parent coverage and totals separately.",
+      "Choose nested or flat designs from the workload, lifecycle and consumers."
+    ],
+    "next": "Next, Millrace's events arrive one at a time, sometimes out of order. Waiting for the nightly batch is no longer sufficient for every decision."
+  },
+  "presence": {
+    "overview": "Watch Brett's Module 4 overview on the Canvas module page and read his feedback post about the Spark comparison. Canvas contains your current activities, links and due dates.",
+    "discussion": "There is no graded discussion this week. Send questions about this module or the lab to Brett through Canvas Inbox."
+  }
+}

@@ -1,0 +1,1281 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M02-data-as-code",
+    "title": "From final_v7 to a pull request",
+    "estimatedMinutes": 138,
+    "overview": "The business has agreed on its measures, but a critical report now depends on a file called final_v7. Learn to manage SQL, Python and other executable business knowledge as versioned intellectual property, review changes with evidence, and build tested analytical pipelines.",
+    "objectives": [
+      {
+        "text": "Explain what goes wrong when SQL and notebooks are shared by email and copies.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Read a pull request for a SQL change, and decide whether it is safe to merge.",
+        "bloom": "Evaluate"
+      },
+      {
+        "text": "Describe a transformation pipeline as versioned, tested steps, and explain where dbt and Dataform fit.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Write data tests (unique, not null, accepted values and relationships) that would catch a stated failure.",
+        "bloom": "Apply"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "final-v7",
+      "title": "Which file is the real one?",
+      "concept": "Treat analytical logic as intellectual property expressed in code: SQL, Python, notebook source, tests, configuration and documented business rules. When teams exchange copies instead of maintaining a controlled history, they lose evidence of what ran, who changed it, why it changed and how to recover. Versioning the code is necessary but not sufficient to reproduce a result; the input data and execution context also matter.",
+      "example": {
+        "title": "Three copies, three totals",
+        "body": "Fictional Millrace order extract: completed orders total $480, canceled orders $90, and completed gift-card purchases $60 (included in the $480). Assume this particular merchandise measure excludes canceled orders and gift-card purchases.\n\n| File | Filter behavior | Total |\n|---|---|---:|\n| revenue_final_v7.sql | Excludes canceled orders | $480 |\n| revenue_email.sql | No status filter | $570 |\n| revenue_notebook.ipynb | Excludes canceled orders and gift-card purchases | $420 |\n\nThe approved merchandise definition produces $420. The team needs to establish which code and input version produced the published report, not select a file by its name. These are illustrative operational measures, not an accounting recognition rule."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Identify the missing evidence",
+        "prompt": "A report was generated from one of several valid-looking copies. The team knows who wrote each copy and why, but cannot tell which produced the published result. Which control directly addresses the gap?",
+        "options": [
+          {
+            "text": "Record the author's identity on each proposed change",
+            "correct": false,
+            "feedback": "The authors are already known."
+          },
+          {
+            "text": "Require a business rationale in each change description",
+            "correct": false,
+            "feedback": "The reason is already recorded."
+          },
+          {
+            "text": "Record the executed code revision with each report run",
+            "correct": true,
+            "feedback": "A run-to-revision link identifies the logic actually executed."
+          },
+          {
+            "text": "Preserve a recovery copy of each approved transformation",
+            "correct": false,
+            "feedback": "Recovery copies do not identify which one ran."
+          }
+        ],
+        "rationale": "Execution provenance connects the published output to a particular version; other controls answer different questions."
+      },
+      "check": [
+        {
+          "question": "A team keeps dated copies of its forecasting notebook in a shared folder. Which gap remains if the copies have no change history?",
+          "options": [
+            "Whether the team retained an earlier revision",
+            "When each saved copy was last modified",
+            "Whether each copy contains the same notebook cells",
+            "Why the forecasting rule changed between revisions"
+          ],
+          "answer": 3,
+          "rationale": "Dated copies may identify earlier files but do not record the reason for a specific change. Naming and storage information do not supply that rationale."
+        },
+        {
+          "question": "A classification rule changes without review. What is the most serious consequence for an official trend report?",
+          "options": [
+            "A shift in the trend may reflect logic rather than business activity",
+            "The new revision may require a different execution environment",
+            "The team must maintain more than one saved query file",
+            "The revised query may take longer to run"
+          ],
+          "answer": 0,
+          "rationale": "An undocumented change can make periods incomparable. Execution environment, file count and runtime matter operationally, but do not directly explain the semantic risk."
+        }
+      ],
+      "narration": "Imagine that you are back at Millrace Outfitters on a Monday morning. Last time, we learned that sales, fulfillment and finance might legitimately report different measures. The business agreed on the meaning of the number it wanted to see. This week the problem is different. Everyone is supposed to use the same definition, but two people execute different copies of the transformation. One has a file called revenue final version seven. Another has a copy attached to an old message. A third person has adjusted a notebook while investigating a discrepancy. Nobody can immediately explain which copy generated the report that management received.\n\nThis is not a story about careless people. Each individual may have made a sensible change in response to a legitimate request. The failure is that the process gave them no common place to propose, review and record those changes. A naming convention that includes the date or the word final can help someone recognize a file, but it is not a reliable history of a team's decisions. The newest file may be a preliminary experiment. The oldest file may contain the last approved business rule. Two copies with the same name may have different contents.\n\nLook at the three fictional totals in the example. If the entire extract is counted, the result is five hundred and seventy dollars. Removing canceled orders leaves four hundred and eighty dollars. Excluding sixty dollars in gift-card purchases from that particular merchandise measure leaves four hundred and twenty dollars. The arithmetic is easy. The difficult question is whether the third rule is the one the business approved for this measure. Gift cards may require separate accounting treatment. The example is not a prescription for recognizing revenue. It demonstrates that a small difference in executable logic can change an important business number.\n\nA report is an output of a process. To understand the output, we need to know which inputs were available, which code ran, and which settings were applied. We also need the reason for the business logic. A copy of a query does not necessarily prove that it generated the report. A notebook may contain cells that were executed in a different order than they appear on the screen. A Python script may depend on a library version or a configuration setting that differs between computers. Even identical code can produce different results when source data changes or when a transformation uses a current timestamp.\n\nThink about this as intellectual property. The organization's knowledge is partly embodied in executable rules: how to classify an order, match records, allocate a cost, calculate a forecast or identify a suspect transaction. The files that implement those decisions are business assets. They deserve ownership, access controls, documentation and a review process. SQL is one important expression of that knowledge, but the same principle applies to Python, notebooks, tests, model definitions, configuration and other text that determines how the system behaves. A team should be able to understand and improve its logic without depending on the memory of the person who originally wrote it.\n\nThere are four basic questions that a controlled development process helps us answer. What version of the logic was used? Who proposed the change and when? Why was it changed? How can we return to a previously approved version if a problem is discovered? These questions matter for a small reporting team just as much as they matter for a large engineering organization. The consequences might include repeated reconciliation work, delayed financial decisions or an inability to explain a change during an audit.\n\nSuppose an analyst discovers that last week's report excluded a group of legitimate orders. If the team has a record of the change, it can compare the old and new logic, identify the affected reporting periods, correct the rule and reprocess authorized inputs. If the team has only scattered copies, it may first spend hours trying to determine which version is relevant. Returning to a previous version of the code is also not automatically the same as restoring the previous report. The data may have changed, and a published table may need to be rebuilt. Keep the history of the code and enough authorized execution evidence to support that recovery.\n\nThroughout this module, we will use the practices that software teams employ to manage change. We will examine version control, branches, pull requests, dependencies and automated tests. You will not need to establish a separate GitHub account for this lecture. Focus on the decisions those practices support. When an analyst changes a transformation, the organization should be able to review the change before it affects a shared result. When a test identifies a problem, somebody should know what to do. When a report is published, the team should be able to explain its lineage.\n\nOur goal is to replace the habit of passing around final copies with a repeatable process for maintaining shared analytical knowledge. The next time a manager asks why a number changed, we want the answer to come from evidence rather than guesswork. That is the business value of treating data logic as code.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "what-git-records",
+      "title": "What version control records",
+      "concept": "A Git repository holds a project's tracked files and revision history. A commit identifies a saved project state and records metadata and a message. A diff compares states; a useful message explains intent. Git is version control; GitHub and GitLab are hosting and collaboration services. Track approved source code and synthetic fixtures, never secrets or private customer records. See [Pro Git: recording changes](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository).",
+      "example": {
+        "title": "A message that survives six months",
+        "body": "Three messages for the same fictional correction:\n\n| Message | What a future teammate learns |\n|---|---|\n| update | Almost nothing about the decision |\n| Exclude canceled orders | What changed |\n| Exclude canceled orders from merchandise demand; reconcile to the approved operations definition | What changed and why |\n\nThe diff establishes the actual code change; the message records the intent. A linked approved requirement and test result can supply additional evidence."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What belongs in version control?",
+        "prompt": "Sort these items by whether they belong in a governed code repository.",
+        "categories": [
+          "Belongs in the repository",
+          "Keep it out"
+        ],
+        "items": [
+          {
+            "text": "SQL transformation with no embedded credentials",
+            "category": "Belongs in the repository"
+          },
+          {
+            "text": "Live database access token",
+            "category": "Keep it out"
+          },
+          {
+            "text": "Python module implementing an approved business rule",
+            "category": "Belongs in the repository"
+          },
+          {
+            "text": "Synthetic records designed to exercise a test",
+            "category": "Belongs in the repository"
+          },
+          {
+            "text": "Notebook output listing actual customer addresses",
+            "category": "Keep it out"
+          },
+          {
+            "text": "Export of private payroll transactions",
+            "category": "Keep it out"
+          },
+          {
+            "text": "Dependency specification without secrets",
+            "category": "Belongs in the repository"
+          }
+        ],
+        "rationale": "Source, documentation, dependency definitions and safe test fixtures support review and reproduction. Credentials and private records belong in approved secure systems."
+      },
+      "check": [
+        {
+          "question": "What does a good commit message contribute beyond the changed lines?",
+          "options": [
+            "The business reason and intended behavior",
+            "A guarantee that the new logic is correct",
+            "The complete source data used during execution",
+            "A verified record of every downstream consumer"
+          ],
+          "answer": 0,
+          "rationale": "A message records intent. Correctness needs tests and review; input lineage and dependencies need other records."
+        },
+        {
+          "question": "A credential was committed and then removed from the current file. Why is another action needed?",
+          "options": [
+            "The next run may still use a previously loaded configuration",
+            "The hosting service may retain a copy in a deployment cache",
+            "The credential can remain accessible in earlier history",
+            "A later commit may not include a complete record of the incident"
+          ],
+          "answer": 2,
+          "rationale": "Earlier revisions may retain the credential. Rotate or revoke it and follow incident procedures. The other effects do not necessarily follow from the commit."
+        }
+      ],
+      "narration": "A team that treats its analytical logic as intellectual property needs a place to maintain that knowledge. Git is a widely used version control system. It records successive states of tracked project files and the relationships between those states. GitHub and GitLab are examples of services that host repositories and provide collaboration features. The underlying history is not the same thing as the website used to view it. In this course we are interested in the workflow and the evidence it produces, rather than memorizing a set of commands.\n\nA repository contains the files that belong to a project together with their revision history. For an analytical project, those files might include SQL transformations, Python modules, a notebook with cleared output, documentation, test definitions and a description of required dependencies. The team decides what belongs in the project. A large raw data extract generally belongs in governed data storage rather than in the code repository. The repository can contain a small invented dataset used to test behavior, provided it contains no real sensitive information.\n\nA commit is a recorded project state with information about its author, time, parent state or states and a message. A commit identifier gives us a specific reference to that state. If a production run records the identifier of the revision that it executed, we can later locate the corresponding files. Git can show the differences between commits. It can also restore earlier versions of tracked files or create a new commit that reverses an earlier change. That is substantially more useful than trying to infer a history from a directory full of differently named copies.\n\nThere is a qualification about authorship. A name recorded in a commit is not by itself proof that the named person actually authorized the change. Hosting services can provide additional identity, permission and review controls. Some organizations also require signed commits. The business should decide what level of evidence it needs. Version history is a useful record, but it does not automatically enforce every aspect of governance.\n\nConsider the three messages in the example. A commit labeled update provides almost no clue about its purpose. An analyst can inspect the diff and discover that a filter changed, but the diff may not explain whether the change corrects an error or implements a new policy. A message that names the canceled-order rule is more informative. A message that connects the rule to the approved merchandise demand definition is better still. Six months later, a teammate can use that information to identify the relevant decision. If the commit links to a documented requirement and a review, the team has additional evidence to investigate the change.\n\nA useful commit is usually focused. If a person fixes a business rule, changes unrelated formatting and updates several dependencies in one large commit, it can be difficult for a reviewer to isolate the reason for a change in output. Smaller coherent commits make the history easier to understand and can simplify recovery. There is no need to split every line into a separate commit. The goal is to record a meaningful change with a clear purpose and enough context to evaluate it.\n\nNow consider what must not go into the repository. A password, private key or temporary cloud credential should be stored through an approved secret-management mechanism, not embedded in code. Removing a credential in a later commit does not remove the earlier commit from the history. Someone who can access that history may still retrieve it. If a secret has been committed, follow the organization's incident process, revoke or rotate the credential and coordinate any necessary history cleanup. Do not assume that deleting a line makes the exposure disappear.\n\nThe same principle applies to private data. A notebook can contain an output cell with actual customer information even when its source code looks harmless. A test fixture copied from production may contain identifying information. Before committing a notebook or sample file, inspect its contents and generated output. Prefer invented data with the characteristics needed for the test. Keep real inputs and sensitive results in the authorized environment. Intellectual property also requires appropriate permissions: an internal repository is not automatically suitable for unrestricted publication.\n\nReproducibility requires more than Git. Imagine executing the same Python commit on two computers with different library versions. The behavior may differ. A SQL transformation may depend on the state of a source table or an external function. Record dependencies and relevant configuration without recording secrets. When the business needs to reproduce an earlier result, retain the necessary authorized input snapshot or source position and record the execution context. A revision identifier is one part of a wider lineage record.\n\nAs a manager, you can ask whether the team can identify the approved version of each business-critical transformation and whether a new colleague can understand why its rules exist. As an engineer, you can make that possible by keeping coherent changes, meaningful commit messages and tests together. The repository becomes a shared record of how the organization's analytical logic evolved, rather than a place to store the latest file and forget how it arrived there.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "branches",
+      "title": "Working without breaking the report",
+      "concept": "A branch is a reference to a parallel line of work. A team can keep its approved production revision stable while developing a change separately. Review and test a branch before merging. A merge conflict means Git cannot reconcile particular edits automatically; it requires a human decision about the intended combined behavior. Short focused branches reduce review complexity.",
+      "diagram": {
+        "title": "A change on its own branch",
+        "source": "flowchart TD\n  M1[Main: trusted SQL] --> B[Branch: new work]\n  M1 --> R[Monday report]\n  B --> P[Pull request]\n  P --> M2[Main: updated SQL]\n  M1 --> M2",
+        "steps": [
+          {
+            "text": "**Main** holds the trusted SQL, and the **Monday report** runs from it.",
+            "highlight": [
+              "M1",
+              "R"
+            ]
+          },
+          {
+            "text": "New work happens on a **branch**, so nothing on **main** changes yet.",
+            "highlight": [
+              "M1",
+              "B"
+            ]
+          },
+          {
+            "text": "A **pull request** asks the team to look at the **branch** before it counts.",
+            "highlight": [
+              "B",
+              "P"
+            ]
+          },
+          {
+            "text": "Once approved, the **pull request** is merged into **main**, and **main** now holds the updated SQL.",
+            "highlight": [
+              "M1",
+              "P",
+              "M2"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two changes to the same measure",
+        "body": "Millrace's approved merchandise query currently reads store orders. One analyst proposes excluding gift-card purchases from the merchandise measure. Another proposes including web orders. Both changes begin from the approved revision. If they edit the same filter, resolve the conflict by implementing both approved requirements and retesting the combined result; do not simply accept whichever edit arrived last."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Move a change through review",
+        "prompt": "Arrange the stages of a focused change from its starting point to the shared approved code.",
+        "items": [
+          "Start a branch from main",
+          "Make the change and commit it with a reason",
+          "Open a pull request",
+          "Address review findings and failed checks",
+          "Merge the approved change into main"
+        ],
+        "rationale": "Isolate work, record intent, review and test the proposal, resolve findings, then update the shared code."
+      },
+      "check": [
+        {
+          "question": "Two analysts edit the same calculation and Git reports a conflict. What should the team determine?",
+          "options": [
+            "How both intended business rules should be combined",
+            "Which edit is closer to the existing implementation",
+            "Which version is easier to merge without further edits",
+            "Whether one change should be deferred until another release"
+          ],
+          "answer": 0,
+          "rationale": "The conflict requires a decision about intended combined behavior. Closeness to the current code, ease of merging and release timing do not settle it."
+        }
+      ],
+      "narration": "Version control becomes particularly useful when more than one person needs to improve a shared transformation. Consider two analysts at Millrace. One is working on the merchandise measure's treatment of gift cards. The other is adding web orders to an existing store report. Both have a legitimate task, and neither should have to interrupt Monday's reporting process while the work is in progress.\n\nA branch provides a parallel line of development. In Git, a branch is a movable reference to a commit. Creating a branch from the current approved revision establishes a starting point for new work. The analyst can make changes and commit them on that branch without changing the main branch. Another analyst can begin a separate branch from the same starting point. Each person's work has its own history until the team decides how to combine it.\n\nLook at the diagram. The main branch represents the code the team currently trusts. The report runs using its approved version. A branch holds proposed changes. A pull request asks the team to examine those changes. Once the necessary review and checks are complete, the change can be merged. The diagram is a simplified workflow. In a production system, the deployed revision may lag behind main until an approved deployment occurs. The important point is that experimental work should not automatically become the logic used by a shared report.\n\nIsolation also requires attention to data and execution. A branch isolates tracked files, not every effect of running those files. If the analyst executes a query on a development branch that replaces a production table, the production table can still be damaged. Use a separate development dataset or another approved execution environment. Restrict the credentials available to development jobs. Later in this module we will discuss how to move approved changes from that environment to production.\n\nReturn to the two analysts. The first changes a condition to exclude gift-card purchases from the merchandise measure. The second adds a source representing web orders. Their work may touch separate parts of the query, in which case Git may combine the changes automatically. But a successful automatic merge establishes only that the tracked edits can be combined. It does not prove the new query implements both business requirements. The combined dataset may have duplicate identifiers or a different grain. The team needs to test the merged behavior, not simply rely on the absence of a conflict message.\n\nSometimes Git cannot determine how to combine changes to the same portion of a file. This is a merge conflict. Imagine that both analysts edit the same filtering condition. One version excludes gift cards; the other changes the source condition to include the web channel. The tool cannot infer the intended business policy. The team must decide whether both rules apply, whether they apply differently by channel or whether one request supersedes the other. Simply selecting the newest version could silently undo an approved decision.\n\nA useful conflict resolution begins with understanding each proposed change. Read the original requirement, inspect the two edits and consult the relevant owner if the meaning is unclear. Construct the combined logic explicitly. Then run the tests that establish that each requirement still holds. For example, a test dataset could contain a store gift-card purchase, a web gift-card purchase and ordinary merchandise purchases from each channel. The expected output should reflect the approved definition. An invented fixture makes this test repeatable without exposing real customer transactions.\n\nThe same approach applies to Python. Suppose one person changes the function that assigns a category and another changes the set of input fields. The changes may merge cleanly even if the function now receives a missing value that it cannot handle. A code review and a test of the combined behavior are necessary. A notebook can introduce additional complexity because its file representation includes metadata and sometimes outputs. Keeping execution results out of tracked notebook source where appropriate, or moving reusable rules into ordinary modules, can make review easier.\n\nBranches tend to be easier to review when they are short lived and focused on a particular purpose. A branch that diverges from main for a long period may accumulate conflicts with several unrelated changes. The person reviewing it must understand a larger set of assumptions. Break a large effort into meaningful increments when possible. Some substantial changes require longer coordination, but that should be a deliberate decision rather than an accidental result of avoiding review.\n\nThink about the approval process as protecting the business from an unexamined change to its intellectual property. The branch gives the team room to experiment. The review gives the team a chance to compare the proposal with the existing rules. Testing provides evidence about the behavior. The merge records the accepted change in the shared history. None of these steps eliminates the need for judgment. Together they make it much less likely that an experimental notebook or a copied query becomes the source of an official report without anyone knowing why.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "pull-request-anatomy",
+      "title": "Anatomy of a pull request",
+      "concept": "A pull request is a proposal to integrate a revision, with its business purpose, diff, test evidence, affected consumers and recovery plan. Conversation and approval document human judgment. Passing automated checks is evidence for the decision, not the decision itself.",
+      "diagram": {
+        "title": "What a pull request carries",
+        "source": "flowchart TD\n  D[Description: why] --> P[Pull request]\n  F[Diff: what changed] --> P\n  T[Checks: test results] --> P\n  P --> V{Reviewer decides}\n  V --> A[Approve and merge]\n  V --> C[Request changes]",
+        "steps": [
+          {
+            "text": "The **description** tells readers of the **pull request** why the change is needed and what it should do to the numbers.",
+            "highlight": [
+              "D",
+              "P"
+            ]
+          },
+          {
+            "text": "The **diff** in the **pull request** shows exactly what changed, line by line.",
+            "highlight": [
+              "F",
+              "P"
+            ]
+          },
+          {
+            "text": "The **checks** on the **pull request** show which tests ran and whether they passed.",
+            "highlight": [
+              "T",
+              "P"
+            ]
+          },
+          {
+            "text": "With the whole **pull request** in view, the **reviewer decides**: **approve and merge**, or **request changes** with a reason.",
+            "highlight": [
+              "P",
+              "V",
+              "A",
+              "C"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "A reviewable proposal",
+        "body": "**Purpose:** exclude gift-card purchases from the merchandise demand measure, as agreed by the owner. **Effect:** on a fictional sample of $760 in completed purchases, excluding $110 of gift cards changes the measure to $650. **Tests:** check the order key, allowed statuses and a fixture with merchandise and gift-card purchases. **Consumers:** weekly merchandise report; notify its owner about the definition. **Recovery:** revert the code change and rebuild the affected period from retained authorized inputs."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Evidence in a pull request",
+        "prompt": "Predict what each part contributes before revealing the explanation.",
+        "items": [
+          {
+            "label": "Description",
+            "content": "Names the intended business behavior, affected consumers and recovery plan."
+          },
+          {
+            "label": "Diff",
+            "content": "Shows the actual changes to tracked files relative to the base revision."
+          },
+          {
+            "label": "Automated checks",
+            "content": "Reports which configured checks ran against the proposed revision and their results; coverage still needs review."
+          },
+          {
+            "label": "Conversation",
+            "content": "Records questions, decisions and evidence that resolve uncertainty before approval."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A proposal describes its purpose and shows the code changes. It claims the new logic preserves all orders, but supplies no comparison or test output. What evidence is most important to request?",
+          "options": [
+            "A longer description of the author's development environment",
+            "Results of a test comparing order coverage before and after",
+            "A screenshot of the code before the revision",
+            "An estimate of the time required for the next deployment"
+          ],
+          "answer": 1,
+          "rationale": "The missing evidence concerns the claimed behavior. Development details, screenshots and deployment estimates do not establish order coverage."
+        },
+        {
+          "question": "What should a reviewer be prepared to explain after approving a change?",
+          "options": [
+            "Why the change can never fail under future input conditions",
+            "Why no additional monitoring is needed after deployment",
+            "Why the evidence was sufficient for their assigned review responsibility",
+            "Why the author should be solely responsible for any resulting issue"
+          ],
+          "answer": 2,
+          "rationale": "Approval records informed judgment within a role. It does not guarantee all future behavior, eliminate monitoring or transfer all responsibility to the author."
+        }
+      ],
+      "narration": "Imagine that an analyst at Millrace has finished the gift-card change. The new query runs and produces the intended result on the analyst's development data. What should the analyst do next? One option is to send a message saying the change is ready and ask a colleague to merge it. Another is to create a proposal that gives the colleague enough information to make an informed decision. The second approach is what we want from a pull request.\n\nA pull request is not simply a notification that somebody has written code. It is a place to examine the difference between the proposed revision and the shared code. It can hold a description, a comparison of the files, the results of automated checks and a conversation about the proposal. The name comes from the idea of asking another party to integrate changes. Different collaboration systems use different terminology, but the underlying practice is the same.\n\nBegin with the description. The reviewer needs to understand the problem before interpreting the code. Suppose the description says that gift-card purchases will be excluded. Which measure is changing? Why? Has the responsible business owner agreed to the definition? A gift-card purchase may belong in a cash measure even when the merchandise demand measure excludes it. A description that simply says fix revenue leaves the reviewer to infer the intended business rule. A better description identifies the affected measure and the decision that justifies the change.\n\nInclude a meaningful example of the expected impact. In our fictional sample, completed purchases total seven hundred and sixty dollars, of which one hundred and ten dollars are gift-card purchases. The proposed measure should be six hundred and fifty dollars. The reviewer can examine whether the new logic produces that result. A sample is not a substitute for checking the full affected population, but it makes the intended behavior concrete. Where possible, also report a comparison on an authorized representative dataset with an explanation for unexpected differences.\n\nNext inspect the diff. The diff shows how the proposed files differ from the base revision. It may include a query, a Python function, a test definition or a configuration change. The description states what the author intended; the diff shows what the author actually changed. Sometimes those differ. A reviewer may discover that a condition is applied to a different field than the description implies, or that a dependency was modified without explanation. A useful proposal keeps unrelated changes out of the diff so that the relevant behavior is easier to see.\n\nAutomated checks provide another kind of evidence. A compiler or parser may detect invalid syntax. A data test may detect repeated keys or missing values. A fixture may establish that a particular calculation produces its expected result. The pull request should indicate what actually ran, which revision was tested and whether any checks failed or were skipped. A green status is more useful when the reviewer understands the test coverage. It is less useful if the tests exercise an unrelated model or if the sample never includes the condition the author changed.\n\nThe conversation records questions and answers. A reviewer might ask whether the merchandise report and the cash report use the same intermediate table. If they do, excluding gift cards at that shared level could unintentionally change both reports. The author can clarify the dependency or revise the design. That exchange is valuable even after the proposal is merged because it records a decision that may otherwise be lost. Make comments specific and respectful. Identify the code or behavior in question, explain why it matters, and suggest how to establish the answer.\n\nApproval means that the reviewer has examined the proposal within their assigned responsibility and considers the available evidence sufficient for it to proceed. It is not a personal guarantee that no defect can ever occur. Reviewers may have different responsibilities. A finance owner may approve the definition, while an engineer assesses recovery and testing. A one-word approval without examining the relevant evidence gives the organization little protection. The goal is to share responsibility for the change rather than create the appearance of oversight.\n\nFinally, include a recovery plan. If a change produces an unexpected result after deployment, can the team restore the previous transformation and rebuild the affected table? Do other consumers depend on a changed schema? Is there a way to compare the restored result with the last approved output? A small, reversible change may need only a short explanation, while a destructive migration requires more extensive planning. Git can restore a prior code revision, but it does not automatically restore the state of the data.\n\nNotice how these pieces fit together. The business purpose tells us what should happen. The diff shows the implementation. Tests provide evidence about particular behaviors. Conversation resolves uncertainties. Approval records a decision. Recovery provides a way to respond if something unexpected occurs. These are not formalities reserved for software engineers. They are a practical way to manage the organization's analytical knowledge. A manager should be able to read the proposal and understand the expected business effect, while a technical reviewer should be able to examine how that effect is produced.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "read-a-diff",
+      "title": "Reading a SQL diff",
+      "concept": "Read a diff in this order: grain, inclusion and join behavior, calculations, then names and formatting. A line prefixed with minus was removed; a line prefixed with plus was added; unmarked lines are context. A small code change can alter an important business rule. Inspect input and output evidence before drawing conclusions about its impact.",
+      "example": {
+        "title": "A changed filter",
+        "body": "Fictional input contains completed orders of $55 and $75 and a canceled order of $40.\n```diff\n SELECT order_id, amount\n FROM orders\n-WHERE status IN ('completed', 'canceled');\n+WHERE status = 'completed';\n```\nThe minus line previously selected both statuses. The plus line selects completed orders only. The output grain remains one row per source order; the canceled order is removed. The row count falls from three to two, and the amount total falls from $170 to $130."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Predict the effect of a filter",
+        "prompt": "A fictional extract contains paid orders of $30 and $45 and a pending order of $25. A diff removes the line `WHERE status IN ('paid', 'pending')` and adds the line `WHERE status = 'paid'`. What changes in the result?",
+        "options": [
+          {
+            "text": "One fewer row and a total of $75",
+            "correct": true,
+            "feedback": "The pending order is excluded; the paid orders sum to $75."
+          },
+          {
+            "text": "One fewer row and a total of $100",
+            "correct": false,
+            "feedback": "Removing the pending row also removes its amount from the total."
+          },
+          {
+            "text": "The same row count and a total of $75",
+            "correct": false,
+            "feedback": "The filter removes a record rather than changing its amount to zero."
+          },
+          {
+            "text": "One fewer row and a total of $25",
+            "correct": false,
+            "feedback": "The new condition retains paid orders, not the pending order."
+          }
+        ],
+        "rationale": "Read the replacement as the new condition only. The selected population changes; the grain does not."
+      },
+      "check": [
+        {
+          "question": "A weekly total was grouped by week alone. A revision adds product_category to SELECT and GROUP BY. What is the main structural effect?",
+          "options": [
+            "The output can contain several rows per week, one per category",
+            "The output retains one row per week with additional metadata",
+            "The output removes weeks with more than one product category",
+            "The output joins each week to the source product catalog"
+          ],
+          "answer": 0,
+          "rationale": "The grouping dimensions define the output grain. Adding a category can split a weekly row; it neither adds a join nor inherently removes weeks."
+        },
+        {
+          "question": "A diff replaces a filter for active accounts with a filter for active and suspended accounts. What cannot be determined from the text alone?",
+          "options": [
+            "How many additional accounts are present in the source",
+            "Which account statuses the revised condition permits",
+            "Which expression in the query was replaced",
+            "Whether the revision expands the permitted status list"
+          ],
+          "answer": 0,
+          "rationale": "The count depends on the actual input population. The textual comparison identifies the change and the permitted statuses."
+        }
+      ],
+      "narration": "This section gives you a method for reviewing the kinds of SQL changes that frequently affect business reports. The same questions can be applied to a Python transformation or another implementation of analytical logic.\n\nA diff displays a comparison of two revisions. A line marked with a minus sign belongs to the earlier version and has been removed from the proposed version. A line marked with a plus sign belongs to the proposed version and has been added. Nearby unchanged lines provide context. Many tools also display these lines in different colors, but the signs and text are sufficient to understand the difference. A replacement often appears as one removed line and one added line. Do not read the two lines as though both will execute.\n\nLook at the example. The selected columns remain order identifier and amount. The source remains the orders table. The earlier filter permits completed and canceled orders, while the proposed filter permits completed orders only. That is a small textual change with a direct business effect. Our fictional source contains two completed orders and one canceled order. The new query produces two rows instead of three and a total of one hundred and thirty dollars instead of one hundred and seventy. If the purpose is to measure completed purchases, the changed filter may be appropriate. If the purpose is to measure attempted demand, excluding cancellations could be wrong. The diff alone does not tell us which definition was approved.\n\nWhen reading a change, begin with grain. What does one row represent before the change, and what does one row represent afterward? A query might previously produce one row per order but now produce a row for every order item. Adding an item identifier to a grouping clause can change that grain. Joining to another source with several records per order can do the same thing. If a downstream report assumes the old grain, even a syntactically valid query can produce incorrect totals. Identify the expected key and ask whether it is still unique.\n\nNext examine which records can enter or leave the output. Look at the source tables, join types and filter conditions. A new source may introduce a population that was not previously included. An inner join can omit records with no match. A changed date condition may shift a reporting cutoff. A change from an inclusive comparison to an exclusive comparison may remove records exactly at the boundary. These details are business rules, not merely technical syntax. Ask what the author expects to happen to the population and how that expectation was tested.\n\nThen examine calculations. A new arithmetic operation may change an amount's units or sign. A revised expression might treat an unknown value as zero. A discount might be applied to every item instead of once per order. If a query calculates a ratio, check whether the numerator and denominator refer to comparable populations. A seemingly minor change can change the meaning of a measure without changing the number of rows. A row-count comparison therefore cannot establish that all calculations remain correct.\n\nOnly after these questions should you focus on names and style. Clear naming matters because it helps future reviewers understand a transformation. Formatting can make a complex expression easier to read. But a perfectly formatted query can still implement the wrong business rule. Conversely, a change that merely renames a local alias may have no effect on the output. Distinguish stylistic improvement from semantic change. If a published column name changes, that can affect downstream consumers even when the values stay the same.\n\nA diff also has limits. It shows the textual change and nearby context, not the actual distribution of data in production. If a filter excludes a particular status, the diff does not tell us how many existing rows have that status. If a join is added, the diff does not prove that the joining column is unique in the other table. We need test results or representative data comparisons to quantify those effects. Sometimes the unchanged portion of the file or an upstream model also matters. Read the wider context when the displayed lines do not establish the behavior.\n\nFor a Python example, imagine that a function used to retain every record with a known status, and a proposed change retains only completed records. The syntax may look different from SQL, but the business question is the same. What is the input population? Which records are removed? Does the output still represent the same grain? Are there tests for missing statuses and unusual values? Treat the code as an expression of a decision rather than something that only a programmer can evaluate.\n\nWhen you finish reading a diff, try to summarize its effect in a sentence that does not depend on language syntax. For example, the proposed change removes canceled orders from the merchandise measure while leaving the order grain unchanged. Then identify the evidence needed to establish the size and appropriateness of that effect. This habit turns a review from a glance at highlighted lines into an examination of the logic that produces the business result.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "harmless-looking",
+      "title": "Small changes that break totals",
+      "concept": "Four frequent regression patterns: an INNER JOIN removes unmatched left rows; a null-rejecting WHERE predicate on the right side of a LEFT JOIN can do the same; a join to repeated right-hand keys can multiply rows; and a comparison such as status <> 'canceled' excludes NULL because the predicate is unknown. Check key counts, unmatched records and totals.",
+      "example": {
+        "title": "A repeated key doubles part of the total",
+        "body": "Fictional orders: A $20, B $35, C $45, D $50, E $60, F $90. Total $300. A left join to a product classification table finds exactly one match for each order except C, which has two. The result now has seven rows and a total of $345. The extra $45 comes from C. Check uniqueness of the classification key and compare the number of rows per order after joining; fix the relationship rather than applying DISTINCT blindly."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Recognize the regression pattern",
+        "prompt": "Match the change to its stated effect, assuming the described input conditions.",
+        "categories": [
+          "Loses rows",
+          "Multiplies rows",
+          "No effect on rows"
+        ],
+        "items": [
+          {
+            "text": "Join one order to two matching reference rows",
+            "category": "Multiplies rows"
+          },
+          {
+            "text": "Replace a left join with an inner join when some orders lack a match",
+            "category": "Loses rows"
+          },
+          {
+            "text": "Rename a local alias without changing its references or published columns",
+            "category": "No effect on rows"
+          },
+          {
+            "text": "Require a non-null right-side value in WHERE after a left join with unmatched rows",
+            "category": "Loses rows"
+          },
+          {
+            "text": "Join a shipment to several matching status-history entries without aggregation",
+            "category": "Multiplies rows"
+          },
+          {
+            "text": "Reformat indentation without changing the SQL expressions",
+            "category": "No effect on rows"
+          }
+        ],
+        "rationale": "Multiple matches multiply rows; unmatched rows can disappear under inner joins or null-rejecting filters. Alias and formatting changes described here do not alter the row population."
+      },
+      "check": [
+        {
+          "question": "A reviewer expects status <> 'closed' to retain records with a missing status. Why does that expectation fail?",
+          "options": [
+            "The operator treats missing status as a value equal to closed",
+            "The comparison converts missing status into an empty string",
+            "The query can evaluate the condition only on numeric fields",
+            "A comparison with NULL is unknown, not true"
+          ],
+          "answer": 3,
+          "rationale": "A WHERE clause keeps true predicates. NULL yields unknown in this comparison; it is not automatically equal to closed or converted to text."
+        },
+        {
+          "question": "A join preserves the expected overall row count, but some orders might have been lost and others repeated. Which check is most diagnostic?",
+          "options": [
+            "Compare the total number of rows before and after",
+            "Verify that the query executes without a syntax error",
+            "Compare the number of columns in each resulting table",
+            "Count the rows for each order key before and after"
+          ],
+          "answer": 3,
+          "rationale": "Key-level coverage and multiplicity reveal offsetting losses and repetitions. Overall counts, syntax and column counts cannot establish that."
+        }
+      ],
+      "narration": "The last section gave us a general method for reading a change. Now we will look at four patterns that can make a small SQL change surprisingly dangerous. You do not need to memorize every detail of query processing today. We will return to performance and correctness in later modules. Here the goal is to recognize the risks in a proposed change and ask for an appropriate test before approving it.\n\nThe first pattern is replacing a left join with an inner join. A left join retains the records from its left input even if they have no matching record on the right. In that case, the values supplied by the right input are null. An inner join retains only matching combinations. If a report is supposed to include every order, changing its join to an inner join can remove orders that have no corresponding record in a reference table. Perhaps a new store has not yet been added to the store master. Perhaps an order identifier was entered incorrectly. Whatever the reason, the change makes the unmatched order disappear from the result.\n\nA useful test is to count the unmatched keys before changing the join and decide what the business wants to do with them. In some cases the intended result contains only matched records, so an inner join is correct. In other cases we need to preserve the orders and expose the missing reference as an exception. The problem is not that an inner join is always wrong. It is that the reviewer must understand the intended population and whether the new join implements it.\n\nThe second pattern occurs when the query still says left join, but a filter in the where clause requires a value from the right-hand table. Consider orders joined to customer profiles. An unmatched order has null values for the profile fields. A condition requiring the profile's region to equal a specific region does not evaluate to true for the unmatched order. The record is removed by the where clause. In this case the query no longer preserves all left rows, despite the visible left join. If the requirement is to retain every order while matching only profiles in a particular region, the condition can be placed in the join condition instead. But that is a different requirement; the team must decide which population it wants.\n\nThe third pattern is row multiplication. Suppose a reference table is expected to contain one record per key, but a particular key appears more than once. A join can produce several matching combinations for one order. Look at the fictional example. The original six orders total three hundred dollars. One order worth forty-five dollars finds two matching classification records. The joined result contains seven rows and totals three hundred and forty-five dollars. The query may have executed successfully. The problem is that an amount belonging to the order has been repeated at a different grain.\n\nDo not immediately solve this by adding distinct to the query. Distinct removes identical output rows, not necessarily all unintended repetitions. If the two classification records differ in their category or effective date, both may remain. Even when distinct appears to fix the result, it can hide an upstream violation. Decide which reference row is applicable, whether the relationship is legitimately one-to-many, and how the measure should be allocated or aggregated. Check the uniqueness expected by the join and compare counts at the original grain. A reconciliation of amounts provides further evidence.\n\nThe fourth pattern involves null. In SQL, a missing value is not the same as a known value. An expression comparing a null status to canceled using the not-equal operator evaluates to unknown, not true. A where clause retains rows for which the predicate is true, so the missing-status row is excluded. An analyst might believe that every order not explicitly marked canceled will be retained. That is not what the expression guarantees. If missing statuses should be included, the condition must account for them explicitly. If missing statuses indicate an unacceptable data problem, the correct response may be to flag or reject those rows instead.\n\nNotice the shared lesson. Each pattern can change the result without producing a syntax error. The code can look reasonable, the job can finish, and the dashboard can display a number. We need evidence that the number still represents the intended business population and grain. Tests of source and output keys, unmatched records, expected counts and reconciled totals are useful tools. A single aggregate count is not enough, because losing some rows and multiplying others could leave the overall count unchanged.\n\nIn a review, make the suspected failure concrete. Instead of saying a join looks dangerous, ask whether the right-hand key is unique for the intended period. Request a count of orders with more than one resulting row, or a fixture showing how unmatched orders behave. That gives the author a way to settle the question. The more precisely the team can state the risk, the more useful its automated checks become.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "safe-to-merge",
+      "title": "Safe to merge?",
+      "concept": "A review is a decision about whether a change is ready to become shared intellectual property. Establish purpose, expected impact, grain, affected rows, downstream dependencies, test coverage and recovery. A passing check cannot establish that an unauthorized business definition is appropriate. Useful review comments identify the specific change, its risk and evidence needed to resolve it.",
+      "example": {
+        "title": "Green checks, unresolved business rule",
+        "body": "A fictional Millrace proposal changes the merchandise measure from completed orders to shipped orders. Syntax checks pass; IDs remain unique and required fields remain populated. The author has not obtained the measure owner's agreement. Request changes: document the agreed definition, compare both populations, and add an example that distinguishes completed from shipped orders. Do not approve solely on the green checks."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Make the review decision",
+        "prompt": "Finance has approved a new freight allocation rule. The pull request changes a shared shipment model that feeds three reports. Tests pass, and the author compared the freight report before and after. The description doesn't mention the other two reports. What should the reviewer do?",
+        "options": [
+          {
+            "text": "Approve, because finance has agreed to the new rule",
+            "correct": false,
+            "feedback": "Finance approved the rule for freight. Nobody has shown what it does to the other two reports."
+          },
+          {
+            "text": "Approve, and ask the other report owners to watch for changes",
+            "correct": false,
+            "feedback": "That publishes an unknown change and leaves other people to discover it."
+          },
+          {
+            "text": "Request a copy of the shared model for each of the reports",
+            "correct": false,
+            "feedback": "Copies would bring back the drift that a shared model prevents."
+          },
+          {
+            "text": "Request the effect on the other two reports before merging",
+            "correct": true,
+            "feedback": "The rule is approved. The missing evidence is what else the shared model changes."
+          }
+        ],
+        "rationale": "Approval of a rule and evidence of its full effect are different things. A shared model needs a check on everything that depends on it."
+      },
+      "check": [
+        {
+          "question": "A Python transformation changes how an unknown customer category is handled. The description does not say why. Which comment is most useful?",
+          "options": [
+            "How should unknown categories behave, and which test shows it?",
+            "Please split the change into smaller commits regardless of its purpose",
+            "Please rename the function before requesting another review",
+            "Please add a general performance benchmark before proceeding"
+          ],
+          "answer": 0,
+          "rationale": "The question identifies the uncertain behavior and asks for evidence. Commit size, naming and runtime are secondary unless they affect that behavior."
+        },
+        {
+          "question": "A new calculation passes every existing test. Which situation most clearly warrants withholding approval?",
+          "options": [
+            "The author uses a different but understandable local alias",
+            "The cost allocation changes without its owner's agreement",
+            "The test run finishes more quickly than the previous one",
+            "The change has a smaller diff than the reviewer expected"
+          ],
+          "answer": 1,
+          "rationale": "A semantic change to an approved allocation needs authorization and appropriate evidence. Style, test runtime and diff size do not establish that risk."
+        }
+      ],
+      "narration": "We have learned how to read a proposed change and identify common risks in its implementation. Now we need to make a decision about whether the change should proceed. There is an important distinction between understanding what a change does and deciding that the change is appropriate. A reviewer might understand every line of the code and still have a good reason to withhold approval.\n\nImagine a proposed change to Millrace's merchandise measure. The existing rule counts completed orders. The author believes that shipped orders are a better representation of the business, so the proposal changes the filter. Every automated test passes. The order identifier remains unique, the fields needed for the report are populated, and the remaining statuses are all valid. From the viewpoint of those tests, nothing is wrong. Yet the definition has changed. A manager comparing this week's number with a prior period may not realize that the populations differ. The owner of the measure has not approved that change. The review should therefore ask for evidence of agreement rather than treating the passing tests as permission.\n\nStart your review by establishing the purpose. What problem is the proposal supposed to solve? An error correction is different from a deliberate policy change. If a report was inconsistent with an approved rule, we want evidence that the correction restores that rule. If the rule itself is changing, the appropriate owner needs to make or authorize the decision. The implementation cannot substitute for that decision. The person who writes the code may know more about the technical system than the business owner, but those responsibilities are not interchangeable.\n\nNext establish the expected impact. Ask the author which records should change and why. A useful comparison may show how many records are added or removed and the resulting change in the measure for a representative period. We are not asking for every change to have a small impact. An important correction could have a large effect. We are asking the author to explain the effect using evidence rather than discovering it after publication. If actual results differ substantially from the stated expectation, the discrepancy needs investigation.\n\nCheck the grain and relationships. Does the output still represent one order, one shipment or one reporting period as intended? If the change joins a reference table, what establishes the expected number of matches? If a condition removes records, what happens to missing values? These are examples of the questions we practiced in the previous sections. During a review, turn each relevant question into a request for evidence that the author can reasonably supply.\n\nLook downstream. A table that appears to serve one report may also feed another transformation. A new filter at a shared level could affect several measures. A changed column name or type may cause a dependent process to fail. Sometimes the code repository contains a dependency graph that makes those relationships visible. Sometimes the team must consult documentation and ask other owners. Review the known dependencies and identify uncertainty honestly. A list of affected consumers is more useful than a statement that there should be no impact.\n\nThen assess the tests. An automated check is an answer to a particular question. A uniqueness check can establish that no checked key appears more than once. It cannot establish that a business rule is authorized. A fixture can show that a known input produces its expected output. It cannot prove that the fixture covers every possible production condition. If the proposed change is risky in a way that the current tests do not address, ask for a test or comparison that does. Do not demand unrelated checks simply to make a review look thorough.\n\nConsider recovery. Suppose a change is merged and later produces a misleading result. Can the team identify the deployed revision, stop further publication, and rebuild the affected period? If the proposal also changes a stored table, reverting a line of code may not reverse the data change. The recovery approach should be proportional to the impact. A small change to an unpublished development view may be easy to reverse. A change to a business-critical table may need a known previous version or an explicit rebuilding procedure.\n\nHere is a useful style of review comment. The new filter changes the population from completed to shipped orders. The merchandise measure owner has not approved that change. Please document the intended definition and provide a comparison for an agreed reporting period, including a test that distinguishes those statuses. That comment identifies the concern, explains why it matters and describes a way to resolve it. It does not accuse the author of making a foolish decision, and it does not ask the author to guess what would satisfy the reviewer.\n\nA semantic defect affecting an official measure should block release. A preference for a different local variable name might not. This distinction helps teams focus their effort. An effective review protects the shared intellectual property while allowing useful improvements to proceed once the relevant concerns are addressed. The objective is not to reject as many changes as possible. It is to make an informed, accountable decision.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "pipeline-as-steps",
+      "title": "One giant query, or small steps",
+      "concept": "A transformation pipeline consists of named steps with explicit dependencies. A directed acyclic graph (DAG) represents which upstream inputs must be ready before each downstream output is built. Smaller coherent models help isolate changes and test behavior; materializing every step is not inherently necessary. Keep each step's SQL or other code under version control.",
+      "diagram": {
+        "title": "Millrace's revenue pipeline",
+        "source": "flowchart TD\n  O[Raw orders] --> CO[Clean orders]\n  R[Raw returns] --> CR[Clean returns]\n  CO --> N[Net order value]\n  CR --> N\n  N --> W[Weekly revenue]",
+        "steps": [
+          {
+            "text": "The pipeline starts with **raw orders** and **raw returns**, kept as they arrived.",
+            "highlight": [
+              "O",
+              "R"
+            ]
+          },
+          {
+            "text": "Each source gets its own cleaning step: **clean orders** and **clean returns**.",
+            "highlight": [
+              "O",
+              "CO",
+              "R",
+              "CR"
+            ]
+          },
+          {
+            "text": "**Net order value** joins the two, at one row for each order.",
+            "highlight": [
+              "CO",
+              "CR",
+              "N"
+            ]
+          },
+          {
+            "text": "**Weekly revenue** adds it up. A change to **clean returns** affects everything after it.",
+            "highlight": [
+              "CR",
+              "N",
+              "W"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Five named transformations",
+        "body": "Millrace decomposes a fictional monolithic revenue query into **raw orders and returns** (authorized landed inputs), **clean orders** (typed unique orders), **clean returns** (validated return records aggregated by order), **net order value** (one row per order), and **weekly revenue** (weekly aggregation). Clean orders and clean returns can be prepared independently; net order value requires both."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build a dependency order",
+        "prompt": "Arrange the transformations so each output has the inputs it needs.",
+        "items": [
+          "Land authorized raw orders and returns",
+          "Standardize names and data types",
+          "Establish one valid row for each order",
+          "Combine each order with its prepared return total",
+          "Aggregate the net order amounts by week"
+        ],
+        "rationale": "The final aggregate relies on the order-level model, which relies on cleaned and correctly prepared inputs."
+      },
+      "check": [
+        {
+          "question": "A model that prepares return amounts changes its filtering rule. What should be rechecked?",
+          "options": [
+            "The source ingestion and all independent transformations",
+            "The changed model and affected downstream models",
+            "Only the final summary because its schema remains unchanged",
+            "Only the changed model because other code was not edited"
+          ],
+          "answer": 1,
+          "rationale": "The changed behavior can propagate along dependency edges; independent upstream and unrelated models need not change simply because this rule changed."
+        },
+        {
+          "question": "What does a dependency graph add to a folder of named SQL files?",
+          "options": [
+            "An assurance that every calculation is authorized",
+            "An exact forecast of every query's future cost",
+            "A requirement that each file becomes a physical table",
+            "Which steps must finish before others can run"
+          ],
+          "answer": 3,
+          "rationale": "A graph describes dependencies. Authorization, cost and materialization are separate decisions."
+        }
+      ],
+      "narration": "One of Millrace's revenue queries has been growing for years. Each new request added another join, another filter or another exception, and it now runs to about six hundred lines. Eventually the query becomes difficult to read. When its result changes, nobody can immediately identify which part of the logic produced the difference. A useful response is to organize the work into named steps.\n\nA transformation pipeline is a sequence or network of operations that takes input data and produces useful outputs. Each step has a purpose and a defined relationship to other steps. The step could be a SQL model that produces a table or view. It could also be a Python function that normalizes a complex input or calculates an approved score. The important idea is that the work is structured so we can identify what each part consumes, what it produces and what needs to happen before it can run.\n\nLook at the diagram of Millrace's revenue pipeline. Two independent inputs contain orders and returns. The clean orders step prepares the orders, and the clean returns step prepares the returns. Those two branches can be processed separately if neither depends on the other. A net order value model then uses both outputs. A weekly revenue model summarizes the resulting order-level values. The arrows represent dependencies, not merely the order in which the author happened to write the files.\n\nWhen a step consumes the result of another step, the producer is upstream and the consumer is downstream. The relationship matters when we plan execution and when we review a change. If the return processing rule changes, the net order model and weekly summary may both be affected. There is no need to assume that the original order cleaning rule has changed. A graph gives us a way to identify the portion of the pipeline that needs investigation and testing.\n\nA dependency graph of this kind is often called a directed acyclic graph, or DAG. Directed means that the arrows have a direction. Acyclic means that following the dependencies cannot lead back to the same step. If the clean orders model needs the net order model, but the net order model also needs clean orders, the proposed arrangement has a circular dependency. A pipeline cannot establish a simple execution order for that cycle. The team should reconsider the model boundaries or explicitly design an iterative process rather than accidentally introduce a circular reference.\n\nThe five transformations in our example have distinct responsibilities. The raw inputs preserve the authorized source representations. Clean orders assigns consistent types, names and an expected order key. Clean returns validates return events and prepares the amount associated with each order. Net order value combines the two at the intended grain. Weekly revenue aggregates that result. The exact meaning of that final measure must still be documented with the business owner. Splitting the query does not automatically make the definition appropriate.\n\nConsider why this structure helps with testing. We can test whether clean orders contains unique order identifiers before investigating the weekly result. We can test whether the return preparation handles several legitimate returns associated with the same order. We can construct a small fixture to check the net value calculation. If a test fails at one step, the team has a better starting point for diagnosis than a single unexplained discrepancy at the end of a very long query.\n\nNamed steps also make review more focused. Suppose the author changes the treatment of a return reason. The pull request can identify the relevant transformation and show the downstream dependencies. A reviewer can ask whether the change affects the population of valid returns, the net amount or both. If an approved rule is implemented in one named model, other consumers can reuse the result rather than copying that rule into separate queries. This reduces the chance that the same business decision is represented differently in several places.\n\nSmaller steps do not necessarily require separate physical tables. A database can evaluate a view when another query references it. A transformation framework may combine some steps during compilation. An intermediate table may be useful when a step is expensive, reused frequently or needs a durable checkpoint. Each choice has trade-offs in storage, execution time and maintenance. We will examine the operational implications of those choices later. For now, organize the logic by responsibility and decide how to materialize it according to the workload.\n\nDocument a step's contract: expected grain, required columns, relevant business rules and how to interpret an empty or incomplete input. A name such as clean orders tells us something about purpose, but it does not tell us whether canceled orders are retained or whether multiple source versions have already been resolved. Clear contracts make dependencies meaningful. They also allow a downstream reviewer to determine whether an upstream change is compatible with existing assumptions.\n\nTreat this graph as a map of executable intellectual property. Each model captures a portion of the organization's reasoning. The graph records how those pieces depend on one another. Tests provide evidence that important assumptions hold. Version history records how those rules evolve. Together, these practices allow the team to improve one part of its analytical system without losing sight of the result that managers depend on.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "layers",
+      "title": "Raw, clean, ready to use",
+      "concept": "Keep raw inputs faithful to their authorized source representation; stage them into consistent types and keys; publish business-ready marts that express agreed measures. Layer boundaries are conventions, not mandatory products. Put a shared definition in one governed model, not duplicated across reports. Use the minimum layering that provides clarity, security and recoverability.",
+      "example": {
+        "title": "One order through three layers",
+        "body": "Fictional raw row: `order_id='0084'`, `amount='125.50'`, `status=' COMPLETE '`, `order_date='2026-12-10'`. Staging preserves the string key, converts amount to NUMERIC, normalizes status to `completed` under an agreed mapping, and parses the date. A merchandise mart applies the approved inclusion rule and exposes the amount as part of the completed-order measure. Raw remains unchanged."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Assign each responsibility",
+        "prompt": "Choose the layer whose stated role best fits each task.",
+        "categories": [
+          "Raw",
+          "Staging",
+          "Mart"
+        ],
+        "items": [
+          {
+            "text": "Convert a text amount to the agreed numeric type",
+            "category": "Staging"
+          },
+          {
+            "text": "Retain the original authorized source record",
+            "category": "Raw"
+          },
+          {
+            "text": "Publish the approved merchandise demand measure",
+            "category": "Mart"
+          },
+          {
+            "text": "Normalize inconsistent source status spellings",
+            "category": "Staging"
+          },
+          {
+            "text": "Expose a governed weekly business summary",
+            "category": "Mart"
+          },
+          {
+            "text": "Preserve an unexpected source value for investigation",
+            "category": "Raw"
+          }
+        ],
+        "rationale": "Raw preserves source evidence; staging establishes consistent representations; marts express approved business definitions for consumption."
+      },
+      "check": [
+        {
+          "question": "The approved definition of an analytical measure changes. Where should the shared rule ordinarily be revised?",
+          "options": [
+            "In each dashboard's private copy of the calculation",
+            "In the original source extract so historical data matches",
+            "In the governed business model that owns the measure",
+            "In a generic type-conversion rule for every source"
+          ],
+          "answer": 2,
+          "rationale": "A governed business model centralizes the semantic change. Dashboard copies can drift; altering source evidence or generic type rules confuses separate responsibilities."
+        },
+        {
+          "question": "Why preserve the original permitted input when staging corrects an inconsistent representation?",
+          "options": [
+            "To make every report query the raw layer directly",
+            "To keep evidence for investigation and reprocessing",
+            "To ensure the original value becomes the official measure",
+            "To avoid documenting any transformation assumptions"
+          ],
+          "answer": 1,
+          "rationale": "Preserving original input supports lineage and recovery. It does not make raw data business-ready or eliminate documentation."
+        }
+      ],
+      "narration": "Suppose an analyst receives a source extract from the web shop. One field contains an order identifier with leading zeros. Another contains an amount as text. The status field includes inconsistent capitalization and spaces. A report needs these values in a reliable form. Where should the team fix them? That question leads us to the idea of organizing analytical data in layers.\n\nA raw layer contains data as it was received, subject to authorized collection and retention policies. Raw does not mean that the organization should retain every possible field forever. It means that the original representation of the permitted input is preserved without silently replacing source values with cleaned ones. If a source status contains an unexpected spelling, that is evidence about the input. If we overwrite the raw representation to make it look correct, we may lose the ability to understand what the source supplied.\n\nIn the fictional example, the order identifier begins with zeros. It must remain text because it identifies an order rather than representing a quantity. The amount arrives as a string that represents one hundred and twenty-five dollars and fifty cents. The status is surrounded by spaces and uses a different case than the agreed analytical vocabulary. The source date is represented as text. These differences do not necessarily indicate that the underlying business event is invalid. They indicate that the source and the analytical model use different representations.\n\nA staging layer prepares such records for consistent use. It can standardize names, convert data types, normalize values using an approved mapping and resolve duplicate source versions according to an explicit rule. It can also expose records that cannot be converted safely. For example, a failed numeric conversion should not automatically produce a zero amount. A staging model might retain a separate validation indicator or route invalid records to an exception table. The business needs to decide whether those records can be included in a later result.\n\nThe purpose of staging is not to make every record look normal at any cost. It is to establish a trustworthy, documented representation. If two raw records share the same order identifier, the appropriate resolution depends on their meaning. They may represent duplicate delivery of the same source event, different versions of an order, or legitimately separate order items. A team cannot choose the newest record or remove duplicates without first understanding the source grain. The staging layer implements that understanding in a reusable way.\n\nA mart is an analytical output designed for a defined business use. A merchandise mart may expose completed order amounts under an agreed definition. A finance mart may expose posted receipts. Those models can share clean order information while applying different, explicitly documented measures. This is consistent with the distinction we made in the first module: different business questions may require different definitions. The goal of shared modeling is not to force them into a single number.\n\nThink about a change to the merchandise definition. Suppose the business owner decides that a new category of purchase should be excluded from the demand measure. If each dashboard contains its own implementation of the rule, several authors must make the same correction. Some may forget or interpret it differently. If the definition resides in a governed shared model, the team can propose a change to that model, assess its downstream consumers and record the decision. That is a practical example of treating the definition as shared intellectual property.\n\nThe names for layers vary. Some architectures use raw, staging and marts. Others use labels such as bronze, silver and gold. Those labels often express a similar progression from original input to prepared data to outputs suited to use. They are not universally identical contracts. One organization's silver layer may contain integrated entities, while another uses it primarily for cleaned source records. When joining a new team, ask what each layer promises rather than assuming the color or name establishes its meaning.\n\nLayering can also support security. Access to raw inputs may be restricted to a small group because the inputs contain fields not needed by ordinary reporting users. A mart can expose an approved subset or aggregate. That is not a replacement for preventing prohibited data from crossing an ingestion boundary in the first place. As we learned in the ETL and ELT discussion, some information must be removed or protected before it enters the destination. Within an authorized environment, separate layers and permissions provide additional control.\n\nAdding several intermediate physical copies without a clear purpose can increase storage, latency and maintenance work. A complex organization may need more boundaries because different teams own different transformations. Choose the number of layers that makes responsibilities understandable and recovery practical.\n\nIn every case, make the rules visible. Preserve the permitted original input, define the transformation that prepares it, and establish the business meaning of the published output. When something goes wrong, these boundaries help the team discover whether the source supplied an unexpected value, the preparation logic interpreted it incorrectly or the business calculation applied the wrong rule. A well-organized pipeline makes those possibilities easier to distinguish.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "safe-to-rerun",
+      "title": "Can you run it twice?",
+      "concept": "An idempotent operation produces the same relevant state when repeated with the same inputs. Unconditional append is not generally idempotent. Rebuild a complete output or merge a deterministic source on its business key; account for deletes and source duplicates. Ordinary logical views store query definitions; tables store materialized rows. Record successful incremental boundaries only after the output is durable.",
+      "example": {
+        "title": "A failed Monday run",
+        "body": "A fictional batch contains orders P8 ($70) and P9 ($45). A job appends them to an empty table, then fails before recording success. Repeating the append leaves P8, P9, P8, P9: four rows and $230 instead of two rows and $115. Rebuilding this complete two-order output, or merging a unique source on order_id, retains two rows totaling $115. Both designs need validation and explicit input scope."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a recoverable load",
+        "prompt": "A supplier sends a complete file of the current day's shipments. The team must preserve earlier days and safely retry today's load. Which approach meets both requirements?",
+        "options": [
+          {
+            "text": "Append today's file every time the job is restarted",
+            "correct": false,
+            "feedback": "A retry can duplicate today's shipments."
+          },
+          {
+            "text": "Replace today's partition using the complete validated file",
+            "correct": true,
+            "feedback": "Earlier partitions remain intact, and a repeated replacement preserves the day's state."
+          },
+          {
+            "text": "Replace the entire history table with today's file",
+            "correct": false,
+            "feedback": "That loses earlier days."
+          },
+          {
+            "text": "Append every retry and remove all repeated amounts",
+            "correct": false,
+            "feedback": "Different shipments can have equal amounts; this is not a valid key."
+          }
+        ],
+        "rationale": "A replacement scoped to the complete input population is repeatable without erasing unrelated history."
+      },
+      "check": [
+        {
+          "question": "A batch appends a new row for each transaction, then records its completion in a separate system. Which step creates duplicate risk after an interrupted run?",
+          "options": [
+            "Reading the already captured input file",
+            "Validating the transaction identifier format",
+            "Calculating a deterministic total from the input",
+            "Inserting rows without checking for existing keys"
+          ],
+          "answer": 3,
+          "rationale": "Unconditional insertion can repeat a previously committed write. Reading, deterministic calculation and format validation do not themselves duplicate target rows."
+        },
+        {
+          "question": "An inexpensive calculation must reflect the latest authorized base table whenever an analyst queries it. Which design is a natural starting point?",
+          "options": [
+            "A stored snapshot rebuilt at the end of each month",
+            "An ordinary logical view over the base table",
+            "An append-only table of every query result",
+            "A daily extract with a manually maintained refresh flag"
+          ],
+          "answer": 1,
+          "rationale": "A logical view evaluates its definition against the underlying data when queried. The stored alternatives require their own refresh mechanisms."
+        }
+      ],
+      "narration": "Imagine that the Monday transformation at Millrace finishes its first few steps. One step appends the new orders to an analytical table. The next step fails, perhaps because a dependent service is temporarily unavailable. The operations team corrects the problem and starts the job again. The job now finishes successfully, but the report contains twice the amount of new orders. What happened?\n\nThe first attempt had already written the orders. The failure happened before the process recorded that the batch was complete. When the job ran again, it appended the same orders to the same table. There was no error in the second execution from the database's point of view. The pipeline did not account for the fact that some work from the previous attempt was already durable.\n\nAn operation is idempotent when repeating it with the same inputs produces the same relevant state as performing it once. That is an important property for pipelines because failure and retry are ordinary operational events. If the team cannot determine whether a step finished, it needs a way to retry safely.\n\nLook at the example. The two orders total one hundred and fifteen dollars. After the initial append, the table holds two records with that total. The repeated append inserts both records again. The resulting table holds four records with a total of two hundred and thirty dollars. A later report may assume that each record represents a separate order. It will therefore overstate demand. Simply restarting a pipeline is not a reliable recovery method unless the steps are designed for that possibility.\n\nOne approach is to rebuild an entire output. If the input represents the complete population needed for a particular table, the transformation can calculate that population again and replace the previous result. For a small reference table or a daily summary, this can be a straightforward design. The second execution replaces the same output rather than adding a second copy of it. But the scope matters. Replacing an entire history table with a file that contains only today's changes would discard historical information. Rebuilding also may have substantial processing costs for a large dataset.\n\nAnother approach is to merge incoming records on a defined business key. The operation matches an incoming order to an existing target order. It updates an existing record or inserts a record when the key is not present. If the same input is processed again, the target still has one record per order, provided that the inputs and matching behavior satisfy the intended contract. The source itself must contain a deterministic version of each key. If two competing source rows represent the same order, the pipeline must resolve them before applying the merge. Otherwise the merge may fail or produce unintended results depending on the operation and the target.\n\nA merge also needs a deletion policy. If an order has been removed upstream, the absence of its identifier in an incremental file is not necessarily a request to delete it from the target. The file may simply contain the records that changed today. Use the source's agreed deletion indicator or reconcile against a complete authoritative population. This connects directly to the incremental extraction design we examined in the previous module.\n\nThe saved processing boundary is part of recovery. A process should not advance the checkpoint before the validated output has been committed. Otherwise a failure can leave some changes permanently skipped. When recording the output and its checkpoint cannot happen in a single atomic operation, the pipeline needs a way to recognize or safely repeat work that may already have been applied. Keep a batch identifier or source position with the run evidence. That makes it easier to establish what happened during a failed attempt.\n\nViews and tables provide different ways to expose a transformation. An ordinary logical view stores a query definition rather than a separate copy of its result. When someone queries the view, the database evaluates its logic against the relevant underlying data. A physical table stores the materialized rows. A view may simplify maintenance when the result should reflect current underlying data. A table may be preferable when an expensive result is reused, when a stable publication is required or when recovery needs a durable intermediate output. A materialized view is another option with its own refresh semantics; do not confuse it with an ordinary logical view.\n\nIdempotence is also conditional on the inputs and the intended state. A query that uses the current time to generate a value may produce a different result when repeated later. A Python transformation that relies on random sampling may require a recorded seed if the business needs repeatability. If source records changed between runs, different results may be legitimate. Specify what must remain constant and what should change.\n\nWhen designing a pipeline, imagine interrupting each step immediately after it writes its output. Ask what would happen if the operation ran again. Would a record be duplicated? Would an approved output be lost? Would the process skip a source change? Design the answer before an actual failure occurs. That is what makes recovery a repeatable engineering practice rather than an improvised response.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "four-tests",
+      "title": "Four tests that catch most trouble",
+      "concept": "A data test asserts an expected property of actual records. The four generic tests shipped with dbt are **unique**, **not null**, **accepted values**, and **relationships**. See [dbt data tests](https://docs.getdbt.com/docs/build/data-tests). Each catches a specific violation; none guarantees the business measure is correct. Apply tests to the expected grain and define null handling explicitly.",
+      "diagram": {
+        "title": "Four tests on one orders table",
+        "source": "flowchart TD\n  T[Orders table] --> U[Unique: order ID]\n  T --> N[Not null: order date]\n  T --> A[Accepted values: status]\n  T --> L[Relationships: store ID]",
+        "steps": [
+          {
+            "text": "Start with the **orders table**. **Unique** asks whether any **order ID** appears twice.",
+            "highlight": [
+              "T",
+              "U"
+            ]
+          },
+          {
+            "text": "**Not null** asks whether any order is missing its **order date**.",
+            "highlight": [
+              "T",
+              "N"
+            ]
+          },
+          {
+            "text": "**Accepted values** asks whether every **status** is on the agreed list.",
+            "highlight": [
+              "T",
+              "A"
+            ]
+          },
+          {
+            "text": "**Relationships** asks whether every **store ID** exists in the stores table.",
+            "highlight": [
+              "T",
+              "L"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Tests on Millrace orders",
+        "body": "| Field | Test | Business failure detected |\n|---|---|---|\n| order_id | unique | An order appears more than once at the intended order grain |\n| order_date | not null | A required reporting date is missing |\n| status | accepted values | A new or misspelled status is outside the agreed vocabulary |\n| store_id | relationships | A populated store reference has no matching store |\n\nUse not-null checks on required identifiers in addition to uniqueness or relationship checks. These structural tests do not determine whether the amount is correct."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Match the failure to the test",
+        "prompt": "Choose the test that most directly detects each stated failure.",
+        "categories": [
+          "Unique",
+          "Not null",
+          "Accepted values",
+          "Relationships"
+        ],
+        "items": [
+          {
+            "text": "A status value is outside the approved list",
+            "category": "Accepted values"
+          },
+          {
+            "text": "An order key repeats in a one-row-per-order model",
+            "category": "Unique"
+          },
+          {
+            "text": "A populated store key has no matching parent store",
+            "category": "Relationships"
+          },
+          {
+            "text": "A required order date is missing",
+            "category": "Not null"
+          },
+          {
+            "text": "A product key repeats in a one-row-per-product reference",
+            "category": "Unique"
+          },
+          {
+            "text": "A populated order reference in a return has no parent order",
+            "category": "Relationships"
+          },
+          {
+            "text": "A transaction type uses an unrecognized code",
+            "category": "Accepted values"
+          }
+        ],
+        "rationale": "Uniqueness checks multiplicity, not null checks required presence, accepted values checks a defined domain, and relationships checks a reference against its parent."
+      },
+      "check": [
+        {
+          "question": "An order-line table holds one row for each product in an order. A teammate adds a unique test on order_id alone, and it fails on the first run. What is the best response?",
+          "options": [
+            "Remove repeated order_id rows until the test passes",
+            "Test the combination of order_id and line number instead",
+            "Change the test to a warning, because the table is large",
+            "Replace the test with a not-null check on order_id"
+          ],
+          "answer": 1,
+          "rationale": "One order can legitimately fill several lines, so the key is the order and line together. Removing rows would delete real products, a warning keeps a wrong rule running, and a not-null check can't detect a repeated line."
+        },
+        {
+          "question": "Which error can pass all four generic tests on the fields shown in the example?",
+          "options": [
+            "A repeated order key in the order-grain table",
+            "A missing required order date",
+            "A populated store key absent from its parent table",
+            "An amount calculated using the wrong conversion rate"
+          ],
+          "answer": 3,
+          "rationale": "The amount error requires a calculation-specific check; the other failures directly violate one of the stated assertions."
+        }
+      ],
+      "narration": "Consider a table that claims to contain one row per order. How can we establish that it really does? A data test expresses the assumption in a form that can be evaluated repeatedly. Instead of trusting that the input is always well behaved, the team checks whether the condition holds for the records it is about to use.\n\nData tests differ in emphasis from tests of the transformation code. A test of code can use carefully selected fictional inputs to establish that an expression behaves as intended. A data test evaluates a property of the actual output or input population. We need both approaches. A transformation may be written correctly under its assumptions, yet receive a new kind of input that violates those assumptions. Conversely, a dataset can satisfy several structural properties while an incorrect calculation produces misleading values.\n\nThe first of our four tests is uniqueness. If a table is designed to hold one row for each order, the order identifier should not appear more than once. A uniqueness test looks for repeated values or repeated combinations of values, depending on the grain. Do not automatically require the order identifier to be unique in an order-line table. Several lines may legitimately belong to one order. The appropriate key might be a combination of order identifier and line identifier. The test should reflect the intended grain rather than a generic desire to remove duplicate-looking records.\n\nThe second test is not null. If a field is required for the intended use, verify that no applicable record is missing that field. An order date may be required for a weekly report. A missing date could prevent an order from entering the correct reporting period. A missing optional comment may have no comparable impact. Applying not-null checks to every column without understanding its meaning can create unnecessary alerts. Also remember that a non-null value can still be incorrect. An empty string, invalid code or inaccurate date may require a different condition.\n\nThe third test is accepted values. Some fields should contain values from a known list. The Millrace order status might use a documented set of terms that describe different stages of the process. If a source sends an unexpected status, the transformation may not know how to classify that order. The test makes the mismatch visible. A newly introduced value may be legitimate; the correct response might be to update the approved contract and logic. Do not simply force an unexpected value into an existing category because the test has failed.\n\nThe fourth test is relationships, sometimes called a referential integrity test. A populated store identifier in the orders table should correspond to an appropriate record in the stores table if the business contract requires that relationship. An unmatched key might indicate a late reference update, a bad identifier or a source process that has not completed. The test identifies the mismatch. It does not by itself determine which explanation is correct. It also does not guarantee that the parent table contains only one record for that key. A separate uniqueness check may be necessary to establish the expected join behavior.\n\nThese tests are common enough that transformation frameworks supply reusable versions. The dbt documentation identifies unique, not null, accepted values and relationships as its built-in generic data tests. A project can configure them for different columns and models instead of writing the same test query repeatedly. The conceptual meaning remains important. If a particular generic test ignores null values, that is not necessarily a defect. A required column should also have an explicit not-null test. Read the tool's behavior and decide which combination establishes your contract.\n\nLook at the four tests in the example. An order identifier test establishes the expected grain, a date test establishes the presence of a required attribute, a status test checks a domain of values, and a store relationship test checks a reference. Imagine that all four tests pass, but the order amount was converted using the wrong exchange rate. Each structural assumption can still be true. None of those tests compares the amount to an approved calculation. A business-specific reconciliation or fixture is needed to detect that kind of error.\n\nA well-designed test names its purpose and identifies the records that violate it. It should have a responsible owner and a response when it fails. If the order table is empty because extraction failed, several row-level tests may return no violations. That does not establish completeness. Add a separate freshness, volume or reconciliation control when the business expects a population to arrive. Tests should work together rather than being treated as an exhaustive certification of quality.\n\nThink about your own work. What assumptions do you make whenever you join two tables or calculate a measure? You may assume that an identifier is present, that its values are unique at a particular grain, that a status belongs to a known list, or that a reference has a matching parent record. Make those assumptions explicit and executable. Over time, the tests become another important part of the organization's intellectual property: they record what must remain true as the data and its transformations evolve.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "tests-in-sql",
+      "title": "Writing a test in plain SQL",
+      "concept": "Write a test as a query returning violations; zero returned rows means no violation was found for that rule and tested input. Use GROUP BY/HAVING for repeated keys, IS NULL for missing required fields, NOT IN for out-of-domain non-null values, and NOT EXISTS for missing parent references. Add explicit business tests and exercise them against intentionally bad synthetic data.",
+      "example": {
+        "title": "Five BigQuery GoogleSQL tests",
+        "body": "Assume `orders` and `stores` are tables in the configured default dataset. `order_id` and `store_id` are strings; `gross_amount` and `net_amount` are NUMERIC. The approved sample status list is completed, pending, canceled.\n\nRepeated populated order IDs:\n```sql\nSELECT order_id, COUNT(*) AS n\nFROM orders\nWHERE order_id IS NOT NULL\nGROUP BY order_id\nHAVING COUNT(*) > 1;\n```\nMissing date:\n```sql\nSELECT order_id FROM orders\nWHERE order_date IS NULL;\n```\nUnapproved populated status:\n```sql\nSELECT order_id, status\nFROM orders\nWHERE status NOT IN\n  ('completed', 'pending', 'canceled');\n```\nMissing parent store (nulls handled separately):\n```sql\nSELECT o.order_id, o.store_id\nFROM orders AS o\nWHERE o.store_id IS NOT NULL\nAND NOT EXISTS (\n  SELECT 1 FROM stores AS s\n  WHERE s.store_id = o.store_id\n);\n```\nBusiness rule for this particular nonnegative merchandise measure:\n```sql\nSELECT order_id FROM orders\nWHERE net_amount > gross_amount;\n```\nUse separate not-null tests for required keys, statuses and amounts; a missing value is not automatically caught by an ordinary comparison."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Return the violations",
+        "prompt": "A contract says unit_cost must be populated for each valid product. Which predicate returns the violating records from the products table?",
+        "options": [
+          {
+            "text": "WHERE unit_cost IS NULL",
+            "correct": true,
+            "feedback": "This identifies missing values."
+          },
+          {
+            "text": "WHERE unit_cost IS NOT NULL",
+            "correct": false,
+            "feedback": "This selects populated records, not violations."
+          },
+          {
+            "text": "WHERE unit_cost = 0",
+            "correct": false,
+            "feedback": "A zero value is not a missing value."
+          },
+          {
+            "text": "WHERE unit_cost < 0",
+            "correct": false,
+            "feedback": "This tests a different condition."
+          }
+        ],
+        "rationale": "The test should return records violating the required-presence rule."
+      },
+      "check": [
+        {
+          "question": "A test query executes successfully and returns no violations. What has been established?",
+          "options": [
+            "All related business rules and source totals are correct",
+            "Every future run will satisfy the same assertion",
+            "The tested records contain no detected violation of that rule",
+            "The source table necessarily contains its complete expected population"
+          ],
+          "answer": 2,
+          "rationale": "The result is evidence for the specific rule on the tested input. It does not guarantee future behavior, other rules or completeness."
+        },
+        {
+          "question": "Which requirement most clearly needs a custom business assertion rather than one of the four generic single-field checks?",
+          "options": [
+            "Each shipment key occurs once in a shipment-grain table",
+            "Every populated supplier reference matches a parent supplier",
+            "A line's discount does not exceed its eligible gross amount",
+            "The payment method belongs to the approved method list"
+          ],
+          "answer": 2,
+          "rationale": "The discount rule compares measures under a particular definition. The other requirements correspond to uniqueness, relationships and accepted values."
+        }
+      ],
+      "narration": "We have discussed four basic properties of trustworthy data. Now let's express those properties as SQL queries. A test query returns the records that violate a stated assumption. When the query returns no rows, it has found no violations of that rule in the tested population. When it returns records, those records give the team evidence to investigate. This convention is used by several transformation frameworks, but you can apply it with ordinary SQL.\n\nBegin with uniqueness. Our order model is supposed to contain one row for each populated order identifier. Group the rows by that identifier, count the records in each group and retain the groups where the count is greater than one. The group-by operation establishes the level at which the comparison occurs. Having filters the groups after aggregation. This query returns the keys with too many records and their counts. It does not tell us which particular record should be retained. That decision depends on the source contract and the nature of the duplication.\n\nIn the example, we explicitly exclude null identifiers from the uniqueness test. A separate required-key test should detect them. This distinction is useful because a group of missing identifiers does not establish the identity of a real order. If a business key is composed of several fields, group by the full combination. A test of only one component could incorrectly flag legitimate records. For instance, an order identifier can repeat in an order-line table if each line has a distinct line identifier.\n\nNext consider a required reporting date. A missing date can be detected with an is-null condition. Do not compare a column to null using an equality operator and expect the same behavior. An ordinary comparison with null yields unknown. The explicit null predicate tests presence. A successful not-null test says that the checked values are present; it does not establish that they are within the correct reporting period or that they came from the appropriate source. Those conditions need additional tests.\n\nAccepted values can be checked by looking for a populated value that is not in the approved list. The example uses three fictional order statuses. When a new status appears, the query should return that record so the owner can investigate. A null status is a separate concern. The ordinary not-in condition does not automatically return null values as violations. If the field is required, pair the domain test with a not-null check. If missing values are permitted, document the behavior rather than relying on an accidental interpretation of the predicate.\n\nThe relationships example uses a correlated not-exists condition. For each order with a populated store identifier, it asks whether the stores table contains a row with that identifier. When no matching row exists, the order is returned as a violation. This is a useful way to detect an unmatched reference without multiplying rows in the test output. It does not establish that the parent key appears only once. The parent table should have its own uniqueness test if the intended relationship requires it. A valid relationship and a unique parent key are different assumptions.\n\nNow look beyond the four structural tests. Suppose the owner has defined a merchandise measure in which deductions cannot make the net amount exceed the gross amount, and both amounts are required. A query can return the records where the net amount is greater than the gross amount. That is a business-specific assertion. It depends on the stated definition; another financial measure might legitimately have different behavior. Do not apply an attractive-looking inequality to every monetary field without checking its meaning.\n\nThere are several ways a test can give misleading reassurance. A query might accidentally inspect the wrong dataset. It might use an unnecessary filter that excludes the very rows it is intended to check. An empty table can satisfy many row-level assertions because there are no records that violate them. A syntax error is not a pass just because no violation records were returned. Distinguish a successfully executed test that returns zero rows from a failed or skipped execution. Add a completeness or freshness assertion when the business expects data to be present.\n\nIt is useful to test the test itself. Create a small synthetic dataset with one known duplicate, one missing date or one unmatched reference. Run the corresponding assertion and verify that it returns the expected violation. Then correct the fixture and verify that the assertion passes. This establishes that the test can fail when its condition is actually violated. A check that has never been exercised on a bad example may be written incorrectly. The same idea applies to a Python validation function: provide a controlled invalid input and verify its response.\n\nSet the default dataset or use fully qualified authorized names. Keep the test logic and synthetic fixture alongside the transformation.\n\nAs you write tests, begin with the failure rather than the syntax. What would be wrong with the result? Which records would demonstrate that problem? Construct a query that returns those records, and establish how the pipeline should respond. That habit helps make the tests useful evidence instead of a collection of checks whose purpose nobody remembers.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "when-a-test-fails",
+      "title": "When a test fails",
+      "concept": "A data test is a publication gate when its failure would make a result unsafe for its intended use. Stop publication for critical failures; warn and continue only under an agreed policy that protects users. Preserve the last known good output, identify its age, alert the responsible owner, and record remediation and recovery evidence.",
+      "diagram": {
+        "title": "A test as a gate",
+        "source": "flowchart TD\n  B[Build new table] --> T{Tests pass?}\n  T -->|Yes| P[Replace the old table]\n  T -->|No| K[Keep the old table]\n  K --> A[Alert the owner]",
+        "steps": [
+          {
+            "text": "**Build the new table** beside the old one, so readers still see good data.",
+            "highlight": [
+              "B"
+            ]
+          },
+          {
+            "text": "Then ask: do the **tests pass**?",
+            "highlight": [
+              "B",
+              "T"
+            ]
+          },
+          {
+            "text": "If they do, **replace the old table**.",
+            "highlight": [
+              "T",
+              "P"
+            ]
+          },
+          {
+            "text": "If they don't, **keep the old table** and **alert the owner**, who decides what happens next.",
+            "highlight": [
+              "T",
+              "K",
+              "A"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two exceptions, different consequences",
+        "body": "Fictional Millrace run: duplicate order keys threaten the weekly merchandise total, so block publication and keep the previously validated table. Several optional product descriptions are missing, but the measure does not use them and the owner accepts a documented warning. Alert the respective owners; mark freshness if the previous table remains visible."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a response to a violation",
+        "prompt": "Classify each scenario using its stated business contract.",
+        "categories": [
+          "Stop",
+          "Warn and continue"
+        ],
+        "items": [
+          {
+            "text": "An optional catalog description is absent; the current measure does not use it and the owner accepts a warning",
+            "category": "Warn and continue"
+          },
+          {
+            "text": "Order keys repeat in an official order-grain total with no approved exception",
+            "category": "Stop"
+          },
+          {
+            "text": "A required exchange-rate source is unavailable for a final reconciled currency measure",
+            "category": "Stop"
+          },
+          {
+            "text": "A provisional report permits a small documented delay in an unused reference field",
+            "category": "Warn and continue"
+          },
+          {
+            "text": "A source balance fails the mandatory close reconciliation",
+            "category": "Stop"
+          },
+          {
+            "text": "An optional marketing attribute fails validation; the owner has approved publishing the unaffected inventory measure",
+            "category": "Warn and continue"
+          }
+        ],
+        "rationale": "Block publication when the intended use would be unsafe. Warnings are appropriate only when the contract permits continued publication and the relevant owner is informed."
+      },
+      "check": [
+        {
+          "question": "A noncritical warning fires every day, and nobody investigates it. What should the team do?",
+          "options": [
+            "Disable the check because it has not blocked publication",
+            "Review the rule, impact and ownership; fix or revise it explicitly",
+            "Raise every warning to critical without checking the affected uses",
+            "Continue sending the same alert until someone responds"
+          ],
+          "answer": 1,
+          "rationale": "A repeated ignored alert needs a deliberate response. Disabling it or changing its severity without understanding its purpose can hide or exaggerate risk; continuing unchanged does not resolve the problem."
+        }
+      ],
+      "narration": "A test has found a problem in today's data. What should the pipeline do? The right response depends on the intended use of the data and the consequences of publishing an incorrect result. Designing that response is part of managing the pipeline, not a decision to improvise when an alert appears.\n\nImagine that Millrace's weekly merchandise report is about to be refreshed. A test discovers repeated order identifiers in a model whose contract requires one row per order. We know from our discussion of joins that repeated keys can inflate totals. The dashboard is used to evaluate business activity, and the team has not established that the repeated records are legitimate. Publishing the new table would expose managers to an unexplained change in a measure they trust. This is an appropriate case for stopping the affected publication.\n\nAt the same time, another test finds that some optional product descriptions are missing. The weekly merchandise measure does not use those descriptions, and its owner has agreed that the report may remain available while the descriptions are repaired. The team records a warning, identifies the affected records and alerts the person responsible for the product catalog. The warning is meaningful because a decision about its impact has already been made. The same missing descriptions might be a critical failure in a report intended to verify that products are ready for public display.\n\nA failure severity should therefore be connected to a specific contract and consumer. A uniqueness violation in a primary analytical key usually deserves serious attention, but the exact consequence depends on how the table is used. A late reference record might be acceptable in a provisional operational report with a clearly identified unknown category. It might be unacceptable in a final reconciliation. Do not assign severity solely according to the name of the test. Ask what a user might do with the result and what harm the detected failure could cause.\n\nConsider the diagram. First build the proposed output separately from the published table. That way, the current approved result remains available while the new data is being evaluated. Run the relevant tests against the proposed output. If its critical checks pass and any warnings are handled according to the agreed policy, the new version can be published. If a critical test fails, keep the last validated version in place and notify the owner. This is a simplified representation of a publication gate. The actual mechanism may involve a staging table, an approved promotion operation, or a pointer to a validated snapshot.\n\nKeeping an earlier table available is not the same as pretending that it is current. Imagine a dashboard whose last successful refresh was yesterday. If the current run fails, the users should be able to see that the displayed result is older than expected. Some uses may tolerate that delay, while others may require withholding the report entirely. The team must define how freshness is communicated and what should happen when the allowed age is exceeded. A stale but correct result can still be unsuitable for a time-sensitive decision.\n\nAn alert needs an owner. A message saying that a pipeline failed is much less useful if no one knows which team should investigate. Include the model, the failing rule, the run or revision identifier and enough authorized evidence to locate the affected records. State whether publication was blocked and which consumers might be affected. Avoid sending private data to a communication channel that is not approved to receive it. The objective is to make the alert actionable without creating another data exposure.\n\nThe team should also determine what happens after the cause is understood. Suppose the duplicate records came from a repeated file delivery. Correct the load design, reprocess the relevant input, and verify that the result is stable when repeated. If the failure was caused by an intentionally introduced status value, the owner may need to revise the accepted vocabulary and the associated business logic through the normal review process. Do not weaken a test simply because it found something inconvenient.\n\nRepeated warnings deserve attention. A warning that appears every morning and is ignored for weeks is no longer providing useful information. Investigate whether the underlying problem needs correction, the rule needs an authorized revision or the alert should be routed differently. The goal is not to make the monitoring screen green. It is to ensure that an important problem is visible and receives a proportionate response. Record the reason for any adjustment to the rule so that future reviewers can understand it.\n\nFinally, think about recovery as part of the same workflow. The team needs evidence of the last successful run, the inputs that were processed and the version of the logic that was used. When a repaired output is ready, rerun the checks and document the publication decision. If dependent models need to be rebuilt, use the dependency graph to determine their order. A good gate protects the users of the current report while giving the team a controlled way to restore service. Tests become useful operational tools when they are connected to responsible decisions and a clear recovery procedure.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "dev-to-production",
+      "title": "From my copy to everyone's report",
+      "concept": "Separate development and production execution environments, permissions and datasets. Continuous integration (CI) can build and test a proposed revision; human review evaluates business meaning and risk. Deployment runs approved code against authorized production inputs. A small team can apply the same controls with a separate dataset, a documented check and restricted production access.",
+      "diagram": {
+        "title": "From a change to production",
+        "source": "flowchart TD\n  D[Development copy] --> P[Pull request]\n  P --> C[Automated tests]\n  C --> R[Person reviews]\n  R --> M[Merge to main]\n  M --> X[Production run]",
+        "steps": [
+          {
+            "text": "Work starts in a **development copy**, away from the live report.",
+            "highlight": [
+              "D"
+            ]
+          },
+          {
+            "text": "Opening a **pull request** from the **development copy** starts the **automated tests**.",
+            "highlight": [
+              "D",
+              "P",
+              "C"
+            ]
+          },
+          {
+            "text": "Then a **person reviews** what tests can't judge, such as meaning.",
+            "highlight": [
+              "C",
+              "R"
+            ]
+          },
+          {
+            "text": "After the **merge to main**, the next **production run** uses the new code.",
+            "highlight": [
+              "R",
+              "M",
+              "X"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "The gift-card rule moves safely",
+        "body": "Millrace changes the merchandise definition in a development branch and builds into a separate dataset. A synthetic fixture verifies inclusion and exclusion behavior; key and reconciliation tests run against representative authorized inputs. The measure owner reviews the proposed semantics. After approval, the scheduled production process uses the accepted revision and validates the proposed output before publishing."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Where can each problem be caught?",
+        "prompt": "Predict the control before revealing the explanation.",
+        "items": [
+          {
+            "label": "A typing mistake in SQL",
+            "content": "Compilation or syntax validation in development or CI can detect it before deployment."
+          },
+          {
+            "label": "A join that multiplies orders",
+            "content": "A suitable fixture and order-grain uniqueness or multiplicity test can expose it in development and production."
+          },
+          {
+            "label": "An unapproved change in a finance definition",
+            "content": "A human reviewer and the business owner must establish the intended meaning and authorization."
+          },
+          {
+            "label": "A source file arrives late",
+            "content": "A production freshness or completeness check detects the missing input and applies the agreed publication policy."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Which benefit is most directly provided by configured continuous integration checks?",
+          "options": [
+            "Approval of the business purpose of the proposal",
+            "Guaranteed completeness of future source deliveries",
+            "Repeatable test evidence for the proposed revision",
+            "Automatic authority to publish every passing model"
+          ],
+          "answer": 2,
+          "rationale": "Automation repeatedly evaluates configured checks. Business approval, future source delivery and release authority require separate controls."
+        },
+        {
+          "question": "An analyst fixes a production amount by editing the table directly, without changing the transformation. What risk remains?",
+          "options": [
+            "The next scheduled run may overwrite the undocumented correction",
+            "The branch history will necessarily lose every earlier commit",
+            "The development dataset will automatically inherit the correction",
+            "The repository will prevent all future updates to the table"
+          ],
+          "answer": 0,
+          "rationale": "The executable logic still describes the old behavior, so a rebuild can replace the manual change. The other effects do not necessarily follow from editing data."
+        }
+      ],
+      "narration": "A branch helps us maintain a separate line of code, but that separation does not automatically protect a live report. Imagine that an analyst is working on the gift-card rule in a development branch. The analyst runs a query to see whether it produces the expected result. If the query writes directly into the production table, the experiment can change the number that managers see even though nothing has been merged. Version control and execution isolation address different risks.\n\nA development environment is a place where the team can make and evaluate changes without unintentionally modifying approved outputs. In a warehouse, that might be a separate dataset with its own tables and permissions. In a Python workflow, it might involve an isolated execution environment and a designated destination for test results. The appropriate arrangement depends on the organization. The essential requirement is that someone testing a proposal should not accidentally publish it to the shared business system.\n\nConsider the first stage in our diagram. The analyst begins with a development copy of the transformation. The proposed rule can be evaluated using a small synthetic fixture that contains the relevant business cases. This fixture can be shared in the repository because it contains invented records. Where a larger representative dataset is needed, access it in an authorized environment and keep private records out of the change history. Test the proposed behavior without assuming that every developer needs unrestricted access to production inputs.\n\nNext comes the pull request. Continuous integration, often shortened to CI, is a practice in which automated checks run as changes are proposed and integrated. A team can configure its collaboration platform to trigger checks when a pull request is opened or updated. Depending on the project, those checks might validate syntax, compile transformation models, execute code tests or build selected outputs in an isolated dataset and evaluate data tests. A failing check gives the author information before the proposed change becomes shared.\n\nThe important question is whether the same relevant checks run consistently against the revision being considered. A test that was executed before the author made another change is not necessarily evidence for the updated proposal.\n\nThe human review remains important. Automated checks can detect a syntax error, a repeated key or a violation of a specified calculation. They cannot independently determine whether finance authorized a change to a business definition. A reviewer can compare the description, the implementation and the test evidence. The appropriate owner can confirm the intended behavior. Together these steps establish whether the proposal is ready to be integrated. Do not assume that automation removes the need for informed judgment.\n\nAfter approval, the shared code can be updated. Deployment is the process of making that approved revision available for its intended execution environment. For a scheduled analytical transformation, deployment may mean that the next authorized run uses a particular approved commit. For another system, it may involve building and releasing a versioned artifact. The team should be able to identify exactly which revision was deployed. Merging a change and running it in production are conceptually distinct events, even when a configured workflow performs them close together.\n\nThe production run has a different purpose from the development test. It processes the current authorized input and prepares an output that users may rely on. The actual input can contain conditions that were not present in the development fixture. For example, a source file might arrive late or a reference key might be missing. Production checks should therefore evaluate the data at the appropriate boundary before a critical output is published. The tests run during review and the tests run during production complement each other.\n\nImagine that somebody notices an incorrect amount after a production run and immediately edits the shared table by hand. The dashboard may look correct for the moment, but the transformation code still contains the old rule. The next scheduled run can overwrite the manual correction. The team may also lose the ability to explain why the reported value differs from the result of its approved code. An emergency may require a controlled intervention, but document the change, authorization and recovery plan. Bring the lasting correction back into the versioned process.\n\nA small team can use these ideas without introducing a complicated platform. Establish a development dataset, keep the transformation and test code in a controlled repository, record the revision used by the scheduled job and restrict the ability to edit published tables. Ask another qualified person to review a significant change. Preserve a way to rebuild an affected result from authorized inputs. These practices make the organization's business logic more durable than a set of files that only one analyst understands.\n\nFinally, examine the whole path as a sequence of opportunities to catch different problems. Development checks help the author detect implementation errors. Automated review checks supply repeatable evidence. Human review addresses meaning and authorization. Production tests address the data that actually arrived. Publication controls keep unvalidated results from reaching consumers. No single stage can establish every property of the system. The combination allows the team to learn from errors before they become unexplained changes in important business reports.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "dbt-and-dataform",
+      "title": "Where dbt and Dataform fit",
+      "concept": "dbt and Google Cloud Dataform manage versioned transformation models and dependencies, then execute SQL and configured tests in supported data platforms. Dataform focuses on BigQuery; dbt Core supports multiple adapters, with commercial dbt products also available. Dataform has built-in unique-key, non-null and row-condition assertions; a relationship check can be written as a custom assertion. dbt includes four generic data tests. See [dbt data tests](https://docs.getdbt.com/docs/build/data-tests), [Dataform assertions](https://docs.cloud.google.com/dataform/docs/assertions) and [Dataform overview](https://docs.cloud.google.com/dataform/docs/overview) (checked December 2026).",
+      "example": {
+        "title": "One transformation, two model definitions",
+        "body": "Assume `clean_orders` is an existing upstream model with columns `order_id`, `amount` and `status`.\n\nA dbt SQL model:\n```sql\nSELECT order_id, amount\nFROM {{ ref('clean_orders') }}\nWHERE status = 'completed'\n```\nA Dataform SQLX definition:\n```sql\nconfig { type: \"table\" }\nSELECT order_id, amount\nFROM ${ref(\"clean_orders\")}\nWHERE status = 'completed'\n```\nBoth references declare a dependency on the named upstream model. The compiled SQL runs against the configured warehouse. The template expressions are framework syntax, not standalone GoogleSQL. See [dbt model references](https://docs.getdbt.com/reference/dbt-jinja-functions/ref) and [Dataform table definitions](https://docs.cloud.google.com/dataform/docs/create-tables). Fivetran and dbt Labs [announced completion of their merger on June 1, 2026](https://www.fivetran.com/press/fivetran-dbt-labs-complete-merger-to-create-the-data-infrastructure-for-trusted-ai-agents)."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a sufficient workflow",
+        "prompt": "A small team has three stable BigQuery transformations, already runs them in dependency order with reliable tests, and has no need for additional model-management capabilities. Which is the least disruptive sufficient choice?",
+        "options": [
+          {
+            "text": "Adopt dbt immediately to standardize all future models",
+            "correct": false,
+            "feedback": "dbt may help later, but the stated workflow already meets the need."
+          },
+          {
+            "text": "Migrate the three models to Dataform before evaluating the need",
+            "correct": false,
+            "feedback": "Dataform is a relevant candidate for growth, but migration is not required here."
+          },
+          {
+            "text": "Retain the tested scheduled SQL workflow",
+            "correct": true,
+            "feedback": "The existing controls satisfy the stated requirement."
+          }
+        ],
+        "rationale": "Select a framework when its dependency, collaboration or testing capabilities justify the added operational change."
+      },
+      "check": [
+        {
+          "question": "A team adds an upstream model reference to a transformation framework. What can that reference help the framework determine?",
+          "options": [
+            "Whether the business definition has been authorized by its owner",
+            "Which model must be ready before the dependent model runs",
+            "Whether a source application's records are always complete",
+            "Which platform will produce the lowest total operating cost"
+          ],
+          "answer": 1,
+          "rationale": "The reference expresses a model dependency. Authorization, completeness and cost need their own evidence."
+        },
+        {
+          "question": "Which responsibility is outside the SQL transformation role discussed here?",
+          "options": [
+            "Build a governed model from available warehouse tables",
+            "Run an assertion against a model's output",
+            "Capture changes from an operational database into the warehouse",
+            "Determine the order of declared model dependencies"
+          ],
+          "answer": 2,
+          "rationale": "Source change capture belongs to the ingestion or replication stage. The other activities are ordinary transformation-framework responsibilities."
+        }
+      ],
+      "narration": "We have developed a set of practices for managing analytical logic. Keep the code in a repository. Break the transformation into meaningful models. Define their dependencies. Test the assumptions that matter. Review changes and run approved revisions in the appropriate environment. A transformation framework helps teams carry out these practices consistently.\n\nImagine that Millrace has several SQL models. One prepares orders. Another prepares returns. Another combines them, and a final model produces a weekly summary. Without a framework, the team can write a script that runs the queries in the correct order. It can write separate test queries and record the results. For a small, stable pipeline, that may be entirely adequate. As more models and authors are added, the coordination work can become significant. A framework can use explicitly declared dependencies to determine which operations must occur before others.\n\nThe two short examples on screen illustrate the idea. Each selects completed orders from an upstream model. In dbt, the reference function is written using its templating syntax. In Dataform, the corresponding reference appears inside a SQLX expression. These expressions are not ordinary standalone SQL. The framework compiles them into references appropriate to the configured environment. The referenced model also becomes a dependency in the project's graph. This helps the team build related models in an appropriate order and identify which outputs may be affected by a change.\n\nA framework can manage how a model is materialized. Some models produce views, while others produce tables or incremental outputs. The appropriate configuration depends on the data and workload. The team still needs to understand whether an incremental model safely handles repeated inputs and corrections. A framework does not automatically infer the correct business key or decide which records should be retained. The code and configuration remain expressions of the organization's decisions.\n\nTesting is another important capability. The dbt documentation describes four generic data tests for uniqueness, non-null values, accepted values and relationships. A project can configure them for the relevant model and column. It can also define custom tests for business rules that are not covered by those generic tests. Google Cloud Dataform provides built-in assertions for unique keys, non-null fields and row conditions. A team can express an allowed-status rule as a row condition and implement a cross-table relationship check using a custom assertion query. Verify how each framework treats nulls and how its test configuration affects downstream execution.\n\nBoth frameworks focus on transforming data that is already available to the configured analytical platform. They are not substitutes for a source extraction or data replication service. A larger product suite may provide other capabilities, and a pipeline can integrate with external movement or orchestration tools. But the transformation models we are studying are responsible for preparing and testing analytical outputs, not for automatically obtaining every source record from an operational application.\n\nThere are differences worth evaluating. Dataform is part of Google Cloud and its managed transformation workflow targets BigQuery. For an organization that has already chosen BigQuery and wants a closely integrated managed workflow, it is a natural candidate to evaluate. dbt Core is an open-source transformation project with adapters for several supported data platforms; commercial dbt offerings add managed capabilities. A team that needs to maintain related transformation practices across different platforms may value that adapter ecosystem. Supported features can differ between platforms, and product names, licensing and offerings can evolve. Consult the current documentation and agreements for the particular configuration you intend to use.\n\nVendor offerings evolve; verify current capabilities, licenses and operating models. The distinction between source ingestion and warehouse transformation remains useful.\n\nWhat if your organization uses Python for some of its most important rules? The same principles still apply. Keep the source, dependency specifications, tests and review history under appropriate version control. A workflow can coordinate SQL models with separately managed Python steps when the chosen environment supports that arrangement. Some transformation platforms also support particular Python workflows; do not assume that all platforms execute the same code in the same way. The goal is to make the organization's executable knowledge reviewable and reproducible, not force every calculation into SQL.\n\nReturn to the choice facing Millrace. If the team has only a few stable queries and can execute them in a documented dependency order with effective tests, a scheduled SQL workflow may be the simplest sufficient design. If the model graph is expanding and many authors need consistent dependency management and tests, a transformation framework may reduce duplicated coordination work. Evaluate that benefit against training, operational responsibilities and the capabilities of the selected platform.\n\nUltimately, these tools help implement practices we already understand. They can record relationships between models, build outputs, run configured checks and supply useful execution evidence. They cannot determine whether a measure reflects an approved business decision merely by compiling the code. The team remains responsible for that judgment. Treat the framework as a way to manage shared intellectual property, not as a replacement for understanding it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "before-the-lab",
+      "title": "Before the lab: a pipeline of your own",
+      "concept": "The Google certificate lab Creating and managing SQL pipelines is practice in creating and managing a pipeline of SQL steps. Observe inputs, outputs, dependencies and rerun behavior. Do not assume that a tool's execution order or error handling is the same as another's. The concepts below apply independently of changes to the lab interface. See [Data Transformation in the Cloud](https://www.skills.google/paths/420/course_templates/1296) (sign-in required to open the lab).",
+      "example": {
+        "title": "An observation to make while working",
+        "body": "An illustrative pipeline (not a description of the lab): `clean_sales` prepares order records, then `daily_sales` summarizes them by date. A useful observation is that the summary consumes the cleaned output. If the same source is processed again, determine whether the clean step replaces, merges or appends its result; this affects repeatability."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Three questions to observe",
+        "prompt": "Predict what a reliable pipeline would need to establish before revealing the explanations.",
+        "items": [
+          {
+            "label": "What determines which step runs first?",
+            "content": "The dependencies between producer and consumer steps establish the required order. Independent steps may be scheduled separately."
+          },
+          {
+            "label": "What happens if a prerequisite fails?",
+            "content": "A reliable workflow prevents dependent publication when the needed input is not ready. Inspect the actual workflow's behavior rather than assuming its policy."
+          },
+          {
+            "label": "What makes the result trustworthy?",
+            "content": "A documented purpose and grain, appropriate data tests, controlled code and evidence of a successful run."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A summary job runs before its upstream refresh. Both tables already exist. Why might the summary job succeed but still be wrong?",
+          "options": [
+            "The engine may silently drop records with unmatched keys",
+            "A new upstream revision can change the downstream schema",
+            "The job may use its previous configuration rather than the new one",
+            "It can read a previous upstream result"
+          ],
+          "answer": 3,
+          "rationale": "An existing upstream table can contain stale data. Successful execution does not establish freshness or dependency completion; the other behaviors are not inherent consequences of running out of order."
+        }
+      ],
+      "narration": "The guided exercise is called Creating and managing SQL pipelines. Its purpose in this course is to connect the concepts we have discussed to an actual analytical environment.\n\nBefore you begin, consider what you already know. A pipeline is a collection of operations with defined inputs and outputs. A transformation implements a business or technical rule. A dependency describes which result must exist before another operation can use it. An execution produces evidence about the data and the logic used. These ideas apply whether the transformations are authored in SQL, Python or a combination of languages. The exercise provides a concrete opportunity to recognize them in a SQL workflow.\n\nImagine a simple illustrative pipeline, separate from the lab's actual instructions. The first step prepares sales records by converting source types and establishing the intended key. The second groups those records by date and calculates a daily total. If the second operation reads the first output, we can draw an arrow from the preparation step to the summary. The arrow tells us something more useful than the fact that the files happen to appear in a particular list. It tells us which output is required for the summary to be meaningful.\n\nWhile working through a guided pipeline, try to identify the boundaries of each step. Ask what it reads, what it writes and what one row of its result represents. An output containing one row per sale serves a different role from an output containing one row per day. If a calculation changes the grain, the later steps need to understand that change. The terminology used by a particular service may differ, but the relationship between those two representations remains the same.\n\nExecution order deserves particular attention. Suppose a summary operation runs before its preparation step. It might fail because the required table does not exist. But it might also succeed by reading an older version that was left in place by a previous run. In the second case, an apparently successful execution can produce stale results. A dependency is not merely a mechanism for avoiding syntax errors. It helps establish that the inputs belong to the intended processing sequence. Ask how the workflow identifies that a prerequisite is ready and current for the run.\n\nConsider also what would happen if an operation ran again. Does it create a new output each time? Does it replace a complete table? Does it append records? Does it match existing records using a key? These are different designs, each with different recovery implications. A step that appends the same input twice can change a total. A deterministic replacement of the same complete population may leave the result unchanged. A merge can safely repeat a batch when its key and input contract support that behavior. You do not need to assume that the guided exercise implements any particular one of these methods. Instead, use what you can observe to understand the distinction.\n\nA useful way to think about a workflow is to imagine a failure after an upstream step finishes. If the downstream operation does not run, what output remains available? If the whole pipeline is started again, is the completed work repeated? What would the team need to know before deciding whether that repetition is safe? In a production environment, we would also ask whether a failed test blocks publication, which previous result remains available, and who receives the alert. Those are design questions, not claims about features of the exercise.\n\nAs you inspect a result, distinguish successful execution from successful validation. A query can run without an error and still produce the wrong population. A summary can contain numbers even when a required source is incomplete. Think about the assumptions that would make an output trustworthy. If a model should contain one row for each order, a uniqueness assertion can test that assumption. If it relies on a required field or a reference table, another assertion may be needed. A business calculation may require its own reconciliation. The appropriate checks depend on the stated purpose.\n\nThis is also a chance to connect the exercise with the idea of intellectual property. The transformations represent knowledge about how source records become usable information. A team would want to preserve the logic, its dependencies, relevant tests and the reason for a change. It would also want a way to distinguish a development run from the approved production revision. A guided environment helps you understand the operations; a governed team process would supply those additional controls.\n\nAs you finish the exercise, explain to yourself the dependency order and the reason each step exists. You might be able to follow the instructions successfully without understanding why a particular operation was necessary. Our goal is to go beyond that. If somebody gave you a different source dataset or changed the intended summary, you should be able to reason about which transformations would need to change, what tests would establish their behavior and what would make a repeat execution safe. Those are the skills you can carry to another tool or a different organization.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: approve, change or stop?",
+      "concept": "Review the proposed change as a whole: purpose, grain, row inclusion, calculations, downstream effects, test coverage, repeatability and recovery. A useful decision explains what evidence is sufficient and what must change. Versioned intellectual property includes both the implementation and the tests that establish its intended behavior.",
+      "example": {
+        "title": "A review comment that helps the author",
+        "body": "**Proposal:** incorporate delivery-partner returns by joining their event records directly to the order-grain model. Fictional example: order R7 has gross merchandise amount $140 and two distinct valid return events of $15 and $25. Directly joining and calculating gross less each return produces $125 and $115, summing to $240; the intended order-level net is $100. **Review:** the new source is useful, but prepare one validated return total per order before joining. Add an order-grain uniqueness test and a fixture with multiple legitimate returns. Show reconciliation and repeatability evidence before approval."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Review a proposed transformation",
+        "prompt": "Arrange the questions in a useful review order.",
+        "items": [
+          "What is the change intended to accomplish?",
+          "What is one row before and after the change?",
+          "Which records can enter or leave the result?",
+          "Which downstream consumers depend on it?",
+          "Do the tests address the identified risks?"
+        ],
+        "rationale": "The intended behavior establishes the relevant grain and population. The dependency analysis identifies the impact, and the tests supply evidence for the review decision. Repeatability and recovery also need consideration before approval."
+      },
+      "check": [
+        {
+          "question": "A proposed customer model joins to a history table containing several versions of an address. The output is supposed to contain one row per customer. Which additional test directly checks the stated output contract?",
+          "options": [
+            "Check uniqueness of customer_id in the resulting model",
+            "Verify that the address field contains only non-null values",
+            "Check that every address uses an approved country code",
+            "Check that each input history record has a valid timestamp"
+          ],
+          "answer": 0,
+          "rationale": "An output uniqueness assertion detects repeated customer rows. The other tests may be useful but do not establish the expected output grain."
+        },
+        {
+          "question": "A transformation changes a measure used by several reports. Its author shows a successful syntax check but cannot explain the change in the total or identify affected consumers. What is the strongest reason to request changes?",
+          "options": [
+            "The proposed revision contains more than one changed expression",
+            "The code was tested before the scheduled production run",
+            "The business impact and downstream risk remain unestablished",
+            "The author used a different naming convention for a local variable"
+          ],
+          "answer": 2,
+          "rationale": "The review lacks evidence about semantic impact and dependencies. Diff size, development testing and local naming alone do not establish a release-blocking problem."
+        }
+      ],
+      "narration": "At the beginning of this module, we found a team that could not explain which copy of a transformation had generated its report. We now have a different way to approach a proposed change. Let's apply it to one final example involving Millrace's weekly merchandise measure.\n\nImagine that the delivery partner supplies records describing returned merchandise. A colleague proposes incorporating those records into the weekly measure. The description says that the change will subtract valid return amounts from the associated orders. Start by identifying the intended definition. Do not assume that a return is recognized at the same moment as the original purchase or that every source event represents a completed return.\n\nNext look at the grain. The existing net-order model is supposed to contain one row for each order. The delivery partner can supply several distinct return events for a single order. That is not necessarily a defect in the source. Customers can return separate items from the same purchase, and the business may need to retain both records. The problem appears when a reviewer sees that the proposed transformation joins the events directly to the order-grain model and then subtracts each return from the full order amount.\n\nWork through the fictional numbers in the example. The order is worth one hundred and forty dollars. Two valid return events have amounts of fifteen and twenty-five dollars. The direct join creates two rows. One calculation subtracts fifteen from one hundred and forty, producing one hundred and twenty-five. The other subtracts twenty-five from the same full amount, producing one hundred and fifteen. A later aggregation adds those two numbers, resulting in two hundred and forty dollars. The intended order-level net is one hundred dollars, because the total deduction is forty dollars. The code executed the requested operations, but the model's grain was not preserved.\n\nHow can the author improve the design? First establish the identity and validity of the return events. Then prepare the total return amount at the order grain. If both events are legitimate, preserve both in the return detail and aggregate their amounts for the order-level calculation. Join that result to the order model. Determine how orders with no valid returns should be handled and how unmatched return references should be investigated. Those choices depend on the agreed contract. The fix is not to remove every repeated order reference from the return source, because those references can be legitimate.\n\nNow consider the downstream impact. The weekly merchandise summary consumes the order-level output. Other reports might also depend on it. A change that multiplies the rows can affect several consumers even if the output schema stays the same. Use the dependency graph to identify the known affected models. Request a comparison showing that the order population and the relevant amounts reconcile according to the revised definition. If the team cannot identify every consumer, document that uncertainty and coordinate with the owners before publishing a risky change.\n\nWhat should the tests cover? A uniqueness assertion on the final order key detects a violation of the model's stated grain. A fixture containing an order with several distinct return events checks the calculation. A fixture containing an order with no returns tests the intended join behavior. A relationship assertion can identify a populated return reference with no matching order. These checks answer different questions. Passing a relationship test alone does not establish that a join preserves the order grain. Passing a uniqueness test alone does not establish that the amount was calculated correctly.\n\nWe also need to consider execution and recovery. If the return file is delivered twice, does the preparation step recognize repeated events? If a run fails after an intermediate output is written, can the affected steps be repeated safely? Record the input boundary and the code revision. If an unexpected result appears after deployment, the team needs a way to withhold the new output or restore and rebuild the previous approved version. Reverting the source code is only part of that process.\n\nA useful review comment can begin by acknowledging the purpose of the proposed change. Integrating delivery returns is relevant to the approved measure. Then name the specific blocker: the direct join can repeat a full order amount whenever an order has several return events. Ask the author to prepare the return amount at the intended grain and provide tests and reconciliation evidence. Explain what would make the proposal ready for approval. The author can act on that comment, and a future teammate can understand why the design was changed.\n\nCompare this process with the original final version seven file. The team now has a recorded purpose, an identifiable revision, a proposal and review history, tests for its important assumptions, and a plan for recovering the output. Those practices protect the organization's knowledge even when its implementation changes from SQL to Python or uses several processing technologies. Next we will consider a different dimension of the design: how the volume and structure of a workload influence the processing engine we choose. The habits of explicit contracts, review and validation will remain useful there too.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Treat SQL, Python and other executable business logic as governed intellectual property.",
+      "Use version history, focused branches and pull requests to make changes traceable.",
+      "Review grain, row inclusion, calculations and downstream effects before approval.",
+      "Build named, recoverable transformation steps with explicit dependencies.",
+      "Use data tests and publication gates to protect trusted analytical outputs."
+    ],
+    "next": "Next, Millrace's data grows beyond the practical capacity of one machine. Explore distributed processing and decide when Apache Spark is worth its additional cost."
+  },
+  "presence": {
+    "overview": "Watch Brett's Module 2 overview on the Canvas module page and read his feedback post on the first quiz and discussion. Canvas contains the current activities, links and due dates.",
+    "discussion": "There is no graded discussion this week. Send questions about the lecture or lab to Brett through Canvas Inbox."
+  }
+}

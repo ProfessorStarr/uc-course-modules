@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Course module</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to module content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <p class="course-name" id="course-name">Loading…</p>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost toc-toggle" id="toc-toggle" aria-expanded="false" aria-controls="toc">Sections</button>
+        <button type="button" class="btn btn-ghost" id="presenter-toggle" aria-pressed="false">Presenter mode</button>
+        <button type="button" class="btn btn-ghost" id="speaker-btn" hidden>Speaker view</button>
+        <button type="button" class="btn btn-ghost" id="print-btn">Print</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Module sections">
+      <h2 class="toc-heading">Sections</h2>
+      <ol id="toc-list"></ol>
+    </nav>
+
+    <main id="main" tabindex="-1">
+      <p class="banner" id="banner" hidden></p>
+      <h1 id="module-title">Loading module…</h1>
+      <p class="progress-text" id="progress-text" aria-live="polite"></p>
+      <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+
+      <div id="sections"></div>
+
+      <nav class="pager" aria-label="Section navigation">
+        <button type="button" class="btn" id="prev-btn">&larr; Previous</button>
+        <button type="button" class="btn btn-primary" id="next-btn">Next &rarr;</button>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <p id="copyright"></p>
+  </footer>
+
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+  <noscript><p class="noscript">This module needs JavaScript. Please turn it on, or ask your instructor for a printable version.</p></noscript>
+
+  <script src="markdown.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

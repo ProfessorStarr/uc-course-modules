@@ -1,0 +1,1315 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M06-warehouse-quality-and-cost",
+    "title": "Can anyone trust this number?",
+    "estimatedMinutes": 140,
+    "overview": "Millrace's AI-assisted weekly revenue rebuild runs successfully, but finance disputes the number and the cloud bill has increased. Learn to reduce unnecessary warehouse work, diagnose incorrect rows, assign responsibility and verify shared calculations before approving them.",
+    "objectives": [
+      {
+        "text": "Partition a table and show how much less data a query scans.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Diagnose joins that multiply or lose rows, and remove duplicates with ROW_NUMBER.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Assign ownership, lineage and access rules for a shared data set.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Verify an AI-written pipeline against its source: grain, row counts, NULLs and totals.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "the-monday-number",
+      "title": "The number nobody would sign",
+      "concept": "A pipeline that executes successfully is not necessarily correct, affordable or accountable. Millrace's AI-assisted weekly revenue rebuild has produced a different figure from finance, and its query bill has increased. Ask four questions: what does it cost to ask, are the rows right, who answers for it, and how was it checked?",
+      "example": {
+        "title": "Monday's disputed number",
+        "body": "Fictional message: “The new weekly table has 101 rows and reports $10,280. Finance's weekly extract shows $10,000: a $280 difference. The monthly query bill has increased, and we cannot identify who approves this table. The job completed successfully. Please hold the finance dashboard until we establish the cause, review the amount read, name the owners and verify the result.” The three figures remain the starting evidence for the closing case; the reason for the difference is not yet established."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What evidence does each reviewer need?",
+        "prompt": "A logistics dashboard's delivery measure has changed after a rebuild. Predict the evidence each reviewer needs.",
+        "items": [
+          {
+            "label": "Finance director",
+            "content": "A reconciliation using the approved delivery definition, period and contributing records."
+          },
+          {
+            "label": "Cloud budget owner",
+            "content": "Evidence of the work performed by comparable queries and the cost of maintaining the result."
+          },
+          {
+            "label": "Analyst inheriting the report",
+            "content": "The approved calculation, source relationships, contacts and recorded verification evidence."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A supplier-performance pipeline finishes successfully for every scheduled run. Its sponsor wants to release a new measure. What does the execution history establish?",
+          "options": [
+            "The scheduled processing completed, not that the measure is valid",
+            "The measure's business definition matches the purchasing contract",
+            "All contributing supplier records are present exactly once",
+            "The result is affordable for every downstream use"
+          ],
+          "answer": 0,
+          "rationale": "Execution evidence establishes completion. Definition, population and affordability each require additional evidence."
+        },
+        {
+          "question": "A budget review reveals a higher monthly warehouse bill after a new pipeline was introduced. Which conclusion is justified before investigating?",
+          "options": [
+            "The pipeline is responsible for the entire increase",
+            "The timing is a lead to test, not proof of cause",
+            "Every existing query must now be rewritten",
+            "The new result must be financially incorrect"
+          ],
+          "answer": 1,
+          "rationale": "Coinciding changes warrant examining comparable jobs and usage. Timing alone proves neither attribution nor a data defect."
+        }
+      ],
+      "narration": "Imagine that it is Monday morning at Millrace Outfitters. The company has been using a new weekly revenue table. An analyst asked an AI assistant to rebuild the preparation query, and the revised job was ready that afternoon. It ran successfully. The columns have sensible names and the dashboard looks normal. Then the finance director receives a different total from the one in the ledger extract. At the same time, the person responsible for the cloud budget notices that the monthly query bill has increased.\n\nA budget can change for several reasons, and the two reports might use different definitions or periods. But these observations provide a reason to investigate before the organization relies on the new result. Somebody asks who owns the table and who has approved the calculation. No one can give a clear answer.\n\nRead the fictional Monday message on the screen. The new table contains one hundred and one rows and reports ten thousand two hundred eighty dollars. The finance extract reports ten thousand dollars. The difference is two hundred eighty dollars. At this point, we do not know whether that difference represents an error, a difference in reporting definitions or several problems that happen to offset one another.\n\nThat is the important change in perspective for our final module. In the earlier modules we often began with a source and a design. We asked how information should move, how a query would change its shape, and what safeguards the integration needed. This time we begin with a result that is already available. People are using the warehouse. The task is to establish whether they should trust the answer and whether the organization can afford the way it obtains that answer.\n\nThere are four questions we will return to throughout this module. The first is what it costs to ask a question. A warehouse may make it very easy to write and execute a query. The amount of work performed can be much larger than the small number of values that appear on a dashboard. A useful analyst understands the cost of obtaining a result and can identify changes that avoid unnecessary work.\n\nThe second question is whether the records are right. A report can contain a plausible monetary total while some business occurrences are missing and others appear too often. In our earlier work we predicted the effects of a join or an expansion. Here we will work backwards from a discrepancy to the particular operation responsible for it. The aim is to repair the cause, not merely to make the published total look more reasonable.\n\nThe third question is who answers for the table. A shared result needs people who can establish what its measures mean, determine which uses are appropriate and arrange for a repair when it becomes unreliable. It should be possible to trace the information behind an important figure and to understand which other reports depend on it. Access should also reflect the purpose of each reader, rather than being granted just because a table is convenient.\n\nThe fourth question concerns verification. The person approving a calculation may not be the person who originally wrote it. The author could be a colleague, a contractor, an assistant or the person conducting the review. In each case, somebody must establish the expected behavior and compare the implemented logic with independent evidence. A confident explanation of the code is not the same thing as a successful verification.\n\nNotice that these four questions support one another. A less expensive query is useful only if it answers the intended question. A correct result has limited practical value if nobody can maintain its definition when the source changes. A carefully documented report can still contain an incorrect calculation. We need evidence appropriate to the decision, not simply one favorable property.\n\nThink back to the path we have taken through the course. We began with the business reasons for connecting systems. We learned to treat shared transformation logic as an asset that can be reviewed and changed deliberately. We compared ways of executing analytical work and investigated the shape of application data. We then examined the consequences of receiving changes more than once or after the expected time. Each of those decisions affects the table we are now being asked to approve.\n\nA warehouse is not the end of the organization's responsibility for the information. It is a place where the results of those decisions become visible to other people. Once a number appears in a management report, users may make commitments or evaluate performance on the assumption that its definition and preparation are sound. The person presenting it needs to be able to explain the supporting evidence.\n\nWe will keep the disputed weekly figure open until the final exercise. Do not assume that the difference is a single missing transaction or that finance is automatically correct for every analytical definition. We will examine the relevant source population and compare the candidate against it. By the end, you will decide what can be approved, what needs a stated restriction and what must remain unavailable for official use. That is the professional judgment at the center of this module.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "what-a-query-costs",
+      "title": "What a question costs",
+      "concept": "BigQuery on-demand analysis charges depend on bytes billed, not result row count. Select the required columns; LIMIT alone does not reduce reading on an ordinary table. A dry run normally estimates bytes before execution; a maximum-bytes-billed setting can reject a query above the estimate limit. Capacity pricing also exists. Storage and other costs are separate. See [estimate and control costs](https://docs.cloud.google.com/bigquery/docs/best-practices-costs).",
+      "example": {
+        "title": "Three ways to ask a question",
+        "body": "Fictional `sales_detail` is an ordinary table, without the partitioning or clustering covered in the next sections. It has four columns with illustrative logical sizes: order_id 8 GB, amount 16 GB, customer_note 60 GB, store 6 GB. Assume no cache and no additional optimization; decimal GB used throughout.\n\n| Query | Data read |\n|---|---:|\n| All four columns | 8+16+60+6 = 90 GB |\n| store and amount only | 6+16 = 22 GB |\n| All four columns, LIMIT 10 | 90 GB |\n\n```sql\nSELECT store, SUM(amount) AS total\nFROM sales_detail\nGROUP BY store;\n```\nThe second question reads 68 GB less than the first. These are fictional bytes processed, not a bill or an actual dry-run result."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Reduce the selected input",
+        "prompt": "An equipment catalog query needs the model and acquisition value. The existing query also retrieves lengthy descriptions and images stored as bytes. What change addresses the analysis requirement?",
+        "options": [
+          {
+            "text": "Return fewer result rows with a limit",
+            "correct": false,
+            "feedback": "Limiting output is not a general input reduction."
+          },
+          {
+            "text": "Sort the output by acquisition value",
+            "correct": false,
+            "feedback": "Sorting changes output ordering, not required columns."
+          },
+          {
+            "text": "Select only model and acquisition value",
+            "correct": true,
+            "feedback": "Read only the attributes needed."
+          },
+          {
+            "text": "Rename the description and image fields",
+            "correct": false,
+            "feedback": "Aliases do not change the input required."
+          }
+        ],
+        "rationale": "Column projection reduces unnecessary input when the question needs only those attributes."
+      },
+      "check": [
+        {
+          "question": "An analyst is about to run an unfamiliar reconciliation query on a large table. What useful evidence can a normal BigQuery dry run provide?",
+          "options": [
+            "The final reconciled monetary total",
+            "An estimate of bytes the query may process",
+            "The exact monthly storage invoice",
+            "The approved meaning of each source field"
+          ],
+          "answer": 1,
+          "rationale": "A dry run estimates work and validates syntax under applicable conditions; it does not execute the reconciliation, determine storage charges or supply business definitions."
+        },
+        {
+          "question": "A marketing query returns a single maximum over all historical orders. Why could the request still involve considerable data?",
+          "options": [
+            "A scalar result requires a separate copy of the whole table",
+            "Result rows are billed individually at a higher rate",
+            "The engine may examine the relevant values across the history",
+            "The maximum must be calculated from the dashboard's cached display"
+          ],
+          "answer": 2,
+          "rationale": "The output is small, but finding the maximum may require reading the contributing column over a large population. Result count, copying and dashboard caching do not establish the input work."
+        }
+      ],
+      "narration": "When an analyst works with a spreadsheet on a personal computer, the cost of opening another sheet is usually not visible as a separate charge. In a cloud warehouse, an analytical question can cause the service to perform work that is measured and billed. Understanding what work a query requests is part of being responsible for a shared analytical environment.\n\nWe will focus first on BigQuery's on-demand analysis pricing model. In that model, query charges are based on the amount of data billed for analysis. The service also offers capacity-based arrangements, which charge for computing capacity under the applicable configuration. Storage and other services have their own charges. \n\nThe important distinction is between the information examined and the information returned. A question can examine a large collection of records and return a very small result. Consider a total across an entire history. The answer might be one number, but the engine has to obtain the relevant contributing values before it can calculate that number. A small result does not establish that a query did little work.\n\nBigQuery stores analytical data using a column-oriented organization. This helps a query obtain the columns it needs without necessarily reading all the other attributes of the same records. In Module One we considered why column-oriented storage can be useful for analysis. Now we can connect that design with the cost of repeatedly asking a question.\n\nLook at the fictional table in the example. It contains order identifiers, amounts, customer notes and store identifiers. The sizes are illustrative logical amounts of data. The order identifiers occupy eight gigabytes, the amounts sixteen, the notes sixty and the store identifiers six. Together the four columns account for ninety gigabytes. We assume an ordinary table, without the partitioning and clustering we will meet in the next sections, and no cached result.\n\nSuppose an analyst retrieves all the columns. Under the stated assumptions, the query examines ninety gigabytes. But the business question is simply how much activity belongs to each store. The calculation only needs the store identifier and the amount. Those columns together account for twenty-two gigabytes. Selecting them instead of the entire table avoids reading sixty-eight gigabytes of unrelated information in this example.\n\nThe query illustrates that narrower question. It selects the store, groups the contributing records by that field and sums the amounts. It does not need the customer notes or the order identifier to perform the stated calculation. This does not imply that a report can ignore the underlying order grain. The contributing population must already satisfy its approved contract. We are discussing how much information the query needs once that contract is established.\n\nA common habit is to select all columns and append a limit to obtain a small result. The limit constrains how many result rows are returned. For an ordinary BigQuery table, that limit does not reduce the amount of input read by such a query. In the example, returning ten records with all four columns still reads ninety gigabytes under our assumptions. There is an exception, which we will meet when we discuss clustering. Do not rely on a limit as a general cost control.\n\nBefore executing an unfamiliar query, the analyst can request a dry run. BigQuery can validate the query and estimate the bytes involved without executing the normal analytical job. The estimate is generally an upper estimate for the work under the supported behavior. Some features have special estimation limits. Verify the applicable behavior rather than treating an estimate as an invoice.\n\nThe estimate gives us an opportunity to investigate an unexpectedly large request. Perhaps the query needs only two columns. Perhaps the question refers to a short period but the query examines the entire history. A change to the query can be compared with the original estimate before performing either workload. That is a useful habit when exploring a dataset that somebody else maintains.\n\nBigQuery also allows an on-demand query to specify a maximum number of bytes billed. If its estimate exceeds the configured limit, the service can reject the job rather than execute a request above that boundary. A conservative estimate may reject a query that would have processed fewer bytes in practice. The setting protects against certain expensive requests, but it does not substitute for designing the question carefully.\n\nDo not translate the fictional sizes into a dollar figure using an assumed price. Real billing can include minimums, rounding, caching and the organization's pricing model. Under a capacity arrangement, reducing unnecessary reading can still improve resource use, but the relationship between bytes processed and the invoice differs. The correct comparison depends on the actual service and billing configuration.\n\nBefore running a query, describe the business question and identify the necessary attributes. Check the estimate, compare it with the intended scope and apply the appropriate budget control. After execution, review actual job statistics when available. The habit matters more than any particular interface or price. We want analysts to obtain the same useful answer while avoiding work that the question does not require.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "partition-the-table",
+      "title": "Put each day in its own drawer",
+      "concept": "Table partitioning divides stored data by one supported partitioning column or expression, such as daily sale dates. A suitable filter can prune entire partitions. This is a physical storage decision, not Spark's execution-task partitioning. Individual partitions can be maintained or expired; excessively small partitions add metadata overhead. See [partitioned tables](https://docs.cloud.google.com/bigquery/docs/partitioned-tables).",
+      "diagram": {
+        "title": "One week from a year of sales",
+        "source": "flowchart TD\n  Q[Question: last week's sales] --> F{Filter on the sale date?}\n  F -->|Yes| W[Read 7 daily partitions]\n  F -->|No| A[Read all 365 partitions]\n  W --> R[Same answer, less data read]\n  A --> R2[Same answer, whole table read]",
+        "steps": [
+          {
+            "text": "The **question** is about one week. What matters is whether the query **filters on the sale date**.",
+            "highlight": [
+              "Q",
+              "F"
+            ]
+          },
+          {
+            "text": "If the query **filters on the sale date**, it can **read 7 daily partitions** and skip the rest.",
+            "highlight": [
+              "F",
+              "W"
+            ]
+          },
+          {
+            "text": "Without that **filter**, it has to **read all 365 partitions**.",
+            "highlight": [
+              "F",
+              "A"
+            ]
+          },
+          {
+            "text": "Reading **7 partitions** gives the **same answer with less data read**.",
+            "highlight": [
+              "W",
+              "R"
+            ]
+          },
+          {
+            "text": "A full read can give the **same answer** if an equivalent restriction is applied later; it reads the **whole table**.",
+            "highlight": [
+              "A",
+              "R2"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "A week from a year",
+        "body": "Fictional table: 365 daily partitions, each 12 GB across the columns required by the question; total 4,380 GB. A seven-day question with an eligible date filter reads 7×12=84 GB rather than 4,380 GB, avoiding 4,296 GB. Assume uniform sizes and no cache or clustering.\n```sql\nCREATE TABLE reporting.sales_by_day (\n  sale_date DATE,\n  order_id STRING,\n  amount NUMERIC\n)\nPARTITION BY sale_date;\n```\nA comparable query uses a date range on sale_date. Both representations can answer the same week-level question if the population restriction is equivalent."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a storage boundary",
+        "prompt": "A fleet maintenance table records service date, workshop, vehicle and technician. Almost every report compares service activity over a recent date range. Which field is the strongest initial partitioning candidate?",
+        "options": [
+          {
+            "text": "Service date",
+            "correct": true,
+            "feedback": "The common time-range condition can prune daily parts."
+          },
+          {
+            "text": "Workshop identifier",
+            "correct": false,
+            "feedback": "Workshop may suit another layout technique."
+          },
+          {
+            "text": "Vehicle identifier",
+            "correct": false,
+            "feedback": "Vehicle-level analysis is not the main stated pattern."
+          },
+          {
+            "text": "Technician identifier",
+            "correct": false,
+            "feedback": "Technician filters are not the primary workload."
+          }
+        ],
+        "rationale": "Choose a supported boundary that matches common selective questions."
+      },
+      "check": [
+        {
+          "question": "A warehouse partitions a billing table by invoice date. An annual customer lookup has no eligible date restriction. What input should the analyst allow for?",
+          "options": [
+            "Only the newest partition, because the lookup is selective",
+            "Only partitions containing the first matching customer record",
+            "All partitions that a suitable filter cannot rule out",
+            "One partition per returned customer, regardless of invoice date"
+          ],
+          "answer": 2,
+          "rationale": "Without a usable partition filter, the service cannot assume the customer is confined to particular dates. Selectivity in another attribute is not necessarily partition pruning."
+        },
+        {
+          "question": "A small archive receives only a handful of records per hour. The team proposes hourly table partitions for years of data. What trade-off should it examine?",
+          "options": [
+            "Whether hourly partitions require new business identifiers",
+            "Whether many tiny partitions add more overhead than benefit",
+            "Whether each partition needs its own analytical engine",
+            "Whether partitioning converts every timestamp to local text"
+          ],
+          "answer": 1,
+          "rationale": "Small partitions can add overhead without enough pruning benefit. They do not inherently require different keys, engines or string conversion."
+        }
+      ],
+      "narration": "Imagine a business that maintains several years of sales information in a warehouse. Most employees are interested in a recent interval. The previous section showed that we can avoid reading attributes the question does not need. There is another opportunity: avoiding entire groups of records that belong outside the period being examined.\n\nBigQuery supports a storage arrangement called partitioning. A partitioned table divides its data into parts according to a supported partitioning definition. For example, a sales table can be divided by the date of each sale. The table remains one logical table. An analyst does not have to create an independent table name for every day.\n\nThink of a filing cabinet that contains a separate drawer for each date. If the question concerns one week, we would prefer to open the seven relevant drawers instead of examining every drawer in the cabinet. The warehouse can use a suitable restriction on the partitioning field to identify which parts cannot contain records that satisfy the condition. Skipping those parts is called partition pruning.\n\nThe diagram shows the distinction. A suitable restriction on the sale date lets the query read the relevant seven daily partitions. A query that cannot use that field for pruning may have to read the entire year. It might still identify the requested population using an equivalent restriction elsewhere in the logic, but it does unnecessary reading to obtain it. We need to compare equivalent business questions when evaluating the two approaches.\n\nOur fictional example assumes a year containing three hundred sixty-five daily partitions. Each partition contains twelve gigabytes of the columns needed by the question. Multiplying three hundred sixty-five by twelve gives four thousand three hundred eighty gigabytes. A suitable seven-day restriction needs seven times twelve, or eighty-four gigabytes. The difference is four thousand two hundred ninety-six gigabytes of input that the query can avoid under the stated assumptions.\n\nThe actual amount would depend on the sizes of the selected partitions and columns, and on other relevant processing behavior. A store might have unusually heavy sales on some days. We have chosen equal fictional sizes so the effect of pruning is easy to see. We are not claiming that a particular real sales table would exhibit this distribution or savings.\n\nThe SQL example creates a table with a date field, an order identifier and a monetary amount. The partitioning clause specifies the sale date. When data is loaded, BigQuery organizes records into the corresponding daily parts. The example assumes that the reporting dataset already exists and that the writer has the necessary permission. Creating a table defines its structure; it does not automatically establish that the incoming rows meet the business contract.\n\nWhich date should we choose? A sale may have an occurrence date, a payment date and an ingestion date. Those fields answer different questions. If people normally analyze completed sales by occurrence date, partitioning on that business date may help those queries. If the main operating requirement is maintaining recently ingested files, a different choice might be appropriate. Look at the questions and maintenance patterns before deciding.\n\nBigQuery supports other partitioning arrangements, including time-unit partitions for appropriate date or timestamp fields, ingestion-time partitions and integer-range partitions. We will not need to memorize all the syntax. The main point is that a table has one partitioning definition, so the owner needs to choose a useful primary division. We will later consider another storage technique for common filters inside that division.\n\nDo not confuse the word partition with its use in the Spark module. There we discussed how distributed execution divided work into tasks that workers could process. Here we are making a storage design decision for a warehouse table. Both ideas involve dividing something into parts, but choosing the date field of a BigQuery table is not the same operation as choosing the number of Spark tasks.\n\nThere is a maintenance benefit too. A team may need to replace one day's data after discovering a source problem, or expire old partitions under its retention policy. A suitable partitioning arrangement can make that work easier to scope. Retention rules must reflect the organization's actual requirements; automatically deleting a day's data merely because it is old could violate an approved history contract.\n\nSmaller partitions are not always better. Each part has metadata and management overhead. If the organization creates a large number of tiny partitions, the benefits of pruning may not justify that overhead. Consider the amount of data and the typical query interval. A larger time unit can be more appropriate for a workload that reads broad intervals and has small daily volumes.\n\nFinally, partitioning does not repair an incorrect calculation. A query can read a much smaller population and still apply the wrong definition to it. Check that the intended date and time zone determine the relevant rows. Compare the expected input and the result using equivalent questions. A useful storage design supports the business workload without changing what the answer means.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "filters-that-work",
+      "title": "Filters that save money, and filters that don't",
+      "concept": "A partition filter must allow BigQuery to identify eligible partitions without examining their records. Direct constant bounds work; supported date functions can also prune. Dynamic subqueries, unsupported functions, arithmetic on the partition column and OR with an independent nonpartition condition can prevent pruning. Require a partition filter where appropriate, and verify the actual query with a dry run. See [query partitioned tables](https://docs.cloud.google.com/bigquery/docs/querying-partitioned-tables).",
+      "example": {
+        "title": "Three predicates on a sale-date partition",
+        "body": "Assume a DATE partition column `sale_date`, a STRING `store` and a scalar subquery returning one DATE. Compare these independent predicates:\n```sql\nWHERE sale_date = DATE '2027-03-05'\n```\nEligible for pruning: a single date.\n```sql\nWHERE DATE_TRUNC(sale_date, MONTH) = DATE '2027-03-01'\n```\nEligible: supported function with constant arguments; March partitions.\n```sql\nWHERE sale_date = (SELECT MAX(close_date) FROM calendar)\n```\nNot eligible for pruning by this predicate: dynamic lookup. Without another eligible filter, expect the full sales input for the required columns. A date filter combined with `OR store = 'S9'` can also require the entire date history because S9 may occur on any date. Actual estimates depend on the table and query."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Will the boundary help?",
+        "prompt": "Assume an order-date partitioned table, no other eligible predicate, and the documented BigQuery pruning behavior. Classify each condition.",
+        "categories": [
+          "Skips partitions",
+          "Reads them all"
+        ],
+        "items": [
+          {
+            "text": "The customer's identifier equals a fixed code",
+            "category": "Reads them all"
+          },
+          {
+            "text": "The date is within a fixed start and end interval",
+            "category": "Skips partitions"
+          },
+          {
+            "text": "The date equals a value returned by a table lookup",
+            "category": "Reads them all"
+          },
+          {
+            "text": "The date equals a fixed day or the customer is C17",
+            "category": "Reads them all"
+          },
+          {
+            "text": "The date equals a fixed day and the customer is C17",
+            "category": "Skips partitions"
+          },
+          {
+            "text": "The date is earlier than a fixed cutoff",
+            "category": "Skips partitions"
+          }
+        ],
+        "rationale": "A direct constant date boundary can prune, including when combined with another condition using AND. A nonpartition field alone, dynamic subquery and the stated OR cannot rule out other dates."
+      },
+      "check": [
+        {
+          "question": "A table owner enables a requirement for a usable date-partition predicate. What changes for a query lacking one?",
+          "options": [
+            "The service automatically chooses the current day's partition",
+            "The service rewrites the query to use a monthly result",
+            "The service can reject the query before it reads the table",
+            "The service runs it but suppresses the billed bytes"
+          ],
+          "answer": 2,
+          "rationale": "The required-filter guard rejects a query without an eligible predicate. It does not choose a period, substitute a summary or waive charges."
+        },
+        {
+          "question": "A billing team resolves a closing date from a control table, then passes it as a fixed parameter to the analytical query. What evidence should accompany the result?",
+          "options": [
+            "Record the resolved date and the query estimate",
+            "Record only the date on which the report was opened",
+            "Record only the number of rows in the control table",
+            "Record the field names from the original report"
+          ],
+          "answer": 0,
+          "rationale": "The fixed value establishes the intended boundary; the estimate supports the pruning claim. Display time, control-table size and field names do not identify the resolved scope."
+        }
+      ],
+      "narration": "A table can be divided into useful daily parts and still be expensive to query. The benefit we considered in the previous section depends on the warehouse being able to determine which parts are irrelevant. A condition that looks like a date filter to a human reader may not provide enough information for the engine to make that decision before examining the records.\n\nThe most straightforward approach is to compare the partitioning column directly with a known date or interval. If a table is partitioned on a sale date, and the question asks about one specified day, the engine can identify the relevant part from its metadata. It does not need to inspect the other days to decide whether their records could satisfy that condition.\n\nLook at the first expression in the example. It compares the date field with a literal date. The warehouse has the date boundary before it reads the source records. The intended question refers only to that day. We can predict that the other daily parts need not be examined, assuming no other condition expands the required population.\n\nThe second expression is deliberately different. It applies a supported date function to the partitioning column. The function groups dates into months, and the comparison specifies a fixed month. The same is true of the DATE function on a timestamp column, which turns each timestamp into its day. A comparison between that day and a fixed date can still skip partitions. BigQuery documents support for pruning with certain built-in functions when their additional arguments are constant. We should therefore not teach a blanket rule that wrapping a partition column in a function always prevents pruning.\n\nOther expressions may require examining every partition. For example, BigQuery documents limitations involving certain formatting functions and some ways of extracting part of a timestamp, such as the month number, and arithmetic directly applied to a partitioning timestamp. Rather than guessing what an optimizer will recognize, write the simplest equivalent predicate and check the estimate. If you need a particular function, consult its documented pruning behavior.\n\nThe third expression asks a different table to supply the most recent closing date. The analyst may know that the lookup will return only one date. The engine does not have a fixed boundary from the text of this comparison. Under the documented behavior for dynamic subqueries, this predicate cannot by itself prune the partitioned input. A separate step might determine the date and pass it as a query parameter for a later request, if the business accepts that boundary.\n\nNotice that this change introduces a responsibility. If the closing date changes between the two operations, the team needs to know which date it intended to use. Record the resolved value with the report. A cheaper query should not quietly change the definition of the reporting period.\n\nWe also need to think carefully about combining conditions. Suppose an analyst wants activity on a particular date and at a particular store. A condition requiring both facts can still identify the date partitions that are needed. If the analyst instead requests activity on that date or at the store, the second condition permits records from other days. The warehouse cannot rule out those parts merely because their dates do not match.\n\nThe distinction between requiring both conditions and accepting either one is part of SQL's business meaning as well as its performance behavior. Changing the latter to the former simply to obtain a lower estimate would answer a different question. If the business really needs the history of a particular store plus all activity on a given date, consider an appropriate alternative design. Do not change the requested population without agreement.\n\nA restriction on a different field alone does not provide a partition boundary. A search for a particular product may return a handful of records but still examine the relevant columns throughout the date history. Later we will consider a storage arrangement that can help with other common filters. For now, focus on the partitioning definition and the predicates that allow the warehouse to skip its parts.\n\nThe table owner can enable a requirement for a partition filter. BigQuery then rejects queries that lack a predicate eligible for partition elimination. The requirement also applies when relevant views reference the table. This is a useful protection for a shared resource where analysts normally work with a restricted interval. It does not ensure that every accepted filter is narrow. A predicate covering the entire retained range can still request substantial work.\n\nWhen introducing such a requirement, consider legitimate full-history users. They may need an explicit broad date boundary or a separately prepared result suited to their workload. Explain the restriction in the table's documentation so that analysts understand why a query is rejected and how to express their intended period. A guardrail should make the safe path understandable.\n\nThe practical way to evaluate a rewrite is to compare dry runs under the same assumptions. Use the same selected columns and equivalent population, and vary only the predicate being investigated. Record the estimates and, where appropriate, the actual job statistics. If the expected reduction does not occur, revisit the documented rules and examine the query's dependencies.\n\nKnowing how a table is divided is only the first step. Knowing how a query can use that division is what makes the storage choice useful.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "cluster-or-summarize",
+      "title": "Sorted inside, or worked out once",
+      "concept": "Clustering organizes storage blocks by chosen columns, helping compatible filters skip irrelevant blocks. Column order matters, and exact savings may be known only during execution. A maintained summary table or supported materialized view can precompute frequently used results, but has a refresh cost and a defined grain. See [clustered tables](https://docs.cloud.google.com/bigquery/docs/clustered-tables) and [materialized views](https://docs.cloud.google.com/bigquery/docs/materialized-views-intro).",
+      "example": {
+        "title": "A dashboard with repeated demand",
+        "body": "Fictional dashboard: 200 opens per day, each reading 25 GB of detail input under the original design. A daily region summary serves the same approved question with 0.05 GB per open; its daily build reads 25 GB. Assume no cache.\n\n| Design | Daily bytes processed |\n|---|---:|\n| Detail on every open | 200×25 = 5,000 GB |\n| Read summary | 200×0.05 = 10 GB |\n| Build plus summary reads | 25+10 = 35 GB |\n\nNet reduction: 5,000−35=4,965 GB/day. Additional storage and refresh costs are not included. The summary answers only its defined date-region grain and is current through its last successful refresh."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the storage technique",
+        "prompt": "Match each independent workload's main design need.",
+        "categories": [
+          "Partition",
+          "Cluster",
+          "Summary table"
+        ],
+        "items": [
+          {
+            "text": "Publish a ready-made weekly count for an executive panel",
+            "category": "Summary table"
+          },
+          {
+            "text": "Keep only the last approved years of daily shipment history",
+            "category": "Partition"
+          },
+          {
+            "text": "Within each month, narrow searches by merchant identifier",
+            "category": "Cluster"
+          },
+          {
+            "text": "Reuse an approved average by department across many reports",
+            "category": "Summary table"
+          },
+          {
+            "text": "Find events for a particular device within a large retained interval",
+            "category": "Cluster"
+          },
+          {
+            "text": "Replace a damaged day's extract as a storage unit",
+            "category": "Partition"
+          }
+        ],
+        "rationale": "Repeated approved aggregates favor a summary, time-based lifecycle units favor partitions, and selective common fields inside a broad interval favor clustering."
+      },
+      "check": [
+        {
+          "question": "A school maintains a daily campus attendance summary with no student identifiers. Which new question requires more detailed evidence?",
+          "options": [
+            "Which individual students were absent on a given day",
+            "How many attendance occurrences were recorded by campus",
+            "What is the approved attendance count for the week",
+            "Which campus recorded the largest daily count"
+          ],
+          "answer": 0,
+          "rationale": "A day-campus summary cannot identify individual students. The other questions can use the stored additive counts at their stated grain."
+        },
+        {
+          "question": "A search on a clustered asset table estimates 80 GB but the completed job reads less. What can explain the difference?",
+          "options": [
+            "The result was necessarily changed to an approximate answer",
+            "The service must have removed records from the source",
+            "Each returned row was counted as a separate storage block",
+            "Relevant block selection became known during execution"
+          ],
+          "answer": 3,
+          "rationale": "Clustering can skip blocks at execution; the preliminary estimate can be conservative. No change to source records or answer accuracy is implied."
+        }
+      ],
+      "narration": "We have considered two ways to avoid unnecessary reading. Select only the columns needed by a question, and use an appropriate restriction on the table's partitioning field. Those choices can reduce the input dramatically. But the remaining data can still be large, and a business may ask the same calculation many times. We can address these two patterns with different designs.\n\nClustering is a storage arrangement that organizes rows into blocks according to selected field values. Think about a large sales table whose records are divided by day. Within each day's data, analysts often restrict their questions to particular products or locations. If related values are organized near one another in storage, the warehouse can use information about its blocks to avoid reading some of them.\n\nBigQuery supports clustering with designated columns. The order of those columns matters because it determines which values take precedence in the organization. A common leading filter can be a useful choice. Examine the actual query patterns rather than adding every available attribute to the design.\n\nClustering does not guarantee that every row with the same value resides in one exact place or that a query will return results in storage order. The engine organizes blocks and can maintain their organization as the data changes. An ordinary SQL result still needs an explicit ordering if its displayed sequence matters. The storage arrangement is primarily a way to improve the work required by suitable queries.\n\nThere is also an important estimation difference. The service can often determine which date partitions a query will need before execution. With clustering, it may not know precisely which storage blocks will be skipped until the query runs. The estimate before execution may therefore exceed the actual amount processed. Evaluate clustering using representative jobs and their measured statistics rather than treating the preliminary estimate as the exact saving.\n\nAn ordinary limit is not a reliable cost control, as we discussed earlier. On a clustered table, a limited query can sometimes stop after obtaining enough results from relevant blocks. That exception is another reason to examine actual behavior rather than promise a particular outcome for every statement.\n\nThe second design addresses repeated calculations. Suppose a dashboard displays sales by day and region. Every person opening it asks the same question over the same approved population. Calculating the result from all individual transactions each time may be unnecessary. The team can prepare a small table containing the already calculated values and have the dashboard query that representation.\n\nLook at the fictional comparison. The existing dashboard is opened two hundred times in a day. Each open reads twenty-five gigabytes of detail input. Under the stated assumptions, the repeated requests account for five thousand gigabytes of input. We have excluded cached results so that we can compare the two processing patterns directly.\n\nNow suppose the owner prepares a daily summary. Reading the small result for one dashboard open requires five hundredths of a gigabyte. Two hundred opens require ten gigabytes. Preparing the result once requires reading twenty-five gigabytes of detail. The build and all the dashboard reads together require thirty-five gigabytes in this example.\n\nThe difference between five thousand and thirty-five is four thousand nine hundred sixty-five gigabytes. That is an illustrative reduction in data processed, not a promise about a real invoice. \n\nThe summary also changes the interface to the information. It contains one record for each defined day and region rather than one record for each order. It can answer questions about those approved aggregates. It cannot necessarily identify which customer purchased an individual product or explain a single transaction. The detail needed to answer such questions is no longer present in that representation.\n\nFreshness is another concern. A daily summary can become outdated between its refreshes. If a source correction arrives after the build, the published result may require revision. The team should record the source boundary used by the summary and monitor its successful completion. Module Five's principle still applies: choose an update frequency based on the decisions that use the result.\n\nA materialized view is another possible implementation. BigQuery supports certain precomputed query results with managed refresh and query optimization behavior. Not every calculation is eligible, and the service's maintenance and freshness characteristics depend on its configuration and supported features. A manually maintained summary table gives the team different control and responsibility. Choose the representation that fits the workload.\n\nThese techniques can complement one another. A detail table might be divided by date and organized by a common product field. A frequently used aggregate could be maintained separately. We do not need to use every technique on every table. Each choice needs an explanation of the questions it improves, how it is maintained and how the result is verified.\n\nReview the workload before making the decision. Are analysts reading irrelevant historical intervals, filtering repeatedly on another field, or repeatedly calculating the same approved measure? Each pattern suggests a different intervention. Check equivalent results, measure the work involved and include the operational cost of maintaining any prepared representation. The best design is the one that serves the real questions with the least unnecessary work.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "find-the-join",
+      "title": "Which join did it?",
+      "concept": "To diagnose an inflated measure, reconstruct the query a join at a time. At each boundary compare rows, distinct business keys, missing keys and the measure at its intended grain. The first unexplained divergence identifies where to investigate. Repair the other input's relationship or grain, rather than hiding multiplicity with a final DISTINCT.",
+      "diagram": {
+        "title": "Walk the joins one at a time",
+        "source": "flowchart TD\n  O[Orders: one row per order] --> J1[Join customers]\n  J1 --> C1{Still one row per order?}\n  C1 -->|Yes| J2[Join promotions]\n  J2 --> C2{Still one row per order?}\n  C2 -->|No| X[Found it: fix promotions first]",
+        "steps": [
+          {
+            "text": "Start with **orders**, at **one row per order**, and **join customers**.",
+            "highlight": [
+              "O",
+              "J1"
+            ]
+          },
+          {
+            "text": "After you **join customers**, check: **still one row per order**?",
+            "highlight": [
+              "J1",
+              "C1"
+            ]
+          },
+          {
+            "text": "**Yes**, so go on and **join promotions**.",
+            "highlight": [
+              "C1",
+              "J2"
+            ]
+          },
+          {
+            "text": "After you **join promotions**, ask the same question again.",
+            "highlight": [
+              "J2",
+              "C2"
+            ]
+          },
+          {
+            "text": "**No**: an order with two promotions now has two rows. **Fix promotions first**, then join.",
+            "highlight": [
+              "C2",
+              "X"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Three joins in a promotional report",
+        "body": "Independent fictional Millrace pilot (not the Monday case). Orders A–D contribute $40, $60, $80 and $120: four orders, $300. Each has one customer and one store match; B has two eligible promotion records, all other orders one.\n\n| Step | Rows | Distinct orders | Sum of order amount |\n|---|---:|---:|---:|\n| Orders | 4 | 4 | 300 |\n| Join customers | 4 | 4 | 300 |\n| Join promotions | 5 | 4 | 360 |\n| Join stores | 5 | 4 | 360 |\n\nThe extra B row contributes $60. Prepare promotion evidence at one row per order (for example, count qualifying promotion records), then join. If promotion detail is needed, expose it separately. Correct order report: 4 rows and $300."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Investigate the relationship",
+        "prompt": "A license report counts some licenses twice. Inspection shows each license has exactly one owner and one region, but a renewal can have several status-history records. The approved output must retain current renewal status. Which relationship needs a revised contract?",
+        "options": [
+          {
+            "text": "License to owner",
+            "correct": false,
+            "feedback": "The owner match is unique under the evidence."
+          },
+          {
+            "text": "License to renewal history",
+            "correct": true,
+            "feedback": "Select the approved current status before attaching it."
+          },
+          {
+            "text": "License to region",
+            "correct": false,
+            "feedback": "The region match is unique."
+          },
+          {
+            "text": "License to its original source key",
+            "correct": false,
+            "feedback": "The source key establishes identity, not the multiple matches."
+          }
+        ],
+        "rationale": "The renewal history is the only stated one-to-many relationship; use an approved current-status representation at the intended grain."
+      },
+      "check": [
+        {
+          "question": "A researcher hides unexpected repeated study records by selecting DISTINCT on only the published attributes. What new risk does that introduce?",
+          "options": [
+            "It establishes that the study identifiers were unique at source",
+            "It can merge separate studies with identical selected values",
+            "It makes every omitted study reappear in the result",
+            "It proves the original joins were correctly defined"
+          ],
+          "answer": 1,
+          "rationale": "Distinct compares the selected values rather than study identity. Legitimate studies can share those values; it neither proves keys or joins nor restores missing rows."
+        },
+        {
+          "question": "A loan report's lookup join increases its amount even though the expected loan-key set is unchanged. Which diagnostic most directly identifies the affected contribution?",
+          "options": [
+            "Count the number of columns selected from the reference",
+            "Compare the length of the loan codes before and after",
+            "Compare the physical ordering of the two query results",
+            "Compare the summed amount and occurrence count per loan"
+          ],
+          "answer": 3,
+          "rationale": "Per-key contributions and multiplicities isolate which loans gained repeated amounts. Output width, code length and display order do not establish the effect."
+        }
+      ],
+      "narration": "A business analyst has inherited a report that produces a higher amount than expected. The query contains several transformations and joins. It is tempting to begin by rewriting the entire query or adding a duplicate-removal operation at the end. Neither approach establishes what caused the discrepancy. A more useful investigation is to reproduce the calculation in stages and examine the population after each stage.\n\nIn Module Three we predicted how many matching pairs a join would create. In Module Four we examined how a parent amount could repeat beside individual list entries. Those principles are now tools for diagnosing a finished result. We do not need to repeat every earlier lesson. We need a procedure that locates the particular step at which the implemented calculation stopped matching its intended grain.\n\nBegin with the population that should supply the measure. If the report is meant to describe orders, establish the approved order identifiers and the amount associated with each order before the joins. Use the same period, status rules and source boundary that the report is meant to use. If the starting population is already wrong, later evidence cannot isolate the join problem reliably.\n\nOur example is a small promotional report, separate from the larger Monday investigation. Four orders contribute amounts of forty, sixty, eighty and one hundred twenty dollars. Together they account for three hundred dollars. The intended table has one row for each order. We assume the four order identifiers are populated and unique.\n\nThe query first attaches customer information. Every order has one appropriate match in this example. After that operation, four rows remain, all four order identifiers are represented and the sum of the order amounts is still three hundred. We have evidence that this step did not create the discrepancy in the sample.\n\nThe next join adds promotional information. One order, the order worth sixty dollars, has two eligible promotion records. The query pairs the order with both records. The result contains five rows but still only four distinct order identifiers. Its sum of the copied order amount rises to three hundred sixty dollars. This is the first point in the investigation where the observed result departs from the intended order grain.\n\nThe final join adds the store information. Each row has one appropriate match. The number of rows and the inflated amount remain unchanged. The store join is not the operation that introduced the extra sixty dollars. It carries the previous error forward. If we examined only the final result, we would not have that distinction.\n\nLook at the diagram. The first join is followed by a question about the grain. If the result remains consistent with the approved contract, continue to the next operation. When an unexpected multiplicity appears, investigate that relationship before adding more dependencies. The first unexplained divergence is a useful place to start, although later operations can introduce further problems.\n\nHow do we repair the promotional relationship? First decide what information the order report actually requires. Perhaps it needs to know how many eligible promotions an order received. That measure can be calculated from the promotional records at order grain before being joined to the order population. The prepared result has at most one row for each relevant order identifier, subject to the stated contract.\n\nIf the business instead needs every promotion occurrence, that is a different output. A separate detail interface can retain those occurrences without pretending that each row independently contributes the full order amount. Do not remove valid promotion activity simply because a particular parent-level report needs a different representation.\n\nAn analyst might propose selecting distinct rows after the final join. That operation only removes identical selected values. The two promotional records may contain different attributes, so both rows could remain. If the query selects fewer attributes, distinct may collapse the rows, but it could also remove legitimate records that happen to share the selected values. The repair should express the intended business relationship, not depend on accidental equality.\n\nIt is also possible for a join to remove some keys while multiplying others. A row count that stays unchanged is not conclusive evidence that the grain was preserved. Compare the represented keys and the measure at each boundary. Examine a sample of the affected records to establish how the relationship changed. We will consider missing records separately in the next section.\n\nThe same method works when a query uses named intermediate results rather than a sequence of visible temporary tables. During investigation, expose the output of each relevant step. Record the source boundary, the count of rows, the distinct business keys, the missing or unexpected keys and the appropriate additive measure. If the measure has a different grain from the intermediate result, calculate or compare it at that grain deliberately.\n\nAfter repairing the first fault, repeat the remaining steps. An earlier discrepancy might have concealed another error. We want a corrected calculation and evidence explaining the change, not simply a final total that agrees by coincidence. Keep the investigation and the repair with the reviewed logic so another analyst can understand why the implementation changed.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "rows-that-went-missing",
+      "title": "Rows that went missing",
+      "concept": "Trace missing keys with a diagnostic left join or NOT EXISTS. Ordinary equality never matches NULL to NULL; different textual representations may also fail to match. A right-side condition in WHERE after a left join can remove unmatched rows. Distinguish missing keys, mismatches and excluded matches; obtain the owner's decision about correction, retention under a documented unknown label, or intentional exclusion.",
+      "example": {
+        "title": "Eight orders, five retained",
+        "body": "Independent fictional pilot. Orders A–E have eligible customer matches and amounts $10, $20, $30, $40, $50. F ($60) has NULL customer_id; G ($70) has code `007` while the approved reference has `7` and no `007`; H ($80) matches an inactive customer. An inner join followed by an active-customer filter retains A–E.\n\n| Stage | Rows | Order amount |\n|---|---:|---:|\n| Source orders | 8 | 360 |\n| Inner join | 6 | 230 |\n| Filter active | 5 | 150 |\n\nMissing F+G = $130; H = $80; total excluded $210. Diagnose unmatched reference rows using:\n```sql\nSELECT o.order_id, o.customer_id, o.amount\nFROM pilot_orders AS o\nLEFT JOIN customers AS c\n  ON o.customer_id = c.customer_id\nWHERE c.customer_id IS NULL;\n```\nAssume unique non-null reference keys. Returns F and G, not H. Whether the leading-zero codes refer to the same customer must be established with the owner before changing the key."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Classify the exclusion",
+        "prompt": "A service-ticket report is missing these independent cases. Identify the immediate cause under the stated joins and filters.",
+        "categories": [
+          "Empty key",
+          "Keys don't match",
+          "Filter after the join"
+        ],
+        "items": [
+          {
+            "text": "A ticket's facility code has a trailing space absent from the reference",
+            "category": "Keys don't match"
+          },
+          {
+            "text": "A left-joined ticket is removed by a requirement for approved facility status",
+            "category": "Filter after the join"
+          },
+          {
+            "text": "A ticket was submitted with no facility identifier",
+            "category": "Empty key"
+          },
+          {
+            "text": "An imported assignment lacks its technician identifier",
+            "category": "Empty key"
+          },
+          {
+            "text": "An ordinary WHERE condition requires a matched technician's current certification",
+            "category": "Filter after the join"
+          },
+          {
+            "text": "A source identifier uses lowercase while the reference uses uppercase",
+            "category": "Keys don't match"
+          }
+        ],
+        "rationale": "Missing source keys cannot satisfy ordinary equality; unequal representations fail exact matching; a right-side WHERE restriction can remove otherwise preserved records."
+      },
+      "check": [
+        {
+          "question": "A warehouse team needs an exception list of shipments whose carrier identifiers have no reference match. Reference IDs are unique and non-null. Which approach fits?",
+          "options": [
+            "Inner join shipments to carriers and retain every match",
+            "Group the carrier table by its service category",
+            "Left join shipments to carriers; retain missing carrier matches",
+            "Compare the total shipment count with the carrier-table count"
+          ],
+          "answer": 2,
+          "rationale": "The left join preserves shipments and exposes absent matches. An inner join discards them; grouping and unrelated table counts do not identify the affected shipments."
+        },
+        {
+          "question": "A contribution report must include every valid gift, but some donors have not supplied a demographic category. Why might an explicit unknown category be preferable?",
+          "options": [
+            "It establishes the donor's missing category automatically",
+            "It makes the demographic reference complete",
+            "It keeps legitimate gifts and makes the gap visible",
+            "It guarantees that future gifts have populated categories"
+          ],
+          "answer": 2,
+          "rationale": "An unknown label can preserve the intended contribution population while making missing classification visible. It does not fill or validate the underlying attribute."
+        }
+      ],
+      "narration": "The previous investigation began with an amount that was too high. Now consider the opposite symptom. The report has fewer contributing records or a smaller total than the source appears to support. A query can produce that result without generating an error. SQL may be following the conditions we supplied exactly, even when those conditions do not express the intended population.\n\nStart by establishing which source records are missing. A difference in totals alone does not identify those records. Compare the identifiers in the intended input with those represented in the candidate. If an output has a different legitimate grain, use an appropriate representation of its parent identifiers for that comparison.\n\nOur example is another small pilot, separate from the Monday case. It has eight source orders. Five of those orders have customer records that meet the report's active-customer condition. Their amounts are ten, twenty, thirty, forty and fifty dollars. Together they contribute one hundred fifty dollars. Three other orders present different situations. The full source contains three hundred sixty dollars of order amounts.\n\nThe sixth order contains a missing customer identifier. In ordinary SQL equality, a comparison involving NULL does not evaluate to true, even when the other value is also NULL. A join condition that uses equality does not pair those two missing values as though they were the same customer. An inner join therefore excludes this order if the relevant identifier is missing.\n\nThe seventh order contains a customer code represented as three characters, with two leading zeros. The reference contains the shorter code, and there is no exact match for the longer representation. An analyst might suspect that both codes identify the same person. That is a hypothesis about the source systems, not a fact established by their similar appearance.\n\nThe eighth order has an exact customer match, but the customer is marked inactive. The query removes that order with a condition applied to customer status. We need to ask whether the report concerns the current customer population or the historical orders that actually occurred. \n\nTrace the stages in the example. The initial eight orders total three hundred sixty dollars. The inner join removes the two unmatched orders worth sixty and seventy dollars. The result contains six orders and two hundred thirty dollars. Applying the active-customer condition removes another eighty dollars. Five orders and one hundred fifty dollars remain. The total difference of two hundred ten dollars contains several distinct causes.\n\nA useful diagnostic query begins with a left join. It retains the source orders and attaches matching reference information when available. For a reference key that is guaranteed to be populated, selecting rows with a missing reference key identifies the unmatched source records. Our query returns the sixth and seventh orders, with their amounts and original customer codes. It does not return the eighth order because that customer exists in the reference.\n\nThe matched but excluded order requires a different comparison. Look at the joined population before applying the status restriction. Identify the records removed by that condition and determine whether the restriction is part of the approved measure. When a right-side condition appears in the where clause after a left join, it can remove the unmatched records that the left join was intended to preserve. For example, a requirement that the customer status equal active cannot be true for a missing customer row.\n\nSometimes the desired report includes every order but attaches only eligible reference attributes. In that case, an eligibility condition within the join can be appropriate. It preserves the original order even when there is no qualifying reference match. But it changes what the missing reference fields mean. Document whether they represent a truly absent customer or a customer whose attributes were not eligible for attachment.\n\nCodes can also fail to match because of how they are written. A source might pad identifiers with spaces or use a different convention for capitalization. Another system might represent an identifier as a number instead of text. An automatic conversion may make some values match while incorrectly collapsing identifiers that the business considers distinct. Preserve the original value and verify the approved mapping before normalizing it.\n\nWe also need to avoid making every missing attribute a reason to discard the business fact. An order can be legitimate even when its customer classification is unavailable. If the report is intended to account for all orders, an explicit unknown classification can retain the amount while exposing the limitation. If a particular use requires a known customer, an exclusion may be appropriate, but the omitted population and amount should be documented.\n\nDo not choose the treatment solely because it makes two totals agree. The owner should establish whether a missing association is expected, whether a reference needs repair and whether the report's population is properly defined. Record the observed cases by reason and preserve the authorized evidence needed to resolve them. A diagnostic result should make a disagreement more understandable, not silently change the source.\n\nAfter the repair, compare the source and candidate again. Examine the original missing identifiers and amounts, rather than checking only the final sum. If several faults were present, a new discrepancy may become visible after the first one is addressed. The goal is to explain the fate of every relevant contribution under the approved business definition.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "number-the-copies",
+      "title": "Keep one: ROW_NUMBER",
+      "concept": "When copies are already in a table, define the business identity and an approved survivor rule. ROW_NUMBER assigns an ordinal within each window group according to its ordering. Keep ordinal one, preserve rejected records as permitted and check the expected key set. Window `PARTITION BY` groups rows for computation; it does not configure physical table partitioning. BigQuery supports `QUALIFY` for filtering window results. See [numbering functions](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/numbering_functions).",
+      "example": {
+        "title": "Six records, three customers",
+        "body": "Fictional `customer_versions` contains complete snapshots; the owner requires one latest source version per customer. Versions are unique within each key in this sample.\n\n| Customer | Version | Tier | Row number within customer (descending version) |\n|---|---:|---|---:|\n| A | 4 | Gold | 1 |\n| A | 2 | Basic | 2 |\n| B | 3 | Silver | 1 |\n| C | 8 | Gold | 1 |\n| C | 7 | Silver | 2 |\n| C | 1 | Basic | 3 |\n\n```sql\nSELECT customer_id, source_version, tier\nFROM customer_versions\nQUALIFY ROW_NUMBER() OVER (\n  PARTITION BY customer_id\n  ORDER BY source_version DESC\n) = 1;\n```\nKeep A4, B3 and C8: 3 rows, 3 distinct customer keys. Three other versions remain in the governed history, not the current view."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Prepare a current membership view",
+        "prompt": "Arrange the steps for a reviewed current-membership transformation.",
+        "items": [
+          "Establish the approved membership identity",
+          "Define which eligible snapshot represents current membership",
+          "Assign ordinals within the identity groups",
+          "Select the leading snapshot and preserve permitted evidence",
+          "Compare survivor coverage with the eligible key population"
+        ],
+        "rationale": "The identity and survivor contract precede the implementation; validation follows selection."
+      },
+      "check": [
+        {
+          "question": "An insurance customer can hold several policies. A current table must represent each policy separately. A window groups only by customer before keeping the first row. What is the consequence?",
+          "options": [
+            "Every historical version of each policy remains",
+            "Legitimate policies for the same customer can disappear",
+            "The policy table automatically becomes date partitioned",
+            "Every customer receives an additional duplicate policy"
+          ],
+          "answer": 1,
+          "rationale": "The group is too broad for policy grain. One winner per customer can remove legitimate policies, regardless of storage layout."
+        },
+        {
+          "question": "A reviewer sees PARTITION BY in a window expression on a table without physical partitions. What does this clause do?",
+          "options": [
+            "Creates a new physical table for each business key",
+            "Moves the records into separately expired storage parts",
+            "Chooses the number of distributed workers used by the job",
+            "Defines the groups within which the numbering runs"
+          ],
+          "answer": 3,
+          "rationale": "Window groups scope the calculation; they do not create storage partitions, determine retention or directly choose worker count."
+        }
+      ],
+      "narration": "When we discover several records associated with a business key, we need to determine what those records mean before removing anything. They might be accidental copies, legitimate historical versions or distinct business events that share some attributes. A calculation intended to represent current state may require one record for each key, while a historical analysis may need all the versions.\n\nIn Module Five we addressed events that were delivered more than once. The processing design could prevent a repeated occurrence from making another durable contribution. This section starts later in the process. The records are already in a table, and the owner needs an approved representation with one current record for each business key.\n\nBegin with the identity. In the fictional example, the source contract establishes that the customer identifier defines the entity. Each row contains a complete version of that customer's relevant state. We want the latest version for each customer, not the latest version across the entire table. That distinction determines how we group the records.\n\nNext establish which version should win. Here the source version is a reliable increasing value, unique within each customer. A larger value represents a later complete state under the contract. We can order the rows associated with each customer by that value, starting with the largest. In a different environment, the approved rule may depend on effective time, source priority or another authoritative attribute.\n\nBigQuery's row number function assigns a sequential number to rows within a specified window. The window's partition clause identifies the rows that belong to the same group. Its ordering clause determines the sequence within that group. The first row receives number one, the second number two, and so on. Each group has its own numbering.\n\nLook at the sample table. Customer A has versions four and two. Ordering them from largest to smallest assigns number one to version four and number two to version two. Customer B has only version three, which receives number one. Customer C has versions eight, seven and one. Their row numbers are one, two and three respectively.\n\nThe query keeps the records whose row number equals one. We retain one row for A, one for B and one for C. Six historical records have become three current records. The three older versions can remain in the authorized history, where they may support a different question. \n\nRead the SQL as a sentence. Select the required customer fields. Within each customer, arrange the source versions from latest to earliest. Keep the first row. BigQuery's qualify clause allows us to filter based on a window function directly. Another implementation can calculate the number in an intermediate query and apply an ordinary filter to the calculated result.\n\nThe word partition appears again here. In this window expression it describes groups used for a calculation. It does not create daily storage parts or alter the physical organization of the table. The same query can be applied to a physically partitioned table or one that has no such storage definition. The window grouping and storage arrangement are separate design decisions.\n\nThe grouping columns must express the intended business identity. If a service records different accounts for a customer, and the current table is intended to have one record per customer-account combination, grouping only by customer can remove a legitimate account. Conversely, grouping by an attribute that changes between versions can keep several records for an entity whose intended current grain is one row.\n\nBe equally careful about missing keys. A window can place rows with missing grouping values into a common group. Those rows may describe unrelated business entities. Selecting just one could discard legitimate records while concealing the original identity problem. Establish the required key contract and route invalid records for investigation instead of pretending that every missing key belongs to one business entity.\n\nThe survivor rule has to be reviewed too. Our example assumes source versions establish the desired order. A latest ingestion timestamp may instead identify when a retry arrived, not when the state became effective. A more recent record might also lack required attributes. We will investigate ambiguous survivor rules in the next section.\n\nOnce the current representation is prepared, check the result. Count its rows and distinct intended keys. Compare the key set with the expected eligible population, and inspect the selected versions for a few representative entities. A unique result is not enough if the wrong record was chosen for every key. The selected attributes must satisfy the approved survivor contract.\n\nConsider what happens to the other records. For a governed history, older versions may remain available according to retention and privacy rules. For accidental copies, preserve the evidence required to diagnose the cause and validate the correction. Do not retain prohibited data indefinitely. The representation for the business question and the retention policy are different decisions.\n\nA careful duplicate removal therefore contains three explicit choices: which records represent the same business thing, which record should represent it in this result, and how to handle the others. It does not make the decision for us. The important work is establishing a contract that another analyst can read and test.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "which-copy-wins",
+      "title": "Which copy wins, and why it must be the same one tomorrow",
+      "concept": "A deterministic survivor rule needs a complete ordering within each business-key group. Ties on all ordering fields leave peer selection unspecified. Add a stable unique tie-breaker consistent with the business contract; investigate conflicting copies rather than choosing arbitrarily. Latest arrival does not guarantee latest valid or complete state. See [ROW_NUMBER behavior](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/numbering_functions#row_number).",
+      "diagram": {
+        "title": "Copy, tie or two real sales?",
+        "source": "flowchart TD\n  T[Two rows look alike] --> K{Same business key?}\n  K -->|No| B[Keep both: two real sales]\n  K -->|Yes| O{Does the order column tie?}\n  O -->|No| L[Keep the first by the rule]\n  O -->|Yes| X[Add a tie-breaker]\n  X --> L",
+        "steps": [
+          {
+            "text": "**Two rows look alike**. First ask whether they share the **same business key**.",
+            "highlight": [
+              "T",
+              "K"
+            ]
+          },
+          {
+            "text": "If the **business key** differs, **keep both**. They are two real sales.",
+            "highlight": [
+              "K",
+              "B"
+            ]
+          },
+          {
+            "text": "If the **business key** is the same, check whether the **order column ties**.",
+            "highlight": [
+              "K",
+              "O"
+            ]
+          },
+          {
+            "text": "With **no tie**, **keep the first by the rule**.",
+            "highlight": [
+              "O",
+              "L"
+            ]
+          },
+          {
+            "text": "With a **tie**, **add a tie-breaker** the owner approves, so the **rule** picks the same row every time. If the tied rows conflict, ask the owner first.",
+            "highlight": [
+              "O",
+              "X",
+              "L"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "An email conflict at the same update time",
+        "body": "Fictional customer K61 has two complete records with identical `updated_at` of 2027-04-01 09:00 UTC. Source revision 21 contains old@example.invalid; revision 22 contains new@example.invalid. The producer confirms revision 22 supersedes 21. Ordering by updated_at alone leaves a tie. Order by updated_at DESC, source_revision DESC after confirming revisions are reliable and unique within the key; revision 22 wins. Two historical records, one current record. If the producer cannot explain conflicting revisions, withhold approval rather than invent a preference."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a reproducible representative",
+        "prompt": "An approved product reference contains two delivery copies with identical business attributes and the same source revision. The audit requires a reproducible representative, and each copy has a stable unique record ID. Which rule meets that requirement?",
+        "options": [
+          {
+            "text": "Rank by source revision alone",
+            "correct": false,
+            "feedback": "The revision ties."
+          },
+          {
+            "text": "Rank by the length of the product description",
+            "correct": false,
+            "feedback": "The business attributes are identical."
+          },
+          {
+            "text": "Choose the first row returned by an unordered query",
+            "correct": false,
+            "feedback": "Display order is not a stable survivor rule."
+          },
+          {
+            "text": "Use the stable record ID to resolve the tied revision",
+            "correct": true,
+            "feedback": "The copies agree on business values; a stable technical ID makes selection reproducible."
+          }
+        ],
+        "rationale": "A technical tie-breaker is sufficient for equivalent copies, not for choosing between conflicting business values."
+      },
+      "check": [
+        {
+          "question": "A supplier feed sends complete records and, later, short messages that carry only a new phone number. A rule keeps the latest row for each supplier. What can go wrong?",
+          "options": [
+            "Both rows survive, because their columns are different",
+            "The older complete row wins, because it has more fields",
+            "The window puts the two rows in different supplier groups",
+            "The kept row can lose fields the short message never had"
+          ],
+          "answer": 3,
+          "rationale": "A short message is a change, not a complete record, so keeping it alone drops the other fields. Apply the change to the earlier state instead. The rule groups by supplier and orders by time, so it keeps one row, and the number of filled fields plays no part."
+        },
+        {
+          "question": "Two service invoices have identical dates and amounts. What evidence should a reviewer inspect before deciding they are copies?",
+          "options": [
+            "Their relative order in the displayed table",
+            "Whether both amounts have the same decimal scale",
+            "The authoritative identity of each invoice",
+            "The total number of columns in the invoice table"
+          ],
+          "answer": 2,
+          "rationale": "Business occurrence identities establish whether the records are separate invoices. Matching visible attributes and physical display properties do not establish duplication."
+        }
+      ],
+      "narration": "The previous section showed how to select the first row within a business-key group. That mechanism is powerful, but it also introduces a responsibility. A selection rule should identify the same legitimate survivor when we apply it to the same inputs again. If the rule does not fully establish the order, the warehouse may choose among tied rows without giving the business a reliable basis for the choice.\n\nImagine a customer profile that has two records with the same update timestamp. Both have the same customer identifier, but the email values differ. An analyst writes a query that orders the records by update time and retains the first. The query looks reasonable because it appears to select the latest update. However, the two times are equal.\n\nIn that situation, the ordering expression has not established which record is newer. A row number function can still assign different sequential numbers to the two records, but the ordering among peers is not guaranteed. One record may be selected in a particular execution and another in a subsequent execution. A successful run does not resolve the business ambiguity.\n\nLook at the fictional example. The source records share the same update timestamp. The source also supplies revisions twenty-one and twenty-two. Its owner confirms that the second revision supersedes the first. Those revisions are reliable and unique within the relevant customer key. We can add the revision to the ordering expression as a tie-breaker. The approved second revision becomes the deterministic survivor.\n\nWhat if the source does not contain a meaningful revision? We could add a stable technical identifier to establish an ordering for identical legitimate copies. That can be appropriate when their selected business values are equivalent and we only need a repeatable representative. But a technical identifier does not establish which of two conflicting email values is correct. If the difference matters, the team needs authoritative evidence or an exception process.\n\nA good duplicate rule distinguishes those cases. Sometimes two physical records describe precisely the same occurrence under the source contract. Their relevant values agree. Choosing one stable representative is sufficient for the intended result. Sometimes several records are successive versions, and the latest approved state should win. Sometimes the records conflict and no available source field establishes which one is correct. Those records should not quietly pass a rule that pretends to know the answer.\n\nThe same caution applies to the phrase latest wins. Suppose a source sends a complete profile and later delivers a partial message updating one attribute. The later message may not contain all the fields required by the current table. If the consumer simply replaces the complete record with the partial message, it can lose valid information. The source contract must establish whether the incoming record is a complete replacement or a change that needs to be applied to an earlier state.\n\nArrival time can introduce a similar problem. We learned in the streaming module that an older event can reach the destination after a newer one. An ingestion timestamp records a boundary in the integration path. It does not necessarily establish the business sequence. A rule selecting the most recently loaded row may be inappropriate when a producer retransmits historical records.\n\nBefore removing rows, look at representative groups. Include examples with equal ordering values, incomplete attributes, several legitimate versions and different business keys with similar visible values. The diagram begins with the question of whether the records actually share the same business identity. Two purchases with the same product, amount and customer are not automatically one purchase. Their occurrence identifiers may distinguish two real sales.\n\nOnce the identity is established, ask whether the ordering rule leaves ties. If it does, determine what information can resolve them. A source version, approved effective sequence or trusted source precedence might supply a defensible order. Test the rule on a fixed sample. Reordering the input records should not change the selected business values when the intended survivor is deterministic.\n\nRecord the rule in the shared transformation and test its assumptions. For example, check whether two records for the same key and source revision contain conflicting values. If such a conflict violates the contract, expose it rather than relying on arbitrary peer selection. The exception is evidence that the selection mechanism needs attention or the producer has failed to meet its agreement.\n\nAlso examine why the extra records exist. A repeated extraction, an incorrect relationship or an upstream process may generate copies again during the next load. A downstream current view can protect consumers from a known and legitimate versioning pattern. It should not be the only response to a recurring defect that the upstream owner could prevent.\n\nThe professional goal is not simply to make a key unique. It is to make the current representation reproducible and defensible. The rule should explain why the selected record represents the entity for this use. When it cannot establish that fact, the appropriate result may be a visible unresolved exception instead of a confident but unsupported value.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "four-checks",
+      "title": "Four checks before anyone sees it",
+      "concept": "Verify a finished table with four complementary checks: grain, reconciled population, expected NULLs and independent totals. Establish the reporting period, time zone, measure definition, source boundary and any justified tolerance before comparison. A passing column check is not evidence of complete coverage or correct calculation. Use these checks as release evidence, not as substitutes for understanding the source.",
+      "example": {
+        "title": "Four checks on a separate weekly pilot",
+        "body": "Fictional wholesale weekly pilot (not Monday's disputed table). The owner expects 24 unique shipment IDs, all required fields populated, and $2,460 of eligible shipment charges. The candidate contains the same 24 IDs, each once; no required field is NULL; optional carrier note is NULL in 7 rows, as allowed. Its amount is $2,420.\n\n| Check | Observed | Decision |\n|---|---|---|\n| Grain | 24 rows, 24 distinct expected IDs | Pass |\n| Population | Same 24 source IDs | Pass |\n| NULLs | 0 required; 7 permitted notes | Pass |\n| Total | 2,420 vs 2,460; difference −40 | Fail |\n\nAssume exact NUMERIC amounts in the same currency and comparable period; tolerance $0. Investigate the $40 difference before releasing the charge measure."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the check",
+        "prompt": "Match each independent defect to the check most directly addressing it.",
+        "categories": [
+          "Grain",
+          "Population",
+          "NULLs",
+          "Total"
+        ],
+        "items": [
+          {
+            "text": "Approved reimbursement amounts differ from the treasury calculation",
+            "category": "Total"
+          },
+          {
+            "text": "Several rows describe the same asset at the stated current-asset grain",
+            "category": "Grain"
+          },
+          {
+            "text": "A required dispatch timestamp is absent",
+            "category": "NULLs"
+          },
+          {
+            "text": "An expected region's records are missing from the candidate",
+            "category": "Population"
+          },
+          {
+            "text": "The same employee-period combination occurs twice",
+            "category": "Grain"
+          },
+          {
+            "text": "An incorrect rate produces plausible but understated charges",
+            "category": "Total"
+          },
+          {
+            "text": "The candidate includes former members outside the approved group",
+            "category": "Population"
+          }
+        ],
+        "rationale": "Measures require reconciliation, grain requires the approved identity, required-value checks address missing attributes, and population checks compare expected and observed coverage."
+      },
+      "check": [
+        {
+          "question": "A service table contains the expected identifiers once each and every required field is populated. The sum matches the independent total, but the amount assigned to two regions is swapped. What additional check addresses the risk?",
+          "options": [
+            "Reconcile the amounts at the approved regional grain",
+            "Repeat the same overall total comparison after sorting",
+            "Compare the counts of populated descriptive fields",
+            "Recalculate the distinct identifiers for the full table"
+          ],
+          "answer": 0,
+          "rationale": "The aggregate can hide offsetting category errors. Compare the relevant breakdown; repeating overall or structural checks cannot establish the assignment."
+        },
+        {
+          "question": "Two service totals disagree. One uses local completion dates; the other uses UTC ingestion dates. What should the reviewer resolve first?",
+          "options": [
+            "Which report takes less time to execute",
+            "Whether the period and event definition match",
+            "Which report contains more decimal places",
+            "Whether the dashboard uses the latest visualization"
+          ],
+          "answer": 1,
+          "rationale": "Comparable time boundaries and definitions are necessary before interpreting the difference. Runtime, precision display and visual design do not establish equivalence."
+        }
+      ],
+      "narration": "When a table is ready for publication, a reviewer needs more than a collection of individual successful processing steps. The organization must establish that the finished representation meets its intended business contract. We will bring together four complementary checks that are useful for this purpose.\n\nThe first concerns grain. State what one row represents and identify the columns that establish its business identity. If the finished table should have one row per shipment, the shipment identifiers should be populated and unique in the eligible population. If the intended grain includes shipment and charge type, the combined identity matters. A key check on the wrong set of fields can produce misleading evidence.\n\nThe second concerns population. Even a table with unique keys may be incomplete. Compare the represented identifiers with those expected from the authoritative input for the same scope. A row count provides a useful initial measurement, but equal counts can conceal substituted keys. Explain any legitimate difference, such as a documented exclusion or a change in grain. The comparison should establish which business records are represented.\n\nThe third concerns missing values. Not every missing value is a defect. Some attributes are optional, and their absence may be expected under the source contract. Other attributes are essential to the measure or its identity. Examine missing values against the purpose of each field. A count of required missing amounts may be more important for a financial report than the absence of optional descriptive text.\n\nThe fourth concerns the approved measure. A table can have the expected keys and populated fields while its calculation is wrong. Compare its important totals with an independent source or an independently calculated result for the equivalent population. The evidence should not merely repeat the same transformation with another query name. Establish why the comparison supports the intended definition.\n\nLook at our fictional wholesale pilot. It is not the Monday case that we will resolve later. The owner expects twenty-four eligible shipments. Their approved charges total two thousand four hundred sixty dollars. The candidate contains twenty-four rows with the same twenty-four identifiers. Each occurs once. The grain and population checks therefore pass under the stated contract.\n\nEvery required value is populated. Seven optional carrier notes are missing, which the contract permits. The missing-value check passes. But the candidate's charges add to two thousand four hundred twenty dollars. The difference is forty dollars. The source and candidate use the same period and definition, and the example specifies exact decimal amounts with no permitted discrepancy. The measure check fails.\n\nWhat might have happened? A calculation could have used the wrong charge field or applied an incorrect adjustment. The check does not say which. It tells us that the measure cannot be approved merely because the expected records are present and their fields have values. Trace the differences by business identity and investigate the particular logic that produced them.\n\nIn practice, two legitimate totals may differ for an understandable reason. One report might use a different rounding rule, or a source might expose an earlier processing boundary. The first question is whether the two definitions are supposed to be equivalent. Reconcile their reporting periods, time zones, currency treatment and included events. A difference between unlike questions is not necessarily a data error.\n\nWhen an exact match is not appropriate, establish a tolerance in advance. A tolerance is an approved boundary within which a specified difference is acceptable for a defined use. It should have a reason. For example, separately rounded component amounts might differ slightly from a total calculated before rounding. Define the allowable difference and the method of comparison with the business owner before observing the candidate result.\n\nAvoid creating a tolerance solely to make an observed discrepancy pass. If the difference is material or unexplained, increasing the allowed amount is not a repair. Different uses may also require different levels of precision. A preliminary trend report could tolerate a documented delay that would be unacceptable in an official statement.\n\nWe can connect these checks with Module Two. There we discussed executable assertions that return violations and protect a transformation from known defects. Here we are focusing on the release evidence for a finished shared table. The assertions can be automated, but the approved expectations and independent sources still need to be established. Keep the tests with the logic they protect.\n\nA report on the verification should identify the input boundary, candidate revision, checks executed, observed results and reviewer. Distinguish a passed check from one that was never run. Where a check fails, determine the intended response: stop publication, retain a prior validated result under its freshness rules, or release a restricted use with an explicit approved limitation.\n\nThese four checks are not a complete guarantee against every possible error. An incorrect allocation might leave a grand total unchanged while assigning amounts to the wrong categories. Additional tests should address the risks of the actual business measure. The four checks provide a disciplined starting point because each addresses a different aspect of the result. They help the organization explain why a number is ready for its intended use rather than assuming that it is ready because it exists.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "who-owns-this",
+      "title": "Who answers for this table?",
+      "concept": "A shared table needs accountable business and technical owners. The business owner approves definitions, eligible uses, freshness and exception policy; the technical owner operates the pipeline and coordinates repairs. Document meaning, grain, refresh, contacts and limitations beside the data. A data contract is an evolving practice for making producer-consumer expectations explicit and reviewable.",
+      "example": {
+        "title": "An owner's card for weekly revenue",
+        "body": "Fictional Millrace owner record, proposed for approval:\n\n| Item | Agreement |\n|---|---|\n| Definition | Completed order amount, before ledger recognition adjustments; official finance measure requires reconciliation |\n| Grain | One row per eligible order |\n| Refresh | Weekly, after the agreed source boundary |\n| Business owner | Finance reporting team |\n| Technical owner | Data integration team |\n| Known limits | Customer classifications may be unknown; unresolved ledger differences block official revenue use |\n\nRecord the approved version and contact route in the shared catalog. The owner's card describes a responsibility; it does not certify that the Monday candidate has passed."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Resolve a definition dispute",
+        "prompt": "A procurement report counts a canceled purchase order as committed spend. Engineering can change the SQL, but purchasing and finance disagree about the approved measure. Who should settle the reporting definition?",
+        "options": [
+          {
+            "text": "The developer who wrote the original query",
+            "correct": false,
+            "feedback": "Implementation history does not confer definition authority."
+          },
+          {
+            "text": "The accountable business owner with affected stakeholders",
+            "correct": true,
+            "feedback": "The business owner resolves the definition with relevant parties."
+          },
+          {
+            "text": "The database administrator responsible for storage capacity",
+            "correct": false,
+            "feedback": "Storage responsibility is distinct."
+          },
+          {
+            "text": "The analyst who first noticed the difference",
+            "correct": false,
+            "feedback": "The analyst provides evidence but does not automatically own the definition."
+          }
+        ],
+        "rationale": "The accountable business owner approves the meaning; the technical owner implements the agreed rule."
+      },
+      "check": [
+        {
+          "question": "A table's refresh fails after an upstream connector change. Its definition is unchanged. Which responsibility primarily belongs to the technical owner?",
+          "options": [
+            "Diagnose and restore the pipeline under its approved contract",
+            "Redefine the measure to omit the affected source system",
+            "Change the approved freshness requirement to match the failure",
+            "Authorize additional uses of restricted customer attributes"
+          ],
+          "answer": 0,
+          "rationale": "Operational repair is the technical responsibility. Changing the definition, agreed freshness or approved access requires the appropriate accountable decision makers."
+        },
+        {
+          "question": "A supplier announces that a required delivery field will be renamed next month. What should its consuming teams receive?",
+          "options": [
+            "A versioned change notice and compatible transition plan",
+            "An assurance that existing queries will adapt automatically",
+            "A replacement dashboard that hides the change from users",
+            "A report showing only the new column's current value"
+          ],
+          "answer": 0,
+          "rationale": "Consumers need the change contract and transition evidence to adapt and test their logic. A value, unsupported assurance or cosmetic replacement does not provide that."
+        }
+      ],
+      "narration": "A shared table can be technically impressive and still be difficult to use responsibly. Imagine an analyst opens a dataset with a name suggesting that it contains approved sales amounts. The analyst can see the column names and run a query. But when a question arises about an unusual transaction, nobody knows who can decide whether it belongs in the total. That is an ownership problem, not simply a missing comment in the SQL.\n\nA business owner is accountable for the meaning of a shared measure and for deciding its intended use. That person or team should be able to explain the included business occurrences, relevant definitions and the policy for exceptional cases. Ownership does not mean that the person performs every calculation. It means that the organization has identified where the decision belongs and how it can be resolved.\n\nConsider Millrace's weekly revenue table. The finance reporting team is an appropriate candidate for business ownership because it can establish the relationship between the order amount and the official financial measure. A completed order amount may differ from an amount recognized in the ledger during the same period. The technical team cannot choose between those definitions merely because one is easier to compute.\n\nThe technical owner has a complementary responsibility. That team operates the transformations, monitors completion and progress, investigates failures and implements approved changes. It needs access to the relevant code, source evidence and operational procedures. If a report fails its expected reconciliation, the technical owner can identify the affected logic and coordinate a repair. It does not acquire the authority to redefine the business measure just because it can edit the query.\n\nThere may also be source owners, security administrators and report owners involved in a decision. The point is not to assign every responsibility to one person. The point is to establish who is accountable for a particular decision and who carries out the work. A shared table should not depend on somebody happening to remember what an analyst meant several years ago.\n\nLook at the proposed owner's card in the example. It begins with the definition. The result represents completed order amounts before the ledger's recognition adjustments. An official financial use requires an additional reconciliation. That distinction is important in our Monday investigation because two values could refer to different stages of the business process.\n\nThe next line establishes the grain: one row for each eligible order. A consumer can use this to reason about whether a later join preserves the intended population. The refresh line identifies the cadence and the agreed source boundary. It should be possible to determine when the last successful preparation occurred and whether it meets the intended freshness requirement.\n\nThe next two lines identify the business and technical owners. We have named teams rather than fictional individuals because their responsibilities should continue when staff change. A real organization also needs a contact route and a clear process for escalating a dispute. The card's last line describes limitations. Unknown customer classifications may be permitted, but an unexplained financial difference is not acceptable for official use.\n\nAn owner's card can live beside the table in a catalog or another shared documentation environment. It is most useful when it is easy to find from the table or report itself. The definition, approved logic and operational evidence should refer to one another. Avoid maintaining several disconnected descriptions that gradually diverge as the data changes.\n\nThink about the transition from a producer to its consumers. An application team decides to rename a property. The new representation may be perfectly valid for the application, while a reporting transformation still expects the old name. In Module Four we saw how that situation could produce a missing modeled value. Ownership gives the affected teams a way to coordinate the change rather than discover it after a report fails.\n\nData contracts are a developing practice for making those expectations more explicit. A contract can describe the shape and meaning of the supplied information, required identifiers, expected availability and procedures for changes. A producer and consumer may maintain that agreement with the code and its tests. Different organizations implement contracts differently, and there is no universal tool or format that guarantees the agreement will be honored.\n\nA contract should also explain how an unexpected value is handled. If a required attribute is missing, does the receiving team reject the record, retain it for investigation or publish a result with a visible restriction? That decision should reflect the importance of the measure and the consequences of losing the occurrence. The producer and business owner need to participate in establishing the rule.\n\nWhen reviewing a shared table, ask where its definition lives, who can approve changes, which team responds when it breaks and how users learn about its limitations. If those answers are missing, establishing them is part of the repair. Ownership is not a signature added after the real work is finished. It is the arrangement that allows the work to remain correct as people, systems and requirements change.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "where-it-came-from",
+      "title": "Where did this number come from?",
+      "concept": "Lineage records dependencies from source data through transformations to consumers. Trace backwards to investigate a result, and forwards to assess a proposed change. Google Cloud [Knowledge Catalog data lineage](https://docs.cloud.google.com/knowledge-catalog/docs/about-data-lineage) and [dbt documentation](https://docs.getdbt.com/docs/collaborate/documentation) can expose supported relationships. Automatic lineage can miss manual exports or copied numbers; a dependency path does not verify calculation semantics.",
+      "diagram": {
+        "title": "From source to signature",
+        "source": "flowchart LR\n  A[App orders] --> C[Clean orders]\n  F[Finance ledger] --> W[Weekly revenue]\n  C --> W\n  W --> D[Finance dashboard]\n  W --> E[Friday spreadsheet]",
+        "steps": [
+          {
+            "text": "**App orders** feed **clean orders**.",
+            "highlight": [
+              "A",
+              "C"
+            ]
+          },
+          {
+            "text": "**Clean orders** and the **finance ledger** feed **weekly revenue**.",
+            "highlight": [
+              "C",
+              "F",
+              "W"
+            ]
+          },
+          {
+            "text": "Read forward: a change to **weekly revenue** reaches the **finance dashboard** and the **Friday spreadsheet**.",
+            "highlight": [
+              "W",
+              "D",
+              "E"
+            ]
+          },
+          {
+            "text": "Read backward: a wrong **dashboard** number leads to **weekly revenue**, then **clean orders**, then **app orders**.",
+            "highlight": [
+              "D",
+              "W",
+              "C",
+              "A"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Follow a weekly figure in both directions",
+        "body": "Fictional dependencies: the finance dashboard reads weekly_revenue, which uses clean_orders and the finance ledger. clean_orders reads app_orders. A Friday spreadsheet is exported from weekly_revenue. A customer-service weekly total also reads clean_orders directly. If app_orders.amount changes definition, the dependency path reaches all three consumers: finance dashboard, Friday spreadsheet and customer-service total. Inspect each transformation and measure to determine actual impact. The spreadsheet path must be recorded manually if no integrated tool captures it."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Coordinate a change across the dependency path",
+        "prompt": "A wholesale supplier will rename the source field for delivered-case quantity. Decide what each downstream owner must actually do before release.",
+        "items": [
+          {
+            "label": "Clean fulfillment model",
+            "content": "Update the mapping and run a fixture containing the old and new producer versions."
+          },
+          {
+            "label": "Delivery dashboard",
+            "content": "Confirm that the displayed measure keeps its approved quantity definition across the transition."
+          },
+          {
+            "label": "Manually maintained weekly spreadsheet",
+            "content": "Contact its maintainer and arrange a compatible export or formula update; record the manual dependency."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A currency conversion model is changing. The dependency graph shows the revenue report reads it, but the employee headcount report reads only a separate staff table. Which release plan uses the graph appropriately?",
+          "options": [
+            "Retest both reports as though both directly consume currency rates",
+            "Prioritize revenue and check for an indirect headcount path",
+            "Ignore the revenue report because the model has its own tests",
+            "Certify headcount and revenue solely from the graph"
+          ],
+          "answer": 1,
+          "rationale": "The known dependency makes revenue a priority; check for additional indirect or undocumented paths. The graph alone cannot certify either report."
+        },
+        {
+          "question": "A team knows a monthly spreadsheet is produced outside its catalog's captured processes. How can it make the dependency useful during a future source change?",
+          "options": [
+            "Assume the spreadsheet's formula matches the warehouse query",
+            "Grant the spreadsheet owner direct access to every source",
+            "Record the export, manual calculation and accountable maintainer",
+            "Create a new catalog entry with no source or owner information"
+          ],
+          "answer": 2,
+          "rationale": "Document the actual manual path and owner so a change can reach that consumer. Assumptions, broad grants and an unconnected catalog entry do not establish the dependency."
+        }
+      ],
+      "narration": "When somebody asks why a number is different, the analyst often needs to follow a path through several systems. The dashboard reads a prepared table, that table depends on earlier transformations, and those transformations depend on sources. The relationships along that path are called data lineage.\n\nLineage answers two practical questions. The first looks backwards. Where did this value come from? The second looks forwards. If we change this input or transformation, who might be affected? Both questions are important when a shared warehouse supports several business processes.\n\nLook at the diagram for our fictional Millrace weekly revenue measure. The app orders flow into a cleaned order representation. That representation feeds the weekly result. The finance ledger also contributes to the weekly result. The finance dashboard reads the prepared data, and a Friday spreadsheet is exported from the same result.\n\nSuppose the finance director notices a disputed figure on the dashboard. The first useful question is which prepared table supplies the value. Then identify the query or process that prepares the table. Follow the inputs to the relevant cleaned orders and the original app information. The ledger is another input to consider. A dependency path gives the investigator a structured way to locate the relevant evidence.\n\nIt does not prove that the number was calculated correctly. The diagram can show a dependency between the weekly table and the app orders. It cannot establish whether the query selected the appropriate status values, preserved the intended grain or interpreted the monetary field correctly. The reviewer still needs the actual logic and source reconciliation. Lineage tells us where to look; verification tells us whether the calculation satisfies its contract.\n\nNow imagine that the app team plans to change the meaning of the amount field. Read the relationships forwards. The cleaned order model may need a revised mapping. The weekly revenue preparation may consequently need new logic and tests. The finance dashboard and Friday spreadsheet depend on that preparation. In the example, a customer-service total also consumes the cleaned orders directly.\n\nThe possible effect extends beyond the particular report whose author knows about the change. We should contact the relevant consumers and determine whether their definitions depend on the affected attribute. A table-level relationship indicates a potential impact. More detailed evidence about which fields and expressions are used can narrow the investigation. Do not assume that every dependent measure necessarily changes.\n\nOrganizations can use tools to capture parts of this dependency information. Google Cloud's current Knowledge Catalog documentation describes data lineage for supported Google Cloud systems, including BigQuery. After appropriate tracking has been enabled, supported operations can report relationships among the data assets and processes they use. The catalog can help a reviewer explore those relationships.\n\nThe dbt ecosystem also uses a dependency graph to represent relationships among declared sources and models. When transformations reference the appropriate model or source declarations, the graph can help the team understand how a proposed change flows through its analytical project. Neither tool automatically establishes the full business meaning of every measure. Their usefulness depends on the information actually captured or declared.\n\nThe tools also have boundaries. A person might export a table into a spreadsheet, calculate an adjustment manually and paste the result into a presentation. The warehouse's query history may establish that an export occurred without capturing everything the person did afterward. A copy of a number sent through another channel might have no machine-readable relationship to the original transformation at all.\n\nThe Friday spreadsheet in our example illustrates that concern. It is a real consumer of the weekly result under the fictional arrangement, even if it never appears in the automatically captured dependency graph. The owner needs to record that use and identify how the spreadsheet will be updated if its source changes. An outdated copy can continue circulating after the warehouse calculation has been corrected.\n\nA useful lineage record should therefore combine the available technical evidence with the organization's knowledge of its actual consumers. For an important report, preserve the transformation revision and source boundary used for the published result. Knowing today's dependency graph does not necessarily establish which version of a calculation produced a figure last month.\n\nWhen a proposed change is reviewed, identify the upstream contract being changed and the downstream uses that might depend on it. Ask the relevant owners whether those uses remain compatible. Test important dependent transformations and communicate a transition plan when they do not. This is the analytical equivalent of understanding the other parts of a software system before modifying a shared interface.\n\nThe relationship with ownership is direct. A dependency graph can identify the affected table, but an accountable owner can decide what the table means and how a change should be handled. Together those two forms of information make it possible to investigate a problem and coordinate the repair. We want a shared warehouse to be understandable enough that a person who did not build it can trace a number and determine who needs to be involved in changing it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "who-can-see-it",
+      "title": "Who should see what?",
+      "concept": "Least privilege grants only the data and operations required for a role. BigQuery IAM supports project, dataset and table permissions, row access policies restrict rows, policy tags protect columns, and properly configured authorized views share selected results without direct source-table access. Review role-group membership and separately govern exports. See [row-level security](https://docs.cloud.google.com/bigquery/docs/row-level-security-intro), [column-level security](https://docs.cloud.google.com/bigquery/docs/column-level-security-intro) and [authorized views](https://docs.cloud.google.com/bigquery/docs/authorized-views).",
+      "example": {
+        "title": "Four roles, different needs",
+        "body": "Fictional Millrace customer-orders table. Assume the business approves these narrowly scoped uses.\n\n| Role | Approved data | Reason |\n|---|---|---|\n| Finance reconciliation analyst | Entire order table, including approved reconciliation fields | Reconcile across regions; all fields necessary under this example's contract |\n| Regional fulfillment lead | Orders for assigned region; only approved fulfillment fields | Coordinate local work |\n| Product analyst | Order and product measures, not customer email or contact details | Analyze demand |\n| Executive visitor display | Aggregated weekly totals only | No order-level need |\n\nCombine row and column restrictions or an appropriately authorized view where both apply. Review small-group disclosure risks in summaries and permissions on any exported copy."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Match the narrowest interface",
+        "prompt": "For a fictional membership organization, choose the primary restriction that satisfies each stated need. Assume only the named restriction is needed in each case.",
+        "categories": [
+          "Whole table",
+          "Some rows",
+          "Some columns",
+          "Summary only"
+        ],
+        "items": [
+          {
+            "text": "A branch coordinator needs every approved field for members assigned to that branch",
+            "category": "Some rows"
+          },
+          {
+            "text": "A trustee needs a monthly membership count by broad region",
+            "category": "Summary only"
+          },
+          {
+            "text": "A trend analyst needs all eligible records except personal contact fields",
+            "category": "Some columns"
+          },
+          {
+            "text": "The authorized reconciliation owner needs every field and record in the approved reconciliation table",
+            "category": "Whole table"
+          },
+          {
+            "text": "A public dashboard needs only the organization's approved annual count",
+            "category": "Summary only"
+          },
+          {
+            "text": "A territory representative needs records for their assigned territory only",
+            "category": "Some rows"
+          },
+          {
+            "text": "A survey researcher needs response codes across all eligible members but not identity fields",
+            "category": "Some columns"
+          }
+        ],
+        "rationale": "Regional or territory scope restricts rows, sensitive attributes restrict columns, aggregate-only requests use a summary, and the explicitly authorized complete-table need can use table-level access."
+      },
+      "check": [
+        {
+          "question": "An organization grants analysts their approved permissions through managed role groups. What operational benefit should it expect?",
+          "options": [
+            "Every group member can approve a new business definition",
+            "The groups eliminate the need to review access after transfers",
+            "All exported copies inherit future changes to group membership",
+            "Membership can be reviewed consistently as responsibilities change"
+          ],
+          "answer": 3,
+          "rationale": "Groups support consistent assignment and removal of role permissions. They do not eliminate reviews, grant definition authority or revoke independent exports automatically."
+        },
+        {
+          "question": "A distributor shares an authorized view containing approved product totals with a partner. What can this arrangement avoid granting?",
+          "options": [
+            "Direct read access to the underlying order table",
+            "Permission to query the approved view",
+            "The partner's ability to read its permitted aggregates",
+            "An identity representing the authorized partner"
+          ],
+          "answer": 0,
+          "rationale": "A correctly configured authorized view can expose its approved query result without direct source-table access. Its consumer still needs suitable identity and view permissions."
+        }
+      ],
+      "narration": "A shared analytical table can be useful to many parts of an organization. That does not mean that every reader should be able to see every attribute or perform every possible operation. The organization has a responsibility to match access with an approved business purpose. We call this principle least privilege.\n\nStart with the role rather than the individual request. What work must the person or application perform? Which business entities are relevant to that work? Which attributes are actually necessary? Does the user need to read the data, or also change it? The answer should guide the permission arrangement.\n\nIn our example, the finance reconciliation analyst has an approved need to compare orders across regions. We assume that the specific table contains fields necessary for that role's reconciliation work. Under that fictional contract, broad reading access to the table can be appropriate. In an actual environment, review each sensitive field instead of assuming that every finance employee needs every attribute.\n\nThe regional fulfillment lead has a narrower responsibility. The lead needs information about orders in an assigned region and the fields necessary to coordinate fulfillment. It is not appropriate to expose unrelated regions or sensitive attributes merely because they are stored in the same table. The business may combine restrictions on the population and the fields.\n\nThe product analyst needs information about demand. The product and monetary measures are relevant to that purpose, but customer email addresses and contact details are not. A representation that excludes the unnecessary attributes can support the analyst's work while reducing exposure of personal information.\n\nThe visitor display needs even less. It presents a summary rather than individual orders. A small approved aggregate can answer its question without providing transaction-level access. Check that the aggregate itself is safe to share. For example, a very small group might reveal more about an individual than the intended audience should learn. Aggregating data does not automatically make it anonymous.\n\nBigQuery offers different levels of access control. Identity and Access Management can grant appropriate permissions at levels such as the project, dataset or individual table. A broad dataset permission may expose several tables that have nothing to do with a user's role. A more narrowly scoped grant can be appropriate when only one table is needed.\n\nRow-level access policies can restrict which records authorized users or groups may query. A regional role might be permitted to see only records associated with its approved region. Define the relevant condition and test the actual user context. The fact that an analyst's ordinary query includes a regional condition does not establish that the analyst is prevented from removing that condition.\n\nColumn-level access control can protect particular attributes using policy tags and associated permissions. A user may have access to a table but lack the permission to read a protected field. Depending on the approved configuration, other mechanisms can supply masked rather than original values. Verify the interaction between the policies and the interfaces people use.\n\nAn authorized view can provide another way to share a restricted representation. A view defines a query that exposes selected fields, records or aggregates. With the appropriate authorization and permissions, its users can query the view without direct access to the underlying table. An ordinary view name alone is not an access-control boundary; the authorization must actually be configured, and applicable underlying policies still matter.\n\nFor maintainability, grant permissions to groups representing approved roles where feasible. A new member of a team can receive the same scoped access as other authorized members. When somebody changes roles, membership can be reviewed and adjusted. Individual exceptions may sometimes be needed, but they should be approved, documented and reviewed rather than accumulated indefinitely.\n\nThere is also a difference between access to the governed data and access to a copy. A user might export permitted records into a local file. Changes to the original table's permissions do not automatically revoke every previously downloaded copy. The organization needs controls for exports, their retention and their approved destinations. The person responsible for a copy needs to understand those obligations.\n\nPrivacy requirements depend on the organization, jurisdiction and type of information. The legal minimum is not necessarily the full business obligation. A company may have made a more restrictive promise to its customers or employees. An analytical convenience is not a reason to ignore that promise. Consult the appropriate privacy and security owners when a proposed use is uncertain.\n\nA useful access review therefore begins with the purpose, identifies the narrowest necessary population and attributes, chooses an enforceable mechanism and tests it under the intended role. Record who approved the use and how it will be reviewed. Ownership tells us who can decide; lineage tells us where information flows; access controls determine which approved users and processes can obtain it. These three responsibilities work together to keep a shared warehouse useful without exposing more information than its users need.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ai-wrote-the-pipeline",
+      "title": "The assistant wrote it. Now what?",
+      "concept": "Generative AI can accelerate SQL drafting but cannot infer an undocumented business contract reliably. Supply the expected grain, authoritative definitions, eligible population, known edge cases and test expectations. Use only approved tools and permitted data; synthetic examples are often enough. Ask for assumptions, review the actual logic and retain human accountability. This practice is evolving.",
+      "example": {
+        "title": "A better request for a draft",
+        "body": "Fictional Millrace replenishment project, separate from the weekly revenue case.\n\n**Vague:** Write SQL for available inventory by product.\n\n**Specific:** Draft GoogleSQL for one row per SKU-location, using the authoritative reservation service's complete current state. Available means on_hand minus reserved; use the approved source version, not latest ingestion. Keep locations with zero availability. Flag missing quantities; don't replace them with zero. State assumptions about keys and snapshot boundaries. Use synthetic examples only.\n\nThe vague request leaves at least two material choices unresolved: whether to subtract reserved stock and whether arrival order identifies current state. The specific request communicates the business definition and known traps; it does not prove the generated SQL meets them."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Spot an added business rule",
+        "prompt": "A library asks for all completed loans by branch. The AI draft includes `fee > 0` in its filter, although free loans are valid completed loans. What assumption should the reviewer challenge?",
+        "options": [
+          {
+            "text": "Every branch has a stable identifier",
+            "correct": false,
+            "feedback": "A stable key may be useful but is not the unexpected restriction."
+          },
+          {
+            "text": "The report uses a completed-loan population",
+            "correct": false,
+            "feedback": "Completed loans are the requested population."
+          },
+          {
+            "text": "Only loans with positive fees contribute",
+            "correct": true,
+            "feedback": "The additional charge restriction changes the requested population."
+          },
+          {
+            "text": "The result is grouped by the branch",
+            "correct": false,
+            "feedback": "Grouping by branch matches the request."
+          }
+        ],
+        "rationale": "The draft added a business restriction that the requester never established."
+      },
+      "check": [
+        {
+          "question": "An assistant claims that its draft converts every foreign-currency charge. The reviewer finds that the conversion expression refers only to domestic records. Which evidence would best challenge the claim?",
+          "options": [
+            "A revised comment that describes the conversion more precisely",
+            "A trace of a known foreign charge through the actual calculation",
+            "A consistent naming convention for all monetary columns",
+            "A screenshot of the query's successful completion"
+          ],
+          "answer": 1,
+          "rationale": "Tracing a representative foreign charge tests actual behavior. Comments, naming and successful execution do not establish that the relevant conversion occurs."
+        },
+        {
+          "question": "A restaurant group asks an assistant to attach menu attributes to line sales. What should be specified before drafting the relationship?",
+          "options": [
+            "The final chart colors and display order",
+            "The names of every report's future readers and approvers",
+            "The expected warehouse execution duration",
+            "The line identity and menu-version matching rule"
+          ],
+          "answer": 3,
+          "rationale": "The intended detail grain and valid version relationship determine which records should match. Display details, users and runtime do not establish that relationship."
+        }
+      ],
+      "narration": "An assistant that generates SQL can be a useful collaborator. It can suggest a query structure, explain an unfamiliar expression and draft tests. Many of the examples in this course are small enough that a person could write them quickly without assistance. Real analytical projects may have several layers of transformations and a much larger set of requirements. A tool that helps prepare a draft can save substantial effort.\n\nThe difficulty is that the output may look finished before its business assumptions have been established. A query can use valid syntax, consistent indentation and meaningful names while answering a different question from the one its sponsor intended. Comments can describe an apparently reasonable purpose without proving that the statements implement it. We should evaluate the work as a draft, not as an authority.\n\nConsider our fictional replenishment example. The analyst asks for available inventory by product. A plausible query might sum the quantity shown in a table named inventory. But the assistant has not been told whether that quantity represents physical stock, stock already promised to customers or the amount currently available for a new commitment. It may select an attribute based on its name rather than an approved definition.\n\nThe requested grain is also unclear. Does the business want one total for a product across the whole company, or a record for each product at each location? That distinction affects the grouping and any relationships used by the query. An answer that is correct for a company-wide planning report might be unsuitable for a location-specific replenishment decision.\n\nOur improved request makes those decisions visible. It identifies the product and location combination as the intended grain. It identifies the reservation service as the authority for the current state. It states how the available quantity is derived from physical stock and reservations. The definition is part of our fictional contract, not a universal definition of inventory.\n\nThe request also identifies a timing concern. In the previous module we saw why a message that arrives later is not necessarily a newer state. If the source provides an approved sequence, the analytical copy needs to use that sequence appropriately. The assistant cannot infer the reliability of a source clock merely by seeing a timestamp field.\n\nA further requirement is to retain locations whose available quantity is zero. A query that filters for positive availability would omit them, even though the report might need them to identify a shortage. Missing quantities have a different meaning from known zero quantities. The request explicitly asks for a visible exception rather than silently replacing unknown data with a numerical value.\n\nThese requirements describe the business problem before asking for an implementation. That is the most important improvement to the request. We are not trying to discover a special phrase that makes an assistant always correct. We are communicating the information that any developer would need to design a trustworthy calculation.\n\nAsk the assistant to identify the assumptions it is making. It might assume that a reference key is unique, that a monetary amount has already been converted to the reporting currency or that a date represents the completion of an event. Those are hypotheses to verify against the source contract. A clear statement of an assumption is useful because a reviewer can challenge it before the calculation is approved.\n\nSometimes the correct response to a request is to identify missing information rather than write a complete query. If no source establishes which record is authoritative, a generated ordering rule cannot resolve that uncertainty. A useful draft can isolate the unresolved decision and show what the logic would require after the owner supplies an answer.\n\nThere is also a confidentiality obligation. Use only tools approved for the relevant information by the organization. Do not paste production records, personal details, credentials or proprietary logic into a service simply because it could help produce code. A small synthetic table containing the relevant structure and edge cases is often enough to discuss a transformation. Follow the organization's approved handling rules even if a particular service seems convenient.\n\nKeep the resulting code in the reviewed workflow from Module Two. The code and its tests represent part of the organization's intellectual property. A change generated by an assistant should be inspectable and reversible in the same way as a change written by another developer. Record the intended purpose and evidence instead of treating the conversation with a tool as the only place the explanation lives.\n\nWhen you receive a draft, read the actual logic. Look for guessed meanings, unexpected filters, missing-value substitutions and relationships that change the intended grain. A polished explanation does not establish that those operations are right. The person approving the change remains accountable for the decision to use it.\n\nThe capabilities of these tools are changing quickly. We should expect new ways to generate, run and examine code. The durable skill is knowing how to specify the business problem and challenge the assumptions in an implementation. In the next section we will go beyond preparing a better request and establish an independent procedure for verifying the resulting pipeline.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "verify-against-source",
+      "title": "Check it as if a stranger wrote it",
+      "concept": "Verify inherited or generated logic independently. Write expected grain and source measures before reviewing the implementation; inspect joins, restrictions and missing-value handling; run the four release checks; test awkward fixtures by hand; record evidence, approval and unresolved issues. The same assistant's tests can share the assumptions of its query.",
+      "diagram": {
+        "title": "From a draft to a number you can sign",
+        "source": "flowchart TD\n  E[Write what you expect] --> R[Read the logic]\n  R --> C[Compare with the source]\n  C --> M{Do they match?}\n  M -->|No| R\n  M -->|Yes| H[Try awkward cases]\n  H --> S[Record and sign]",
+        "steps": [
+          {
+            "text": "**Write what you expect** before you **read the logic**, so the draft can't talk you into its answer.",
+            "highlight": [
+              "E",
+              "R"
+            ]
+          },
+          {
+            "text": "After you **read the logic**, **compare with the source**: grain, counts, NULLs and totals.",
+            "highlight": [
+              "R",
+              "C"
+            ]
+          },
+          {
+            "text": "**Compare**, then ask: **do they match**?",
+            "highlight": [
+              "C",
+              "M"
+            ]
+          },
+          {
+            "text": "If they **don't match**, go back and **read the logic** again.",
+            "highlight": [
+              "M",
+              "R"
+            ]
+          },
+          {
+            "text": "If they **match**, **try awkward cases**, such as an order with no customer.",
+            "highlight": [
+              "M",
+              "H"
+            ]
+          },
+          {
+            "text": "When the **awkward cases** hold, **record and sign** what was checked.",
+            "highlight": [
+              "H",
+              "S"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Repairing Monday's candidate",
+        "body": "Fictional Monday case: the authoritative completed-order register contains 100 eligible orders totaling $10,080. The candidate reports 101 rows, 98 distinct orders and $10,280.\n\n| Finding | Effect on rows | Effect on amount |\n|---|---:|---:|\n| Three orders copied once each by promotion join | +3 | +450 |\n| Two valid orders lost in customer join | −2 | −250 |\n| Candidate | 100+3−2=101 | 10,080+450−250=10,280 |\n| Corrected | 101−3+2=100 | 10,280−450+250=10,080 |\n\nAfter repair: 100 distinct expected IDs; required values populated, optional customer classifications unknown for the restored orders. Finance extract $10,000: $80 difference remains. Documented recognition timing explains $60; the remaining $20 is unexplained. The structural corrections are verified against orders; official revenue reconciliation is still open. Do not count the $60 adjustment as a new order."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Verify a contractor's service report",
+        "prompt": "Arrange the review of an inherited equipment-availability pipeline.",
+        "items": [
+          "Establish the expected equipment grain and authoritative availability measure",
+          "Inspect relationships, filters and treatment of unknown state",
+          "Compare the candidate's population and values with the authority",
+          "Enumerate awkward fixtures and evaluate their expected outputs",
+          "Record the evidence, limits and accountable approval"
+        ],
+        "rationale": "Independent expectations guide review; source evidence and edge cases support a documented approval or hold."
+      },
+      "check": [
+        {
+          "question": "A reviewer looks at an AI-generated customer report before deciding what the expected result should be. What bias does that introduce?",
+          "options": [
+            "The draft's assumptions can shape what the reviewer expects",
+            "The source records automatically change their effective dates",
+            "The query can no longer be executed with other inputs",
+            "The reviewer must always choose a different warehouse engine"
+          ],
+          "answer": 0,
+          "rationale": "A plausible output can anchor expectations. Define independent expectations first; examining a draft does not change source records or force another engine."
+        },
+        {
+          "question": "A scheduling query and its test were generated from the same ambiguous prompt. Both exclude canceled appointments, but the approved population includes them. Why does the passing test fail to reassure?",
+          "options": [
+            "The test uses the same warehouse as the query",
+            "The test was executed before the report was displayed",
+            "The query and test share an incorrect population assumption",
+            "The test returns a smaller table than the report"
+          ],
+          "answer": 2,
+          "rationale": "The shared misunderstanding can make both implementations agree on the wrong population. Same engine, timing and output size do not establish independence."
+        }
+      ],
+      "narration": "We have reached the point where a draft transformation is available and somebody wants to approve its result. The author may be an assistant, an outside contractor or a colleague who knows the source well. The reviewer may even be the original author returning to the work after some time. In all of those situations, a useful verification procedure begins with evidence that does not depend on accepting the draft's assumptions.\n\nWrite the expected result before examining the implemented calculation. This does not mean inventing a number to which the result must conform. It means identifying the authoritative population, its business grain and the independently established measures. If a total is not yet available, state how it will be determined. Record the relevant period and source boundary.\n\nReturn to the Monday message from the opening section. Finance's extract shows ten thousand dollars, while the new table reports ten thousand two hundred eighty. At that point we did not know why the results differed. The approved order register is now available for the investigation. It contains one hundred eligible orders totaling ten thousand eighty dollars under the completed-order definition.\n\nThe candidate contains one hundred and one rows, but only ninety-eight distinct order identifiers. These figures give us more information than the monetary discrepancy alone. At least some records occur more than once, and the expected population is not fully represented. We need to trace the query's relationships and restrictions to establish precisely what happened.\n\nThe investigation identifies a promotional relationship that repeats three orders once each. The three extra contributions total four hundred fifty dollars. It also identifies two valid orders whose customer relationship is unavailable. The query removes them even though the completed-order definition includes them. Their amounts total two hundred fifty dollars.\n\nTogether these faults explain the candidate's row count and amount. The one hundred expected records gain three extra rows and lose two legitimate rows. That produces one hundred and one. The intended amount gains four hundred fifty and loses two hundred fifty. Starting from ten thousand eighty, the candidate becomes ten thousand two hundred eighty.\n\nNotice how the two faults partially conceal one another. The row count is only one higher than expected, even though five contributions have been affected by the two operations. The monetary total is two hundred dollars above the order register, although the extra contributions alone are substantially larger. We would not have been able to identify either fault from the net differences alone.\n\nThe technical team prepares the promotional information at the required order grain and changes the customer relationship so the valid orders remain represented. The missing classifications are marked unknown according to the approved contract. The corrected table has one hundred rows and one hundred distinct expected identifiers. Its amount is ten thousand eighty dollars.\n\nThat establishes an important result, but the investigation is not finished. Finance's original extract still shows ten thousand dollars. The remaining difference is eighty. Finance can document that sixty dollars relates to the timing of recognition between the completed-order definition and the ledger extract. Twenty dollars remains unexplained.\n\nWe can now distinguish the evidence for the operational measure from the evidence for official financial use. The corrected order table reconciles to the approved order register. Its grain, population and required values meet their checks. The reconciliation against the finance measure is not complete. We should not present the corrected table as official recognized revenue merely because its structural defects have been repaired.\n\nLook at the verification diagram. Begin by writing the expected behavior, then read the implemented logic. Compare the result with the source evidence. If it does not match, return to the logic and investigate the cause. When the relevant comparisons agree, test awkward cases that might not appear in a convenient ordinary sample.\n\nFor this case, one fixture could contain a valid order with no customer match. Another could contain several legitimate promotion records attached to one order. Calculate the expected result for each by hand. A useful test establishes not only that the grand total matches, but that the affected records remain represented at the intended grain.\n\nDo not rely solely on tests generated by the same assistant that produced the transformation. The generated tests may use the same mistaken interpretation of the source. For example, they might calculate the expected population from the already filtered candidate rather than from the approved register. Independent evidence and a human-reviewed fixture reduce that risk.\n\nThe amount of verification should reflect the consequence of the decision. A temporary exploratory calculation may need a narrower review than a measure used for official reporting or customer commitments. That does not mean exploratory results can be presented as approved numbers. Be explicit about what has and has not been established.\n\nFinally record the reviewed revision, source boundary, checks and outcomes. Name the people responsible for the approval and any follow-up. A reviewer should be able to explain why a number changed and what evidence supports the corrected result. We will use that record in the final exercise to decide which uses can be approved and which must remain on hold.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "before-the-lab",
+      "title": "Before the lab: your first partitioned table",
+      "concept": "The guided lab is Manage a partitioned table in BigQuery, in [Data Management and Storage in the Cloud](https://www.skills.google/paths/420/course_templates/1304) (lab sign-in required). Notice the partitioning definition, the expected input size for a query, and how a suitable filter changes that estimate. Use the current instructions; menus may change. Compare equivalent questions and distinguish estimates from measured execution.",
+      "example": {
+        "title": "An observation note, not a lab result",
+        "body": "Fictional parcel-table observation (not a lab result): one equivalent query on an ordinary table estimates 80 GB; the same approved three-day question on a date-partitioned copy estimates 12 GB. Difference 80−12=68 GB. The query selects the same fields and uses the same source snapshot and parcel-date interval. Record the actual table definition and estimates during the exercise; the figures here are illustrative, not observed."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Notice the partition contract",
+        "prompt": "Predict what each observation can establish during an unfamiliar partitioned-table exercise.",
+        "items": [
+          {
+            "label": "Partitioning definition",
+            "content": "It identifies the field and granularity of the storage division. Check whether the business question uses that same boundary."
+          },
+          {
+            "label": "Estimate with no eligible filter",
+            "content": "It can indicate a much wider input than a suitably restricted query; compare the same columns."
+          },
+          {
+            "label": "Equivalent answer",
+            "content": "The approved interval and contributing population should remain the same when comparing a full-read representation with a pruned one."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A laboratory archive has one year of daily partitions. A query with an eligible date filter still estimates the same bytes as a full read. The filter covers the entire retained year. What does the observation establish?",
+          "options": [
+            "The table must have been created without partitions",
+            "The service bills only the result rows",
+            "Every date function prevents partition pruning",
+            "No retained partition lies outside the requested interval"
+          ],
+          "answer": 3,
+          "rationale": "An eligible predicate cannot skip partitions that all contain potentially qualifying records. The unchanged estimate is consistent with the full-year question, not proof of a broken layout."
+        }
+      ],
+      "narration": "Our last guided exercise is called Manage a partitioned table in BigQuery. We have spent part of this module discussing how an analytical question can avoid reading information it does not need. The exercise gives you a chance to connect that idea with the actual representation of a table and the way a query uses it.\n\nStart by examining what the table represents. Identify its row grain and the field used to divide its storage. A date on a business occurrence may be different from the date on which that occurrence was loaded. If the table uses a particular date for partitioning, establish which one it is. A question about another date may not make the same storage boundary available to the engine.\n\nThe table's definition matters because a query does not prune storage parts simply by returning a short interval in its results. The engine needs an eligible condition that lets it determine which parts could satisfy the question. A query can return only a small population while still examining a much broader history.\n\nOur fictional observation note uses a parcel table. The whole-read representation estimates eighty gigabytes for a question about three complete days. The same approved question on the partitioned copy estimates twelve gigabytes. We assume equivalent inputs and no other layout changes. The difference is sixty-eight gigabytes. These figures are invented for reasoning practice; they are not claims about the dataset you will encounter in the exercise.\n\nA useful observation records the question and the restriction together. In this example, the business asks for a count of parcels during a particular three-day period. The query must define that period consistently with the source's date field. An inclusive starting date and an exclusive ending date can make the interval easier to interpret when adjacent reporting periods meet.\n\nNext consider the selected attributes. A comparison between two query estimates should not accidentally change both the date restriction and the columns being read. If the narrower query selects fewer columns as well, the reduction may arise from more than one change. That can still be a useful improvement, but we cannot attribute all of it to the storage boundary alone.\n\nWhen examining an estimate, remember what it represents. It provides evidence about the query's expected work under the service's estimation behavior. It is not the number of rows that will appear in the result. It is also not an exact monetary invoice. We have deliberately avoided assuming a real price because billing arrangements and service prices can differ.\n\nYou may see a query that uses a filter on the partitioning field and another that does not. Think about how those two questions differ. If one asks for a particular interval and the other asks for the entire population, the result is expected to change. That comparison demonstrates a difference in scope. To demonstrate a storage improvement without changing the business answer, compare equivalent questions against appropriate representations or equivalent predicates.\n\nAnother useful observation concerns conditions on fields other than the partitioning field. A very selective filter can produce a small result. But if the table is divided by dates, the filter may not establish which dates can be skipped. Do not assume that a small number of matches implies a small amount of input. Check the estimate and the table definition together.\n\nThe exact Google environment and menus may change. Follow the current instructions provided for the named exercise. We are not attempting to recreate those instructions here. The concepts that matter are the partitioning definition, the relationship between a filter and the relevant storage parts, and the evidence available about the expected query work.\n\nThink also about the table owner's role. If most readers should specify a period, an owner can establish an appropriate partition-filter requirement and explain it in the table's documentation. That can help prevent an accidental broad query. A user who legitimately needs a wide interval still needs to understand its cost and the approved way to obtain the result.\n\nThe observation note gives you a way to carry this reasoning into another project. Record the question, selected input, partition boundary and estimated work. Explain why a particular restriction should or should not reduce the amount read. When execution evidence is available, distinguish it from the estimate. Use representative conditions rather than treating one small demonstration as proof of a universal saving. Keep the query text with the observation so another analyst can reproduce the comparison.\n\nFinally ask whether the improved query still answers the same business question. A cheaper request that excludes needed records is not an improvement. Our earlier lessons about grain, expected population and reconciled measures remain relevant even when the immediate topic is cost. A useful analyst can explain both why the answer is right and why the warehouse does not need to examine more information than necessary to produce it.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: would you sign it?",
+      "concept": "Return to the Monday case. Corrected order table: 100 unique eligible orders and $10,080. Three structural checks pass; official finance comparison is $80 apart, $60 explained by timing, $20 unresolved. Approve a restricted completed-order view only if the owner explicitly accepts that use; hold official recognized revenue until the unexplained difference is resolved. Cost reduction must preserve the approved answer.",
+      "example": {
+        "title": "The sign-off note",
+        "body": "Fictional Millrace review note (five sentences): The corrected table represents 100 eligible completed orders totaling $10,080, not official recognized revenue. Grain, expected key coverage and required-value checks passed, and the equivalent lower-read query was verified against the corrected order result. The original $10,280 candidate contained $450 in extra contributions and omitted $250, both repaired, and $60 of the remaining $80 difference from finance's $10,000 is documented recognition timing. The remaining $20 is unexplained, so approve only the restricted operational completed-order view if finance accepts the stated limit, and hold the official financial figure. Finance reporting owns the remaining reconciliation and data integration owns its technical investigation and retest."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Approve the supported use",
+        "prompt": "A community energy report reconciles daily meter readings, but its invoice total contains an unresolved tariff adjustment. The operations owner approves using readings for capacity planning; billing requires exact reconciliation. Which release decision fits?",
+        "options": [
+          {
+            "text": "Approve the whole report because readings reconcile",
+            "correct": false,
+            "feedback": "One reconciled measure cannot certify a different financial measure."
+          },
+          {
+            "text": "Release labeled planning readings; hold invoice totals",
+            "correct": true,
+            "feedback": "The approved limited purpose is supported, while billing remains on hold."
+          },
+          {
+            "text": "Hold all information until every tariff issue is resolved",
+            "correct": false,
+            "feedback": "This discards the explicitly approved useful representation."
+          },
+          {
+            "text": "Release the invoice total with the adjustment treated as zero",
+            "correct": false,
+            "feedback": "An unsupported substitution is not reconciliation."
+          }
+        ],
+        "rationale": "A limited release is appropriate for an independently verified, authorized use; the unresolved financial measure must remain unavailable for official use."
+      },
+      "check": [
+        {
+          "question": "A hospital's payroll export has unexplained differences affecting actual employee payments. The approved requirement is exact reconciliation before transfer. What should the reviewer do?",
+          "options": [
+            "Hold the transfer and escalate the unexplained differences",
+            "Approve the transfer if most employees' amounts reconcile",
+            "Release the file after removing the largest discrepancies",
+            "Change the approved tolerance to cover the observed difference"
+          ],
+          "answer": 0,
+          "rationale": "The stated consequential use requires exact reconciliation. Partial agreement, deleting evidence and changing tolerance after observing the difference do not satisfy it."
+        },
+        {
+          "question": "A provisional enrollment count is approved for staffing forecasts, but not for regulatory filing. What should the published notice make explicit?",
+          "options": [
+            "The time of the last run and the next scheduled refresh",
+            "The tool that built the chart and its current version",
+            "The row count of the raw source and its load date",
+            "Supported use, prohibited use, open issue and owner"
+          ],
+          "answer": 3,
+          "rationale": "A limitation must tell readers what the evidence supports, what remains unresolved and who is accountable. Execution metadata alone does not establish a safe use."
+        }
+      ],
+      "narration": "At the beginning of this module, Millrace had a revenue table that somebody had rebuilt quickly. The job ran, its cloud cost was a concern and the finance director could not approve the result. We now have the evidence needed to make a more careful decision about the table. The task is not to defend the table or to reject it. It is to decide what can responsibly be used.\n\nStart with the definition and the intended population. The corrected representation contains one record for every eligible completed order in the agreed period. The authoritative order register contains one hundred of those records, totaling ten thousand eighty dollars. The original candidate reported ten thousand two hundred eighty, with several extra and missing contributions.\n\nThe technical review identified the promotional relationship that repeated three legitimate orders and the customer relationship that removed two others. Removing the extra contributions of four hundred fifty dollars and restoring the missing contributions of two hundred fifty dollars brought the result into agreement with the order register. The corrected representation contains one hundred unique expected order identifiers.\n\nThe required values are populated. The restored orders have an unknown customer classification under a documented rule, so their absence of classification is visible without losing the orders themselves. Grain, population and the missing-value check pass. The operational completed-order amount also agrees with its corresponding source definition.\n\nWe still need to distinguish that operational definition from the financial use originally requested. The ledger extract shows ten thousand dollars. The corrected completed-order amount is eighty dollars higher. Finance can explain sixty dollars as a recognition-timing difference under its documented policy. Twenty dollars remains unexplained. We should not invent an additional adjustment or increase a tolerance just to make the two figures match.\n\nThe team has also revised the query design to read only the required columns and relevant date parts. It compared equivalent queries to establish that the approved order result remained unchanged and that the narrower query requested less input. \n\nThe owner's card identifies finance reporting as responsible for the definition and approval of the measure. The data integration team is responsible for implementing and verifying the preparation. The dependencies and intended access arrangements have been documented. \n\nWe have three broad professional choices. The first is to approve the result for its intended use when the required evidence supports that approval. The second is to approve a narrower use with a stated limitation, provided the relevant owner authorizes that decision. The third is to hold the result when the unresolved issue could affect the requested decision.\n\nA stated limitation is not a way to disguise a failed check. It must identify the use that is supported, the use that is not supported, the remaining uncertainty and the person responsible for addressing it. In our case, the operational completed-order representation has source evidence supporting its definition. It may be useful for a restricted planning purpose. It is not established as official recognized revenue.\n\nIf finance agrees to that limited operational use, the team can release a clearly labeled completed-order view for the approved audience. Keep the official revenue dashboard on hold or use a previously approved result under its freshness policy. Do not display the restricted figure under the original financial label, where users could reasonably interpret it as fully reconciled.\n\nThe sign-off note on the screen documents that decision. It states what the number represents, which checks passed, which original faults were repaired, what remains unresolved and who owns the work. A manager can read it without examining every SQL statement. \n\nThe same reasoning applies to the new situation in the activity. Do not assume that every discrepancy must stop every use of a shared dataset. Ask whether the available evidence supports the particular decision. If it does not, determine whether a different limited purpose is genuinely justified and can be communicated clearly. The more consequential the decision, the stronger the evidence needed to approve it.\n\nThink back over the course. In Module One we established why systems need to share business information and why their definitions may differ. In Module Two we learned to treat the logic connecting those systems as reviewable code. Module Three introduced choices about how analytical work is executed. Module Four showed how the structure of data can change its grain. Module Five added the challenge of receiving changes at different times and more than once. This final module asks us to prove that the resulting warehouse information is useful, affordable and accountable.\n\nThe technical tools will continue to evolve. The questions you ask about the business fact, the source relationship, the timing, the amount of work and the evidence supporting the answer will remain useful. A person who can explain those things is better prepared to review an inherited calculation, propose a new integration or challenge a result that appears plausible.\n\nThis concludes the interactive course. Use the remaining Canvas materials to complete the module and review the course's closing guidance. When you encounter a new shared report, remember the question we started with today: what evidence would you need before you were willing to sign the number?",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Reduce input work using necessary columns, suitable partition filters and workload-specific storage choices.",
+      "Trace a discrepancy through each join, compare key coverage and apply deliberate duplicate rules.",
+      "Check grain, population, NULLs and measures against comparable source evidence.",
+      "Name business and technical owners, record dependencies and restrict access to the necessary information.",
+      "Treat generated or inherited logic as a draft until independent verification supports the intended use."
+    ],
+    "next": "You have reached the final module. You can now connect business systems, manage shared transformation logic and explain why the resulting information is trustworthy and worth its cost. Check Canvas for anything still open."
+  },
+  "presence": {
+    "overview": "Watch Brett's Module 6 overview on the Canvas module page. Use Canvas for the current to-dos, links and deadlines.",
+    "discussion": "There is no graded discussion this week. Brett closes the course with a Canvas video on patterns from the term's quizzes and discussions. Send questions through Canvas Inbox."
+  }
+}

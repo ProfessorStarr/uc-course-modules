@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Speaker view</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="player.css">
+  <link rel="stylesheet" href="speaker.css">
+</head>
+<body class="speaker">
+  <header class="sp-top">
+    <div>
+      <p class="sp-module" id="sp-module">Loading…</p>
+      <h1 class="sp-title" id="sp-title">Speaker view</h1>
+      <p class="sp-part" id="sp-part" aria-live="polite"></p>
+    </div>
+    <div class="sp-clock">
+      <p class="sp-elapsed"><span class="sr-only">Elapsed time </span><span id="sp-elapsed">0:00</span><span class="sp-plan" id="sp-plan"></span></p>
+      <div class="actions">
+        <button type="button" class="btn btn-small" id="sp-timer">Start timer</button>
+        <button type="button" class="btn btn-small" id="sp-reset">Reset</button>
+        <button type="button" class="btn btn-small" id="sp-print">Print script</button>
+      </div>
+      <p class="sp-status" id="sp-status" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <main class="sp-main" id="sp-main">
+    <section class="sp-script" aria-labelledby="sp-script-h">
+      <h2 id="sp-script-h" class="sp-label">Script</h2>
+      <div id="sp-script"></div>
+    </section>
+    <aside class="sp-side">
+      <section id="sp-step-box" hidden aria-labelledby="sp-step-h">
+        <h2 id="sp-step-h" class="sp-label">Diagram</h2>
+        <p id="sp-step"></p>
+      </section>
+      <section id="sp-cues-box" aria-labelledby="sp-cues-h">
+        <h2 id="sp-cues-h" class="sp-label">Cues</h2>
+        <div id="sp-cues"></div>
+      </section>
+      <section aria-labelledby="sp-next-h">
+        <h2 id="sp-next-h" class="sp-label">Next</h2>
+        <p id="sp-next"></p>
+      </section>
+    </aside>
+  </main>
+
+  <nav class="sp-nav" aria-label="Presentation controls">
+    <button type="button" class="btn" id="sp-prev">&larr; Back</button>
+    <button type="button" class="btn btn-primary" id="sp-next-btn">Advance &rarr;</button>
+  </nav>
+
+  <div id="sp-print-all" class="sp-print-all"></div>
+
+  <script src="markdown.js"></script>
+  <script src="speaker.js"></script>
+</body>
+</html>

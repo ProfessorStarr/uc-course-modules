@@ -1,0 +1,992 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7032",
+    "title": "Database Systems",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M06-professional-sql",
+    "title": "SQL the way it's written at work",
+    "estimatedMinutes": 143,
+    "overview": "Who signs off when a coding assistant drafts a report for the board? In the [2026 Stack Overflow survey](https://survey.stackoverflow.co/2026/ai), 66% of respondents reported using coding assistants or agents. Review a colleague’s SQL, challenge an AI draft, safeguard scholarship funding and sketch the reporting model you’ll develop in IS7034. Start with the fictional v1.1 classroom reset in Canvas.",
+    "objectives": [
+      {
+        "text": "Structure complex queries with subqueries (including why NOT IN fails with NULLs), chained CTEs and window functions.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Choose between views and materialized views, read a trigger, and judge from an EXPLAIN plan when an index helps or hurts.",
+        "bloom": "Evaluate"
+      },
+      {
+        "text": "Grant least-privilege access through roles and views, recognize SQL injection, and decide when JSONB belongs in a relational database.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Verify SQL an AI assistant wrote against the schema and the business question: joins, grain, NULLs and row counts.",
+        "bloom": "Evaluate"
+      },
+      {
+        "text": "Contrast transactional and analytical designs, and read a star schema of facts and dimensions for a foundation reporting question.",
+        "bloom": "Analyze"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "working-like-a-professional",
+      "title": "SQL the way it's written at work",
+      "concept": "Shared SQL needs a question, a row definition and a test. Name steps with common table expressions (CTEs), preserve detail with windows and publish reusable results through views. Triggers guard changes, indexes offer access paths and roles limit privileges. Use the M04 v1.1 DDL and seed only in a disposable course database. The reset drops objects.",
+      "example": {
+        "title": "Which years cleared $60,000 in payments?",
+        "body": "Compare the compact M05 version with three named stages. Both omit pledges and exclude equality. Compare years as well as amounts.\n\n```\nSELECT extract(year FROM gift_date)::int AS yr, sum(amount) AS paid\nFROM gift WHERE NOT is_pledge\nGROUP BY 1 HAVING sum(amount) > 60000 ORDER BY yr;\n```\n\n```\n  yr  |    paid\n------+-----------\n 2021 |  61800.00\n 2022 |  60450.00\n 2023 |  72950.00\n 2024 |  95700.00\n 2025 | 122350.00\n(5 rows)\n```\n\n```\nWITH receipts AS (SELECT extract(year FROM gift_date)::int AS yr, amount FROM gift WHERE NOT is_pledge),\nannual AS (SELECT yr, sum(amount) AS paid FROM receipts GROUP BY yr),\nstrong AS (SELECT * FROM annual WHERE paid > 60000)\nSELECT yr, paid FROM strong ORDER BY yr;\n```\n\n```\n  yr  |    paid\n------+-----------\n 2021 |  61800.00\n 2022 |  60450.00\n 2023 |  72950.00\n 2024 |  95700.00\n 2025 | 122350.00\n(5 rows)\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a tool",
+        "prompt": "Identify the primary change each team needs.",
+        "categories": [
+          "CTE",
+          "Window function",
+          "View",
+          "Index"
+        ],
+        "items": [
+          {
+            "text": "Display each reading beside its previous value",
+            "category": "Window function"
+          },
+          {
+            "text": "Name a cleaning step for this statement",
+            "category": "CTE"
+          },
+          {
+            "text": "Speed a selective serial number lookup",
+            "category": "Index"
+          },
+          {
+            "text": "Give several apps a common live projection",
+            "category": "View"
+          },
+          {
+            "text": "Inspect a temporary subtotal in this query",
+            "category": "CTE"
+          },
+          {
+            "text": "Publish approved fields under a stable name",
+            "category": "View"
+          },
+          {
+            "text": "Reduce reads for rare invoice IDs",
+            "category": "Index"
+          },
+          {
+            "text": "Keep each race time beside its team rank",
+            "category": "Window function"
+          }
+        ],
+        "rationale": "A window keeps detail. A CTE names a local result. A view serves multiple statements. An index gives the planner another path."
+      },
+      "check": [
+        {
+          "question": "A shift handoff requires changing how refunds count. What most helps the next analyst verify the change?",
+          "options": [
+            "Sort outputs by the refund reference",
+            "Name the eligibility step and give a test case",
+            "Consolidate all report logic into one nested expression",
+            "Use identical aliases throughout the report"
+          ],
+          "answer": 1,
+          "rationale": "A named condition and counterexample expose the policy. Sorting, nesting and alias conventions alone cannot test it."
+        }
+      ],
+      "narration": "The board packet goes out at four. At three fifteen somebody opens the giving report and notices a curious thing. Last week the campaign crossed a milestone. Today the number on this sheet is lower. Both analysts insist they used the foundation database. Both can show a green check from the query editor. You have forty five minutes. Where would you start?\n\nI would put the two report headings next to each other and ask the analysts to finish a sentence. Each dollar on my page represents what? One analyst says a dollar somebody promised or paid. The other says a dollar that actually arrived. Suddenly we have a reasonable explanation for a difference. We also have a way to test it. Find a promise that has not been paid and see where it lands.\n\nThat conversation is part of writing professional SQL. Somebody else will read the work when you are away. A scheduled report might run hundreds of times between visits from its author. A small ambiguity can survive every successful run. Make the decisions visible where the next person will look for them.\n\nBefore you follow along, make sure you have the classroom database from module four. Use the updated version one point one scripts in Canvas. If you need to rebuild, save anything you want to keep and confirm that you are connected to the disposable project. The definition script removes existing course objects. Run the seed once after the definitions. Look for sixty gift records. If you have twice that many, stop and resolve the difference before trying to explain any totals.\n\nOur director wants to know which calendar years brought in more than sixty thousand dollars in payments. Imagine underlining three pieces of that request. Payments tells you which events count. Calendar years tells you what belongs together. More than tells you what happens right at the cutoff. Somebody will be tempted to treat reaching the goal as clearing it. Get that distinction agreed upon now.\n\nRead the compact statement on the screen from the gift table outward. We remove pledges, assign a year to each remaining date and add amounts within each year. Only then can we apply the threshold. The result has five lines. In the first qualifying year the figure is sixty one thousand eight hundred dollars. Check the label before you use that figure in another conversation.\n\nNow imagine our reviewer has a particular concern about the definition of payments. In the longer version you can point directly to the part called receipts. Look at what leaves that step. We have years and amounts. We still have one entry for each qualifying gift. Two payments of equal size in the same year should still contribute twice.\n\nMove down to annual. Here the meaning of a line changes. One line now represents a year. Someone checking a strange number can stop here and look at the smaller years that will eventually disappear from the answer. The final named step applies the director’s threshold. Try reading just those names aloud. They give you a short outline of the analysis.\n\nThere is a cost to adding names. If you give every arithmetic operation a separate paragraph, the reader spends more time finding the calculation than understanding it. A useful test is whether a colleague would reasonably want to inspect that result on its own. For this request I would particularly want to see the receipts and the annual totals.\n\nSuppose this becomes a regular board report. A team might publish a view so multiple readers use the agreed definition. Another reader wants each receipt alongside its position in the campaign. A window calculation can supply that context. If one particular lookup becomes expensive, we can inspect the database plan before spending space on an index.\n\nThe same team has obligations around changes and access. Later we will return to the scholarship whose funding went over its limit. We will ask the database to interrupt a bad write. We will also sit in the chair of a reader with very limited rights and see what the database actually allows.\n\nA coding assistant could produce either version of this report in seconds. Somebody still has to explain why a promise was excluded. Give the assistant only material you are allowed to share. Look up the real fields, run the work in a safe place and record what you checked. A confident explanation is easy to generate alongside a wrong number.\n\nTake one more look at the two outputs. If you only compared the number of lines, two different sets of years could pass. Pair each year with its amount and compare those pairs. If they agree, you have evidence that the rewrite preserved the answer on this data. For the board packet, add the payment definition to the heading. That small edit gives the next reader a fair chance to understand what you meant even if they never see the SQL.\n\nThe next time somebody forwards that packet, the definition will travel with the figures. That is one way your work can keep answering questions long after the original meeting ends.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "subqueries",
+      "title": "Subqueries: scalar, IN and EXISTS",
+      "concept": "A scalar subquery supplies one value to a projection or comparison. IN tests membership. EXISTS asks whether a search returns any row and can refer to the current outer row. A NULL in a NOT IN list leaves nonmatches unknown. Use a correlated NOT EXISTS for absence with known outer keys.",
+      "example": {
+        "title": "Above the mean and missing from a list",
+        "body": "Compare to the unrounded average. Then contaminate a temporary membership list with a missing key. Compare the two counts before rolling back.\n\n```\nSELECT gift_id, amount, (SELECT round(avg(amount),2) FROM gift) AS mean\nFROM gift WHERE amount > (SELECT avg(amount) FROM gift)\nORDER BY amount DESC, gift_id;\n```\n\n```\n gift_id |  amount  |   mean\n---------+----------+---------\n      50 | 35000.00 | 8385.00\n      34 | 32000.00 | 8385.00\n      57 | 31000.00 | 8385.00\n      17 | 30000.00 | 8385.00\n      42 | 29000.00 | 8385.00\n      26 | 27500.00 | 8385.00\n       8 | 25000.00 | 8385.00\n      59 | 24000.00 | 8385.00\n      44 | 22000.00 | 8385.00\n      31 | 20000.00 | 8385.00\n      15 | 18000.00 | 8385.00\n      53 | 17500.00 | 8385.00\n      40 | 16000.00 | 8385.00\n       3 | 15000.00 | 8385.00\n      23 | 14000.00 | 8385.00\n       6 | 12000.00 | 8385.00\n      47 | 10500.00 | 8385.00\n      29 |  9500.00 | 8385.00\n(18 rows)\n```\n\n```\nBEGIN;\nCREATE TEMP TABLE seen AS SELECT DISTINCT donor_id FROM gift;\nINSERT INTO seen VALUES (NULL);\nSELECT count(*) FROM donor WHERE donor_id NOT IN (SELECT donor_id FROM seen);\nSELECT count(*) FROM donor d WHERE NOT EXISTS (SELECT 1 FROM seen s WHERE s.donor_id=d.donor_id);\nROLLBACK;\n```\n\n```\nBEGIN\nSELECT 23\nINSERT 0 1\n count\n-------\n     0\n(1 row)\n count\n-------\n     2\n(1 row)\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Count before opening",
+        "prompt": "Predict the count on the reset data. Compare your reasoning to the output.",
+        "items": [
+          {
+            "label": "SELECT count(*) FROM donor d WHERE donor_id IN (SELECT donor_id FROM gift);",
+            "content": "Repeated gifts still qualify a profile only once.\n\n```\nSELECT count(*) FROM donor d WHERE donor_id IN (SELECT donor_id FROM gift);\n```\n\n```\n count\n-------\n    23\n(1 row)\n```"
+          },
+          {
+            "label": "SELECT count(*) FROM donor d WHERE EXISTS (SELECT 1 FROM gift g WHERE g.donor_id=d.donor_id AND g.is_pledge);",
+            "content": "The correlated test stops needing evidence after one pledge.\n\n```\nSELECT count(*) FROM donor d WHERE EXISTS (SELECT 1 FROM gift g WHERE g.donor_id=d.donor_id AND g.is_pledge);\n```\n\n```\n count\n-------\n     3\n(1 row)\n```"
+          },
+          {
+            "label": "SELECT count(*) FROM donor d WHERE donor_id NOT IN (1,2,NULL);",
+            "content": "A match fails the negative test and every other comparison remains unknown.\n\n```\nSELECT count(*) FROM donor d WHERE donor_id NOT IN (1,2,NULL);\n```\n\n```\n count\n-------\n     0\n(1 row)\n```"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A blocked list contains a missing badge. Why does NOT IN exclude even an unlisted known badge?",
+          "options": [
+            "Missing badges match every known badge.",
+            "The list becomes an empty relation.",
+            "One comparison stays unknown.",
+            "The search stops at its first unequal pair."
+          ],
+          "answer": 2,
+          "rationale": "A negative membership test requires all comparisons to be true inequalities. Unknown fails WHERE without counting as a match."
+        },
+        {
+          "question": "A return qualifies if a matching inspection occurred after its shipment date. Which pattern expresses this directly?",
+          "options": [
+            "A correlated EXISTS on product and date",
+            "A list of all inspected product IDs",
+            "A comparison to the latest inspection overall",
+            "A count of all inspections by depot"
+          ],
+          "answer": 0,
+          "rationale": "The test needs both this return’s key and date. A product list loses timing and global or depot measures lose identity."
+        }
+      ],
+      "narration": "Someone on the development team asks for a list of gifts above average. You can probably do that in two trips. Run a calculation, copy the figure into the next statement and ask for larger gifts. Think about what happens if a very large payment arrives between those two trips. You now have a list of current gifts measured against a number from a different moment. There is also a very human chance of dropping a digit.\n\nA subquery lets the database answer a smaller question as part of a larger one. The smaller question here is what the average gift is across the whole file. We are using every recorded entry, including promises. We are comparing one event with a benchmark calculated from events. Somebody who contributes five times contributes five observations to that average.\n\nLook at the parentheses following the comparison in the example. Read what is inside as a complete request. It produces one column and one row. The outer comparison can use that answer much as it would use a number that you typed. We call a result used this way a scalar.\n\nWhat if the inner request returns two rows? PostgreSQL cannot choose one on your behalf and raises an error in this context. If it returns no rows, the scalar result is missing. An average over an empty input without grouping has a related behavior. It gives you one row containing a missing average. Neither situation provides a usable threshold for an ordinary greater than comparison.\n\nWe also put a calculation beside each selected gift. This is a courtesy to the reviewer. The person reading the list can see the benchmark beside the evidence. We round that display to cents and keep the comparison at full precision. Try thinking of two amounts close enough to a boundary that rounding could change who qualifies.\n\nYou should see eighteen gifts above the mean of eight thousand three hundred eighty five dollars. That surprises people who expect half of sixty. A handful of large entries can pull the mean well above the middle observation. If the director really wanted the upper half of the list, that calls for a different conversation.\n\nSometimes the smaller request produces a whole list of possibilities. Suppose I want profiles whose numbers appear somewhere on a receipt. Membership is enough. A number appearing ten times on the list still gives me one yes for the current profile. An ordinary join might give me ten rows instead. That distinction matters when I am estimating how many envelopes to order.\n\nAnother way to ask the question is to look for evidence for this particular profile. Picture your finger resting on one donor number while you scan the receipts for a matching number. The reference from inside the search to the row under your finger is the correlation. An existence test only needs to establish that a match is present. The database can choose an efficient way of getting there.\n\nNow we come to a mistake that has produced some very short reports. Imagine receiving a list of people who already checked in at an event. One line has a smudged badge number. You want to say with certainty that a particular badge is different from every badge on that sheet. You compare it with each readable entry and find no match. Can you finish the comparison with the smudged one?\n\nThat unresolved comparison is the problem with negative membership. For a known match you already have a reason to exclude the profile. For a nonmatch among the readable entries you still have an unknown comparison. A filter keeps only a definite yes. The combination can empty the entire report.\n\nThe demonstration puts that problem into a temporary copy. We start with known contributor numbers and deliberately add one missing number. Notice that we have left the original gifts alone. The first count falls to zero. The second search asks whether there is a positive match for each known profile. The missing entry cannot establish a match. Two profiles survive that search. The rollback disposes of the exercise.\n\nThere is a subtle business decision hiding here. If a damaged badge could belong to someone on the list, you may want a human to investigate before sending a reminder. The query answers whether a match can be established from the available records. It cannot read the missing number. A report heading like no confirmed match makes that limit visible.\n\nWhen you work the next three predictions, decide first what shape you expect from the inside. Are you asking for a single figure, a set of possible keys or evidence attached to a particular outer row? Then look for missing values and repeated identifiers. Those two checks will often let you predict a surprising result before you touch the run button.\n\nIf your prediction misses, take one profile and walk it through the comparison. Say true, false or unknown at every step. That little exercise is much more informative than rerunning the same statement and hoping the empty list fills itself in.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ctes",
+      "title": "Common table expressions: queries as named steps",
+      "concept": "WITH gives a name to a result for one statement. Test each stage with a small final SELECT before making it the input to another stage. Recursive CTEs can follow a hierarchy such as an organization chart.",
+      "example": {
+        "title": "What share came from each donor type?",
+        "body": "Start with type totals. Inspect the denominator and percentage together, then publish just the requested mix. Rounded shares can sum to 99.99%.\n\n```\nSELECT donor_type, sum(amount) AS dollars\nFROM donor JOIN gift USING (donor_id)\nGROUP BY donor_type ORDER BY donor_type;\n```\n\n```\n donor_type |  dollars\n------------+-----------\n Alumni     |  54100.00\n Business   | 411700.00\n Individual |  37300.00\n(3 rows)\n```\n\n```\nWITH totals AS (\nSELECT donor_type, sum(amount) AS dollars\nFROM donor JOIN gift USING (donor_id)\nGROUP BY donor_type\n), shares AS (\n SELECT donor_type, dollars, round(100*dollars/(SELECT sum(dollars) FROM totals),2) AS pct\n FROM totals\n)\nSELECT * FROM shares ORDER BY donor_type;\n```\n\n```\n donor_type |  dollars  |  pct\n------------+-----------+-------\n Alumni     |  54100.00 | 10.75\n Business   | 411700.00 | 81.83\n Individual |  37300.00 |  7.41\n(3 rows)\n```\n\n```\nWITH totals AS (\nSELECT donor_type, sum(amount) AS dollars\nFROM donor JOIN gift USING (donor_id)\nGROUP BY donor_type\n), shares AS (\n SELECT donor_type, dollars, round(100*dollars/(SELECT sum(dollars) FROM totals),2) AS pct\n FROM totals\n)\nSELECT donor_type, pct FROM shares ORDER BY pct DESC, donor_type;\n```\n\n```\n donor_type |  pct\n------------+-------\n Business   | 81.83\n Alumni     | 10.75\n Individual |  7.41\n(3 rows)\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Plan a chain",
+        "prompt": "Order the work so you can locate the first error.",
+        "items": [
+          "Write the business question as named steps",
+          "Write and run the first step alone",
+          "Add the next step that reads the first",
+          "Write the main query over the last step",
+          "Check the final row count and a total"
+        ],
+        "rationale": "Start from the request. Establish a reliable first result before depending on it, then validate the combined report."
+      },
+      "check": [
+        {
+          "question": "A statement defines clean, then billed, then overdue. Which input can billed read directly in an ordinary nonrecursive chain?",
+          "options": [
+            "The final projection alias",
+            "The earlier clean result",
+            "Its own incomplete result",
+            "The later overdue result"
+          ],
+          "answer": 1,
+          "rationale": "Earlier definitions are in scope. Forward references, self-reference here and later projection aliases are unavailable."
+        }
+      ],
+      "narration": "A chart designer has left three spaces in the annual report. Each space needs a donor type and its share of recorded giving. The designer can make the numbers look good. You have to decide what the whole pie represents. Ask yourself whether the chart should show the share of profiles, the share of transactions or the share of dollars. A type with a few very large gifts would look quite different across those three pictures.\n\nWe agree on dollars. I like to take a blank sheet and put the desired output on the right. On the left I write what I can actually get from the database. In our case the money sits on the gift and the type sits on the donor. In the middle I leave room for a couple of useful intermediate answers.\n\nThe first intermediate answer is the amount recorded for each donor type. Could you build that part from last week? Take the event, follow its donor number to the matching profile and read the classification. Then add the amounts for each classification. One event should find one profile. If the same event can find three profiles, the chart is already in trouble.\n\nRun that first statement alone. You should have three rows. Read them slowly. Alumni account for fifty four thousand one hundred dollars. Businesses account for four hundred eleven thousand seven hundred. Individual donors account for thirty seven thousand three hundred. Add those independently. The total should be the same five hundred three thousand one hundred dollars we saw when we worked directly from gifts.\n\nThat check gives us a good place to pause. Suppose you found an extra classification called unknown. Should you silently remove it to fit the designer’s three spaces? Doing so might also change the denominator. Ask where those dollars belong and explain the effect of excluding them. The layout of a graphic should never quietly determine the population of an analysis.\n\nNow take the first calculation and give it a name inside the statement. The word with tells PostgreSQL that we are about to introduce a definition. We supply a name and put the request that produces the rows in parentheses. The final request can read those rows almost as if someone had supplied a small table.\n\nThat name has a short life. If you end the statement and try to read totals in a new one, the earlier definition is gone. During development I keep the definitions together and change the small request at the bottom. That way I can inspect different points in the calculation without losing the outline.\n\nLook at the second name in our chain. It reads the dollars from the earlier result. It also needs the sum over all three rows. The little scalar request inside the calculation gives each type the same denominator. Multiplying by a hundred puts the answer on the percentage scale. The dollar amounts here are numeric, so we can keep fractional results. With whole number counts you would need to take care to avoid integer division.\n\nBefore you look at the percentages, estimate the business share. Four hundred thousand out of about half a million is roughly four fifths. If the report showed eight percent or eight hundred percent, you would have a reason to stop. Even a crude estimate can reveal a misplaced factor of ten or a denominator that belongs to a different question.\n\nThe intermediate display keeps the dollars alongside the percentages. Our last display puts the biggest share first and removes the extra column for the designer. Notice the three rounded numbers. They add to ninety nine point nine nine percent. We already reconciled the underlying dollars. Rounding each displayed percentage independently can account for that last hundredth. Preserve full precision for further calculations.\n\nYou might wonder whether a long statement written this way automatically runs faster. The names help a human follow the logic. PostgreSQL still decides how to carry out much of that work. If speed matters, we will look at an actual plan. For now the advantage is that another analyst can point to the exact stage where they think an error entered.\n\nThere are other kinds of named steps too. A recursive common table expression can follow a chain from an employee to a manager and onward through the reporting structure. Our chart requires no such repetition. We simply read a result that was defined earlier.\n\nTry giving the chart a different title. Suppose the editor decides tomorrow that the graphic should show shares of payments received. Which part of your work would you reopen? The definition of qualifying events belongs before you build the type totals. The denominator can then follow from the same filtered rows. That is a good sign that your outline will be useful the next time somebody changes the question.\n\nBefore you hand over the chart, write a short caption explaining what the denominator includes. If a reader can reconstruct the whole from the three parts and explain the small rounding difference, you have made the chart easier to trust.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "window-functions",
+      "title": "Window functions: rank and compare without collapsing rows",
+      "concept": "A window adds a calculation to each surviving row. OVER () uses the whole input. PARTITION BY restarts the calculation, and ORDER BY inside OVER defines its sequence. ROW_NUMBER gives unique positions, RANK leaves gaps after ties and DENSE_RANK counts distinct levels.",
+      "example": {
+        "title": "Three ways to place each gift",
+        "body": "Only the unique position uses gift ID to settle equal amounts. The named window w lets equal amounts remain peers.\n\n```\nSELECT donor_type, gift_id, amount,\n row_number() OVER (PARTITION BY donor_type ORDER BY amount DESC, gift_id) AS pos,\n rank() OVER w AS place, dense_rank() OVER w AS tier\nFROM donor JOIN gift USING (donor_id)\nWINDOW w AS (PARTITION BY donor_type ORDER BY amount DESC)\nORDER BY donor_type, pos;\n```\n\n```\n donor_type | gift_id |  amount  | pos | place | tier\n------------+---------+----------+-----+-------+------\n Alumni     |      49 |  5500.00 |   1 |     1 |    1\n Alumni     |      39 |  5000.00 |   2 |     2 |    2\n Alumni     |      30 |  4500.00 |   3 |     3 |    3\n Alumni     |      22 |  4000.00 |   4 |     4 |    4\n Alumni     |      14 |  3500.00 |   5 |     5 |    5\n Alumni     |       7 |  3000.00 |   6 |     6 |    6\n Alumni     |      51 |  2800.00 |   7 |     7 |    7\n Alumni     |      38 |  2600.00 |   8 |     8 |    8\n Alumni     |       1 |  2500.00 |   9 |     9 |    9\n Alumni     |      35 |  2400.00 |  10 |    10 |   10\n Alumni     |      19 |  2200.00 |  11 |    11 |   11\n Alumni     |      58 |  2100.00 |  12 |    12 |   12\n Alumni     |      11 |  2000.00 |  13 |    13 |   13\n Alumni     |      45 |  1900.00 |  14 |    14 |   14\n Alumni     |      24 |  1800.00 |  15 |    15 |   15\n Alumni     |       9 |  1500.00 |  16 |    16 |   16\n Alumni     |      41 |  1400.00 |  17 |    17 |   17\n Alumni     |      32 |  1300.00 |  18 |    18 |   18\n Alumni     |      27 |  1100.00 |  19 |    19 |   19\n Alumni     |      54 |  1100.00 |  20 |    19 |   19\n Alumni     |       4 |  1000.00 |  21 |    21 |   20\n Alumni     |      16 |   900.00 |  22 |    22 |   21\n Business   |      50 | 35000.00 |   1 |     1 |    1\n Business   |      34 | 32000.00 |   2 |     2 |    2\n Business   |      57 | 31000.00 |   3 |     3 |    3\n Business   |      17 | 30000.00 |   4 |     4 |    4\n Business   |      42 | 29000.00 |   5 |     5 |    5\n Business   |      26 | 27500.00 |   6 |     6 |    6\n Business   |       8 | 25000.00 |   7 |     7 |    7\n Business   |      59 | 24000.00 |   8 |     8 |    8\n Business   |      44 | 22000.00 |   9 |     9 |    9\n Business   |      31 | 20000.00 |  10 |    10 |   10\n Business   |      15 | 18000.00 |  11 |    11 |   11\n Business   |      53 | 17500.00 |  12 |    12 |   12\n Business   |      40 | 16000.00 |  13 |    13 |   13\n Business   |       3 | 15000.00 |  14 |    14 |   14\n Business   |      23 | 14000.00 |  15 |    15 |   15\n Business   |       6 | 12000.00 |  16 |    16 |   16\n Business   |      47 | 10500.00 |  17 |    17 |   17\n Business   |      29 |  9500.00 |  18 |    18 |   18\n Business   |      12 |  8000.00 |  19 |    19 |   19\n Business   |      55 |  6000.00 |  20 |    20 |   20\n Business   |      37 |  5200.00 |  21 |    21 |   21\n Business   |      21 |  4500.00 |  22 |    22 |   22\n Individual |      48 |  7500.00 |   1 |     1 |    1\n Individual |      33 |  7000.00 |   2 |     2 |    2\n Individual |      20 |  6000.00 |   3 |     3 |    3\n Individual |       2 |  5000.00 |   4 |     4 |    4\n Individual |      56 |  1750.00 |   5 |     5 |    5\n Individual |      28 |  1600.00 |   6 |     6 |    6\n Individual |      43 |  1350.00 |   7 |     7 |    7\n Individual |      18 |  1200.00 |   8 |     8 |    8\n Individual |      46 |  1050.00 |   9 |     9 |    9\n Individual |      25 |   950.00 |  10 |    10 |   10\n Individual |      52 |   900.00 |  11 |    11 |   11\n Individual |       5 |   750.00 |  12 |    12 |   12\n Individual |      60 |   700.00 |  13 |    13 |   13\n Individual |      13 |   600.00 |  14 |    14 |   14\n Individual |      36 |   550.00 |  15 |    15 |   15\n Individual |      10 |   400.00 |  16 |    16 |   16\n(60 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "A compact leaderboard",
+        "prompt": "Amounts fall in order with only the middle pair tied. Which method gives 1, 2, 2, 3?",
+        "options": [
+          {
+            "text": "ROW_NUMBER by amount",
+            "correct": false,
+            "feedback": "This separates the tied pair."
+          },
+          {
+            "text": "RANK by amount",
+            "correct": false,
+            "feedback": "The last position becomes four."
+          },
+          {
+            "text": "DENSE_RANK by amount and unique ID",
+            "correct": false,
+            "feedback": "Unique IDs break the tie."
+          },
+          {
+            "text": "DENSE_RANK by amount",
+            "correct": true,
+            "feedback": "Equal amounts share a level and the next level follows immediately."
+          }
+        ],
+        "rationale": "Use only the attributes that define equality in the ranking window."
+      },
+      "check": [
+        {
+          "question": "A supervisor needs each call duration beside the shift average. Which design keeps the required detail?",
+          "options": [
+            "Group durations by shift",
+            "Use a shift window on calls",
+            "Group by shift and individual duration",
+            "Average one row per shift"
+          ],
+          "answer": 1,
+          "rationale": "The window adds context to each call. Grouping by duration merges repeats and the other summaries lose calls."
+        }
+      ],
+      "narration": "Picture a race director standing at the finish line with a stack of result cards. Each card shows a runner, a team and a finishing time. The director wants to send every runner a personal message. You finished in this much time, and here is where that puts you among your teammates. How many cards should be on the desk when we finish the calculation?\n\nThe answer should be exactly as many as we started with. We need the other runners to make a comparison, but each person still needs an individual card. If we group the cards by team and replace each pile with a single average, we have lost the information that makes the message personal. A window calculation lets us write something on each existing card.\n\nTake that picture over to the foundation. We want to see every gift with a sense of how large it is relative to other gifts from the same type of donor. The first decision is what each card represents. We are looking at an event. A person who gave three times should have three cards. There is no reason to combine them for this particular request.\n\nOur next decision is who belongs in the comparison. With empty parentheses after the word over, a calculation like an average could look across the whole available input. We want narrower comparisons. Separate the cards into alumni, business and individual piles. In the statement the partition does that work for us.\n\nNow arrange each pile with the largest amount at the top. This ordering is part of the calculation. We need it even if the person reading the final report wants to see all the cards in date order. Keep those two decisions separate in your head. One controls how we assign positions. The other controls how we present the finished list.\n\nLook at the first few alumni entries on screen. Three columns seem to be doing the same thing. That can make it hard to see why the language would give us three different functions. Scroll down to the two gifts of eleven hundred dollars. Their identifiers are twenty seven and fifty four. This is the pair that tells the story.\n\nFirst imagine that we have to put a unique numbered sticker on each card. We cannot print two copies of the same number. We have agreed to put the lower gift identifier first when amounts match. The stickers say nineteen and twenty. That is the behavior of row number. The extra ordering field is what makes the decision reproducible.\n\nNow imagine that the director wants competition standings. Both events have exactly eighteen larger events ahead of them. They share place nineteen. How many events stand ahead of the next smaller gift? Count both members of the tie. Twenty events are now ahead of it, so the next place is twenty one. This is the familiar gap left by rank.\n\nThere is a third request we could get. A designer wants a separate color for each different dollar level. Two identical dollar amounts should have the same color. The next smaller amount should use the very next color on the palette. Here the two gifts share level nineteen and the next gift has level twenty. Dense rank counts the distinct levels.\n\nNotice a small but consequential choice in the statement. We put the event identifier into the ordering for the stickers. We left it out of the other two calculations. If we added that identifier everywhere, the pair would no longer be equal on the full ordering. An attempt to make everything consistent would erase the tie we wanted to study.\n\nThe short letter following the window keyword gives us a reusable definition for the two calculations that agree on what counts as equal. It is local to this statement. Read it as an instruction to compare amounts within the same donor type. The separate definition for row number includes one more decision, so it stays explicit.\n\nWhat would happen if the director asked to remove promises from the report? If we exclude them before computing positions, every payment competes only with payments. If we compute the standings first and hide promises afterward, the visible list may have gaps even where amounts are unique. The timing of that filter expresses a business choice. Write down which population deserves to compete.\n\nHere is a useful way to review your own answer. Count the original events. Count the finished cards. Find one tie and the row immediately after it. Check the start of a new pile to see whether the numbers begin again. These few observations are much more revealing than a glance at the first three rows of a perfectly sorted result.\n\nBefore you move on, imagine the director has money for a fixed number of printed certificates. Would you promise recognition to everyone who shares a qualifying place? If the budget cannot stretch, explain the tie decision up front. The choice of a ranking function can make a promise to a real person. Make sure it is a promise the organization intends to keep.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "running-totals-and-lag",
+      "title": "Running totals and year-over-year change",
+      "concept": "An ordered sum with ROWS UNBOUNDED PRECEDING includes each physical row through the current one. With an ordering, the default frame extends through the current peer group. LAG and LEAD read earlier and later rows in the specified order.",
+      "example": {
+        "title": "Did recorded giving grow every year?",
+        "body": "Read the thermometer through its last gift. Then compare annual totals. The fall from $66,300 to $60,450 contradicts the claim even though the cumulative line rises.\n\n```\nSELECT gift_date, gift_id, amount,\n sum(amount) OVER (ORDER BY gift_date, gift_id ROWS UNBOUNDED PRECEDING) AS running\nFROM gift ORDER BY gift_date, gift_id;\n```\n\n```\n gift_date  | gift_id |  amount  |  running\n------------+---------+----------+-----------\n 2019-03-14 |       1 |  2500.00 |   2500.00\n 2019-04-02 |       2 |  5000.00 |   7500.00\n 2019-05-20 |       3 | 15000.00 |  22500.00\n 2019-09-11 |       4 |  1000.00 |  23500.00\n 2019-10-30 |       5 |   750.00 |  24250.00\n 2019-11-15 |       6 | 12000.00 |  36250.00\n 2020-02-19 |       7 |  3000.00 |  39250.00\n 2020-03-05 |       8 | 25000.00 |  64250.00\n 2020-06-18 |       9 |  1500.00 |  65750.00\n 2020-07-22 |      10 |   400.00 |  66150.00\n 2020-09-09 |      11 |  2000.00 |  68150.00\n 2020-10-14 |      12 |  8000.00 |  76150.00\n 2020-11-30 |      13 |   600.00 |  76750.00\n 2021-01-28 |      14 |  3500.00 |  80250.00\n 2021-03-16 |      15 | 18000.00 |  98250.00\n 2021-04-09 |      16 |   900.00 |  99150.00\n 2021-05-25 |      17 | 30000.00 | 129150.00\n 2021-08-13 |      18 |  1200.00 | 130350.00\n 2021-09-27 |      19 |  2200.00 | 132550.00\n 2021-10-05 |      20 |  6000.00 | 138550.00\n 2021-11-19 |      21 |  4500.00 | 143050.00\n 2022-02-11 |      22 |  4000.00 | 147050.00\n 2022-03-30 |      23 | 14000.00 | 161050.00\n 2022-04-21 |      24 |  1800.00 | 162850.00\n 2022-06-07 |      25 |   950.00 | 163800.00\n 2022-07-15 |      26 | 27500.00 | 191300.00\n 2022-09-02 |      27 |  1100.00 | 192400.00\n 2022-10-26 |      28 |  1600.00 | 194000.00\n 2022-11-08 |      29 |  9500.00 | 203500.00\n 2023-01-19 |      30 |  4500.00 | 208000.00\n 2023-02-27 |      31 | 20000.00 | 228000.00\n 2023-04-14 |      32 |  1300.00 | 229300.00\n 2023-05-31 |      33 |  7000.00 | 236300.00\n 2023-06-20 |      34 | 32000.00 | 268300.00\n 2023-08-09 |      35 |  2400.00 | 270700.00\n 2023-09-18 |      36 |   550.00 | 271250.00\n 2023-10-24 |      37 |  5200.00 | 276450.00\n 2023-11-13 |      38 |  2600.00 | 279050.00\n 2024-01-22 |      39 |  5000.00 | 284050.00\n 2024-03-11 |      40 | 16000.00 | 300050.00\n 2024-04-05 |      41 |  1400.00 | 301450.00\n 2024-05-17 |      42 | 29000.00 | 330450.00\n 2024-06-28 |      43 |  1350.00 | 331800.00\n 2024-08-16 |      44 | 22000.00 | 353800.00\n 2024-09-23 |      45 |  1900.00 | 355700.00\n 2024-10-11 |      46 |  1050.00 | 356750.00\n 2024-11-04 |      47 | 10500.00 | 367250.00\n 2024-12-02 |      48 |  7500.00 | 374750.00\n 2025-01-15 |      49 |  5500.00 | 380250.00\n 2025-02-19 |      50 | 35000.00 | 415250.00\n 2025-03-07 |      51 |  2800.00 | 418050.00\n 2025-04-18 |      52 |   900.00 | 418950.00\n 2025-05-09 |      53 | 17500.00 | 436450.00\n 2025-06-13 |      54 |  1100.00 | 437550.00\n 2025-07-25 |      55 |  6000.00 | 443550.00\n 2025-08-08 |      56 |  1750.00 | 445300.00\n 2025-09-12 |      57 | 31000.00 | 476300.00\n 2025-10-03 |      58 |  2100.00 | 478400.00\n 2025-11-21 |      59 | 24000.00 | 502400.00\n 2025-12-05 |      60 |   700.00 | 503100.00\n(60 rows)\n```\n\n```\nWITH annual AS (\n SELECT extract(year FROM gift_date)::int AS yr, sum(amount) AS dollars\n FROM gift GROUP BY 1\n)\nSELECT yr, dollars, lag(dollars) OVER w AS prior,\n dollars - lag(dollars) OVER w AS change\nFROM annual WINDOW w AS (ORDER BY yr) ORDER BY yr;\n```\n\n```\n  yr  |  dollars  |  prior   |  change\n------+-----------+----------+----------\n 2019 |  36250.00 |          |\n 2020 |  40500.00 | 36250.00 |  4250.00\n 2021 |  66300.00 | 40500.00 | 25800.00\n 2022 |  60450.00 | 66300.00 | -5850.00\n 2023 |  75550.00 | 60450.00 | 15100.00\n 2024 |  95700.00 | 75550.00 | 20150.00\n 2025 | 128350.00 | 95700.00 | 32650.00\n(7 rows)\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Cover the running column",
+        "prompt": "Calculate before revealing. Include promises.",
+        "items": [
+          {
+            "label": "After the first gift?",
+            "content": "$2,500 starts the running balance."
+          },
+          {
+            "label": "After the second gift?",
+            "content": "$7,500 includes another $5,000."
+          },
+          {
+            "label": "After the third gift, and which annual comparison breaks the growth claim?",
+            "content": "$22,500 after another $15,000. The annual change in 2022 is negative $5,850."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Two receipts post together. What makes their individual running balances reproducible?",
+          "options": [
+            "Order the window by time and receipt ID",
+            "Sort the final output by the receipt ID",
+            "Use a larger timestamp display precision",
+            "Order the window by timestamp alone"
+          ],
+          "answer": 0,
+          "rationale": "A unique secondary key fixes the order during calculation. Display and precision changes cannot resolve identical stored times."
+        }
+      ],
+      "narration": "The foundation is preparing a slide with a bright line climbing across the screen. Underneath it somebody has typed the sentence, giving grew every year. It sounds plausible. The line never turns down. Before we send that slide to the board, tell me what question you would ask about the vertical axis.\n\nI would ask whether the line represents the amount received or recorded during each year, or everything accumulated since the campaign began. A total that keeps all earlier contributions has a powerful reason to climb. Our gift table accepts positive amounts. Every new entry adds something. A very slow year will still push that line upward.\n\nStart with the campaign thermometer. We are including promises as recorded giving. Imagine a volunteer with a ledger. She reads the first amount, writes it in a margin and moves down one line. She adds the second amount to the number in the margin. She repeats the process until she reaches the bottom. At any point you can put a ruler below the current line and add everything above the ruler to verify the margin.\n\nThat ruler is a way to picture a window frame. The partition tells us the full set of events that belong together. The frame tells us which portion contributes to this particular calculation on this particular row. Here we start all the way back at the beginning and stop at the current event.\n\nLook closely at the order in the statement. The date comes first. A date in this database tells us the day, so two contributions could share it. We add the gift identifier to make the sequence stable within that day. We have chosen an agreed display sequence. We have no evidence from that date alone about which envelope arrived first in the morning.\n\nImagine two receipts on the same day when the balance coming in was a thousand dollars. One adds forty and the other adds sixty. If you process the forty first, the intermediate balance is a thousand forty. Reverse them and it becomes a thousand sixty. Either path ends at eleven hundred. Checking only the last balance would never catch a disagreement about the middle of the story.\n\nThere is another subtlety. With an ordered aggregate the usual default frame includes the other rows tied on the ordering values through the current peer group. With just a date you might see both receipts jump to the closing balance for the day. We explicitly request rows and give each row a unique place. That makes it clear why the thermometer advances one event at a time.\n\nNow go to the bottom of the table. The last amount in the running column should be five hundred three thousand one hundred dollars. Compare that with the simple sum from last week. If those disagree, investigate the population, the joins and the starting point before you think about changing a chart.\n\nThe second request starts over. We need one observation per calendar year before we ask about a previous year. If we applied a previous row function directly to receipts, we would get the previous receipt. That could be a gift that arrived earlier on the same day. A function cannot guess the time unit you had in mind.\n\nRead the annual results from the earliest year. The first observation has a blank where a previous value would go. We do not know what happened before this extract begins. Filling in zero would invent a baseline and make our first change look like a measured increase. Let that absence remain visible.\n\nIn twenty twenty one we recorded sixty six thousand three hundred dollars. A year later we recorded sixty thousand four hundred fifty. Take the later figure and subtract the earlier one. The result is negative five thousand eight hundred fifty dollars. Now you have a specific year and a specific amount with which to challenge that sentence on the slide.\n\nLag looks behind us in the order we specify. Lead can look ahead. Both refer to positions. If a file skipped an entire year, the previous available row could be two calendar years away. Check continuity before you describe a difference as annual. A calendar table can help expose gaps when you work with longer histories.\n\nTry editing the slide caption in your own voice. You could say cumulative recorded giving rose throughout the period, while annual giving fell in twenty twenty two before recovering the following year. That tells readers what kind of measure they are looking at. It also avoids guessing why the change occurred. The ledger gives us evidence about amounts and dates. Explaining a change in campaign strategy would require another source.\n\nCover the running balance column for the first few rows and take a turn as the volunteer. Then point to the two annual rows that make the original claim untenable. You have used the same underlying events to answer two different questions, and you now know which one belongs under that chart. For a final check, read the next year's change back to yourself and make sure its sign agrees with the direction of the recovery.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "top-n-per-group",
+      "title": "Top N per group",
+      "concept": "Assign a position inside each group in a CTE. Filter those positions in the outer query because WHERE at the same level runs logically before window evaluation. Agree on how to handle a tie at the cutoff.",
+      "example": {
+        "title": "One event per type and two per year",
+        "body": "Lower gift ID wins a tie. Count the rows in each bucket before accepting the report.\n\n```\nWITH ranked AS (\n SELECT donor_type AS bucket, gift_id, amount,\n row_number() OVER (PARTITION BY donor_type ORDER BY amount DESC, gift_id) AS pos\n FROM gift JOIN donor USING (donor_id)\n)\nSELECT * FROM ranked WHERE pos <= 1 ORDER BY bucket, pos;\n```\n\n```\n   bucket   | gift_id |  amount  | pos\n------------+---------+----------+-----\n Alumni     |      49 |  5500.00 |   1\n Business   |      50 | 35000.00 |   1\n Individual |      48 |  7500.00 |   1\n(3 rows)\n```\n\n```\nWITH ranked AS (\n SELECT extract(year FROM gift_date)::int AS bucket, gift_id, amount,\n row_number() OVER (PARTITION BY extract(year FROM gift_date)::int ORDER BY amount DESC, gift_id) AS pos\n FROM gift\n)\nSELECT * FROM ranked WHERE pos <= 2 ORDER BY bucket, pos;\n```\n\n```\n bucket | gift_id |  amount  | pos\n--------+---------+----------+-----\n   2019 |       3 | 15000.00 |   1\n   2019 |       6 | 12000.00 |   2\n   2020 |       8 | 25000.00 |   1\n   2020 |      12 |  8000.00 |   2\n   2021 |      17 | 30000.00 |   1\n   2021 |      15 | 18000.00 |   2\n   2022 |      26 | 27500.00 |   1\n   2022 |      23 | 14000.00 |   2\n   2023 |      34 | 32000.00 |   1\n   2023 |      31 | 20000.00 |   2\n   2024 |      42 | 29000.00 |   1\n   2024 |      44 | 22000.00 |   2\n   2025 |      50 | 35000.00 |   1\n   2025 |      57 | 31000.00 |   2\n(14 rows)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Allocate two places",
+        "prompt": "Which outline returns exactly two gifts per year when every year has enough entries?",
+        "options": [
+          {
+            "text": "Order all amounts descending and take two",
+            "correct": false,
+            "feedback": "That gives two overall."
+          },
+          {
+            "text": "Number within each year by amount and ID, keep two",
+            "correct": true,
+            "feedback": "Each year starts again and ID resolves ties."
+          },
+          {
+            "text": "Rank by descending amount inside year and retain ranks through two",
+            "correct": false,
+            "feedback": "A tie can add extra rows."
+          },
+          {
+            "text": "Number by year within amount and retain two",
+            "correct": false,
+            "feedback": "This starts a group for each price."
+          }
+        ],
+        "rationale": "Choose the partition, define a total order and apply the cutoff outside."
+      },
+      "check": [
+        {
+          "question": "Why can’t WHERE use a ticket position just computed by a window in that SELECT?",
+          "options": [
+            "Filtering precedes window evaluation.",
+            "Positions exist only after display sorting.",
+            "Positions require a stored view.",
+            "Window results require a grouped input."
+          ],
+          "answer": 0,
+          "rationale": "An outer query can filter existing positions. Neither storage, display order nor grouping is required."
+        }
+      ],
+      "narration": "A designer is laying out a page for the annual report. Each calendar year gets two spaces for notable gifts. There is also a small sidebar with a single example from each donor type. You get an email asking for the top gifts. If you reply with one sorted list and tell the designer to take the first two rows, which years will appear?\n\nCheck the amounts at the end of the second example. Two very large gifts came in during twenty twenty five. A global cutoff can use both available places on a single year. It has no way to know that every year gets a fresh pair of spaces. That little phrase for each is doing an enormous amount of work.\n\nLet us handle the sidebar first. The thing being selected is a single gift. We need the donor classification to decide which events compete with one another. Follow the donor number from the event to the profile and bring back its type. Keep the event identifier in the working list. The designer may want to verify a particular entry before publication.\n\nPicture three small piles, each ordered from the largest amount down. We give each event a position within its own pile. A tie could cause a problem because the sidebar has room for just one event of each type. For this demonstration the smaller gift identifier gets the earlier position. The rule is easy to reproduce and it does not claim that one contribution was more valuable than the other.\n\nNow look at how we use the position. We calculate it inside the named request and read it outside. If you have tried to put the new position into the filter at the same level, you may have seen an error. It is tempting to read a query from the top down and assume that anything written on the first line is already available on the third.\n\nThink instead about the work that has to happen. The database determines which input rows survive the ordinary filter. It can then number the surviving rows. The position does not exist yet when that first filter makes its decision. The outer request receives a result with a position already attached. It can use that value just like any other column it receives.\n\nRead the three selected event numbers. The alumni example is gift forty nine. The business example is gift fifty. The individual example is gift forty eight. Those three records have very different amounts. The fact that they all occupy the first position tells you something about their separate comparisons. It tells you nothing about equal size across the three piles.\n\nTurn to the two spaces per year. Which pieces can we reuse? We still need an event number, an amount, a descending comparison and a tie decision. The comparison group changes to the calendar year of the gift. We can get that from the date without visiting the profile. Removing the unnecessary join makes the request easier to inspect.\n\nTake the earliest year. Gift three contributes fifteen thousand dollars and gift six contributes twelve thousand. Both have a place. In the following year the positions begin again. Trace the year and position together as you scan the result. If you see a position of three, something is wrong with the cutoff. If you see the same event twice, inspect what happened before numbering.\n\nSeven years appear in this file and each has enough events to fill both spaces. Fourteen rows is a sensible expectation. A count of fourteen alone does not establish that every year got two. Count each group or scan the ordered pairs. In another database a year with one eligible event would supply only one line. The ranking operation does not manufacture a second event.\n\nA different editor may care more about recognizing all ties than about staying within a fixed layout. In that case ask whether the editor means everyone tied at a qualifying place or everyone in the largest two distinct dollar levels. A pair of equal leaders is the simplest example that separates those policies. Draw it on a piece of paper before deciding which function to use.\n\nThere is one more way to change the meaning accidentally. Suppose the page is reserved for payments. If you number all events and then remove promises from the winners, you can end up with an empty space while a perfectly eligible payment remains further down the list. Establish eligibility before the competition begins when the question concerns the best eligible events.\n\nFor the activity, read each proposal as instructions you could hand to someone with paper cards. Ask where the person starts a fresh pile, how they settle equal amounts and when they stop. If you can answer those questions, the written query becomes a short translation of a policy you already understand. If you cannot, the designer deserves one more conversation before the page goes to print.\n\nA caption like two largest recorded gifts per year, with equal amounts settled by event number, will also help someone reconstruct the selection when the report is reviewed next spring.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "views",
+      "title": "Views and materialized views",
+      "concept": "A regular view saves a query definition. A materialized view stores results as of its last successful population or refresh. Specify acceptable delay and who monitors it.",
+      "example": {
+        "title": "A $75 receipt between refreshes",
+        "body": "Run in one session. Compare the same profile at creation, after insertion and after refresh. Rollback removes the demonstration objects and gift.\n\n```\nBEGIN;\nCREATE VIEW donor_giving_summary AS SELECT donor_id, sum(amount) AS dollars FROM gift GROUP BY donor_id;\nCREATE MATERIALIZED VIEW cached AS SELECT * FROM donor_giving_summary;\nSELECT v.dollars AS live, m.dollars AS stored FROM donor_giving_summary v JOIN cached m USING (donor_id) WHERE donor_id=1;\nINSERT INTO gift(gift_id, donor_id, department_id, amount, gift_date) VALUES (901,1,1,75,DATE '2025-12-31');\nSELECT v.dollars AS live, m.dollars AS stored FROM donor_giving_summary v JOIN cached m USING (donor_id) WHERE donor_id=1;\nREFRESH MATERIALIZED VIEW cached;\nSELECT v.dollars AS live, m.dollars AS stored FROM donor_giving_summary v JOIN cached m USING (donor_id) WHERE donor_id=1;\nROLLBACK;\n```\n\n```\nBEGIN\nCREATE VIEW\nSELECT 23\n   live   |  stored\n----------+----------\n 28000.00 | 28000.00\n(1 row)\nINSERT 0 1\n   live   |  stored\n----------+----------\n 28075.00 | 28000.00\n(1 row)\nREFRESH MATERIALIZED VIEW\n   live   |  stored\n----------+----------\n 28075.00 | 28075.00\n(1 row)\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Freshness contracts",
+        "prompt": "Choose the simplest view meeting the requirement. Assume ordinary reads can keep up unless a calculation is described as expensive.",
+        "categories": [
+          "View",
+          "Materialized view"
+        ],
+        "items": [
+          {
+            "text": "Slow regional rollup with an overnight refresh budget",
+            "category": "Materialized view"
+          },
+          {
+            "text": "Stock desk needs committed corrections immediately",
+            "category": "View"
+          },
+          {
+            "text": "Dispatch needs current vehicle availability",
+            "category": "View"
+          },
+          {
+            "text": "Costly monthly close totals reused until next close",
+            "category": "Materialized view"
+          },
+          {
+            "text": "Agents see changes at the next fresh snapshot",
+            "category": "View"
+          },
+          {
+            "text": "Heavy trend report allowed an hour of delay",
+            "category": "Materialized view"
+          }
+        ],
+        "rationale": "Store expensive results when delay is acceptable. Use a regular view for a fresh read."
+      },
+      "check": [
+        {
+          "question": "At noon the snapshot still omits a sale committed at ten. What would explain it?",
+          "options": [
+            "The ordinary view was defined yesterday.",
+            "A new index was built after ten.",
+            "The report was sorted before printing.",
+            "The stored result refreshed at nine."
+          ],
+          "answer": 3,
+          "rationale": "A materialized result keeps its last population. A regular view definition, index and ordering do not freeze values."
+        }
+      ],
+      "narration": "The phone rings at the foundation. A supporter made a payment this morning and wants to know whether it made it into the system. The person on the phone opens a dashboard and says the number looks exactly the same as yesterday. A colleague opens another screen and can see the new receipt. Which screen would you trust?\n\nFirst find out when each screen last obtained its data. One might be showing a fresh read of the ledger. The other might be showing a calculation prepared at midnight. Both could be doing exactly what their designers intended. The mistake may be using a planning report to answer a question about a transaction that happened five minutes ago.\n\nImagine that three teams all need recorded giving by profile. You could send each team the same query in an email. The first team saves a copy. The second edits it to exclude promises. The third fixes a spelling error in a column label and changes a filter while doing it. Six months later the teams are debating why their numbers differ.\n\nA view gives the definition a home in the database. The person responsible for the definition can give it a meaningful name and document the population. A reader can ask for just one profile from that view without having to reproduce the grouping logic. If the definition changes, you still have to communicate with readers and test their reports. At least you know where the shared calculation lives.\n\nRead the definition at the start of the exercise. We take recorded gifts, separate them by donor number and add the amounts. We have twenty three contributing profiles. A profile with no gift never reaches the grouping stage. If a reader expects every registered profile, that would be a different contract. Ask the question before calling something a complete roster.\n\nWe create a second object using that same definition. The word materialized means that we keep the resulting rows. Think of taking a printout of the totals and putting it in a binder. A quick glance at the binder can answer a question without opening every receipt. The paper has no way to know that a new receipt has arrived.\n\nOur exercise takes place inside a transaction on the disposable course database. Do the work in order using the same session. We want to observe our own proposed changes before undoing everything. Another connection will not see our uncommitted test gift. That is an important detail if you have several editor tabs open.\n\nAt the first comparison the two columns agree. The first profile has twenty eight thousand dollars in recorded giving. We then add a fictional payment of seventy five dollars with an explicit event number reserved for this test. Notice that we have not changed the definition of either report. The only thing that changed was an input row.\n\nRead the live column. It has risen to twenty eight thousand seventy five. The stored column still says twenty eight thousand. If you stopped here and opened a support ticket saying that a payment had vanished, you would send someone looking for an accounting problem when the real question was the age of a report.\n\nThe refresh step rebuilds the stored result from its definition. Once that succeeds, both sides agree again. The rollback takes away the test payment and the objects created for the exercise. If you need to repeat the experiment, begin at the top. A clean rollback is what makes this a useful classroom demonstration.\n\nHow should a team choose? Ask the person who makes the decision how old the answer may be. A planning meeting on Monday morning might work perfectly well from a calculation prepared after the weekend load. A person confirming receipts during a phone call needs a much more current answer. Ask also how often the calculation runs and how much work it requires.\n\nA materialized result brings an operating responsibility. Someone has to arrange refreshes, check whether they succeeded and decide what readers see after a failure. A timestamp that simply shows when the browser opened can mislead people. The useful time is the one that tells them how current the underlying information is. If the input load failed, a successful recalculation may still reflect old source data.\n\nA regular view can also appear old if the session is using an earlier snapshot or an application is caching its display. Follow the information all the way from the committed event to the reader before assigning blame. That habit will save you time on real reporting problems.\n\nFor each decision in the next exercise, put yourself in the position of the person relying on the result. Say how long they can wait for a correction and what happens if they act on yesterday’s number. Then decide whether it is worth storing a prepared answer. A useful reporting agreement includes both the meaning of a total and the point in time it represents.\n\nIf the question comes up again on the phone, you can now direct the employee to the current receipt record and explain when the planning display will catch up.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "triggers",
+      "title": "Triggers: closing the over-funded scholarship for good",
+      "concept": "A row CHECK can validate a positive amount. A trigger can inspect other rows as an insert arrives. Consider updates, concurrent sessions and changes to the award before calling a rule complete.",
+      "example": {
+        "title": "Stop another overage",
+        "body": "Audit the existing exception first. The insert-only demonstration locks the parent and tests an intentionally excessive allocation on another award. Expect an error. Run ROLLBACK separately if your client stops. Historical corrections need approval.\n\n```\nSELECT s.scholarship_id, s.name, s.amount, sum(f.amount_applied) AS funded FROM scholarship s JOIN scholarship_funding f USING (scholarship_id) GROUP BY s.scholarship_id HAVING sum(f.amount_applied)>s.amount;\n```\n\n```\n scholarship_id |              name              |  amount |  funded\n----------------+--------------------------------+---------+---------\n              3 | Finance Leadership Scholarship | 7500.00 | 8000.00\n(1 row)\n```\n\n```\nBEGIN;\nCREATE FUNCTION guard_amount() RETURNS trigger LANGUAGE plpgsql AS $$\nDECLARE cap numeric; used numeric;\nBEGIN\n SELECT amount INTO STRICT cap FROM scholarship\n WHERE scholarship_id=NEW.scholarship_id FOR UPDATE;\n SELECT coalesce(sum(amount_applied),0) INTO used FROM scholarship_funding\n WHERE scholarship_id=NEW.scholarship_id;\n IF used + NEW.amount_applied > cap THEN\n   RAISE EXCEPTION 'Funding exceeds award';\n END IF;\n RETURN NEW;\nEND;\n$$;\nCREATE TRIGGER funding_limit BEFORE INSERT ON scholarship_funding\nFOR EACH ROW EXECUTE FUNCTION guard_amount();\nINSERT INTO scholarship_funding(gift_id,scholarship_id,amount_applied) VALUES (60,1,10001);\nROLLBACK;\n```\n\n```\nBEGIN\nCREATE FUNCTION\nCREATE TRIGGER\nERROR:  Funding exceeds award\nCONTEXT:  PL/pgSQL function guard_amount() line 9 at RAISE\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Follow a proposed allocation",
+        "prompt": "Trace the insert from arrival to decision.",
+        "items": [
+          "A funding row is about to be inserted",
+          "The trigger function runs BEFORE the insert",
+          "It sums existing funding for that scholarship plus NEW",
+          "It compares the total with the scholarship amount",
+          "It raises an exception or lets the row through"
+        ],
+        "rationale": "The proposed value joins prior allocations before comparison. Reject the excess or return the new row."
+      },
+      "check": [
+        {
+          "question": "Which rule requires looking beyond one proposed row?",
+          "options": [
+            "A charge must be positive.",
+            "Allocations together must fit a budget.",
+            "A shipment needs a nonempty tracking code.",
+            "The end date must follow the start date."
+          ],
+          "answer": 1,
+          "rationale": "A cumulative cap depends on siblings. The other tests use values on one row."
+        }
+      ],
+      "narration": "Last week we found a scholarship with a problem. The Finance Leadership Scholarship has an award amount of seventy five hundred dollars. The funding rows attached to it add up to eight thousand. If you have spent time making every individual amount positive and every reference valid, that result can feel unfair. Which individual rule failed?\n\nThere may be no bad individual amount at all. Each allocation can point to a real gift and a real scholarship. Each can be positive. The question that exposes the problem is what happens when we put those rows together. The agreement is about the combined amount applied to one award.\n\nImagine an award of a thousand dollars. Six hundred has already been committed. Someone proposes another four hundred. We should be able to accept that proposal because it reaches the award amount exactly. Now change the proposal to four hundred and one. A single dollar changes the decision. A rule that only looks at the proposed amount and asks whether it is less than a thousand would accept both.\n\nWe could put a warning on the screen used by the foundation staff. That would help a person typing the allocation. Think about a file load that goes straight into the database, though. Or consider a second application written by another team. A check on one screen has no opportunity to intervene when the write arrives through another path.\n\nA trigger gives the database a chance to respond to an event on a table. Read the two parts of the demonstration separately. One part describes the work to do. The other attaches that work to a particular event. A function sitting by itself does nothing to incoming allocations until we connect it to the table.\n\nStart with the attachment. We want to act before a proposed funding row is inserted. We want the function called for each proposed row, because we need to inspect that row’s scholarship number and amount. The special name new gives the function access to those proposed values. It is a convenient way to ask which award we are about to affect.\n\nNow step through the function. It finds the parent scholarship and reads the amount authorized for it. Notice the request to lock the parent while we make the decision. Two people might otherwise look at the same remaining capacity at the same time. Taking a common lock is a way to coordinate writers that follow the same protocol.\n\nNext we add the funding already applied to that scholarship. What if this is the very first allocation? A sum over an empty set comes back missing. We need a starting balance of zero for this business rule. The expression around the sum provides that value. Without it, the first comparison could quietly come back unknown.\n\nWe add the proposed allocation to the balance and compare the result with the limit. A strict greater than comparison allows exactly full funding. If the proposal goes too far, the function raises an exception. Otherwise it returns the proposed row so the normal insert process can continue. Other constraints still have a say in whether the row is accepted.\n\nLook at the demonstration insert. We deliberately chose a value larger than any permitted award in this classroom design. We want an unmistakable refusal on a different scholarship. Read the error text. It should identify the funding limit. A duplicate key error or a missing parent would tell us that something failed but would leave our particular test unresolved.\n\nAfter that error the transaction needs recovery. Use the rollback shown in the example. Some editors stop when a statement fails, so you may need to submit that final line separately in the same session. The exercise installs its guard temporarily. Rolling back also removes the function and trigger created during the demonstration.\n\nWould I sign off on a production change after seeing that one message? I would ask for a successful small allocation, an exact fit, a refusal by the smallest possible excess and a test with competing sessions. I would also ask what happens if someone edits a previous allocation or reduces the parent award. An insert trigger by itself does not cover either operation. Isolation choices and the other ways writers acquire locks need review.\n\nThere is one more conversation with the foundation. We still have the historical excess of five hundred dollars. Perhaps someone assigned money to the wrong award. Perhaps an approved increase never made it into the system. Only the people responsible for those records can resolve that question. Keep the evidence and route the exception for review. Silently lowering a funding amount to make the report look clean could destroy information they need.\n\nThink back to the business rule you wrote near the start of the course. We can now trace that sentence to a specific calculation, a point in the write process and a recognizable error. That is how you give the next person a way to prove what a database rule actually protects. It also shows the people responsible for funding exactly where their judgment is still required.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "indexes-and-explain",
+      "title": "Indexes and reading EXPLAIN",
+      "concept": "An index trades storage and write work for an alternative lookup path. EXPLAIN estimates the plan. EXPLAIN ANALYZE executes it and reports actual rows and time. A sequential scan can be cheaper on a small table.",
+      "example": {
+        "title": "Read the access path before the clock",
+        "body": "The seed already has an index. Compare its plan with the plan after dropping it inside this disposable transaction. Then test a selective lookup on a larger scratch table before and after indexing. Times are approximate and machine dependent.\n\n```\nBEGIN;\nEXPLAIN SELECT * FROM gift WHERE donor_id=1;\nDROP INDEX ix_gift_donor;\nEXPLAIN SELECT * FROM gift WHERE donor_id=1;\nCREATE TEMP TABLE trials AS SELECT n AS donor_id FROM generate_series(1,100000) AS n;\nANALYZE trials;\nEXPLAIN ANALYZE SELECT * FROM trials WHERE donor_id=12345;\nCREATE INDEX trials_lookup ON trials(donor_id);\nEXPLAIN ANALYZE SELECT * FROM trials WHERE donor_id=12345;\nROLLBACK;\n```\n\n```\nBEGIN\n                      QUERY PLAN\n-----------------------------------------------------\n Seq Scan on gift  (cost=0.00..1.75 rows=7 width=22)\n   Filter: (donor_id = 1)\n(2 rows)\nDROP INDEX\n                      QUERY PLAN\n-----------------------------------------------------\n Seq Scan on gift  (cost=0.00..1.75 rows=7 width=22)\n   Filter: (donor_id = 1)\n(2 rows)\nSELECT 100000\nANALYZE\n                                             QUERY PLAN\n---------------------------------------------------------------------------------------------------\n Seq Scan on trials  (cost=0.00..1698.00 rows=1 width=4) (actual time=0.852..7.393 rows=1 loops=1)\n   Filter: (donor_id = 12345)\n   Rows Removed by Filter: 99999\n Planning Time: 0.056 ms\n Execution Time: 7.405 ms\n(5 rows)\nCREATE INDEX\n                                                         QUERY PLAN\n---------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using trials_lookup on trials  (cost=0.29..8.31 rows=1 width=4) (actual time=0.016..0.017 rows=1 loops=1)\n   Index Cond: (donor_id = 12345)\n   Heap Fetches: 1\n Planning Time: 0.086 ms\n Execution Time: 0.030 ms\n(5 rows)\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Is a scan a defect?",
+        "prompt": "A lookup on 60 short rows uses a sequential scan despite an available index. What is a reasonable explanation?",
+        "options": [
+          {
+            "text": "The indexed key must be unique for equality searches.",
+            "correct": false,
+            "feedback": "Ordinary indexes support duplicates."
+          },
+          {
+            "text": "The scan proves the planner has outdated statistics.",
+            "correct": false,
+            "feedback": "Current estimates can still favor scanning."
+          },
+          {
+            "text": "Reading a few pages directly costs less.",
+            "correct": true,
+            "feedback": "Index traversal and fetching rows also cost work."
+          },
+          {
+            "text": "The index can only support a sorted result.",
+            "correct": false,
+            "feedback": "Indexes also support selective filters."
+          }
+        ],
+        "rationale": "Compare estimated cost with actual work on representative data."
+      },
+      "check": [
+        {
+          "question": "An event table gains six indexes. Which workload may pay more immediately?",
+          "options": [
+            "Inserting event batches",
+            "Reading a rare event by its new key",
+            "Looking up a narrow date range",
+            "Finding the smallest indexed ID"
+          ],
+          "answer": 0,
+          "rationale": "Writes maintain additional entries. Selective reads and extrema may benefit instead."
+        },
+        {
+          "question": "Which observation requires executing the planned read?",
+          "options": [
+            "The proposed join method",
+            "The estimated output size",
+            "The expected scan cost",
+            "The actual rows at a scan node"
+          ],
+          "answer": 3,
+          "rationale": "ANALYZE observes execution. Plain EXPLAIN reports predictions and chosen operations."
+        }
+      ],
+      "narration": "A report is slow, and somebody in the meeting says we need an index. That is a reasonable hypothesis. Before we ask a database administrator to build anything, I want you to ask what the report is trying to retrieve. One receipt from a long history? Almost every receipt in that history? The difference could change our decision completely.\n\nThink about a folder with sixty short slips of paper in it. A colleague hands you a separate directory telling you where to find slips for a particular person. You would have to open the directory, find the entries and go back to the folder several times. If all the slips fit on a single sheet, you might just scan the sheet.\n\nThat is the intuition behind the first comparison. The classroom definition already gives us an index on the donor number in the gift table. We ask PostgreSQL how it would find gifts belonging to one profile. Look at the first line of the plan. A sequential scan means it expects to read through the table and evaluate a condition on the rows.\n\nNotice the estimated row count. The planner expects seven rows for this profile in our run. That is a prediction based on the information the planner has. The cost numbers beside it are relative planning units. You cannot read a cost of one point seven five as a promise to finish in one point seven five milliseconds.\n\nWe temporarily remove the existing index inside the transaction and ask the same question again. Both plans show the same basic approach. On this small copy, the planner already preferred to scan. We have learned something narrow and useful about one request on one size of table. We have no basis for removing the index from a growing operational system.\n\nNow we need a situation where the other access path has a fair chance. We generate a hundred thousand distinct numbers in a temporary table. There is no private information in that exercise. Each number occurs once. We ask the system to collect statistics so that it has a basis for estimating how selective an equality condition will be.\n\nPredict how many rows should survive a lookup for one of those numbers. Exactly one. Without an index the engine can still find it by examining candidates and rejecting nearly all of them. Find the line about rows removed by the filter. That measurement tells a more interesting story than the fact that the result only contains a single row.\n\nThis time we have asked for execution as well as planning. That distinction matters. A plain explanation lets you inspect a proposed approach. Adding analyze to the explanation actually runs the statement. If a colleague hands you a statement that changes records, do not casually run that version to see what it costs. Use an approved isolated test with a recovery plan.\n\nAfter we create the lookup index, examine the new plan from the bottom up. Find the condition that uses the index. The engine can now navigate to a very small part of an ordered structure. In our run the requested value is itself in that structure. An index only scan is possible. You may still see a visit to the underlying table to establish visibility.\n\nCompare the actual execution times printed on your screen. They give you an observation about this particular run. The second request may benefit from data already in memory. Your machine may have a different storage system, different statistics or other users competing for resources. I would repeat the measurement under comparable conditions before promising an improvement to a customer.\n\nLet us change the question. Suppose the report now asks for nearly every number in the temporary table. Visiting entries through a separate structure could cost more than reading the table straight through. Even a large table can be a perfectly sensible candidate for a sequential scan. The share of rows requested matters alongside the number stored.\n\nThere is also a bill for keeping that structure available. New entries have to appear in it. Changes to indexed values take work. The structure consumes space and requires maintenance. An application recording a steady stream of sensor events may care a great deal about the time required to accept another batch. Measure the effect on the writers as well as the readers.\n\nFinish by rolling back the demonstration. That restores the original gift index and removes our generated data. We deliberately avoided changing the permanent design on the strength of a classroom experiment.\n\nIf you were going back into that meeting, bring the exact request, the expected number of matches, the observed plan and a measurement under realistic conditions. Explain what you would compare after adding an index and what write cost would change your recommendation. You can now give a much better answer than pointing at the word scan and declaring that it must be the problem.\n\nOne last check matters more than the timing. Make sure you got the same identifier from both runs. A faster answer is valuable only when it still answers the original question.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "roles-and-least-privilege",
+      "title": "Roles and least privilege",
+      "concept": "A reporting role needs access to the schema and permission on the approved view. In an ordinary owner-checked view the owner needs base access. Check inherited and public grants too. Prove both the permitted and forbidden operation.",
+      "example": {
+        "title": "Can a reader see individual gifts?",
+        "body": "Use a disposable owner session with role creation permission. Step through the statements in one connection. After the expected denial recover at the savepoint, reset the role and roll back. A failure to assume the role is not a successful test.\n\n```\nBEGIN;\nCREATE VIEW donor_giving_summary AS SELECT donor_id, sum(amount) AS dollars FROM gift GROUP BY donor_id;\nCREATE ROLE summary_reader NOLOGIN;\nGRANT summary_reader TO CURRENT_USER;\nGRANT USAGE ON SCHEMA public TO summary_reader;\nGRANT SELECT ON donor_giving_summary TO summary_reader;\nSET ROLE summary_reader;\nSELECT * FROM donor_giving_summary ORDER BY donor_id LIMIT 3;\nSAVEPOINT probe;\nSELECT amount FROM gift LIMIT 1;\nROLLBACK TO probe;\nRESET ROLE;\nROLLBACK;\n```\n\n```\nBEGIN\nCREATE VIEW\nCREATE ROLE\nGRANT ROLE\nGRANT\nGRANT\nSET\n donor_id | dollars\n----------+----------\n        1 | 28000.00\n        2 |  4600.00\n        3 |  2400.00\n(3 rows)\nSAVEPOINT\nERROR:  permission denied for table gift\nROLLBACK\nRESET\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Scope the reader",
+        "prompt": "A dashboard may read its approved summary and a public calendar through views in a dedicated schema. No other access is needed.",
+        "categories": [
+          "Grant",
+          "Refuse"
+        ],
+        "items": [
+          {
+            "text": "Read original transactions",
+            "category": "Refuse"
+          },
+          {
+            "text": "Use the reporting schema",
+            "category": "Grant"
+          },
+          {
+            "text": "Change calendar dates",
+            "category": "Refuse"
+          },
+          {
+            "text": "Read the approved summary view",
+            "category": "Grant"
+          },
+          {
+            "text": "Read the approved calendar view",
+            "category": "Grant"
+          },
+          {
+            "text": "Create tables beside the views",
+            "category": "Refuse"
+          }
+        ],
+        "rationale": "Grant schema usage and the two required reads. Creation, source access and editing exceed the stated job."
+      },
+      "check": [
+        {
+          "question": "How can a reader see approved totals while lacking base access under ordinary view ownership?",
+          "options": [
+            "The view copies source grants to readers.",
+            "Schema usage authorizes all underlying reads.",
+            "The owner supplies base privileges.",
+            "A view stores a private copy of each row."
+          ],
+          "answer": 2,
+          "rationale": "The reader needs view permission. Ordinary owner checks cover sources. Usage alone grants no data and ordinary views store definitions."
+        }
+      ],
+      "narration": "A manager asks for a report that shows recorded giving by donor number. An analyst builds the report, checks the totals and emails a link to the reporting team. Everything looks fine until someone asks a very reasonable question. Could a reader of that report also open the underlying gift history and see every individual amount and date?\n\nThere are two separate decisions here. We agreed on a useful answer for a reporting team. We still need to decide what information those readers can retrieve through other paths. Hiding a button in a dashboard might make the screen easier to use. It tells us very little about what the database would allow if the reader used another tool.\n\nStart with the job. Our fictional readers have permission to see a profile number and a combined amount. They have no need to change receipts, create new database objects or inspect individual events. We can write those expectations down before anybody starts granting access. That gives us something concrete to test when we finish.\n\nA role is a database identity that can hold permissions. It can represent a group of users with a common responsibility. In this demonstration we create a role that cannot log in on its own. An authorized session can assume that role for the exercise. Nobody needs to set a shared password or send a credential to another person.\n\nLook at the object we are preparing for the readers. The view exposes a number and a sum. Its definition reaches into the gift table to do the calculation. We deliberately create the view while using an identity that can read the underlying data. Then we give the reporting role a limited path to ask for the result.\n\nThere are two pieces to that path. The role needs to be able to use the schema containing the object. It also needs permission to read the specific view. Think of finding a meeting room in a building. Being able to enter the building does not mean you can walk into any room. Knowing the room number is unhelpful if you cannot reach the floor.\n\nAn ordinary PostgreSQL view uses the view owner’s permissions for access to the underlying relations by default. The reader still needs permission on the view. There is a different mode that checks the invoking user’s underlying permissions. If your team deliberately chooses that mode, you need to revisit your expectations. Ask which definition was actually installed.\n\nWe are ready to test. Stay in one disposable session and follow the example statement by statement. The role change is the point where you stop looking at the result as the person who built it. If that change fails, pause. A successful read under your original administrative identity would tell you nothing about the experience of the intended audience.\n\nThe first read returns a few rows of the approved summary. Check the headings as well as the values. Do you see individual gift dates? Are there extra descriptive fields that nobody requested? An approved view that quietly grows new columns can expose information even when all of its grants still look exactly the same.\n\nBefore asking for the prohibited read, we mark a place in the transaction to which we can return. The direct request for an amount from the gift table should produce a permission denial. Read the error carefully. A missing object, a typing error or a connection failure would also prevent you from seeing a result. None of those confirms the access rule.\n\nAfter the expected error, recover to the saved point. That lets us continue the transaction, switch back to the original role and undo the exercise. The outer rollback removes the role and the objects created for this demonstration. Some tools stop sending statements after an error. Make sure that you actually finish the recovery steps.\n\nSuppose the direct read succeeds unexpectedly. Look for permissions the role received through membership in another group. Check what everyone has been granted through the public role. Ask whether you are even in the same session that ran the role change. Adding one narrow grant does nothing to remove broader rights that were already there.\n\nThere is a business question to ask even when every technical test passes. A summary by profile can still reveal an individual amount when the profile has only one gift. If the policy requires hiding amounts for small groups, we need a different reporting design. A permission check proves an access path. It cannot decide whether the information itself is appropriate to release.\n\nAs you work through the requests in the activity, keep a short description of the job in front of you. For each permission you would grant, identify the task that would fail without it. For each permission you would refuse, describe how you could verify that refusal. That pair of tests is a practical way to turn a general principle into a defensible access decision.\n\nIf the reporting job changes next month, return to those same tests. Remove permissions the reader no longer needs and record who approved the revised scope.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "sql-injection",
+      "title": "SQL injection and parameterized queries",
+      "concept": "Building command text from input can turn data into instructions. A quoted expression such as the textbook OR comparison can change a filter. Bind values through the driver and limit the application role. See [OWASP Top 10, 2025 edition, A05 Injection](https://owasp.org/Top10/2025/A05_2025-Injection/).",
+      "example": {
+        "title": "A name containing punctuation is still a name",
+        "body": "Python with psycopg. The unsafe construction is shown for review only. Use the bound call below it. The SQL block shows the equivalent literal for the fictional test value. The driver sends the value separately.\n\n```\n# Unsafe construction only\ntext = \"SELECT donor_id FROM donor WHERE name = '\" + name + \"'\"\n# Bound lookup\ncur.execute(\"SELECT donor_id FROM donor WHERE name = %s\", (name,))\n```\n\n```\nSELECT donor_id FROM donor WHERE name = 'James Alvarez';\n```\n\n```\n donor_id\n----------\n        4\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find the bound call",
+        "prompt": "In psycopg, q contains one unquoted %s value placeholder. Which call keeps the supplied name separate?",
+        "options": [
+          {
+            "text": "cur.execute(q, (name,))",
+            "correct": true,
+            "feedback": "The second argument supplies a one-element tuple."
+          },
+          {
+            "text": "cur.execute(q % (name,))",
+            "correct": false,
+            "feedback": "Python interpolates before execution."
+          },
+          {
+            "text": "cur.execute(q.replace(\"%s\", name))",
+            "correct": false,
+            "feedback": "Replacement changes the text."
+          },
+          {
+            "text": "cur.execute(prefix + name)",
+            "correct": false,
+            "feedback": "Concatenation gives the input control over command text."
+          }
+        ],
+        "rationale": "Use the database driver’s parameter interface."
+      },
+      "check": [
+        {
+          "question": "A surname includes an apostrophe. Why does binding work?",
+          "options": [
+            "The driver removes punctuation.",
+            "The driver checks names against existing rows.",
+            "The server grants fewer rights on that call.",
+            "The value stays separate from syntax."
+          ],
+          "answer": 3,
+          "rationale": "Parameters preserve legitimate characters as data. They neither change privileges nor verify business identity."
+        }
+      ],
+      "narration": "Suppose your last name includes an apostrophe. You enter it into a perfectly ordinary search box and receive an error from a database you never expected to encounter. You try the name without the punctuation and the error goes away. The application team may be tempted to put a note next to the search field asking people to leave out punctuation. What would that do to the quality of the directory?\n\nIt would ask people to change accurate information to accommodate a programming mistake. It could also turn a search for one person into a search for someone else. The important question for the person maintaining that system is how a character in a legitimate name became meaningful to the database as part of a command.\n\nImagine two sheets of paper. The first is a printed instruction to find a profile whose name matches a supplied value. The second holds the value itself. A reliable process keeps the instruction on the first sheet fixed and treats whatever appears on the second as a name to look for.\n\nIn the first piece of application code on the screen, somebody has decided to assemble one long line of text. The beginning comes from the developer. The middle comes from the search box. The ending comes from the developer again. By the time that line reaches the database, the pieces have been combined into a single instruction.\n\nThe database has to interpret punctuation in that instruction. It has no reliable way to reconstruct which characters the developer wrote and which characters arrived later. A quotation mark can affect where it thinks a text value ends. In the familiar classroom illustration, an extra logical comparison that is always true can change which rows qualify. That possibility is called SQL injection.\n\nWe can understand the risk without sending a hostile string to any service. The useful work here is to recognize an unsafe construction in code review and replace it. The first example is there to read. Leave it unexecuted. The second example shows the pattern we want an application team to use.\n\nFocus on the call that actually talks to the database. One argument supplies a fixed instruction with a marker in the place where the name belongs. Another argument supplies the name. The Python driver used here expects a sequence of parameters. That small comma after the single name is what makes the parenthesized value a tuple in Python.\n\nYou might recognize the percent sign and letter from other Python programs. In this particular interface the marker belongs to the database driver. If you ask Python to substitute the value into the string before handing it to the driver, you lose the separation. Look for two arguments at the execution boundary when you review this pattern.\n\nThe demonstration uses the fictional name James Alvarez. The matching donor number is four. The separate SQL display lets you verify that answer in the course database using a known value. It illustrates what the request means. In the application the name travels as a parameter. There is no step where the developer needs to invent a quoting scheme for each possible surname.\n\nConsider what else people can change on a report screen. They might choose a sort field from a menu. A column name has a different job from a name stored in a profile. A value placeholder generally cannot choose the column that becomes part of the instruction. Offer a short set of approved choices and map each one to a fixed expression controlled by the application.\n\nThere are good reasons to validate input as well. A form can reject an impossible date or a value longer than a business field allows. Those checks help explain errors to a person. They do not replace the separation of values from command text. A valid name can contain punctuation, spaces or characters a programmer did not anticipate.\n\nBring back what we learned about permissions. An application that only searches an approved directory should use an identity with just the access that search requires. Limiting privileges can reduce the consequences of a mistake. It does not fix a query that was assembled incorrectly. Keep both protections and test each one for the problem it is supposed to solve.\n\nFor a small acceptance test I would include an ordinary fictional name, a legitimate name with an apostrophe and a name absent from the directory. Agree on the expected result for each one. Verify that the application returns only the intended matches and that an ordinary miss produces a useful response. Keep personal records and sensitive error details out of shared logs.\n\nWhen you read the four choices in the exercise, trace the path of the supplied value until the moment of execution. Ask whether it is still a separate value at that moment. That question gets you much closer to the answer than looking for a particular punctuation mark or trusting a comment that calls the code safe.\n\nA reviewer unfamiliar with Python can still ask the right question. Show me where the instruction ends and where the data enters. Have the developer point to both.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "jsonb",
+      "title": "JSONB: flexible data inside a relational database",
+      "concept": "JSONB suits variable optional details consumed together. The arrow -> returns JSON, ->> returns text and @> tests containment. Stable fields used in keys, joins or validation deserve explicit types and constraints.",
+      "example": {
+        "title": "Find tour subscribers",
+        "body": "Compare one flexible document per profile with a typed channel field. The second design projects only the channel. A separate interests relation could enforce a shared event vocabulary.\n\n```\nBEGIN;\nCREATE TEMP TABLE prefs(donor_id int PRIMARY KEY, settings jsonb);\nINSERT INTO prefs VALUES\n (1,'{\"channel\":\"mail\",\"events\":[\"tour\",\"fair\"]}'),\n (2,'{\"channel\":\"email\",\"events\":[\"fair\"]}');\nSELECT donor_id, settings->>'channel' AS channel, (settings->'events')::text AS interests\nFROM prefs WHERE settings @> '{\"events\":[\"tour\"]}';\nCREATE TEMP TABLE channels(donor_id int PRIMARY KEY, channel text NOT NULL);\nINSERT INTO channels VALUES (1,'mail'),(2,'email');\nSELECT * FROM channels ORDER BY donor_id;\nROLLBACK;\n```\n\n```\nBEGIN\nCREATE TABLE\nINSERT 0 2\n donor_id | channel |    interests\n----------+---------+------------------\n        1 | mail    | [\"tour\", \"fair\"]\n(1 row)\nCREATE TABLE\nINSERT 0 2\n donor_id | channel\n----------+---------\n        1 | mail\n        2 | email\n(2 rows)\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Find a home",
+        "prompt": "Choose the storage design that best fits each use.",
+        "categories": [
+          "JSONB",
+          "Column"
+        ],
+        "items": [
+          {
+            "text": "Mandatory employee number referenced by payroll",
+            "category": "Column"
+          },
+          {
+            "text": "Optional device display settings returned together",
+            "category": "JSONB"
+          },
+          {
+            "text": "Birth date checked against eligibility rules",
+            "category": "Column"
+          },
+          {
+            "text": "Variable optional styling from several vendors",
+            "category": "JSONB"
+          },
+          {
+            "text": "Sparse preferences shown as one panel",
+            "category": "JSONB"
+          },
+          {
+            "text": "Unique warehouse code used in joins",
+            "category": "Column"
+          }
+        ],
+        "rationale": "Stable identity and shared rules favor columns. Variable document fragments can live together."
+      },
+      "check": [
+        {
+          "question": "Which preference most needs promotion to a column?",
+          "options": [
+            "An optional color used in one theme",
+            "A device-specific layout fragment",
+            "A sparse set of panel options",
+            "A required unique account code"
+          ],
+          "answer": 3,
+          "rationale": "Uniqueness and presence are central constraints. The other settings are optional and read together."
+        }
+      ],
+      "narration": "The foundation is planning a series of events. Some supporters want information about tours. Others care about the annual fair. A few have preferences about how a digital invitation should look on a particular device. A designer suggests adding a column for every option that anyone might ever select. Someone else suggests putting the entire donor profile into a flexible document. How would you decide what goes where?\n\nStart by asking what the team will do with each piece of information. Will it identify a person? Will another table need to refer to it? Does every record have to supply a value from a controlled list? Or will an application usually pick up a bundle of optional settings and display them together?\n\nPostgreSQL gives us a way to store a structured document in a column. The type we are using is called JSONB. Think of a small collection of labeled values. One label can hold a piece of text. Another can hold a list. The next profile can have a different collection of optional labels. The surrounding table can still have a normal key and participate in relationships.\n\nTake a look at our temporary table. The donor number is outside the document. We want a simple way to locate the preferences belonging to one known profile. We also want to permit only one settings row per number in this example. A primary key gives us that rule directly. In a permanent design we would consider a reference to the authoritative donor table as well.\n\nRead the two documents as if you were preparing invitations. The first profile prefers mail and has expressed interest in both a tour and a fair. The second prefers email and has selected only the fair. Before you inspect the query, predict how many profiles should qualify for a tour announcement. Write down the preferred channel you expect beside the qualifying number.\n\nThere are three small pieces of notation in the example. The single arrow lets us reach into the document and keep the result in its structured representation. That is useful for the event list because we may want to work with the list again. Here we convert that result to text at the end simply to make the display easy to inspect.\n\nThe double arrow gives us a text value directly. We use it for the communication channel. Look at the difference between the short word in the channel column and the brackets around the event interests. They describe different kinds of information. If a later operation requires a number or a date, remember that extracting text alone does not verify that it is a valid number or date.\n\nThe symbol with the at sign asks a containment question. We supply a small document describing the interest we want to find. The first stored document includes that interest alongside another one. It can satisfy the search without being identical to our small description. The second document has the right label but lacks the requested event.\n\nNow imagine a third document that has no events label. Should we treat that as a firm refusal to hear about tours? We know only that the recorded document does not contain the requested interest. Silence, an explicit decision and a setting that was never collected can have different meanings. The communications team needs to define those meanings before anyone sends a message.\n\nIn the second table we pull the preferred channel into a required text column. That makes presence easy to enforce. A rule limiting values to approved channels could be added there too. We deliberately leave the interest list out of this second display. If the organization runs a real event catalog, it might deserve a separate relationship between a supporter and an event.\n\nThink back to the normalization work. A collection may look convenient when a screen saves it all at once. If the business starts asking how many distinct people selected each approved event, whether an event code exists and who changed a selection, the collection has become a set of business facts in its own right. A relation with one row per selection may serve those requirements better.\n\nThere are costs even when the flexible design is appropriate. Two teams could spell the same setting differently. One could store a number while another stores a word. Decide who owns the document format, what happens when a key is absent and how older documents will be handled when the screen changes. Flexibility shifts some decisions to the people who read and write the document.\n\nRoll back both temporary designs after comparing them. Then try a small thought experiment for the activity. Imagine the attribute you are classifying becomes part of a monthly regulatory report. Would you still be comfortable leaving its spelling and type to each application? Now imagine a decorative option that only one device understands. The right storage decision follows from the promises you need to keep about that information.\n\nWhen those promises change, revisit the design. An optional preference that becomes a required business code deserves a migration plan and a check of the existing values.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "checking-ai-sql",
+      "title": "Checking SQL an AI assistant wrote",
+      "concept": "Before running an AI draft, define the population and grain. Check names against the schema and relationships against keys. Predict counts, reconcile money independently and test an edge case. Disclose assistance. You own the result.",
+      "example": {
+        "title": "How many alumni payments arrived and what were they worth?",
+        "body": "The draft counts pledges and repeats events for multiple credentials. Remove promises and inspect event identity. Then qualify alumni by membership. Independently use the donor role as a control.\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift JOIN degree USING (donor_id);\n```\n\n```\n gifts | dollars\n-------+----------\n    31 | 85500.00\n(1 row)\n```\n\n```\nSELECT count(*) AS joined, count(DISTINCT gift_id) AS events FROM gift JOIN degree USING (donor_id) WHERE NOT is_pledge;\n```\n\n```\n joined | events\n--------+--------\n     30 |     21\n(1 row)\n```\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift g WHERE EXISTS (SELECT 1 FROM alumni a WHERE a.donor_id=g.donor_id) AND NOT is_pledge;\n```\n\n```\n gifts | dollars\n-------+----------\n    21 | 51500.00\n(1 row)\n```\n\n```\nSELECT count(*) AS gifts, sum(amount) AS dollars FROM gift JOIN donor USING (donor_id) WHERE donor_type='Alumni' AND NOT is_pledge;\n```\n\n```\n gifts | dollars\n-------+----------\n    21 | 51500.00\n(1 row)\n```"
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Review before release",
+        "prompt": "Arrange the review to establish expectations before execution.",
+        "items": [
+          "Restate the business question and the grain",
+          "Check every table and column against the schema",
+          "Check each join key and its cardinality",
+          "Predict the row count, then run it",
+          "Reconcile a total or test a boundary"
+        ],
+        "rationale": "Define meaning, inspect the schema and relationships, then challenge predictions using independent evidence."
+      },
+      "check": [
+        {
+          "question": "Before trusting a suggested invoice field, what evidence establishes its meaning?",
+          "options": [
+            "The schema and field definition",
+            "A plausible set of preview values",
+            "A matching name from another system",
+            "The assistant’s confidence rating"
+          ],
+          "answer": 0,
+          "rationale": "Check local metadata and meaning. A plausible preview or outside convention cannot establish either."
+        },
+        {
+          "question": "A report promises one row per active policy. Which defect can a surplus row count expose?",
+          "options": [
+            "A mislabeled currency symbol",
+            "An incorrect premium on one policy",
+            "Repeated rows from multiple riders",
+            "A misspelled regional heading"
+          ],
+          "answer": 2,
+          "rationale": "A one-to-many match can multiply policies. Incorrect values or labels can preserve every count."
+        }
+      ],
+      "narration": "An assistant hands you a report with one line. It says alumni made thirty one payments worth eighty five thousand five hundred dollars. There is no error message. The column headings look professional. The person preparing the board packet is ready to copy the numbers. You have time for a quick review. What piece of evidence would make you comfortable putting your name under that line?\n\nStart by putting the draft aside for a moment. Read the request from the foundation. We want to count payments made by alumni and add their amounts. Say what a line of evidence would represent before we collapse the evidence into a single total. I would expect one row for each qualifying gift. If a graduate has earned several credentials, that should have no effect on the value of a payment.\n\nThere are two useful promises in that description. Every event must be a payment, and every qualifying event must contribute exactly once. You can test each promise independently. This is why it helps to write down your expectations before a polished answer has a chance to influence you.\n\nOpen the database definition. Find the gift identifier, the reference to a donor, the amount and the field that distinguishes a pledge. Look at how alumni are identified. There is an alumni record tied to the profile. There is also a table of credentials earned by alumni. Those two tables answer different questions.\n\nA draft could have invented a column with a perfectly reasonable name. The database would usually complain about that quickly. Our draft is more interesting because every name it uses exists. Even the connection on donor number looks reasonable. You have to ask how many records on the other side can match a single event.\n\nPicture one graduate who has earned two degrees and made a single payment of a hundred dollars. Connect the receipt to each of the two credentials. Read the resulting pairs aloud. Receipt and first degree. Same receipt and second degree. Add the amount on those two lines and you will report two hundred dollars. The database has done exactly what the written request asked.\n\nThere is another problem hiding behind that one. The draft includes everything in the gift table that finds a credential. We asked for money paid. A promise can have a valid donor number and match a credential as easily as a payment. We need to remove the promises before we celebrate any progress on the duplication problem.\n\nLook at the second output. We have removed the pledges but kept the questionable relationship for diagnosis. There are thirty joined rows and only twenty one different gift identifiers. Nine extra appearances have survived. That difference is evidence about multiplicity. It does not mean nine different people have duplicate records. One event can contribute several extra appearances.\n\nHow would you repair the calculation? Go back to the definition of membership. We need evidence that the profile belongs to an alumnus. We do not need the text of a degree, the year it was awarded or even the number of credentials. An existence test on the alumni relation gives the event a yes or no without producing extra copies of it.\n\nThe corrected result is twenty one payments and fifty one thousand five hundred dollars. The number of distinct events in our diagnostic happened to agree with this count. Be careful about relying on that alone. If the credential join had excluded an alumnus who had no credential recorded, the distinct count could have been too low. We want an independent route.\n\nUse the classification on the donor profile and follow the gift’s reference to that one profile. Restrict the records to payments again. The count and the amount agree with our repaired answer on this seed. That is reassuring. If the profile classification and subtype membership ever disagree, take the discrepancy to the owner of those records.\n\nA shortcut worth avoiding is summing distinct dollar amounts. Think of two graduates who each sent a hundred dollars. There are two legitimate gifts and one distinct amount. Removing equal values would erase somebody’s contribution. Identity lives on the event key. Use that identity when investigating repetition.\n\nBefore you send the report, ask whether a date range or a missing field could change the answer. For a request limited to a period, try an event right at each edge. For optional information, predict what happens to a record without it. Keep the test as small as you can while still distinguishing the correct interpretation from the tempting one.\n\nFor instance, a report through December should include a receipt on the last afternoon of December and leave out the first receipt in January. Think about whether the stored value includes a time of day. Midnight on the last date could cut an entire afternoon out of your analysis.\n\nIf you used an assistant, describe what you asked it to do, what you verified and what you changed. Use permitted fictional data and follow the course disclosure rule. You should be able to explain the difference between the original amount and the corrected one in your own words. The director deserves that explanation from the person who approved the report.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "ai-sql-clinic",
+      "title": "AI SQL clinic",
+      "concept": "Read the requested output before inspecting the code. Give a concrete counterexample, change one thing and rerun. Keep a tiny test that would expose a recurrence.",
+      "example": {
+        "title": "Three drafts for a peer review",
+        "body": "Each request below comes with the query an AI assistant drafted and the result it returned. Every query runs without an error, and every one answers the wrong question. Before you open the reveal cards, write down the error in each draft and the repair you would make.\n\n**Count graduates with credentials.**\n\n```\nSELECT count(*) AS graduates FROM degree;\n```\n\n```\n graduates\n-----------\n        14\n(1 row)\n```\n\n**Count profiles missing a phone.**\n\n```\nSELECT count(phone) AS missing FROM donor;\n```\n\n```\n missing\n---------\n      22\n(1 row)\n```\n\n**Label the first three gifts with their donors.**\n\n```\nSELECT g.gift_id, d.name FROM gift g JOIN donor d ON d.donor_id=g.department_id ORDER BY g.gift_id LIMIT 3;\n```\n\n```\n gift_id |      name\n---------+---------------\n       1 | David Okonkwo\n       2 | Margaret Chen\n       3 | David Okonkwo\n(3 rows)\n```"
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Call the error",
+        "prompt": "State one defect and the direction of its effect first.",
+        "items": [
+          {
+            "label": "Count people with credentials.\nSELECT count(*) AS graduates FROM degree;",
+            "content": "Repeated degrees inflate the count. Count distinct owners.\n\n```\nSELECT count(DISTINCT donor_id) AS graduates FROM degree;\n```\n\n```\n graduates\n-----------\n        12\n(1 row)\n```"
+          },
+          {
+            "label": "Count profiles missing a phone.\nSELECT count(phone) AS missing FROM donor;",
+            "content": "A column count measures present values. Subtract from all profiles.\n\n```\nSELECT count(*) - count(phone) AS missing FROM donor;\n```\n\n```\n missing\n---------\n       3\n(1 row)\n```"
+          },
+          {
+            "label": "Identify the donors on the first three gifts by ID.\nSELECT g.gift_id, d.name FROM gift g JOIN donor d ON d.donor_id=g.department_id ORDER BY g.gift_id LIMIT 3;",
+            "content": "A department number can coincide with a donor number. Follow the gift’s donor key.\n\n```\nSELECT g.gift_id, d.name FROM gift g JOIN donor d ON d.donor_id=g.donor_id ORDER BY g.gift_id LIMIT 3;\n```\n\n```\n gift_id |         name\n---------+----------------------\n       1 | Margaret Chen\n       2 | Eleanor Fitzgerald\n       3 | Queen City Logistics\n(3 rows)\n```"
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A margin query compiles and its row count matches. What defect could remain?",
+          "options": [
+            "A reference to a nonexistent column",
+            "Using list cost instead of actual cost",
+            "An unmatched parenthesis in the expression",
+            "A missing required table alias in a reference"
+          ],
+          "answer": 1,
+          "rationale": "Both costs may be valid fields. The other defects prevent successful execution."
+        }
+      ],
+      "narration": "For the next few minutes you are the person reviewing someone else’s work. There are three short requests on your screen. Each comes with a draft that runs. There is one main problem in each. Give yourself a moment to diagnose the problem before you uncover a correction. A useful review tells the author which assumption to change and how to know the change worked.\n\nThe first request comes from a person ordering graduation materials. We want the number of people represented in the credential file. Imagine laying all of the credential records on a long table. Someone counts the sheets and tells you to order fourteen packets. Is that enough information to place the order?\n\nMake up the smallest example you can. One person earns an undergraduate degree and comes back a few years later for a graduate degree. There are two perfectly valid pieces of paper. There is one person standing at the counter. The issue is the unit we counted. A file can contain no duplicate records at all and still produce the wrong count for a particular request.\n\nLook at what the first draft counts. Every credential contributes one. Look for the field that connects credentials to their owners. If we count the different owner numbers represented in the file, we get twelve. Compare those numbers with the original fourteen. That difference tells us how many extra packets we would have ordered under the first interpretation.\n\nWould you use a person’s name to decide whether two sheets belong together? Consider two graduates with the same name or one graduate whose name changed. The identifier in the relationship gives us stronger evidence. And if the request changed to everyone in the alumni directory, including people without a recorded credential, we would need to start from a different population.\n\nThe second request comes from a team planning a telephone campaign. They need to know how many profiles lack a phone number. The draft returns twenty two. Before looking at the expression, think about the maximum possible answer. There are twenty five profiles. A count of twenty two is possible, so an ordinary range check will let this one through.\n\nPicture a sheet with four cells in a phone column. Three contain a number and one is empty. When you ask for a count of values in that column, put a mark beside each cell that actually has a value. You get three marks. The team asked about the cell without a mark. That is the exact opposite of the quantity we just measured.\n\nThere are two straightforward ways to recover the number. Count every profile, then subtract the number with a recorded phone. Or identify the rows where the phone is missing and count the surviving rows. Our correction uses subtraction. Twenty five minus twenty two gives three. On this file a missing value has a precise database meaning. A field containing spaces would need its own quality check.\n\nNow to the third draft. The team wants to put the correct donor beside the earliest three gift identifiers. The response contains three gift numbers and three perfectly believable names. This is the kind of mistake that can slip past a reviewer who checks only that the columns are filled.\n\nPick up the definition of the gift table. Find the two references that tell us who contributed and which academic unit received the gift. Both fields contain numbers. A department can happen to use the same number as an unrelated donor. That coincidence makes the comparison legal for the database and meaningless for the report.\n\nFollow the first event. The bad draft labels it David Okonkwo. The corrected path identifies Margaret Chen. If you had mailed a thank you based on the first result, a real person could have received a message about someone else’s contribution. The fact that we still have exactly three lines offers very little comfort.\n\nRead the relationship in a complete sentence before you approve the repair. The donor number on a gift refers to the identifier of the person or organization making that gift. Put your finger on each side of the comparison and verify that both refer to that same kind of thing. A matching data type is only the beginning of the review.\n\nTry a second event where the two reference numbers happen to agree. The bad comparison could now produce the right label by accident. Keep a case where those numbers differ in your test set so you can actually distinguish the paths.\n\nStep back and compare the evidence that exposed each defect. We needed a person with two credentials to challenge the first method. We needed to mark present and absent values separately for the second. We needed the actual relationship and one known identity for the third. A single universal check would have missed at least one of these mistakes.\n\nOpen the cards and explain each correction as though the original author were sitting beside you. Start with what the requester needed, point to the first place where the logic departed from it and give a small observation that distinguishes the two answers. That is a practical review habit whether your colleague wrote the first draft or obtained it from a coding assistant.",
+      "activityMinutes": 4
+    },
+    {
+      "id": "oltp-vs-analytics",
+      "title": "Transactional versus analytical databases",
+      "concept": "Online transaction processing (OLTP) handles individual changes to current records. Analytical processing (OLAP) often scans history. Extract, transform and load (ETL) or load before transforming (ELT) into a warehouse or lakehouse. Compare [Google BigQuery](https://docs.cloud.google.com/bigquery/docs/introduction) and [Databricks lakehouse architecture](https://docs.databricks.com/aws/en/lakehouse/).",
+      "example": {
+        "title": "Dollars by department and calendar year",
+        "body": "One join suffices because the date lives on gift. Compare that live path with a flattened copy. The second read has no join but the copy needs a refresh policy.\n\n```\nSELECT name, yr, sum(amount) AS dollars FROM (\nSELECT d.name, extract(year FROM g.gift_date)::int AS yr, g.amount\nFROM gift g JOIN department d USING (department_id)\n) AS events GROUP BY name, yr ORDER BY name, yr;\n```\n\n```\n         name        |  yr  | dollars\n---------------------+------+----------\n Accounting          | 2019 |  5000.00\n Accounting          | 2020 |  2000.00\n Accounting          | 2021 |  6900.00\n Accounting          | 2022 |  1600.00\n Accounting          | 2023 |  9600.00\n Accounting          | 2024 |  7500.00\n Accounting          | 2025 |  2850.00\n Biology             | 2019 |   750.00\n Biology             | 2020 |   600.00\n Biology             | 2022 |  1800.00\n Biology             | 2025 |  3700.00\n Finance             | 2019 |  1000.00\n Finance             | 2020 | 25000.00\n Finance             | 2021 | 30000.00\n Finance             | 2022 | 28600.00\n Finance             | 2023 | 34400.00\n Finance             | 2024 | 30400.00\n Finance             | 2025 | 66000.00\n History             | 2020 |   400.00\n History             | 2022 |   950.00\n History             | 2023 |   550.00\n History             | 2024 |  1050.00\n Information Systems | 2019 | 17500.00\n Information Systems | 2020 | 12500.00\n Information Systems | 2021 | 28200.00\n Information Systems | 2022 | 13500.00\n Information Systems | 2023 | 31000.00\n Information Systems | 2024 | 39400.00\n Information Systems | 2025 | 38300.00\n Marketing           | 2019 | 12000.00\n Marketing           | 2021 |  1200.00\n Marketing           | 2022 | 14000.00\n Marketing           | 2024 | 17350.00\n Marketing           | 2025 | 17500.00\n(34 rows)\n```\n\n```\nBEGIN;\nCREATE TEMP TABLE reporting AS SELECT d.name, extract(year FROM g.gift_date)::int AS yr, g.amount\nFROM gift g JOIN department d USING (department_id);\nSELECT name, yr, sum(amount) AS dollars FROM reporting GROUP BY name, yr ORDER BY name, yr;\nROLLBACK;\n```\n\n```\nBEGIN\nSELECT 60\n         name        |  yr  | dollars\n---------------------+------+----------\n Accounting          | 2019 |  5000.00\n Accounting          | 2020 |  2000.00\n Accounting          | 2021 |  6900.00\n Accounting          | 2022 |  1600.00\n Accounting          | 2023 |  9600.00\n Accounting          | 2024 |  7500.00\n Accounting          | 2025 |  2850.00\n Biology             | 2019 |   750.00\n Biology             | 2020 |   600.00\n Biology             | 2022 |  1800.00\n Biology             | 2025 |  3700.00\n Finance             | 2019 |  1000.00\n Finance             | 2020 | 25000.00\n Finance             | 2021 | 30000.00\n Finance             | 2022 | 28600.00\n Finance             | 2023 | 34400.00\n Finance             | 2024 | 30400.00\n Finance             | 2025 | 66000.00\n History             | 2020 |   400.00\n History             | 2022 |   950.00\n History             | 2023 |   550.00\n History             | 2024 |  1050.00\n Information Systems | 2019 | 17500.00\n Information Systems | 2020 | 12500.00\n Information Systems | 2021 | 28200.00\n Information Systems | 2022 | 13500.00\n Information Systems | 2023 | 31000.00\n Information Systems | 2024 | 39400.00\n Information Systems | 2025 | 38300.00\n Marketing           | 2019 | 12000.00\n Marketing           | 2021 |  1200.00\n Marketing           | 2022 | 14000.00\n Marketing           | 2024 | 17350.00\n Marketing           | 2025 | 17500.00\n(34 rows)\nROLLBACK\n```"
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Route the work",
+        "prompt": "Pick the dominant workload.",
+        "categories": [
+          "Transactional",
+          "Analytical"
+        ],
+        "items": [
+          {
+            "text": "Record an incoming receipt",
+            "category": "Transactional"
+          },
+          {
+            "text": "Compare seven graduating cohorts",
+            "category": "Analytical"
+          },
+          {
+            "text": "Explore seasonal revenue by region",
+            "category": "Analytical"
+          },
+          {
+            "text": "Correct a mailing preference",
+            "category": "Transactional"
+          },
+          {
+            "text": "Estimate market mix over five years",
+            "category": "Analytical"
+          },
+          {
+            "text": "Reserve one seminar seat",
+            "category": "Transactional"
+          },
+          {
+            "text": "Approve a single adjustment",
+            "category": "Transactional"
+          },
+          {
+            "text": "Compare historical cancellation rates",
+            "category": "Analytical"
+          }
+        ],
+        "rationale": "Operational work changes individual records. The comparisons summarize history."
+      },
+      "check": [
+        {
+          "question": "Why repeat a product category in a daily reporting extract?",
+          "options": [
+            "To enforce source uniqueness",
+            "To make price updates atomic",
+            "To avoid defining a refresh cycle",
+            "To simplify frequent category scans"
+          ],
+          "answer": 3,
+          "rationale": "Repetition serves repeated reads but requires refresh discipline and supplies no operational integrity."
+        }
+      ],
+      "narration": "It is Monday morning and the foundation has two requests for its database team. One employee is trying to record a new gift while the supporter is on the phone. Across the hall a planning group wants seven years of giving by department so it can explore trends. Both requests are legitimate. Should the database handle them in exactly the same way?\n\nThink about what the employee on the phone needs. The correct profile has to be found quickly. The department has to exist. The amount has to satisfy the rules. When the employee confirms the receipt, the change needs to be safely recorded. The next person who looks up the transaction expects a trustworthy answer about its current state.\n\nWe have spent much of this course designing for that kind of work. Store a fact in a place where it can be changed consistently. Use a key to identify the record. Use a reference to keep an event connected to a real participant. Keep related changes together so a failure does not leave half a business operation behind. These are familiar concerns in online transaction processing.\n\nNow sit down with the planning group. They may want to read nearly every gift. They want to switch between years, compare several departments, change the grouping and run the calculation again. A delay of a few hours in the arrival of a new transaction may be perfectly acceptable if everyone understands the reporting cutoff.\n\nThe first query on screen answers the planning question directly from our operational design. We have the date and the amount on the gift. A department number on that event points to a name in the department table. One connection gives us all the fields required here. There is no reason to bring in another table just to make the request look sophisticated.\n\nRead the first few lines for Accounting. We see five thousand dollars in the earliest year and two thousand in the next. Each displayed line is a combination of an academic unit and a year in which activity occurred. An absent combination has no entry. A planner who wants every possible cell in a grid would need an explicit list of years and departments to start from.\n\nThe next example creates a temporary reporting copy. Imagine writing the department name, calendar year and gift amount on one card for each event. Now all the information needed for that particular calculation is on the card. We can sort the cards into piles and add the amounts without looking up the department again.\n\nCompare the two displays. Look at the Accounting amounts and then pick a different department further down. If we have changed only where we obtained the labels, the groups and the amounts should agree. Roll back after the comparison. We are trying out a reading pattern in a disposable space. The operational records remain the place where staff make changes.\n\nWhat did we pay for that convenience? We copied the same department name onto many rows. Imagine that a department changes its name in July. Do we want the new name on every historical report? Or should last year’s report continue to show the name that appeared when the gift arrived? The copy forces us to decide how history will be represented and when corrections will arrive.\n\nA larger organization may move information from several operational systems into a separate environment for analysis. You will hear people talk about extracting, transforming and loading the data. One team may validate and shape the records before loading the destination. Another may load them into a restricted area first and transform them using resources at the destination. The order of those steps explains the two abbreviations on screen.\n\nA warehouse can provide a shared place for agreed reporting measures. A lakehouse brings management and analytical capabilities to data held in a lake architecture. You can explore the linked platform descriptions for examples. Product names change more quickly than the questions you should ask about ownership, refresh schedules, history and access.\n\nAt the scale of our classroom database, a separate reporting system would be hard to justify on performance grounds alone. A direct read is simple and gives us the latest visible information. At larger scale, repeated scans may compete with the work of recording new events. Multiple departments may also need a consistent definition of a measure that draws on several systems. Those are reasons to evaluate a dedicated design.\n\nConsider a late correction. Staff fix the receipt at noon, after the planning copy has been built. Someone needs to decide whether to rebuild the report or wait until the next load. An explicit rule for corrections can prevent two teams from circulating different versions of the same meeting packet.\n\nFor the activity, listen for the person waiting on the answer. Is someone trying to complete one business event right now? Is a team trying to compare a long history across categories? Start with the dominant need. Then ask what delay is acceptable and what the answer should mean after a correction. Those are the questions you will carry into the next course when you design an analytical model on purpose.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "star-schema",
+      "title": "A first star schema",
+      "concept": "A fact table records measures at a declared level of detail. Dimension tables supply the labels used to group them. A surrogate key is a warehouse-assigned identifier independent of a source business code.",
+      "diagram": {
+        "title": "Foundation giving: a star schema preview",
+        "source": "erDiagram\n  DIM_DATE ||..o{ FACT_GIFT : \"dates\"\n  DIM_DONOR ||..o{ FACT_GIFT : \"gives\"\n  DIM_DEPARTMENT ||..o{ FACT_GIFT : \"receives\"\n  DIM_GIFT_TYPE ||..o{ FACT_GIFT : \"classifies\"\n  FACT_GIFT {\n    int gift_key PK\n    int date_key FK\n    int donor_key FK\n    int department_key FK\n    int gift_type_key FK\n    decimal amount\n  }\n  DIM_DATE {\n    int date_key PK\n    date full_date\n    int year\n    int quarter\n  }\n  DIM_DONOR {\n    int donor_key PK\n    string donor_type\n    string name\n  }\n  DIM_DEPARTMENT {\n    int department_key PK\n    string name\n  }\n  DIM_GIFT_TYPE {\n    int gift_type_key PK\n    string payment_or_pledge\n  }",
+        "description": "A star schema with one fact table in the center and four dimension tables around it. FACT_GIFT has one row per gift. Its key is gift_key. It holds the measure amount and four foreign keys: date_key, donor_key, department_key and gift_type_key. DIM_DATE (key date_key) holds full_date, year and quarter. DIM_DONOR (key donor_key) holds donor_type and name. DIM_DEPARTMENT (key department_key) holds the department name. DIM_GIFT_TYPE (key gift_type_key) says whether a gift is a payment or a pledge. Each dimension row relates to zero or many fact rows, and each fact row relates to exactly one row in each dimension. All four relationships are non-identifying: the fact table has its own key.",
+        "steps": [
+          {
+            "text": "The fact table, **FACT_GIFT**: one row per gift, with the **amount** measure.",
+            "highlight": [
+              "FACT_GIFT"
+            ]
+          },
+          {
+            "text": "When: **DIM_DATE** lets you group by year or quarter.",
+            "highlight": [
+              "FACT_GIFT",
+              "DIM_DATE"
+            ]
+          },
+          {
+            "text": "Who and where: **DIM_DONOR** and **DIM_DEPARTMENT**.",
+            "highlight": [
+              "FACT_GIFT",
+              "DIM_DONOR",
+              "DIM_DEPARTMENT"
+            ]
+          },
+          {
+            "text": "What kind: **DIM_GIFT_TYPE** separates payments from pledges.",
+            "highlight": [
+              "FACT_GIFT",
+              "DIM_GIFT_TYPE"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Trace a year and a department",
+        "body": "One row per gift. Each event points to one date, donor, department and gift type. Each dimension member can describe zero or many events. Follow the date key to year and the department key to its name. Group by those labels and add the fact amount once per event. Use type to separate payments from promises. IS7034 develops this design further."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Place the measure",
+        "prompt": "Where should scholarship dollars by fund and semester come from?",
+        "options": [
+          {
+            "text": "Semester calendar",
+            "correct": false,
+            "feedback": "It supplies the academic period."
+          },
+          {
+            "text": "Disbursement lines",
+            "correct": true,
+            "feedback": "Each line records a measurable amount for one fund and period."
+          },
+          {
+            "text": "Fund directory",
+            "correct": false,
+            "feedback": "It supplies descriptive labels."
+          },
+          {
+            "text": "Recipient profile",
+            "correct": false,
+            "feedback": "It describes a person who may receive many payments."
+          }
+        ],
+        "rationale": "Use the disbursed amount at its declared grain, then group through the relevant labels."
+      },
+      "check": [
+        {
+          "question": "Which statement declares the grain of a parcel fact?",
+          "options": [
+            "One row per parcel scan",
+            "Grouped by route and weekday",
+            "Delivery cost in dollars",
+            "Indexed by parcel number"
+          ],
+          "answer": 0,
+          "rationale": "Grain identifies the event a row represents. Units, report groups and indexes cannot specify that event."
+        },
+        {
+          "question": "Where should a retailer store the actual quantity sold on each ticket line?",
+          "options": [
+            "Sales line fact",
+            "Product catalog dimension",
+            "Register location dimension",
+            "Accounting period dimension"
+          ],
+          "answer": 0,
+          "rationale": "Quantity belongs to the sale. Catalog, location and period describe its context."
+        }
+      ],
+      "narration": "Imagine that a new analyst joins the foundation on the morning of the planning meeting. The first request is for dollars by department by year. The second adds donor type. The third asks whether the picture changes when we look at payments alone. How many different reporting tables would you like that analyst to have to learn before lunch?\n\nWe can give the analyst a useful starting point by identifying the event that all three questions share. Each time the foundation records a gift we have a date, a donor, a receiving department, a classification as payment or pledge and a dollar amount. We can preserve those observations and give the analyst a small set of ways to describe them.\n\nStart at the middle of the diagram. Say the following sentence before you even look at the field names. One row represents one recorded gift. That sentence declares the grain of the fact table. Keep it beside you as you decide what belongs in the middle. If a proposed field makes you hesitate, ask whether you can give it exactly one meaningful value for that event.\n\nThe dollar amount is a good candidate. Each gift in our classroom system carries one amount. Assuming a common currency and a consistent definition of giving, we can add the amounts across events. The result can answer a question about the whole history or a particular slice of it. A number that identifies the event has a very different purpose. Adding a column of identifiers would make no business sense.\n\nNow follow the line to the date dimension. Each event points to one date record. A date can describe many events, and a calendar can include dates on which nothing happened. The date record gives the analyst a full date, a year and a quarter. That can save a great deal of disagreement if the organization later adds an agreed fiscal calendar.\n\nFollow the next connection to the donor dimension. We can find a name and a donor type. Both describe the person or organization associated with an event. If the request is a comparison of types, the analyst can use the classification and leave individual names off the report. The fact that a field is available does not mean every audience should see it.\n\nThe department dimension tells us which academic unit received the gift. The gift type dimension tells us whether the event represents a payment or a pledge. Picture those four descriptive tables around the central event. The arrangement gives the star schema its familiar name. The written description below the diagram gives you another way to follow the same paths.\n\nTake one record and work through the original question. Pick up its department key and find the department name. Pick up its date key and find the year. Imagine a grid with department names down the left and years across the top. Find the intersection of the two labels. Add the amount to that cell exactly once. Repeat the procedure for the remaining events.\n\nFor the second request, bring the donor type into the grid. You might make a separate page for each type. The underlying events have stayed the same. If you add the pages back together, you should recover the original grid, provided every event found a single matching donor description and you used the same population.\n\nThe third request changes that population. Follow the gift type connection and keep the events marked as payments. Tell the audience what you removed. If the totals fall, that could be the expected consequence of the new definition. Comparing the difference with the recorded promises is a useful way to catch an accidental omission.\n\nSome of the identifiers in a warehouse may be assigned during the reporting load. We call these surrogate keys. They let the warehouse manage its own identity for a descriptive row even when operational systems have their own numbering conventions. There are important questions about changes over time that we leave for the next course.\n\nHere is a trap to think about before we leave the diagram. A single gift can support several scholarship allocations. Imagine attaching each allocation to our central row and repeating the entire gift amount on every resulting line. A contribution supporting three awards could appear three times. The new rows describe allocations. They need a measure appropriate to that finer grain if we want to add them.\n\nThat example is one reason to make the grain a sentence the whole team can read. A developer can test the number of events. A business owner can challenge whether a promise belongs in a payment measure. A report author can decide which descriptions to bring into a calculation without having to guess what the middle represents.\n\nWhen you move into IS seventy thirty four, you will spend more time on these reporting choices. For now, look away from the picture and describe one path in words. Start with an event, give its amount, find the labels that put it into a group and explain how you know it contributed once. That is enough to read your first star.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "course-wrap",
+      "title": "What you built, and what's next",
+      "concept": "Follow one business rule from interview through diagram, dependencies, implementation, query and review. Finish Assignment 6 and Quiz 6 in Canvas. The individual week 7 final has 45 questions in 120 minutes, one attempt, open notes and no AI.",
+      "example": {
+        "title": "What happened to the foundation spreadsheet?",
+        "body": "M01 identified repeated contact facts. M02 attached allocation amounts to the gift and award relationship. M03 checked the composite key. M04 built the funding table. M05 exposed a $500 overage. M06 tested a guard against a further invalid insert. The original exception still needs a documented decision."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Build a study route",
+        "prompt": "Choose where to revisit the issue before opening each card.",
+        "items": [
+          {
+            "label": "Where did you learn to ask whether participation was optional?",
+            "content": "M02, participation. Translate the rule in both directions."
+          },
+          {
+            "label": "Which module tests partial dependencies?",
+            "content": "M03, second-normal-form. Inspect each proper subset of a candidate key."
+          },
+          {
+            "label": "Where can you rehearse a failed reference?",
+            "content": "M04, testing-constraints. Predict which write the database rejects."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "You are scheduling the individual open-notes final. Which plan complies?",
+          "options": [
+            "Two one-hour sessions with no AI",
+            "One two-hour session with AI review",
+            "One two-hour attempt without AI",
+            "One four-hour attempt without AI"
+          ],
+          "answer": 2,
+          "rationale": "Reserve an uninterrupted 120 minutes. Open notes does not authorize AI, extra time or a restart."
+        }
+      ],
+      "narration": "Think back to the first time you saw a spreadsheet with a person’s details repeated beside every transaction. If someone had asked you to prepare a report that afternoon, you might have been tempted to sort the sheet, fix a few obvious misspellings and start adding. You now have a different set of questions to ask before you trust that total.\n\nLet us follow one of those questions all the way through the course. A supporter sends a gift and asks the foundation to put part of it toward a scholarship. Where do we put the amount that was applied? More importantly, how do we know that the amount makes sense when other gifts arrive?\n\nIn our first week we practiced listening for the things the organization needs to remember. A supporter can have a continuing relationship with the foundation. A gift happens at a particular time. The award has its own identity. Seeing those distinctions lets you ask what would happen to the history if somebody changed a name or corrected a mailing address.\n\nIn the second week we had to draw relationships precisely enough for another person to disagree with us. Try reading the funding relationship in both directions. A gift can help several awards. An award can receive help from several gifts. We need somewhere to describe each particular pairing. A diagram with a clear written equivalent lets someone check that interpretation even if they have never used our drawing software.\n\nThe third week gave us a way to test what depends on what. The amount authorized for an award belongs with the award. The amount applied from a particular gift belongs to the connection. If you copied the authorized amount onto every allocation, a later adjustment would give you several places to fix the same information. You can now explain why that is risky using the determinants.\n\nIn week four you turned a design into objects a database could enforce. An allocation had to reference existing records. An amount had to be positive. You practiced predicting an error and reading the message to decide whether the right rule had fired. You also learned to undo an experiment so a failed test would not become part of the next person’s starting data.\n\nLast week we used those records to ask a business question. When we combined the allocations and compared them with the authorized award, we found five hundred dollars more than the limit. Notice how much prior work went into interpreting that number. We had to know which amounts belonged together, what the comparison meant and how a join might repeat an event.\n\nThis week you watched an attempted insert fail for an explicit reason. You also saw why that demonstration leaves us with work to do. Somebody still has to investigate the earlier discrepancy. Other ways of changing the data deserve tests. You can explain the difference between preventing one kind of future error and settling an existing exception.\n\nTake a minute to think about which part of that journey you would most like to practice again. If you find yourself guessing at which end of a relationship is optional, go back to the written business rule. If a total seems too large, follow one event through the joins. If a report looks old, ask when the source changed and when the reporting copy was built.\n\nCanvas has the final assignment and the sixth quiz. Follow the assignment instructions for disclosing any help. The checks you write should describe evidence you personally examined. The quiz is open notes and you may use two attempts with the higher score kept. Work without an AI assistant on the quiz. There is no discussion this week.\n\nWeek seven has no new class material. Set aside an uninterrupted block for the comprehensive final in Canvas. You will have forty five questions, two hours and one attempt. The exam is individual and open notes. AI assistance is not permitted. Check the posted deadline before you begin so you have the full time available. The study guide connects the topics with individual sections and your earlier assignments.\n\nI would organize those notes around decisions. Find a relationship you revised after asking a better question. Find a query whose output surprised you. Keep the explanation of what changed beside each one. That makes a much more useful reference than a long collection of correct answers with no account of how you reached them.\n\nThe star schema points toward the next course. You will take information collected to operate a business and prepare it for a different audience that needs to understand patterns over time. The habit of stating what one row means will go with you. So will the responsibility to explain where each measure came from.\n\nThank you for working through the foundation with me. The next time somebody shows you a convincing number, ask them to trace one real event through the calculation. Be ready to do the same for your own work. That is a contribution you can make in a meeting whether or not you are the person who wrote the original query.",
+      "activityMinutes": 2
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Name intermediate results and state what each row means.",
+      "Define ties and ordering before selecting a winner or comparing periods.",
+      "Test the freshness of a view, the rejection of a bad write and the cost of an index.",
+      "Bind inputs, limit privileges and check drafted queries against independent evidence.",
+      "Declare a fact’s grain before choosing measures and dimensions."
+    ],
+    "next": "Week 7 has no new lessons. Finish Assignment 6 and Quiz 6, then use the study guide for the Canvas final. IS7034 continues the star schema work."
+  },
+  "presence": {
+    "overview": "Watch Brett’s weekly overview and course-close exam briefing in Canvas. The module page links the checklist, study guide and deadlines.",
+    "discussion": "There is no discussion this week. Use the time for Assignment 6, quiz 6 and the final exam study guide, all on the Canvas module page."
+  }
+}

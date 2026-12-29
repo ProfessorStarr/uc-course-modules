@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "banner": "Sample module for trying out the player. This is demonstration content, not course material.",
+  "course": {
+    "code": "DEMO",
+    "title": "Player demo",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M00-player-tour",
+    "title": "Batch vs. streaming data",
+    "estimatedMinutes": 15,
+    "overview": "Every organization moves data, but not always at the same speed. Some data is gathered up and processed on a schedule; some is handled the moment it arrives. Knowing the difference, and when each one is worth its cost, is a core skill for anyone who designs or manages information systems.",
+    "objectives": [
+      {
+        "text": "Explain the difference between batch and streaming data processing and trace an event through a streaming pipeline.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Classify business scenarios as better suited to batch or streaming.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Evaluate the trade-offs of latency, cost and complexity when choosing an approach.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "two-ways",
+      "title": "Two ways data moves",
+      "concept": "**Batch processing** collects data over a period of time and processes it all at once, on a schedule: every night, every hour, at month end.\n\n**Streaming processing** handles each event as it happens, usually within seconds, so systems can react while the moment still matters.\n\n- Batch asks: *what happened during the period?*\n- Streaming asks: *what is happening right now, and what should we do about it?*",
+      "example": {
+        "title": "Payroll and fraud detection",
+        "body": "Payroll runs as a batch: hours are collected all week and paychecks are calculated once, on schedule. A day's delay costs nothing.\n\nCard fraud detection streams: each swipe is scored in milliseconds, because a fraud alert that arrives tomorrow morning is worthless."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Try it: batch or streaming?",
+        "prompt": "For each scenario, choose the approach that fits best.",
+        "categories": [
+          "Batch",
+          "Streaming"
+        ],
+        "items": [
+          {
+            "text": "Monthly customer invoices",
+            "category": "Batch"
+          },
+          {
+            "text": "A ride-share app showing the driver's location",
+            "category": "Streaming"
+          },
+          {
+            "text": "An end-of-day sales report for store managers",
+            "category": "Batch"
+          },
+          {
+            "text": "Blocking a suspicious card transaction",
+            "category": "Streaming"
+          },
+          {
+            "text": "The quarterly financial close",
+            "category": "Batch"
+          },
+          {
+            "text": "Recommending products while a shopper browses",
+            "category": "Streaming"
+          }
+        ],
+        "rationale": "The deciding question is how fast the business needs to act. If acting tomorrow is fine, batch is simpler and cheaper."
+      },
+      "check": [
+        {
+          "question": "Which statement best describes batch processing?",
+          "options": [
+            "Each event is processed within seconds of arriving",
+            "Data is collected over time and processed together on a schedule",
+            "Data is only stored, never processed",
+            "Processing happens on the user's device"
+          ],
+          "answer": 1,
+          "rationale": "Batch groups data over a period, such as a day or a month, and processes it together at a scheduled time."
+        }
+      ],
+      "narration": "Let's start with the basic idea. Data moves through an organization in one of two broad ways. The first is batch processing. In batch, we collect data over a period of time, like a day or a month, and then process all of it at once, on a schedule. Payroll is the classic example. Hours come in all week, and paychecks are calculated on payday. Nobody is harmed if the calculation waits until Friday.\n\nThe second way is streaming. In streaming, each event is handled the moment it arrives, usually within seconds. Think about your credit card. When you tap it, the issuer decides in a fraction of a second whether the charge looks like fraud. If that decision waited until a nightly batch, the thief would be long gone.\n\nSo here's a simple way to tell them apart. Batch answers the question: what happened during the period? Streaming answers: what is happening right now, and what should we do about it? In the activity, sort a few real business scenarios into batch or streaming, and notice what drives each choice."
+    },
+    {
+      "id": "choosing",
+      "title": "Choosing between them",
+      "concept": "Streaming sounds better because it's faster, but speed has a price. Three questions settle most decisions:\n\n1. **How fast must the business act?** If the value of the data drops sharply within minutes, streaming earns its keep.\n2. **What will it cost to build and run?** Streaming systems run all the time and are harder to test, monitor and fix.\n3. **How much does completeness matter?** Some reports must include every record, including late arrivals, which favors batch or a scheduled correction.\n\nMany teams use both: stream the decisions that can't wait, and batch the reporting that needs to be complete.",
+      "example": {
+        "title": "An insurer's claims process",
+        "body": "When a customer reports an accident, an insurer can stream that first notice of loss: score its urgency, flag possible fraud and route it to the right adjuster within minutes.\n\nThe same insurer can run its reserve and loss reports as a batch at month end, when completeness and audit trails matter more than speed."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Decide on your answer before opening each one.",
+        "items": [
+          {
+            "label": "A retailer wants hourly inventory updates for restocking. Streaming or batch?",
+            "content": "Probably **frequent batch** (often called micro-batch). Hourly is fast enough to restock, and avoids the cost of true streaming."
+          },
+          {
+            "label": "A hospital monitors patient vital signs for sudden changes. Streaming or batch?",
+            "content": "**Streaming.** Minutes matter, and an alert delayed until the next batch could cost a life."
+          },
+          {
+            "label": "A university calculates semester GPAs. Streaming or batch?",
+            "content": "**Batch.** Grades are final at a point in time, and completeness matters far more than speed."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A team proposes streaming for a report that executives read once a month. What's the strongest objection?",
+          "options": [
+            "Streaming can't handle financial data",
+            "The added cost and complexity buy no business value at that pace",
+            "Monthly reports are illegal to automate",
+            "Batch systems can't produce charts"
+          ],
+          "answer": 1,
+          "rationale": "If nobody acts on the data faster than monthly, streaming's extra cost and operational burden don't pay off."
+        }
+      ],
+      "narration": "Streaming sounds like the obvious winner, because faster seems better. But speed has a price, and good architects ask three questions before they choose.\n\nFirst, how fast does the business actually need to act? If the value of the data drops sharply within minutes, streaming earns its keep. Second, what will it cost to build and run? Streaming systems run around the clock, and they're harder to test, monitor and fix when something breaks. Third, how much does completeness matter? Some reports have to include every record, even ones that arrive late, and that usually favors batch.\n\nHere's an example from insurance. When a customer reports an accident, the insurer can stream that first report: score how urgent it is, flag anything that looks like fraud, and route it to the right adjuster in minutes. But the same company runs its month-end reserve reports as a batch, because those need to be complete and auditable, not instant. Most real organizations do both. In the activity, make your prediction first, then reveal the answer.",
+      "diagram": {
+        "title": "What a streamed claim report connects to (simplified data model)",
+        "source": "erDiagram\n  POLICYHOLDER ||..o{ POLICY : holds\n  POLICY ||..o{ CLAIM : has\n  CLAIM ||..|| LOSS_REPORT : \"starts with\"\n  POLICYHOLDER {\n    int policyholder_id PK\n    string name\n  }\n  POLICY {\n    int policy_id PK\n    int policyholder_id FK\n    string product\n  }\n  CLAIM {\n    int claim_id PK\n    int policy_id FK\n    string status\n  }\n  LOSS_REPORT {\n    int report_id PK\n    int claim_id FK, UK\n    datetime reported_at\n  }"
+      }
+    },
+    {
+      "id": "pipeline",
+      "title": "Inside a streaming pipeline",
+      "concept": "A streaming pipeline is a chain of components, each with one job. Step through the diagram, then read the details:\n\n- **Producers** create events, such as an app recording a tap or a sensor sending a reading.\n- A **message broker** receives events and buffers them so a slower processor can catch up within retention limits.\n- A **stream processor** reads events, filters, enriches or aggregates them, and applies business rules.\n- A **serving store** keeps the results where applications can read them quickly.\n- **Consumers** act on the results: a dashboard updates, an alert fires, a decision is made.",
+      "example": {
+        "title": "A delivery app's live map",
+        "body": "Each driver's phone produces a location event every few seconds. The broker queues them, a processor matches each location to an order and estimates arrival time, the result lands in a fast store, and the customer's app reads it to move the dot on the map."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build the pipeline",
+        "prompt": "Put the stages of a streaming pipeline in order, from where an event starts to where someone acts on it. Use the Up and Down buttons.",
+        "items": [
+          "A producer creates an event",
+          "The message broker receives and holds the event",
+          "The stream processor applies business rules",
+          "The serving store saves the result",
+          "A consumer acts on the result"
+        ],
+        "rationale": "Events flow from producer to broker to processor to store to consumer. The broker in the middle is what keeps the pipeline reliable when one stage slows down."
+      },
+      "check": [
+        {
+          "question": "Why does a streaming pipeline usually include a message broker between producers and processors?",
+          "options": [
+            "To make the events look nicer",
+            "To buffer events while a processor catches up",
+            "To convert streaming data into monthly reports",
+            "Because processors can't read data from producers"
+          ],
+          "answer": 1,
+          "rationale": "The broker decouples the stages and buffers events, so a processor can catch up before retained events expire."
+        }
+      ],
+      "narration": "Let's look inside a streaming pipeline. It's really a chain of components, and each one has a single job.\n\nIt starts with producers. A producer is anything that creates an event: an app recording a tap, a sensor sending a reading, a payment terminal reporting a transaction. Those events flow into a message broker. The broker's job is to receive events and hold them while the processor catches up. That buffer has limits. If a processor falls too far behind, older events can expire before it reads them. Next, a stream processor reads the events and does the real work: filtering out noise, adding context, adding up totals, and applying business rules. The results go into a serving store, which keeps them where applications can read them quickly. And finally, consumers act on the results. A dashboard updates, an alert fires, or a decision gets made.\n\nPicture a delivery app's live map. Each driver's phone sends a location every few seconds, the broker queues those events, a processor matches them to orders and estimates arrival times, and your app reads the result to move the dot on the map. Now try putting the stages in order yourself.",
+      "diagram": {
+        "title": "A basic streaming pipeline, from event to action",
+        "source": "flowchart LR\n  P[Producer] -->|event| B[Message broker]\n  B --> S[Stream processor]\n  S --> D[(Serving store)]\n  D --> C[Consumer]",
+        "steps": [
+          {
+            "text": "A **producer** creates an event, such as a driver's phone reporting its location.",
+            "highlight": [
+              "P"
+            ]
+          },
+          {
+            "text": "The **message broker** buffers the event until the processor can read it or retention expires.",
+            "highlight": [
+              "P",
+              "B"
+            ]
+          },
+          {
+            "text": "The **stream processor** reads events and applies business rules.",
+            "highlight": [
+              "P",
+              "B",
+              "S"
+            ]
+          },
+          {
+            "text": "The **serving store** keeps results where applications can read them fast.",
+            "highlight": [
+              "P",
+              "B",
+              "S",
+              "D"
+            ]
+          },
+          {
+            "text": "A **consumer** acts on the result: the map updates or an alert fires.",
+            "highlight": [
+              "P",
+              "B",
+              "S",
+              "D",
+              "C"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Batch processes data together on a schedule; streaming processes each event as it arrives.",
+      "Choose by how fast the business must act, what it costs to run, and how much completeness matters.",
+      "Most organizations use both: stream the decisions that can't wait, batch the reporting that must be complete."
+    ],
+    "next": "In a real module, this is where the next topic is previewed and the assignment is introduced."
+  },
+  "presence": {
+    "overview": "Your instructor's weekly overview video and announcements are in Canvas.",
+    "discussion": "Describe one process at an organization you know that runs as a batch today but would create real value as a stream. What would it cost to change, and is it worth it?"
+  }
+}

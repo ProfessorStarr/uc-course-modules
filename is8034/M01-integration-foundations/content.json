@@ -1,0 +1,1268 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M01-integration-foundations",
+    "title": "Why the numbers don't match",
+    "estimatedMinutes": 132,
+    "overview": "Three departments report different numbers from valid records. Learn to identify the business meaning of each measure, reconcile differences, and select an integration pattern that makes scattered data useful and trustworthy.",
+    "objectives": [
+      {
+        "text": "Explain why businesses integrate data, and what it costs them when they don't.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Classify data as structured, semi-structured or unstructured, and choose a suitable format (CSV, JSON or Parquet).",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Compare batch with event-driven integration, and ETL with ELT.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Choose between a warehouse, a lake and a lakehouse for a stated need, comparing BigQuery, Databricks and Snowflake on neutral criteria.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "welcome",
+      "title": "Welcome: how this course works",
+      "concept": "Integration is the work of making independently recorded facts usable together. This course follows a fictional retailer, Millrace Outfitters, through decisions about data movement, storage, testing and trust. The interactive lecture teaches the reasoning; guided Google Skills work provides hands-on experience. Canvas is the source for course activities and deadlines.",
+      "example": {
+        "title": "A transferable skill",
+        "body": "A manager asks for a reliable inventory report. Instead of immediately choosing a tool, an integration practitioner identifies the inventory owner, the reporting grain, the acceptable delay and the controls needed to establish trust."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Before you begin",
+        "prompt": "Predict the answer, then reveal each explanation.",
+        "items": [
+          {
+            "label": "Where are current activities and links?",
+            "content": "Start with the Canvas module page. It is the authority for activities and deadlines."
+          },
+          {
+            "label": "Do I need extensive programming experience?",
+            "content": "Some SQL helps; guided activities develop practical familiarity. Focus on the meaning of each operation."
+          },
+          {
+            "label": "Why practice a guided process?",
+            "content": "Understanding why each step is necessary lets you adapt the process when the business problem changes."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "After following a guided integration exercise, which ability best demonstrates transferable understanding?",
+          "options": [
+            "Repeat the original exercise with identical inputs",
+            "Describe the documented capabilities of the service",
+            "Adapt the design to a changed business requirement",
+            "Improve the execution time of the original procedure"
+          ],
+          "answer": 2,
+          "rationale": "Adapting the design transfers the reasoning to a new case. Repeating the exercise or speeding it up stays with the known procedure, and describing the service covers the tool rather than the problem."
+        }
+      ],
+      "narration": "Imagine that you have just joined a company as its new analytics lead. Your first request sounds straightforward. The operations director wants to know how much inventory is available. You find a warehouse application, a website, a store register and a spreadsheet that someone in purchasing maintains. Each contains something called available inventory. Which one do you use? That question is the beginning of data integration. You could learn the syntax of a hundred tools and still make a poor choice if you have not understood what those numbers mean. Our work in this course is to develop the judgment that comes before the tool selection.\n\nWe will follow an imaginary company called Millrace Outfitters. It sells outdoor equipment through stores and a website. A separate partner delivers online orders. Finance keeps track of the money. There is no single application that knows everything about the business, and that is not a defect in itself. Each application was built to support a particular process. A register must complete a sale quickly. A delivery system must route a package. A ledger must support accounting controls. Our job is to bring the relevant facts together without pretending that those applications have the same purpose.\n\nWhen you encounter a new term, ask what problem it solves. A pipeline is a repeatable way to move or process data. A warehouse makes analytical tables available for queries. A stream delivers a sequence of changes. These are means, not goals. The goal might be avoiding a canceled order, producing an accurate financial statement or understanding why customers return products. We will develop vocabulary in the context of those decisions, rather than treating it as a list of products to memorize.\n\nThe interactive lecture includes explanations, worked examples and opportunities to make a decision before seeing feedback. Use the transcript if you prefer reading or want to look back at a particular explanation. When a practice question appears, resist the temptation to open its explanation immediately. Try to justify an answer first. If you choose incorrectly, compare your reasoning with the feedback. A wrong answer that exposes an assumption is useful practice. The hands-on experience complements that reasoning. The course uses guided Google Skills labs. We also discuss tools and approaches such as GitHub, dbt, Kafka, Databricks and Snowflake in the context of their roles, without requiring accounts in those other platforms.\n\nSome SQL familiarity will help. If you have written a query before, you already know that a table can be filtered or joined to another table. We will build on that foundation. If you are coming from a management background, focus on what each operation does to the business facts. For example, a join that removes unmatched orders may produce a smaller number than the source system. You do not need to be a database administrator to ask whether that is appropriate. Conversely, if you have a technical background, practice translating your choices into the language of someone who funds a project. The ability to describe an operational benefit and its limitations is just as valuable as being able to execute a command.\n\nOver the course, we will move from the problem of reconciling reports to building repeatable, versioned and tested pipelines. We will consider when distributed computing is justified, learn to work with nested records, examine changes that arrive continuously, and explore how to keep analytical results accurate while controlling resource use. The topics connect. A test you write later is more useful if you understand the grain of the data now. A streaming design is more useful if you know who needs the result and how quickly they can act.\n\nBegin each module from its Canvas page. It contains the current links and activities. The examples in the lecture are fictional so that we can reason about them without exposing an organization's records. When you bring examples from your own experience, preserve the business logic and remove identifying information. You can learn from a problem without sharing the actual customer or employee involved.\n\nKeep a short record of the assumptions you encounter as you practice. For example, when a source table has an order identifier, note whether it identifies an entire purchase or one item within it. When a result seems unexpected, write down the question you would ask the source owner. This habit will help you later when a pipeline needs to be tested or explained to a colleague. You are practicing how to reason from evidence.\n\nAt the end of this first module, I want you to be able to sit in a meeting where two reports disagree and ask useful questions rather than immediately declare that one must be broken. You should be able to explain which facts are recorded, how they are moved, how old they can be, and why one storage design is better suited to the decision than another. That is a practical skill, whether you become an engineer, analyst or manager.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "numbers-dont-match",
+      "title": "Three reports, three revenue numbers",
+      "concept": "Reports can disagree without corrupt records. Compare **definition** (what counts), **grain** (what one row represents), and **timing** (when an event is recognized and the reporting cutoff). Reconcile differences explicitly rather than forcing unlike measures to match.",
+      "example": {
+        "title": "Three valid totals (fictional)",
+        "body": "| Measure | Amount |\n|---|---:|\n| Orders placed | $120,000 |\n| Orders shipped | $108,000 |\n| Cash received | $101,000 |\n\nOf the placed orders, $12,000 remains unshipped. Of the shipped amount, $7,000 remains unpaid. For this simplified example assume no prior-period receipts, returns or taxes. Thus $120,000 − $12,000 − $7,000 = $101,000. The measures answer different questions."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Diagnose the mismatch",
+        "prompt": "Two daily sales reports count identical transactions, but one closes at local midnight and one at UTC midnight. What is the main cause?",
+        "options": [
+          {
+            "text": "Different reporting grain",
+            "correct": false,
+            "feedback": "Both count the same transactions."
+          },
+          {
+            "text": "Different time boundaries",
+            "correct": true,
+            "feedback": "The same transaction can fall on different reporting dates."
+          },
+          {
+            "text": "A duplicate customer identifier",
+            "correct": false,
+            "feedback": "No duplicate is described."
+          },
+          {
+            "text": "Different definitions of a sale",
+            "correct": false,
+            "feedback": "The definition is held constant."
+          }
+        ],
+        "rationale": "The time cutoff alone changes which records enter the day."
+      },
+      "check": [
+        {
+          "question": "Two teams give you conflicting totals. What should you establish before changing a pipeline?",
+          "options": [
+            "Which extract was generated most recently",
+            "Whether a shared aggregation can reconcile the totals",
+            "Whether a join key is available across both systems",
+            "What each total measures and its reporting cutoff"
+          ],
+          "answer": 3,
+          "rationale": "What each total counts, and its cutoff, tells you whether the two are comparable. Freshness, aggregation and join keys may matter later, but changing them first could hide a legitimate difference."
+        },
+        {
+          "question": "Which difference is primarily a definition issue?",
+          "options": [
+            "A duplicated source extract inflates the published measure",
+            "A truncated record loses part of its transaction amount",
+            "One report refreshes before a late source file arrives",
+            "One measure deducts refunds; another counts gross sales"
+          ],
+          "answer": 3,
+          "rationale": "Deducting refunds in one measure and not the other is a deliberate difference in what counts. Duplicates and truncated records are processing errors, and an early refresh is a timing issue."
+        }
+      ],
+      "narration": "Picture a Monday meeting at Millrace. The commercial director opens a report showing one hundred and twenty thousand dollars in orders. The fulfillment manager reports one hundred and eight thousand dollars. Finance reports one hundred and one thousand dollars in receipts. The chief executive wants to know which report is wrong. Before we give an answer, we need to understand what each department has counted.\n\nAn order is a commitment that a customer has made to purchase something. It is not necessarily a shipment or a payment. An order may be canceled before the warehouse sends the goods. It may be shipped in separate packages. A payment may arrive before or after delivery depending on the business arrangement. Those events can each have a legitimate date and amount. Calling all of them revenue without qualification creates a problem that a more powerful database cannot resolve. Accounting recognition itself follows applicable rules; our example is about distinct operational measures, not an assertion that any of these is accounting revenue.\n\nIn this simplified example, twelve thousand dollars of placed orders have not shipped. That explains the difference between the commercial and fulfillment totals. Seven thousand dollars of shipped orders remain unpaid. Subtract that amount and we arrive at the receipts number. We deliberately excluded other complications so that the reconciliation is easy to inspect. In a real business, receipts from prior periods, tax, discounts, refunds and currency conversion might enter the bridge. The job is to identify each relevant adjustment and demonstrate why it belongs there. A report can be accurate within its definition and still be inappropriate for another decision.\n\nStart with grain. Grain means what one record represents. An order header may contain one row for an entire transaction. An order line may contain a row for each product. A shipment may have several rows for a single order. If you join order headers to shipment records and sum the full header amount for every resulting row, you can multiply the amount by accident. Imagine a forty dollar order shipped in two packages. Repeating forty dollars beside both packages and then adding them produces eighty dollars. The join may have run without errors. The result is still not a valid order total. To avoid this, decide what level the report needs, and aggregate or allocate amounts in a way that respects that level.\n\nNext consider definition. A gross sales measure could include transactions later returned. A net sales measure could deduct those returns. Both might be useful, but their names need to communicate that distinction. A store manager wants to understand customer demand, while a financial analyst may need recognized net amounts. Agree with the people responsible for each measure before embedding a definition into a shared table. A metric catalog is one place to preserve that agreement. It describes what the measure counts, which source supplies it and the conditions under which it is valid.\n\nFinally consider timing. A website might record orders using coordinated universal time, while a store's day closes according to local time. An order placed shortly before local midnight can land in the following date in a different time zone. If the reporting week ends at different instants, the weekly totals can differ even with the same definition. Another timing problem occurs when one report refreshes later than the other. Ask both about the period being measured and the moment at which the report was produced. Those are not the same question.\n\nSometimes there really is an error. A missing delivery file, a repeated payment record or an invalid product identifier might produce a disagreement that cannot be explained by legitimate business events. Do not dismiss every mismatch as semantics. Instead, establish the intended comparison, align grain and cutoffs, then investigate the unexplained remainder. A useful reconciliation shows the starting total, the adjustments and the ending total. It also makes any residual visible, rather than quietly spreading it across categories.\n\nA practical way to preserve that reasoning is to attach the reconciliation to the shared report. Record the period, the sources included, and the explanation for each adjustment. If the figures change after a late correction, keep a record of the revised cutoff or version. The next person who investigates the number should be able to reproduce the comparison without relying on the memory of the person who prepared it.\n\nThis approach changes the meeting. Instead of telling the chief executive that finance is right and sales is wrong, we can show the definitions and the bridge. We can also recommend which measure belongs in each decision. Fulfillment capacity depends on unshipped demand; cash planning depends on receipts and expected payments. The organization may need all three views. A shared data model is valuable because it makes their relationship explicit, not because it erases the differences. When you encounter conflicting reports in your own work, begin by asking what they measure.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "meet-millrace",
+      "title": "Meet Millrace: who owns which fact",
+      "concept": "A source system supplies data. A system of record is the designated authority for a particular fact; a system of reference uses or distributes a copy. Ownership is assigned by fact and context, not by which application has the newest interface.",
+      "diagram": {
+        "title": "Millrace's systems and the report they feed",
+        "source": "flowchart TD\n  P[Store system] --> R[Weekly report]\n  W[Web shop] --> R\n  D[Delivery partner] --> R\n  F[Finance ledger] --> R",
+        "steps": [
+          {
+            "text": "The **store system** records in-person sales and returns and feeds the **weekly report**.",
+            "highlight": [
+              "P",
+              "R"
+            ]
+          },
+          {
+            "text": "The **web shop** records online orders, including ones that never ship, and feeds the same **report**.",
+            "highlight": [
+              "W",
+              "R"
+            ]
+          },
+          {
+            "text": "The **delivery partner** records what left the warehouse and when it arrived. That goes into the **report** too.",
+            "highlight": [
+              "D",
+              "R"
+            ]
+          },
+          {
+            "text": "The **finance ledger** records money received. All four feed one **weekly report**, and nobody has agreed which one wins.",
+            "highlight": [
+              "P",
+              "W",
+              "D",
+              "F",
+              "R"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "One address, several purposes",
+        "body": "The web shop records the address entered at checkout. A store system retains the customer's loyalty-profile address. The delivery partner records a corrected delivery address. Preserve all three when they represent different facts; use the partner's confirmed destination for shipment tracking, and do not silently overwrite the customer's profile."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Assign the authority",
+        "prompt": "Match each fact to the system that owns it in Millrace's stated design.",
+        "categories": [
+          "Store system",
+          "Web shop",
+          "Delivery partner",
+          "Finance ledger"
+        ],
+        "items": [
+          {
+            "text": "Online checkout order timestamp",
+            "category": "Web shop"
+          },
+          {
+            "text": "Posted payment amount",
+            "category": "Finance ledger"
+          },
+          {
+            "text": "Register receipt for an in-person purchase",
+            "category": "Store system"
+          },
+          {
+            "text": "Confirmed package delivery time",
+            "category": "Delivery partner"
+          },
+          {
+            "text": "Recorded settlement reversal",
+            "category": "Finance ledger"
+          },
+          {
+            "text": "Online order cancellation before dispatch",
+            "category": "Web shop"
+          }
+        ],
+        "rationale": "Checkout and online cancellation belong to web operations; payment and reversal belong to finance; register receipts belong to stores; delivery confirmation belongs to the carrier."
+      },
+      "check": [
+        {
+          "question": "What makes a system authoritative for a particular fact?",
+          "options": [
+            "Its assigned authority to maintain and correct the fact",
+            "Its ability to consolidate several sources",
+            "Its receipt of the latest source copy",
+            "Its use by most downstream reporting teams"
+          ],
+          "answer": 0,
+          "rationale": "Assigned responsibility for maintaining and correcting the fact is what makes a system authoritative. Consolidating sources, holding the latest copy or being widely used can describe a useful copy."
+        }
+      ],
+      "narration": "Look at the four boxes in the diagram. Each system sees part of a transaction. The store knows what occurred at the register. The website knows what was ordered online. The delivery partner knows where a package traveled. Finance records financial events. When we combine data, it is tempting to say that one of these applications is the master of everything. That would be an unusual and often dangerous assumption.\n\nA source system is an application or other place from which we obtain data. A source is not automatically the authority. A weekly spreadsheet emailed by a manager may be a source for an analysis, but it may contain a copy of a number generated elsewhere. To determine whether it is authoritative, ask how the number was created and who can correct it. The system of record is the designated place where a particular fact is maintained under the relevant business process. A reference system receives or uses that fact. Copies are useful, but we need a rule for resolving disagreement.\n\nConsider an online customer who enters a shipping address. At checkout, the web shop records the requested destination. The same customer may have an older address in the loyalty system. Later, the courier discovers that a unit number is missing and confirms a corrected destination. Now three addresses exist. They might all be legitimate. We should not simply take the most recent address and overwrite the others. A delivery correction is not necessarily a request to change a loyalty profile. A customer's home address might be different from the address of a gift recipient. Define each fact carefully: requested destination at checkout, confirmed delivery destination, current loyalty contact address. The authority differs by fact.\n\nImagine that the customer calls to ask where the package was delivered. The delivery confirmation is relevant, not the contact address in the register. If the customer asks why the order was sent to a particular address, the checkout record is important evidence. If they want future marketing correspondence redirected, that is a different process. Good integration lets authorized users find these answers while respecting the boundaries between processes.\n\nOwnership must include time. A current profile can change, whereas an address captured on a historical order should remain associated with that transaction. If you join every old order to a customer's current address, your historical analysis may incorrectly imply that past purchases occurred in a new location. Maintaining history costs storage and design effort, so determine which changes must be retained for the intended purpose. A table that stores both effective dates and prior versions can support questions about what was known at a particular time. Not every attribute requires this treatment.\n\nKeys make the relationship between sources explicit. An online account ID may not match a store loyalty ID, even when both belong to the same customer. Matching by name alone is risky because different people can have the same name. Matching by email may also fail when people change addresses or share an account. A governed mapping table can record how source identifiers correspond, including cases that remain unresolved. Avoid treating an uncertain match as a proven identity. False matches can damage both analysis and privacy.\n\nA data owner is a business role, not just the person who operates a server. The owner should be able to explain the definition, approve changes and resolve exceptions. Technical teams implement the controls, but business teams decide what the fact means. At Millrace, the finance team can determine which payment status belongs in an accounting measure. A logistics team can determine how delivery attempts and completed deliveries differ. Neither group needs to relinquish responsibility simply because an analytical copy is available in a shared environment.\n\nSuppose the weekly report identifies a shipment with no matching online order. The reporting team should not create a fictitious order identifier to make the join succeed. Instead, retain an exception record, including the source identifiers and the time at which the mismatch was observed. The delivery owner can investigate whether the identifier was entered incorrectly or whether the web feed is late. Once the responsible team resolves the issue, reprocess the affected records and verify the correction. This process makes ownership operational: it establishes who investigates, who authorizes corrections, and how downstream data becomes consistent again.\n\nWhen documenting a data feed, capture the source, the key, the grain, the owner and the relevant timestamps. Note whether the receiver is allowed to change the data, and how corrections travel back if needed. You can use this small inventory to uncover gaps before building integrations. If two systems both believe they own a fact, the conflict should be resolved with the business before it becomes a recurring technical problem. A shared report is not a replacement for an ownership agreement. It is a way to implement that agreement consistently.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "cost-of-disconnected",
+      "title": "What disconnected data costs",
+      "concept": "Disconnected information produces rework, poor decisions, missed opportunities, compliance exposure and distrust. Separate documented losses from forecasts and avoid attributing an entire incident to a single missing integration control. See the [SEC's 2013 Knight Capital enforcement announcement](https://www.sec.gov/newsroom/press-releases/2013-222).",
+      "example": {
+        "title": "Knight Capital: controls at system boundaries",
+        "body": "In 2012, faulty deployment and inadequate controls allowed a trading system to generate erroneous orders. The SEC reported losses exceeding $460 million and a $12 million settlement in 2013. Among the failures were insufficient comparison of outgoing orders with inputs and incomplete links to aggregate exposure controls. Integration controls could have reduced risk, but would not replace deployment testing and operational oversight."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find the relevant control",
+        "prompt": "Which proposal most directly addresses the missing cross-system comparison in the trading case?",
+        "options": [
+          {
+            "text": "Reconcile positions after the trading session",
+            "correct": false,
+            "feedback": "A retrospective reconciliation may identify problems after they occur."
+          },
+          {
+            "text": "Validate component schemas before deployment",
+            "correct": false,
+            "feedback": "Schema checks address structural compatibility but not the stated comparison."
+          },
+          {
+            "text": "Increase the frequency of independent component health checks",
+            "correct": false,
+            "feedback": "Component health alone does not establish whether submitted orders match intent."
+          },
+          {
+            "text": "Compare submitted orders with instructions and monitor exposure",
+            "correct": true,
+            "feedback": "This directly addresses the regulator's described cross-system control gaps."
+          }
+        ],
+        "rationale": "Comparing orders with instructions and watching total exposure targets the gaps the regulator described. The other controls can complement it."
+      },
+      "check": [
+        {
+          "question": "Which is a directly measurable reconciliation cost?",
+          "options": [
+            "Estimated revenue from missed opportunities",
+            "Staff hours spent matching records",
+            "Projected financing costs from delayed decisions",
+            "Potential loss of customer trust"
+          ],
+          "answer": 1,
+          "rationale": "Matching hours can be observed and counted. Missed revenue, financing costs and lost trust all depend on assumptions about what would have happened."
+        },
+        {
+          "question": "Which source best supports a claim about an actual enforcement penalty?",
+          "options": [
+            "An analyst's estimate of the market impact",
+            "The company's remediation cost projection",
+            "The regulator's published enforcement announcement",
+            "A trade association's summary of similar cases"
+          ],
+          "answer": 2,
+          "rationale": "The regulator's announcement is primary evidence of the penalty. Market impact and remediation cost are different measures, and a summary of similar cases is secondary."
+        }
+      ],
+      "narration": "A data integration project is expensive. The business case should therefore explain what happens when we do not integrate, rather than assume that more connections are always valuable. Consider Millrace's weekly reporting process. Three employees may spend a morning comparing exported spreadsheets because a shared definition and reconciliation process do not exist. The time spent is a direct cost. The employees cannot use those hours for other work. But the amount of labor actually saved by automation is an estimate until we measure it after implementation.\n\nSuppose each of three employees spends two hours a week resolving discrepancies. At an illustrative fully loaded labor cost of fifty dollars per hour, that is three hundred dollars per week, or fifteen thousand six hundred dollars over fifty-two weeks. The arithmetic is straightforward. The assumptions are not facts about a real company. To estimate the potential savings, we need to know whether those hours actually disappear, whether some new review work takes their place, and how much the integration costs to operate. If the new process requires one hour of review every week, the net time saved is five hours, not six. A credible business case shows both sides.\n\nWrong decisions can be more expensive but harder to quantify. Suppose Millrace orders additional jackets because the dashboard reports low inventory. The apparent shortage was caused by an incomplete feed rather than actual demand. Purchasing unnecessary stock ties up cash and increases the risk of markdowns. We can measure the extra inventory purchased, but the financial harm depends on whether the stock eventually sells, what storage costs it generates and what alternative uses of cash were available. Do not equate the total purchase price with the loss without further analysis.\n\nMissed sales are similarly tricky. When the website incorrectly says a product is unavailable, some customers may go elsewhere. We do not observe every transaction that would have occurred. An estimate might compare similar products or periods, taking demand changes into account. It is useful to show a range of plausible outcomes and say what assumptions produced it. An estimate should never be presented as an audited observation. The distinction matters particularly when a vendor cites a dramatic industry-wide cost of bad data. A large number can attract attention, but it may not tell us anything about this particular business. Ask how the estimate was constructed, what costs it includes and whether its population resembles ours.\n\nRegulatory exposure is another reason to connect information carefully. The Securities and Exchange Commission described a serious case involving Knight Capital in its enforcement announcement in 2013. A faulty software deployment and insufficient safeguards contributed to erroneous trading orders and losses exceeding four hundred and sixty million dollars. The regulator identified multiple control shortcomings, including inadequate comparison between incoming and outgoing orders and incomplete linkage of activity to firm-wide financial exposure monitoring. The company agreed to a twelve million dollar settlement. These figures are documented by the regulator. They are not a forecast of what an ordinary data warehouse project will save.\n\nThe lesson is about boundaries. A component can process its own input and produce output, while the wider business remains exposed because nobody checks whether the outputs are consistent with the original instruction or overall limits. Comparing two streams of information can detect a discrepancy. Connecting relevant activity to aggregate controls can help reveal exposure. Neither measure guarantees prevention of every software failure. Deployment testing, operational response and governance remain necessary. When describing a public case, avoid reducing several interacting failures to a claim that one platform would have prevented everything. We can learn from the identified weaknesses without inventing a counterfactual.\n\nTrust is also a business asset. If a manager has repeatedly received inconsistent reports, they may build a private spreadsheet and stop using the shared dashboard. Now there are more competing copies, and the organization loses the benefit of consistent information. It may not be possible to assign an exact dollar value to lost trust. Look instead for observable consequences: extra review hours, delayed decisions, duplicated extracts or abandoned reports. These are measurable indicators of a problem that is otherwise easy to describe vaguely.\n\nA useful baseline also includes the frequency and severity of exceptions. A recurring discrepancy that delays a weekly close deserves different treatment from a harmless display difference. Prioritize the control that addresses the actual exposure.\n\nWhen preparing an integration proposal, start with a baseline. Record the existing reconciliation time, error rate, decision delay or other outcome. Describe how the design will change that outcome. Estimate implementation and ongoing costs. After deployment, compare actual results with the baseline. Be clear about what is measured, what is estimated and what remains unknown. Sometimes the result is that a relatively small validation control provides greater value than an ambitious platform replacement. The purpose is not to maximize the number of connections. It is to reduce the cost and risk of making decisions using fragmented information.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "why-integrate",
+      "title": "Five reasons businesses integrate",
+      "concept": "Five common drivers are a unified customer view, cross-system processes, reporting and compliance, mergers, and analytics or AI. The driver determines requirements for identity, accuracy, freshness, access and retention.",
+      "example": {
+        "title": "Acquisition priorities",
+        "body": "After buying a smaller retailer, Millrace first reconciles inventory availability, open orders and financial balances needed for continuity and reporting. Historical browsing behavior can wait until identity and consent rules are understood. Unrelated office-access logs need not enter the customer analytics model."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What drives this request?",
+        "prompt": "Classify each request by its primary business reason.",
+        "categories": [
+          "One customer view",
+          "Cross-system process",
+          "Reporting and compliance",
+          "Merger"
+        ],
+        "items": [
+          {
+            "text": "Reconcile reported tax amounts to source transactions",
+            "category": "Reporting and compliance"
+          },
+          {
+            "text": "Link authorized store and online customer histories",
+            "category": "One customer view"
+          },
+          {
+            "text": "Map the acquired company's product codes",
+            "category": "Merger"
+          },
+          {
+            "text": "Notify fulfillment when an online order is accepted",
+            "category": "Cross-system process"
+          },
+          {
+            "text": "Give support a unified view of a caller's accounts",
+            "category": "One customer view"
+          },
+          {
+            "text": "Preserve an auditable month-end balance",
+            "category": "Reporting and compliance"
+          }
+        ],
+        "rationale": "Reporting requests emphasize evidence; customer requests unify identity; merger requests reconcile organizational boundaries; process requests coordinate actions."
+      },
+      "check": [
+        {
+          "question": "A support representative must answer a customer while on a call. Which requirement is meaningful?",
+          "options": [
+            "Reconcile open orders each day",
+            "Provide verified order status during the call",
+            "Publish weekly customer history",
+            "Refresh all source tables at their highest supported frequency"
+          ],
+          "answer": 1,
+          "rationale": "Verified status during the call fits both the action and its deadline. Daily and weekly updates arrive too late, and refreshing every table quickly still doesn't verify the order's status."
+        }
+      ],
+      "narration": "People rarely request a data integration project because they enjoy moving records. They want to accomplish something that the current systems cannot accomplish together. We can group many of those requests into five business drivers. These are not mutually exclusive categories. The purpose of classifying a request is to identify the primary need and turn it into a design requirement.\n\nThe first driver is understanding a customer across channels. A shopper might browse on a website, buy in a store and contact support by phone. If those systems each use a separate identifier, the organization may not recognize that these interactions belong to the same person. Combining records can help a support representative see the correct order or prevent a customer from receiving irrelevant messages. The hard part is determining which records should be connected. A shared name is not conclusive evidence of identity. Consent, authorization and purpose also matter. More information is not automatically better. A customer view should expose only the attributes needed for the authorized task.\n\nThe second driver is executing a process across applications. An online order may initiate a reservation in inventory, a shipment in logistics and a payment event in finance. If those applications do not coordinate, one can believe a transaction succeeded while another has no record of it. The appropriate integration may need acknowledgment, retry logic and clear exception handling. A report delivered tomorrow may not be sufficient for a process that must complete while a customer waits. Ask which event triggers the next action and what should happen when the receiving system is unavailable.\n\nReporting and compliance are a third driver. A controller preparing a financial close needs consistent definitions and a way to trace the reported amounts to their origins. An analyst may need to explain why a total differs from last month's report after a correction. Here the requirements may emphasize completeness, reproducibility, versioned rules and access controls rather than immediate updates. The business should specify the reporting cutoff, reconciliation tolerance and evidence required to approve a result. A fast but untraceable number may be unsuitable.\n\nThe fourth driver is merger or acquisition. Imagine Millrace purchasing a small competitor. The new business uses a different product numbering scheme and accounts for discounts differently. The sponsor might announce that all systems should be integrated in the first month. But a realistic plan starts by separating immediate operational obligations from improvements that can wait. Existing customer orders must be fulfilled. Available stock must not be counted twice. Financial balances need to be understood. These requirements may justify early mappings, reconciliation and temporary interfaces. There is no reason to require every historical marketing record to be integrated on the same schedule. Some information should remain separate because it serves a different purpose or has access restrictions.\n\nConsider the product identifier. Millrace calls a hiking boot item A, and the acquired company calls an apparently similar boot item B. Are they actually the same product? Size, color and supplier attributes may distinguish them. If we merge the identifiers on a rough name match, we could combine incompatible inventory. The integration team needs a business-approved mapping with a way to represent uncertainty. An unresolved identifier should become an exception, not a fabricated match. This is an example of an integration requirement derived from the merger rather than the technical capabilities of a particular tool.\n\nThe fifth driver is analytics and artificial intelligence. Training a model or analyzing a trend often requires information from several business processes. For example, understanding returns may require product attributes, purchase history and fulfillment information. Integrating those records can help explain patterns, but combining them does not establish causality. The model may learn a relationship created by missing data or by a change in how records were collected. Document the source population, time window, definitions and permissions. If a model will be used for a decision, the organization must also determine whether that use is appropriate and whether the data represents the circumstances of the decision.\n\nNotice how different these drivers are. Customer support might need a verified customer identity while a call is in progress. A monthly compliance report might need a complete, immutable reconciliation after a cutoff. The acquisition may need continuity now and a gradual replacement of temporary mappings later. These different needs can coexist within the same company. A single universal freshness target would either be insufficient for the urgent process or unnecessarily expensive for a slower one.\n\nBefore choosing an architecture, write a brief requirement that names the user, the action, the acceptable delay and the necessary accuracy. Include what happens when a required source is missing. For example, a support representative should see confirmed order status while handling a call, with unresolved statuses clearly marked rather than replaced by a guess. That is more actionable than asking for an integrated customer platform. The requirements can then guide format, movement and storage choices. We will work through those choices next.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "shapes-of-data",
+      "title": "Structured, semi-structured, unstructured",
+      "concept": "Structured data follows a declared record schema; semi-structured data carries recognizable fields and hierarchy, often with flexible shape; unstructured data lacks a declared analytical record layout. The classification depends on the representation being examined, not whether a human can find patterns in it.",
+      "example": {
+        "title": "One return, three representations",
+        "body": "A refund table records return ID, order ID and amount. A web event contains a JSON object with return details and optional reasons. A customer attaches a photograph of damaged packaging and writes a free-form message. The three representations describe one business event but require different processing."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Sort the source representations",
+        "prompt": "Classify the representation described, rather than the entire process.",
+        "categories": [
+          "Structured",
+          "Semi-structured",
+          "Unstructured"
+        ],
+        "items": [
+          {
+            "text": "JSON event with optional nested attributes",
+            "category": "Semi-structured"
+          },
+          {
+            "text": "Refund table with declared columns",
+            "category": "Structured"
+          },
+          {
+            "text": "Photograph of a damaged package",
+            "category": "Unstructured"
+          },
+          {
+            "text": "Free-form recorded customer message",
+            "category": "Unstructured"
+          },
+          {
+            "text": "CSV of orders with a comments column and defined schema",
+            "category": "Structured"
+          },
+          {
+            "text": "Email envelope with headers and body",
+            "category": "Semi-structured"
+          },
+          {
+            "text": "XML shipment message with repeating elements",
+            "category": "Semi-structured"
+          }
+        ],
+        "rationale": "Tables and agreed rectangular records are structured; labeled flexible envelopes and hierarchies are semi-structured; images and free-form content lack declared analytical fields."
+      },
+      "check": [
+        {
+          "question": "Why is a typical nested JSON event called semi-structured?",
+          "options": [
+            "Its named fields and nested relationships express structure",
+            "Its records must follow one fixed relational schema",
+            "Its textual representation prevents validation",
+            "Its values must be extracted from unstructured prose"
+          ],
+          "answer": 0,
+          "rationale": "Named fields and nesting carry the structure. JSON records don't have to share one fixed relational schema, they can be validated, and their values are already labeled."
+        },
+        {
+          "question": "A model assigns a damage category to each returned product's photograph and saves one row per photograph in a table. How should the photographs and the table be classified?",
+          "options": [
+            "Both are unstructured, because the labels came from images",
+            "Both are structured, because every photograph now has a row",
+            "The photographs are unstructured and the table is structured",
+            "The photographs are unstructured and the table is semi-structured"
+          ],
+          "answer": 2,
+          "rationale": "The table has declared columns and one row per photograph, so it is structured. The photographs keep their original form. Where a label came from doesn't change how the table is organized, and a row about a photograph doesn't turn the image itself into fields."
+        }
+      ],
+      "narration": "Think of a customer returning a pair of boots. The finance system records a refund. The website records a request with information about the product, reason and selected delivery option. The customer uploads a photograph showing the damaged package. These pieces of information belong to the same business process, but they are not shaped the same way. Understanding the shape helps us decide how to exchange, store and analyze the data.\n\nStructured data is organized according to a defined schema. A relational refund table, for example, might have a return identifier, order identifier, refund amount and processing timestamp. Each column has an expected meaning and type. A row represents a specific grain. The schema makes it straightforward to ask for the total amount refunded or count records by date. The database can enforce some rules about the values. A numeric amount column can reject a word that is not a number. That does not prove that the amount is correct, but it establishes a basic structural contract.\n\nA CSV file can carry structured data even though the format itself does not strongly enforce types. If the columns and row grain are specified by an agreement, we can treat the file as a structured representation. One column might contain a free-form comment. That does not make the entire file unstructured. The records still have a consistent set of fields. We can distinguish the structure of the surrounding table from the nature of the text inside the comment field. This distinction will help when deciding how much of a source we actually need to process.\n\nSemi-structured data includes information whose structure is expressed through labels, tags or nested fields rather than only a fixed rectangular layout. JSON is a familiar example. A return event might have a return identifier and an array of items. Each item might include a reason code and, optionally, a note or image reference. Some events contain fields that others omit. An application can inspect the field names and navigate the hierarchy. A schema can also be defined for JSON, so flexible shape does not mean an absence of rules. The important idea is that the representation can carry nested or variable records in a natural way.\n\nAn email illustrates a mixed case. Its headers identify sender, recipient, subject and time. The body may contain free text. Attachments may contain other formats. If we are cataloging messages, the header and body together can be considered a semi-structured envelope. If we are analyzing the words in the body, that content behaves like unstructured text. The classification depends on the unit we are working with. Trying to assign one permanent label to an entire business process can obscure these useful distinctions.\n\nUnstructured data, in this context, means information without a declared analytical record schema. An image contains pixel data arranged according to a file format, so it certainly has technical structure. But it does not automatically expose a field called damage severity that an analyst can sum or group. A human or a suitable model may interpret the image and produce a new structured representation. The original file should be retained when needed to support review of that interpretation. A photograph and a paragraph describing damage are useful evidence even though neither starts as a row of business attributes.\n\nTo integrate our return example, we might store the refund amount in an analytical table, retain the event payload in its original form and keep the photograph in governed object storage. A return identifier connects the related records where appropriate. If an image analysis system later generates a damage category, that output should be labeled as a derived interpretation, not as a fact directly entered by the customer. The architecture can retain the original information and make useful structured attributes available to analysts without trying to squeeze every byte into a single table.\n\nHistorically, big data was often described through the five Vs: volume, velocity, variety, veracity and value. These words remind us that scale, speed, shape, trust and business benefit matter. They do not by themselves tell us which design to select. A tiny file with ambiguous identifiers can cause serious problems; a large collection of well-defined records may be straightforward to process. It is more useful to ask what shape the data has, what operation we need to perform, how quickly we need the result and what evidence establishes correctness.\n\nAs you classify sources, pay attention to the boundary between the original representation and any derived data. A table of extracted image labels is structured, even though its source was an image. A JSON message can contain a structured array and unstructured text. The categories describe how information is organized for processing, not its importance. Choose a representation that preserves the information needed for the intended use, and avoid forcing flexible or rich data into a form that discards valuable detail.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "file-formats",
+      "title": "CSV, JSON and Parquet",
+      "concept": "**CSV** is a simple text exchange for rectangular records. **JSON** expresses labeled and nested data. **Parquet** stores typed data in columns and supports compression and selective reads. Pick a format for its consumers, schema requirements and query pattern, not just file size. See the [Apache Parquet overview](https://parquet.apache.org/docs/overview/).",
+      "diagram": {
+        "title": "Row storage and column storage",
+        "source": "flowchart TD\n  Q[Sum of order totals] --> A[Row file]\n  Q --> B[Column file]\n  A --> C[Reads every field]\n  B --> D[Reads one column]",
+        "steps": [
+          {
+            "text": "One question: the **sum of order totals**.",
+            "highlight": [
+              "Q"
+            ]
+          },
+          {
+            "text": "In a **row file**, such as CSV, the engine **reads every field** of every order to find the total.",
+            "highlight": [
+              "Q",
+              "A",
+              "C"
+            ]
+          },
+          {
+            "text": "In a **column file**, such as Parquet, the engine **reads one column** and skips the rest.",
+            "highlight": [
+              "Q",
+              "B",
+              "D"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "The same orders in three formats",
+        "body": "CSV:\n```csv\norder_id,channel,total\nA17,web,64.00\nA18,store,35.00\nA19,web,21.00\n```\nJSON:\n```json\n[{\"order_id\":\"A17\",\"channel\":\"web\",\"total\":64.00},\n {\"order_id\":\"A18\",\"channel\":\"store\",\"total\":35.00},\n {\"order_id\":\"A19\",\"channel\":\"web\",\"total\":21.00}]\n```\nParquet stores the order identifiers, channels and totals in separate column chunks within a row group, together with schema metadata. A compatible engine can read the total column without decoding every order identifier. All three encode the same fictional records and a total of $120."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Pick an analytical file",
+        "prompt": "Millrace stores a wide historical extract. Automated analytical queries normally read only a few fields. Which choice best fits?",
+        "options": [
+          {
+            "text": "Compressed CSV with all fields in each row",
+            "correct": false,
+            "feedback": "Compression helps storage but not column projection in ordinary CSV."
+          },
+          {
+            "text": "JSON records organized as daily files",
+            "correct": false,
+            "feedback": "Daily JSON partitions can help date filters but do not inherently group field values by column."
+          },
+          {
+            "text": "Parquet with a documented schema",
+            "correct": true,
+            "feedback": "Compatible readers can skip unrelated column chunks."
+          },
+          {
+            "text": "A fixed-width text file with a separate data dictionary",
+            "correct": false,
+            "feedback": "A dictionary documents fields but the file remains row-oriented."
+          }
+        ],
+        "rationale": "Parquet fits repeated selective analytical scans; the alternatives can support exchange or row-level processing."
+      },
+      "check": [
+        {
+          "question": "A small supplier must send a rectangular price list that staff can inspect without special tools. Which format is a reasonable choice?",
+          "options": [
+            "Parquet with embedded types",
+            "JSON with nested product specifications",
+            "A native database export requiring a compatible client",
+            "CSV with an agreed schema"
+          ],
+          "answer": 3,
+          "rationale": "CSV with an agreed schema suits a simple table that people can open anywhere. Parquet and a native export need compatible tools, and nesting adds complexity a flat price list doesn't need."
+        },
+        {
+          "question": "Why can a Parquet query over selected attributes require less data reading?",
+          "options": [
+            "The reader can skip unrelated column chunks",
+            "All filters skip entire row groups",
+            "Only distinct values of the requested field are read",
+            "The engine infers totals from metadata"
+          ],
+          "answer": 0,
+          "rationale": "Values are grouped by column, so a compatible reader can skip the columns it doesn't need. Skipping row groups depends on the filter, repeated values are still read, and metadata doesn't supply every total."
+        }
+      ],
+      "narration": "File formats are agreements about representation. When two applications exchange information, the sender and receiver need to agree how the bytes represent business facts. A familiar extension is not enough. They may also need to agree on identifiers, types, character encoding and the meaning of missing values. In this section we will compare three formats that appear frequently in integration work. Each is useful for a different reason.\n\nStart with CSV, which stands for comma-separated values. Open a well-formed CSV in a text editor and you can usually recognize the rows. A header may identify the fields. In the example, each order occupies a line with an identifier, a channel and an amount. A person can inspect the data with a basic tool, and many systems can import it. That makes CSV a good choice for exchanging modest, rectangular datasets with people or older applications. It is also useful for troubleshooting because the representation is visible. However, CSV does not carry a complete, enforced type system. The receiver must know whether an identifier is text or a number and which decimal notation is expected. Quoting and delimiters must be handled correctly. Reading the file successfully does not prove those assumptions were correct.\n\nJSON stands for JavaScript Object Notation. Despite the name, applications in many languages use it. An object contains named properties, and an array can contain several values. Our sample stores three order objects in an array. The field names are repeated, which makes the meaning easier to see but can create additional bytes. A more important advantage emerges when an order has several items and each item has optional attributes. We can represent those items as an array inside the order object. We do not have to invent a separate comma-delimited list inside a single cell. JSON is especially useful for application interfaces and event messages. It can represent booleans, numbers, strings, nulls, objects and arrays, but it does not supply every business type we might want. For instance, a timestamp or a currency amount may need explicit validation against an agreed contract.\n\nNow consider analytical storage. Imagine a dataset with forty columns describing every order. A daily query needs only order date and amount. In a row-oriented text file, those values occur among the other fields for each record. The engine generally must read the relevant text and find the fields it wants. With a column-oriented representation, values of the same field are grouped together. A compatible reader can select the needed columns and skip chunks of unrelated data. The diagram illustrates this distinction using a sum of order totals. It is a conceptual comparison, not a claim that every engine reads every byte of every CSV file or that a Parquet query reads no metadata.\n\nParquet is a binary, column-oriented file format commonly used for analytical datasets. It organizes records into row groups, with data for individual columns stored in chunks. Metadata describes the schema and physical layout. Because values in a column often have similar types and patterns, encoding and compression can work efficiently. A query engine may also use statistics to avoid reading portions of a file when a filter proves they cannot contain relevant rows. Actual savings depend on the data, layout, query and engine. There is no universal compression ratio or speed improvement. If the task needs every column of a tiny file only once, the practical difference may be negligible.\n\nThere are trade-offs. You cannot make sense of a Parquet file simply by opening it in a plain text editor. You need a compatible tool. Changing the file's schema requires considering how readers handle the old and new representations. A collection of Parquet files is not automatically a transactional database table. If you need concurrent updates, consistent snapshots or a way to identify which files belong to a particular table version, additional table management is necessary. We will return to that distinction when we discuss lakehouses.\n\nThink about the consumers at Millrace. A supplier may send a small weekly price list in CSV because its accounting software exports that format. The web shop may publish nested events in JSON because the receiving application needs to understand each order and its items. The analytics team may convert large collections of historical events to Parquet because repeated queries access selected fields. These can all be valid stages of a single pipeline. Preserve the original data when necessary, and document the transformation into the analytical representation.\n\nTo choose among these formats, ask three questions. Who or what will consume the data? Is the record rectangular or naturally nested? Will the typical operation inspect whole records or selected attributes across many records? Then test a realistic sample, including unusual values and missing fields. The most appropriate choice is the one that preserves meaning and supports the required operation at a reasonable cost. Popularity alone does not establish suitability.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "when-formats-bite",
+      "title": "How files go wrong",
+      "concept": "Successful parsing is not proof of correct data. Preserve identifiers as strings, agree on date and encoding conventions, respect quoted delimiters and distinguish missing values from zero. **Schema drift** is a change to a source's structure or types that can invalidate downstream assumptions. Validate an agreed contract on arrival.",
+      "example": {
+        "title": "A delivery file that appears to load",
+        "body": "Fictional source:\n```csv\nparcel_id,postal_code,fee\nD70,02108,8.50\nD71,00501,\n```\nAn import infers postal_code as numeric and substitutes zero for missing fee:\n\n| Parcel | Loaded postal code | Loaded fee |\n|---|---|---:|\n| D70 | 2108 | 8.50 |\n| D71 | 501 | 0.00 |\n\nThe row count matches, but both postal codes are damaged and a missing fee has become a known zero. Require a five-character string for this US ZIP field, retain missing fees as null, and compare identifiers with the delivery reference data."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict the silent error",
+        "prompt": "Reveal how each source can be misinterpreted.",
+        "items": [
+          {
+            "label": "ZIP codes opened in a spreadsheet",
+            "content": "Automatic numeric inference may remove leading zeros. Declare an identifier as text and validate its expected format."
+          },
+          {
+            "label": "03/04/2027 sent between two countries",
+            "content": "The receiver may choose a different month/day convention. Agree on an unambiguous exchange format."
+          },
+          {
+            "label": "A new column inserted in the middle",
+            "content": "Position-based mapping can shift subsequent values. Validate field names and schema compatibility."
+          },
+          {
+            "label": "An empty field in a numeric column",
+            "content": "Converting it to zero asserts a fact that may be unknown. Preserve null unless a business rule explicitly establishes a zero."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A feed loads successfully, but some imported location codes no longer match valid reference codes. Which check directly tests the problem?",
+          "options": [
+            "Check the received record count",
+            "Compare numeric totals with the source",
+            "Validate code format and reference matches",
+            "Confirm field names and types against the agreed contract"
+          ],
+          "answer": 2,
+          "rationale": "Checking the format and matching against reference codes tests the failure itself. Record counts and totals can agree while codes are damaged, and correct field names and types don't prove the values are valid."
+        }
+      ],
+      "narration": "One of the most frustrating problems in integration is a file that arrives on time, loads without an error and produces a misleading report. A monitor may show a green check mark while the business receives the wrong information. In many cases the failure is not a difficult algorithmic problem. It is a difference between the sender's assumptions about the data and the receiver's interpretation of it.\n\nLook at postal codes in the sample delivery file. A postal code may consist entirely of digits, but it is an identifier, not a quantity. We do not add postal codes together. When a spreadsheet or import tool infers a numeric type, it can drop the leading zeros. In this fictional example the two codes become shorter than their intended representation. A later join to a correctly typed location reference may fail. A report may then group the parcels under an unknown location or omit them. The parser has not necessarily reported an error, because both loaded values are valid integers. The problem is the choice of type.\n\nThe same issue occurs with account numbers, product codes and other identifiers. Some systems generate values with leading zeros or mixed letters and digits. Do not assume that a field is quantitative merely because its sample values look numeric. The schema should express the business meaning. If a specific identifier has a fixed length, validate that rule. For the US ZIP field in our example we expect a five-character string, but different countries and extended ZIP formats need different validation. Avoid applying a local convention to every address in an international dataset.\n\nDates create a different ambiguity. A string containing two small numbers separated by slashes can be interpreted as month followed by day or day followed by month. Both interpretations may yield a valid date. A database might accept the value and still place the transaction in the wrong reporting period. An explicit exchange convention avoids that ambiguity for calendar dates. The usual choice is the international standard ISO 8601, which writes the four-digit year, then the month, then the day. For timestamps, also agree on time zone or offset, precision and the meaning of the event. A file that contains local times without identifying the location may be impossible to interpret reliably around clock changes.\n\nCSV delimiters require care. Imagine a customer comment containing a comma. If the sender correctly quotes the field, a proper CSV parser can keep it together. A homemade routine that simply splits every line at each comma will incorrectly create an extra field. Quoted fields may also contain line breaks. This is why counting physical lines in a file is not always equivalent to counting records. Use a parser that supports the agreed dialect. Agree on character encoding as well. A person's name may contain accented characters. If the receiver interprets the bytes using a different encoding, those characters may become corrupted. Replacing them with a question mark may conceal the fact that the original value has been lost.\n\nMissing values deserve particular attention. A fee that has not yet been supplied is not necessarily free. A measurement that was not collected is not necessarily zero. If a pipeline replaces every blank numeric field with zero, downstream averages and totals can acquire a false sense of completeness. Use a representation for unknown or missing values, commonly called null in a database, and document when zero is genuinely meaningful. An analytical calculation may then choose whether to exclude missing values, report an incomplete result or apply a business-approved estimate. The raw information should remain distinguishable from the estimate.\n\nA source can also change over time. Suppose the delivery partner inserts a new field between two existing fields. A receiver that maps values only by position may interpret the new field as a fee or a status. This is one form of schema drift. A new optional field might be harmless if consumers use names and allow additions, while a renamed required field might break the pipeline. Agree which changes are compatible and how changes will be announced. Consider versioning contracts when an incompatible revision is unavoidable.\n\nBuild the checks into the boundary rather than expecting someone to notice a bad spreadsheet. On arrival, validate the header, expected fields, types, required values and allowed domains. Compare record counts and relevant totals against the source. Test key uniqueness and reference matches at the grain that matters. Isolate unexpected records and retain enough information to investigate them. A warning should reach someone who can correct the problem, and a severe failure should prevent a misleading result from being published.\n\nThe delivery example shows why no single check is enough. The number of records matches perfectly, yet two identifiers and one missing value are wrong. Conversely, a different row count may be expected if a documented transformation filters invalid records. The control must reflect the contract. Data quality is not a generic green light. It is evidence that the representation still carries the business meaning we intended.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "getting-data-out",
+      "title": "Getting data out of a system",
+      "concept": "Data can leave source systems through file exports, APIs, database queries or events. A **full load** copies the relevant population; an **incremental load** captures changes since a saved boundary. A high-water mark is the last successfully processed position or timestamp. Deletes, late changes and equal timestamps require explicit handling.",
+      "diagram": {
+        "title": "An incremental load",
+        "source": "flowchart TD\n  M[Last marker] --> E[Extract changes]\n  E --> S[Staging]\n  S --> C[Check and merge]\n  C --> T[Target table]\n  T --> N[Save new marker]",
+        "steps": [
+          {
+            "text": "Start from the **last marker**, the time of the previous successful load, and **extract changes** since then.",
+            "highlight": [
+              "M",
+              "E"
+            ]
+          },
+          {
+            "text": "Land the changed rows in **staging**, away from the reports.",
+            "highlight": [
+              "E",
+              "S"
+            ]
+          },
+          {
+            "text": "**Check and merge** them into the **target table**.",
+            "highlight": [
+              "S",
+              "C",
+              "T"
+            ]
+          },
+          {
+            "text": "**Save the new marker** only once the merge succeeds, so a failed run can be repeated safely.",
+            "highlight": [
+              "T",
+              "N"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Incremental orders with a missing cancellation",
+        "body": "Millrace's fictional nightly export originally replaced all 200,000 order rows. An incremental load now transfers about 1,800 changed rows. One canceled order is physically deleted at the source, so it never appears in a query of updated rows. The target retains it incorrectly. Require a delete indicator, change log or periodic reconciliation, and advance the saved boundary only after a successful merge."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Recoverable incremental loading",
+        "prompt": "Arrange the stages so a failed run can be retried without skipping changes.",
+        "items": [
+          "Read the last successful boundary and establish the new upper boundary",
+          "Extract source changes in the interval",
+          "Land changes in staging",
+          "Validate and merge into the target",
+          "Save the new boundary after successful commit"
+        ],
+        "rationale": "The boundary is advanced only after validated target changes are durable. Staging and a repeatable merge allow failed work to be retried."
+      },
+      "check": [
+        {
+          "question": "Why should an incremental load save its new boundary only after the target commit succeeds?",
+          "options": [
+            "To prevent source changes during extraction",
+            "To keep failed changes eligible for retry",
+            "To ensure each row has a distinct timestamp",
+            "To avoid needing duplicate-key checks"
+          ],
+          "answer": 1,
+          "rationale": "Keeping the old boundary until the commit succeeds leaves failed changes eligible for the next run. It doesn't freeze the source or make timestamps unique, and a retry still needs duplicate checks."
+        },
+        {
+          "question": "Which source change can be missed by polling updated timestamps on surviving rows?",
+          "options": [
+            "A hard deletion without a deletion log",
+            "An insert within the captured interval",
+            "An update within the captured interval",
+            "A record selected by the composite boundary rule"
+          ],
+          "answer": 0,
+          "rationale": "A deleted row is no longer in the table being queried, so nothing reports it. Inserts, updates and records inside the boundary rule are all still there to be returned."
+        }
+      ],
+      "narration": "Once we understand the representation of a source, we need a way to obtain it. The system that holds the data may be an application that was never designed to share everything. Extraction should respect its performance limits, security rules and supported interfaces. A design that works well for a small test can harm an operational application if it scans large tables during business hours. Consider both what you want and what the source can safely provide.\n\nA file export is a straightforward option. The source produces a file on a schedule, and a receiving process retrieves it. This can be convenient when a partner does not allow direct access to its database. A complete file may be accompanied by a manifest showing how many records were expected or by a marker indicating that the upload has finished. The receiver should not process a partially written file. Agree on how the file is named, how corrections are delivered and whether a missing file represents a failure or an intentionally empty batch.\n\nAn application programming interface, or API, provides another controlled boundary. An API can offer specific records without exposing the underlying database. It may require authentication and use pagination to limit the number of records returned at once. The receiver must handle those pages, respect rate limits and respond to transient errors. A request that times out does not necessarily mean the source did nothing. For retrieval operations, a retry may be safe, but the receiving pipeline still needs to avoid duplicating records. The interface contract should establish what a successful response means.\n\nA database query can retrieve records directly when permission and operational constraints allow it. A query may select only needed fields and rows. But joining large tables or repeatedly scanning the entire transaction history can compete with the workload that runs the business. Some organizations provide a read replica or an approved extraction service to isolate analytical access. Use least privilege and avoid requesting fields that the receiving process does not need. The fact that a database connection works is not permission to extract everything.\n\nEvents provide a way to receive notifications of changes. Rather than ask every few minutes whether an order has changed, a consumer may subscribe to messages that represent changes in the source. The design has to address delivery failures, duplicate messages and ordering. We will explore those issues later in the course. For now, recognize that the extraction mechanism and the frequency of processing are separate choices. An API can be polled periodically; events can be collected into batches before processing.\n\nA full load is the simplest population model. On each successful run, we obtain the entire relevant dataset and reconcile or replace the destination. It can handle deleted records naturally when the target is rebuilt from an authoritative snapshot. But its cost grows as the population grows, even when little changes. In our fictional example, Millrace used to copy two hundred thousand order rows each night. Only about eighteen hundred change on a typical day. An incremental approach reduces repeated movement by requesting changes rather than every historical record. The illustrative row count is not a promise of proportional cost savings, because fixed overhead, indexing and transformation also matter.\n\nThe diagram shows a common incremental pattern. Begin with the saved boundary of the previous successful load. Capture a new upper boundary and retrieve changes in the interval. Land them in a staging area so incomplete data does not immediately enter trusted reports. Check the records, then merge them into the destination according to the business key. Only when the destination has been committed successfully should you advance the saved position. If the run fails earlier, the old boundary allows the same work to be attempted again. The merge must tolerate repeated input; otherwise a retry can inflate the result.\n\nTimestamps can be awkward boundaries. Two records can share a modification time. A source may record a late change using an older effective date. Clock differences and transaction timing can also create gaps. A robust design may use a monotonically increasing change position, a composite key or an overlapping time window with deduplication. The appropriate technique depends on what the source guarantees. Always distinguish the time when a business event occurred from the time when a source recorded the change.\n\nFinally consider a cancellation. If the source physically removes the order, a query that requests recently updated surviving rows may never see it. The target can continue to report the canceled order indefinitely. A tombstone, deletion log or change data capture mechanism can communicate the removal. Periodic comparisons with the authoritative population can detect missing changes even when the normal process appears healthy. The main lesson is that incremental extraction is not merely a filter on a timestamp. It is a recoverable agreement about which changes are captured, how they are applied and what happens when that agreement is broken.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "batch-or-events",
+      "title": "Batch or event by event",
+      "concept": "**Batch** processes accumulated data at scheduled intervals. **Event-driven integration** responds to individual changes, often with low latency. Micro-batching processes small accumulated groups frequently. Choose the least complex reliable approach that meets the decision deadline; account for retries, duplicates, late arrivals and recovery.",
+      "diagram": {
+        "title": "Two ways to move the same sale",
+        "source": "flowchart TD\n  S[Store sale] --> B[Nightly batch]\n  S --> E[Sale event]\n  B --> R[Morning report]\n  E --> I[Live stock count]",
+        "steps": [
+          {
+            "text": "One **store sale** can travel two ways.",
+            "highlight": [
+              "S"
+            ]
+          },
+          {
+            "text": "In the **nightly batch**, it waits with the day's other sales and appears in the **morning report**.",
+            "highlight": [
+              "S",
+              "B",
+              "R"
+            ]
+          },
+          {
+            "text": "As a **sale event**, it can update the **live stock count** within seconds under normal conditions, and needs a system that is ready to receive changes.",
+            "highlight": [
+              "S",
+              "E",
+              "I"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Inventory updates for a popular jacket",
+        "body": "At 8 a.m., a fictional Millrace location has 12 jackets. By noon, 9 have sold, but the website still displays 12 from last night's batch. An hourly inventory feed could reduce staleness for merchandising decisions. If the website promises the last physical unit during checkout, an authoritative reservation mechanism is needed, potentially supported by events. Faster reporting alone cannot guarantee that two customers never reserve the same unit."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Match movement to the deadline",
+        "prompt": "A purchasing team reviews a reconciled stock report once each morning. The source can finish an overnight export reliably before that meeting. Which design is the least complex sufficient starting point?",
+        "options": [
+          {
+            "text": "A validated overnight batch",
+            "correct": true,
+            "feedback": "The scheduled processing meets the stated decision deadline."
+          },
+          {
+            "text": "An hourly incremental feed",
+            "correct": false,
+            "feedback": "It could work, but the team has no stated need for the additional refreshes."
+          },
+          {
+            "text": "Continuous events and a dedicated stream processor",
+            "correct": false,
+            "feedback": "That adds operational obligations without a stated benefit here."
+          }
+        ],
+        "rationale": "Use the simplest reliable processing pattern that meets the business deadline."
+      },
+      "check": [
+        {
+          "question": "Which requirement most clearly warrants event-driven movement?",
+          "options": [
+            "A daily reconciled inventory summary",
+            "An hourly forecast revision",
+            "An end-of-shift exception report",
+            "A downstream action required within seconds of a change"
+          ],
+          "answer": 3,
+          "rationale": "A reaction within seconds leaves no time to wait for a schedule. The daily summary, hourly forecast and end-of-shift report all have planned decision points that a batch can meet."
+        },
+        {
+          "question": "What must an event consumer account for when a message is retried?",
+          "options": [
+            "Whether the producer used a snapshot",
+            "Whether a change may be applied twice",
+            "Whether the event has nested fields",
+            "Whether the consumer groups messages into batches"
+          ],
+          "answer": 1,
+          "rationale": "A retried message can apply the same change twice unless the consumer recognizes it. Snapshots, nesting and batching may shape the design, but they don't prevent a repeated effect."
+        }
+      ],
+      "narration": "An integration team often faces a question about whether to process data in batches or as individual changes arrive. The words can sound like a contest between old and new technology. That is not a useful way to make the decision. Batch processing remains an appropriate design for many important workloads. Event-driven processing can be valuable when a business action cannot wait for the next scheduled run. Both require reliable delivery and correct interpretation of the data.\n\nThe diagram illustrates a single sale. In the batch design, the source records the sale and holds it with other changes until the scheduled extraction. The receiving process then applies those changes, checks its output and publishes the result. The sale appears in the morning report. This delay is intentional. If the report is used for a meeting the next day, a reliable overnight process may provide exactly what the business needs. There is no benefit in processing the sale immediately if no one acts on the result until tomorrow and the extra complexity has a cost.\n\nIn the event-driven design, the source or an associated capture process publishes a message that describes the sale. A receiving application is ready to consume it. The resulting stock count may update within seconds under normal conditions. This can be useful when a delay changes a decision. It is not a promise that every event will arrive instantly or in the correct order. The receiving application has to deal with network interruptions, source failures and messages that arrive more than once. The design must also establish what happens when a downstream component is not available.\n\nConsider the jackets in our example. A store begins with twelve units and sells nine. A website that still displays the previous count could mislead customers about availability. For a merchandising team deciding how much inventory to transfer at lunchtime, an hourly report might be sufficient if the source changes are captured completely and the team understands the cutoff. That is a plausible middle ground between one overnight load and a continuous stream. For a website that accepts an order for the last unit, the requirement is different. The system needs a reliable reservation decision, not merely a somewhat fresher copy. Two customers can see the same last unit even if a dashboard updates very quickly. The authoritative inventory process must prevent incompatible reservations. Events can distribute the resulting changes, but should not be confused with the reservation itself.\n\nMicro-batching is another option. A process might collect messages for a short interval or until a certain number are available, then apply them together. This can reduce overhead compared with executing a separate transformation for every event. It introduces waiting time, which may be acceptable for a particular consumer. The categories are not absolute. An organization can ingest events continuously, process them in small groups and publish a daily summary. Different stages of one integration pipeline may use different schedules.\n\nBatch has useful operational properties. A finite set of records can be validated before release. A failed run may be restarted from an identifiable input. Comparing source totals to destination totals for a specific batch can be relatively simple. On the other hand, a large batch can put concentrated load on a source or destination, and a failed overnight job may leave the morning report stale. If the run regularly takes longer than its available window, the schedule or processing design needs revision.\n\nAn event-driven design spreads some processing across time and can support independent consumers. It also creates ongoing responsibilities. A message might be delivered again after a consumer fails before confirming success. If the receiver subtracts inventory each time without checking whether the sale was already applied, the count becomes incorrect. Use stable identifiers and operations designed to tolerate retries. Some events can arrive out of order. A cancellation received before its corresponding order needs deliberate handling. Monitor processing delay, backlog and rejected records, not just whether the connection remains open.\n\nRecovery matters in both designs. Can we replay inputs after correcting a rule? Can we distinguish an original change from a duplicate? How will we detect that a source stopped producing records? The answers depend on retention, checkpoints, source guarantees and downstream state. A real-time system without a recovery plan can be less trustworthy than a well-managed nightly load.\n\nWhen choosing, identify the action, its deadline and the consequence of stale data. Estimate the ongoing cost of operating and monitoring the design. If an existing batch can meet the requirement with a reliable schedule, there is no need to introduce a continuous processing service simply because it is available. If the business cannot tolerate that delay, evaluate event-driven processing together with the controls it requires. Later we will examine streams in more detail. For now, focus on the business reason that makes the additional complexity worthwhile.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "how-fresh",
+      "title": "How fresh is fresh enough?",
+      "concept": "**Latency** is the delay between an event and the relevant processing result. **Freshness** describes how current the available information is for its use. Define both in measurable terms, including what the business should do when the freshness requirement is breached.",
+      "example": {
+        "title": "Three requests for real time",
+        "body": "Millrace's controller needs a validated daily cash report before the morning close meeting; replenishment staff review available stock each hour; a fulfillment application needs to react to a cancellation within seconds. The first can use a daily batch, the second a frequent feed, and the third may justify events. These are fictional service requirements, not technology performance guarantees."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "How quickly does the action occur?",
+        "prompt": "Match each stated decision with the minimum useful freshness class.",
+        "categories": [
+          "Seconds",
+          "Within the hour",
+          "Next day"
+        ],
+        "items": [
+          {
+            "text": "A controller reconciles the previous day's posted receipts each morning",
+            "category": "Next day"
+          },
+          {
+            "text": "A fulfillment service must react to a canceled order before immediate dispatch",
+            "category": "Seconds"
+          },
+          {
+            "text": "A planner reviews transfer opportunities every hour",
+            "category": "Within the hour"
+          },
+          {
+            "text": "A manager approves yesterday's labor summary at the morning meeting",
+            "category": "Next day"
+          },
+          {
+            "text": "A supervisor adjusts staffing at hourly review points",
+            "category": "Within the hour"
+          },
+          {
+            "text": "A service must alert an operator immediately when a critical device changes state",
+            "category": "Seconds"
+          }
+        ],
+        "rationale": "Use the action's actual timing. Daily decisions need a complete daily result; hourly decisions need appropriately current data; immediate operational actions may justify seconds-level delivery."
+      },
+      "check": [
+        {
+          "question": "A sponsor asks for a real-time dashboard. Which question best helps establish the requirement?",
+          "options": [
+            "What is the projected data volume?",
+            "Which source allows the shortest polling interval?",
+            "What action changes when the information arrives sooner?",
+            "What refresh intervals does the visualization service support?"
+          ],
+          "answer": 2,
+          "rationale": "The action that would change sets the freshness the business needs. Volume, polling limits and refresh settings help you build it once that need is known."
+        }
+      ],
+      "narration": "One of the first questions you may hear when proposing a new data system is whether it will be real time. It is easy to answer yes and difficult to deliver a result that everyone understands. Real time can mean very different things to different people. A finance director might mean that a dashboard updates every morning without manual work. An operations manager might mean that a status appears within a minute. An application engineer might mean that a change triggers another operation immediately. We need to turn the phrase into a requirement that can be measured.\n\nLatency is the elapsed time between an event and a relevant outcome of processing. A customer places an order, the source records the event, an integration process receives it, the destination applies the change and a dashboard becomes able to display it. There may be a separate delay at every stage. If the dashboard caches its result for an hour, improving the ingestion delay from a minute to a few seconds may make little difference to the person using the dashboard. Define the boundary of the measurement. Are we measuring the time until a message is received, a table is updated or an actual user can see the change?\n\nFreshness is the currency of the information available for a particular use. Imagine that a feed has not delivered any messages for twenty minutes. Is the information stale? It could be that nothing changed during that time, or the source could have stopped working. A timestamp showing when the destination last processed a row does not always establish freshness. A source heartbeat, an acknowledged extraction boundary or a comparison with a source position can help distinguish a genuinely quiet period from a broken connection. The correct monitor depends on the guarantees of the source.\n\nStart with the action. Millrace's controller asks for a real-time report of cash receipts. When interviewed, the controller explains that the report is reviewed at a morning meeting and that it needs to include all receipts posted before an agreed cutoff. The key requirement is completeness and reconciliation by that meeting. A continuous feed may be useful for other consumers, but it is not necessary to satisfy the controller's request. The data can be extracted on a schedule, checked against the finance ledger and published with its reporting period and as-of time.\n\nA replenishment planner also requests real-time data. The planner reviews stock conditions throughout the day and can arrange transfers roughly once an hour. The planner needs an inventory measure whose age is appropriate to that schedule. A feed that publishes each hour may be a good candidate, but it must include processing time and source delays in the calculation. If the planner requires the information to be no more than an hour old, scheduling extraction every hour without accounting for processing time may miss the target. Set a measurable delivery objective, test it under typical and heavy workloads, and include some margin.\n\nA fulfillment application has a different need. When an accepted order is canceled before dispatch, the cancellation should reach the fulfillment process within seconds so that a worker does not send an unnecessary package. The cost of delay is tied to an actual action that happens quickly. Event-driven movement may be justified. Even then, the integration should define the authoritative cancellation status and a way to recover if delivery fails. The event is not a replacement for the business rules that establish whether the order can still be canceled.\n\nOnce you have a target, decide how to measure it. An average latency can conceal occasional long delays. Imagine a feed that usually updates within a few seconds but sometimes waits several minutes. If the occasional delay causes a harmful action, the average is not enough. You may want a requirement based on a high percentile, a maximum tolerated lag or the proportion of records delivered before a deadline. Do not promise an absolute maximum unless the entire system can support that guarantee. Design for detection and response when the target is missed.\n\nAccuracy also matters. A quick result that excludes a failed source should not look as reliable as a complete one. An analytical view can display its as-of time and completeness status. The business should establish when a provisional result is acceptable and when the view must be withheld or clearly flagged. A report that says the last confirmed update occurred at a particular time lets people make informed choices. Quietly displaying yesterday's data as though it were current can lead to avoidable mistakes.\n\nIn a requirements meeting, ask who will use the information, which action they will take, how frequently they can take it and what happens if they act on old or incomplete data. Then document the freshness objective and the response to a breach. The answers may reveal that different consumers need different products from the same source. That is a legitimate reason to build several delivery paths. The objective is not the smallest possible latency in every system. It is a level of freshness that supports the business action at an acceptable cost and risk.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "etl-or-elt",
+      "title": "ETL or ELT",
+      "concept": "ETL means extract, transform, load; ELT means extract, load, transform. Modern cloud analytical systems often favor ELT because they can transform retained inputs using scalable compute. ETL remains appropriate when data must be transformed before crossing a target boundary or the target cannot perform the work. Hybrid designs are common.",
+      "diagram": {
+        "title": "The same feed, ETL and ELT",
+        "source": "flowchart TD\n  X[Source data] --> T1[Transform first]\n  T1 --> L1[Load clean data]\n  X --> L2[Load raw data]\n  L2 --> T2[Transform inside]\n  L1 --> W[Trusted tables]\n  T2 --> W",
+        "steps": [
+          {
+            "text": "Both designs start with the same **source data**.",
+            "highlight": [
+              "X"
+            ]
+          },
+          {
+            "text": "**ETL** transforms first, outside the destination warehouse, then loads prepared data. Original inputs may be retained in an authorized upstream location.",
+            "highlight": [
+              "X",
+              "T1",
+              "L1",
+              "W"
+            ]
+          },
+          {
+            "text": "**ELT** loads permitted input, then transforms it inside the warehouse. Retained inputs can support revised rules and reprocessing.",
+            "highlight": [
+              "X",
+              "L2",
+              "T2",
+              "W"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "A discount rule changes",
+        "body": "Millrace's fictional sales feed originally assigns a promotional discount to the entire order. The controller later needs a line-level allocation. If authorized raw line records were retained in an ELT landing area, the team can recalculate historical allocations. If an ETL pipeline retained only order totals anywhere, the missing detail must be recovered from an authorized source, if still available."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Respect the boundary",
+        "prompt": "A contract prohibits unmasked personal identifiers from entering an analytics warehouse. Which design complies?",
+        "options": [
+          {
+            "text": "Load into restricted target staging and mask before publication",
+            "correct": false,
+            "feedback": "Staging is still inside the prohibited boundary."
+          },
+          {
+            "text": "Protect prohibited identifiers before loading permitted data",
+            "correct": true,
+            "feedback": "The upstream transformation prevents prohibited values from crossing the boundary."
+          },
+          {
+            "text": "Encrypt in transit and decrypt identifiers in the target",
+            "correct": false,
+            "feedback": "Transport encryption does not prevent unmasked storage in the target."
+          }
+        ],
+        "rationale": "The contract restricts ingestion, not just publication or transmission."
+      },
+      "check": [
+        {
+          "question": "Why is ELT often useful with cloud analytical systems?",
+          "options": [
+            "The target can transform retained inputs using its compute",
+            "The input contract becomes unnecessary",
+            "Source retention is no longer needed",
+            "Extraction can complete without validation"
+          ],
+          "answer": 0,
+          "rationale": "Retained inputs can be transformed again with the target's own compute when a rule changes. ELT still needs an input contract, validation and a decision about how long to keep the source data."
+        },
+        {
+          "question": "How can a team reduce the risk of unvalidated ELT input being used for official reporting?",
+          "options": [
+            "Restrict raw access and publish tested models",
+            "Offer raw tables with a data dictionary",
+            "Publish views that rename landing fields",
+            "Have each team independently clean the raw inputs"
+          ],
+          "answer": 0,
+          "rationale": "Restricting raw access and publishing tested models creates a clear boundary for official numbers. A dictionary or renamed fields leave the data unvalidated, and separate cleaning lets each team's results drift apart."
+        }
+      ],
+      "narration": "ETL and ELT look like nearly identical abbreviations. The difference is the order of two operations, and that order can have significant implications for how we manage data. Extract means obtaining information from its original system. Transform means changing its representation or meaning according to a rule. Load means placing it in the intended destination. A transformation can be as simple as standardizing a date or as involved as calculating a financial measure from several related sources.\n\nIn traditional ETL, much of the preparation occurs before the data is loaded into the analytical destination. The source is extracted to an intermediate processing environment. The process validates, combines or reshapes the information and then loads the prepared result. The destination receives data suited to its intended tables. This can be valuable when the target has limited processing capacity, when the target must enforce a tight data model, or when particular fields must not cross the boundary into that environment. ETL does not necessarily mean that original inputs are destroyed everywhere. They may be retained in an authorized upstream location, subject to retention requirements.\n\nIn ELT, authorized source information is loaded into the target environment before the main analytical transformations occur. A modern warehouse or similar analytical platform can perform joins, aggregations and other operations using its own processing capacity. Teams can create prepared tables from a retained input layer. Because the source representation remains available, they may be able to revise transformation logic and produce a different historical result. That flexibility is valuable when business rules change or when an error is found in the original implementation.\n\nImagine the discount allocation example. Millrace originally reports a promotional reduction at order level. Later finance needs to allocate it to individual products. If a pipeline retained the original order and line details in an approved area, the transformation can be revised and applied to prior records. If the only remaining data is a daily total, the information needed to distribute that amount to individual products may no longer exist. We cannot reconstruct missing detail simply by using a larger computer. The ability to reprocess comes from the retained information, not from the abbreviation. An ETL system that keeps the authorized originals upstream can also support reprocessing. An ELT system that deletes its input records too soon cannot.\n\nCloud analytical services make ELT attractive because their processing capacity can often grow with the workload and because analysts can express many transformations in SQL. This can simplify the number of separate processing environments that need to be maintained. However, elastic resources still have a cost. A poorly designed transformation might repeatedly scan a large collection of records. The flexibility of retaining data should not become an excuse to keep every possible attribute indefinitely. Storage, access, retention and processing policies still matter.\n\nConsider a source that contains payment-related fields that policy prohibits from entering the analytics environment. Loading those fields and then hiding them from the dashboard is insufficient. The prohibited data has already crossed the boundary. In that situation, an upstream transformation must remove or otherwise protect the fields in an approved way before the load. The resulting permitted information may still be processed further inside the warehouse. This hybrid design is not a contradiction. We are using different transformation stages to satisfy different requirements.\n\nDistinguish validation from analytical transformation as well. An ELT landing process can verify that an incoming file belongs to an approved source, reject unauthorized fields or ensure that records can be parsed. The main business transformations can occur afterward. Conversely, an ETL process may perform a final calculation inside the target. Real pipelines rarely fit into a perfectly pure diagram. The useful distinction is which work takes place before or after a particular storage and security boundary.\n\nGovernance is especially important when retained inputs are available to many users. An analyst might mistakenly query an unvalidated landing table and produce a report that conflicts with the trusted model. Use separate access scopes and clearly named layers. Restrict sensitive source records to authorized processing roles. Publish modeled tables with definitions, tests and documented ownership. When a transformation changes, maintain enough history of the rule and its inputs to explain why a reported value changed. Version control and testing, which we will discuss next, make that work much easier.\n\nBefore selecting ETL or ELT, ask whether the destination is permitted to hold the original information, whether it has suitable processing capabilities, whether we need to reproduce historical calculations and what ongoing processing will cost. The diagram shows the two main paths; both can end in trusted analytical tables. It is our controls and design decisions that make those tables trustworthy. A choice based on a genuine boundary or workload requirement is stronger than a choice based on the assumption that one of the abbreviations has made the other obsolete.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "integration-sprawl",
+      "title": "How integration turns into spaghetti",
+      "concept": "A fully connected point-to-point design has n(n−1)/2 undirected pairwise links among n systems. A simplified hub has n links, one per system. A hub reduces the number of direct interfaces but concentrates responsibility, capacity and failure risk; logical data contracts and transformations still need maintenance.",
+      "diagram": {
+        "title": "Point to point, then a shared hub",
+        "source": "flowchart LR\n  subgraph G2[Shared hub]\n  A2[Store] --- H[Hub]\n  B2[Web] --- H\n  C2[Delivery] --- H\n  D2[Finance] --- H\n  end\n  subgraph G1[Point to point]\n  A1[Store] --- B1[Web]\n  A1 --- C1[Delivery]\n  A1 --- D1[Finance]\n  B1 --- C1\n  B1 --- D1\n  C1 --- D1\n  end",
+        "steps": [
+          {
+            "text": "**Point to point**: four systems, **store, web, delivery and finance**, need six separate links.",
+            "highlight": [
+              "A1",
+              "B1",
+              "C1",
+              "D1"
+            ]
+          },
+          {
+            "text": "**Shared hub**: the same four systems need four links, one each, to the **hub**.",
+            "highlight": [
+              "A2",
+              "B2",
+              "C2",
+              "D2",
+              "H"
+            ]
+          }
+        ],
+        "description": "Two designs for the same four systems. Point to point: store links to web, delivery and finance; web links to delivery and finance; delivery links to finance. That is six links. Shared hub: store, web, delivery and finance each link only to the hub. That is four links."
+      },
+      "example": {
+        "title": "Millrace's growing interface inventory",
+        "body": "Four systems require 4×3/2 = 6 pairwise links. After the acquisition there are seven systems, requiring 7×6/2 = 21 links, versus seven in a simplified hub. If a changed source field affects all six other systems, and each direct adapter takes four hours to modify and test, the illustrative direct cost is 24 hours. A hub adapter requiring four hours plus six hours of downstream contract testing totals 10 hours, assuming its published contract remains unchanged. Actual costs depend on the dependencies."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What happens when a source field changes?",
+        "prompt": "Predict the maintenance implications, then reveal the comparison.",
+        "items": [
+          {
+            "label": "Direct connections",
+            "content": "Each dependent adapter may need an independent change and test. The impact depends on which consumers use the field."
+          },
+          {
+            "label": "Shared analytical warehouse",
+            "content": "A landing adapter can absorb a compatible source change while preserving a modeled contract. A semantic change may still affect downstream models."
+          },
+          {
+            "label": "Event broker",
+            "content": "The producer and affected subscribers must agree on a compatible event schema. A broker routes events but does not automatically repair incompatible meanings."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Eight systems have one undirected link for every distinct pair. How many links are required?",
+          "options": [
+            "8 links",
+            "16 links",
+            "56 links",
+            "28 links"
+          ],
+          "answer": 3,
+          "rationale": "Each of 8 systems pairs with 7 others, and halving removes the double count: 8×7/2 = 28. A simplified hub would need 8 links, 16 only doubles the system count, and 56 counts every pair twice."
+        },
+        {
+          "question": "Which risk becomes especially important when several systems depend on a shared hub?",
+          "options": [
+            "Every consumer must maintain a separate direct source connection",
+            "A hub outage can disrupt several consumers",
+            "Each source must use an identical physical file format",
+            "The number of undirected pairwise links necessarily increases"
+          ],
+          "answer": 1,
+          "rationale": "Many consumers now depend on one point, so its failure reaches all of them. A hub removes separate direct connections, doesn't add pairwise links and doesn't require identical file formats."
+        }
+      ],
+      "narration": "Imagine a company that begins with two applications. The website sends a file to finance, and someone writes an interface to make that happen. Later a fulfillment application is added. It needs order information from the website and payment information from finance. The developers create more interfaces. A store system arrives, and then another company is acquired. Each new connection is individually reasonable. Yet the total arrangement can become difficult to understand, particularly when different teams build interfaces independently. People often call this integration spaghetti. The problem is not that direct connections are inherently wrong. It is that the combined network can become expensive to change and difficult to govern.\n\nLook at the first half of the diagram. Four systems are connected directly to each other. To count the links, choose one system and count its connections to the others. Repeat for every system. This counts each undirected pair twice, so divide the result by two. For a fully connected network with n systems, the resulting formula is n times n minus one, divided by two. This is a count of pairs, not of individual data feeds. Two systems may exchange several datasets in different directions at different frequencies. Some pairs may have no connection at all. The formula describes a simplified fully connected arrangement, and gives us a way to reason about its potential growth.\n\nAt Millrace, four systems would need six pairwise links under that assumption. An acquisition adds three systems. Seven systems would need twenty-one links. Adding just three systems has increased the possible number of direct connections by fifteen. If each link requires authentication, monitoring, a data contract and a responsible team, that growth creates obligations beyond writing the original code. Consider what happens when one of the systems changes its product identifier. How many receiving systems must be notified? How many versions of the transformation logic must be tested? A small source change can turn into a coordinated project across several teams.\n\nA shared hub changes the topology. Instead of every system talking directly to every other system, each connects to a common integration point. In the simplified diagram, four systems have four connections to the hub. Seven systems would have seven. This is not a claim that the organization has only seven transformations or seven data contracts. A single connection may carry many kinds of data, and the hub may need to route or model them differently. The benefit is that common work can potentially be performed in one managed place rather than repeated in each direct adapter.\n\nThere are different types of hub. A shared analytical warehouse can collect data from sources and publish modeled tables for reporting. An event broker can distribute changes to interested consumers without requiring the producer to know every receiver. An integration service can coordinate requests between applications. These designs solve different problems. A warehouse is not automatically a suitable intermediary for a transaction that must reserve stock during checkout. A broker does not automatically reconcile the meaning of revenue across departments. Select the type of hub that matches the business action.\n\nConsider the illustrative field change in our example. If six separate consumers need modifications to their direct adapters, and each modification and test requires four hours, the work totals twenty-four hours. A central adapter might require four hours, followed by six hours of downstream tests. That is ten hours in the simplified case. The savings depend on maintaining a stable published contract. If the source has changed the meaning of the field, every consumer may still need to revise its logic. A hub reduces repeated plumbing; it cannot remove the need for business agreement.\n\nCentralization introduces its own risks. A hub can become a bottleneck when too many workloads compete for resources. If it fails, several consumers may lose access at once. A team that owns it may become overwhelmed by requests. Define service responsibilities, capacity limits, recovery procedures and the process for changing shared contracts. Use access controls so that connecting to the hub does not imply permission to see every dataset. Test failures and plan how the business operates when a shared service is unavailable.\n\nSometimes a direct connection remains preferable. Two applications may have a narrow, stable and time-sensitive interaction that does not need a general intermediary. A shared platform might add delay or operational complexity. Rather than forcing every connection into one topology, maintain an inventory that shows what moves, why it moves, who owns it and who depends on it. Use that inventory to identify duplicated transformations and risky dependencies. Compare the cost of a proposed hub with the cost of maintaining the existing network. The right design is one whose dependencies can be understood and operated, not necessarily the one with the fewest lines on a diagram.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "warehouse-or-lake",
+      "title": "Warehouse or lake",
+      "concept": "A **data warehouse** organizes governed analytical tables for known queries and reporting. A **data lake** retains files in object storage for flexible use, including data not yet modeled. Schema-on-write and schema-on-read describe when structure is applied, not absolute platform boundaries. Both require cataloging, ownership, security and quality controls.",
+      "example": {
+        "title": "Where Millrace's data belongs",
+        "body": "Governed sales and finance measures belong in modeled analytical tables. Product photos and supplier PDFs can remain in controlled object storage with descriptive metadata. Historical clickstream files can be retained in the lake and transformed into analytical tables when a defined reporting need exists. A shared product key and catalog connect these uses without copying every object into a relational row."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose a storage role",
+        "prompt": "Choose the more natural role for each stated use, assuming ordinary governance and supported tools.",
+        "categories": [
+          "Warehouse",
+          "Data lake"
+        ],
+        "items": [
+          {
+            "text": "Retain original product photographs for future analysis",
+            "category": "Data lake"
+          },
+          {
+            "text": "Publish an approved monthly financial measure",
+            "category": "Warehouse"
+          },
+          {
+            "text": "Serve repeatedly queried, governed sales fact tables",
+            "category": "Warehouse"
+          },
+          {
+            "text": "Retain supplier PDFs in their original representation",
+            "category": "Data lake"
+          },
+          {
+            "text": "Provide a tested dimensional model for recurring reports",
+            "category": "Warehouse"
+          },
+          {
+            "text": "Preserve historical nested events for exploratory processing",
+            "category": "Data lake"
+          },
+          {
+            "text": "Keep large collections of raw sensor files before modeling them",
+            "category": "Data lake"
+          }
+        ],
+        "rationale": "The warehouse role emphasizes modeled, reusable analytical tables. The lake role emphasizes retaining flexible source files for future processing. Both need governance."
+      },
+      "check": [
+        {
+          "question": "A team retains incoming event files as received and defines analytical columns when querying them. Which pattern is most directly illustrated?",
+          "options": [
+            "A fixed relational schema enforced before ingestion",
+            "A source transaction committed to a normalized table",
+            "Schema applied when the stored records are read",
+            "A dimensional model published before the files arrive"
+          ],
+          "answer": 2,
+          "rationale": "Defining the columns at query time is schema on read. A fixed schema or a published model applies structure earlier, and committing a source transaction is an operational task."
+        },
+        {
+          "question": "A lake has years of files, but analysts cannot identify their owners, meanings or trusted versions. What is the central problem?",
+          "options": [
+            "The platform uses separate storage and compute resources",
+            "Missing cataloging and data stewardship",
+            "The source records contain nested fields",
+            "Several approved engines can read the same file format"
+          ],
+          "answer": 1,
+          "rationale": "Without a catalog and owners, nobody can find, interpret or trust the files. Separate storage and compute, nested fields and shared formats can all be sound design choices."
+        }
+      ],
+      "narration": "Consider the information Millrace has collected by the end of this module. The finance ledger supplies payment records. The store and website supply sales and order information. The delivery partner provides shipment details. Customers have uploaded photographs, and suppliers have provided documents and price lists. Some of this information is immediately useful for a recurring report. Other information may be useful later, but we do not yet know the exact analytical question. We need a way to preserve and organize these different kinds of information.\n\nA data warehouse is an analytical environment that makes organized data available for queries. A well-designed warehouse contains tables that have meaningful names, types, keys and relationships. Teams agree on the grain of important facts and establish the rules for producing shared measures. An analyst can query a sales table without independently reconciling every raw source file. The warehouse supports repeated use of the same definitions. It is different from an operational database whose primary purpose is completing individual business transactions, although both may use SQL and tables.\n\nThink of the weekly finance report. Its users need consistent amounts, a documented reporting period and confidence that the records reconcile to the ledger. A modeled warehouse table is an appropriate place to publish that result. The table can be tested before it becomes available to users. A change in the definition can be reviewed and tracked. Access can be limited according to the user's role. These are design and governance decisions rather than automatic properties of buying a warehouse product.\n\nA data lake takes a different approach to retaining information. It commonly uses object storage to hold files in a variety of formats. A collection might include images, JSON events, Parquet extracts, documents and other data. The organization can keep source representations even when it has not decided how every field will be modeled. When a new question arises, the appropriate processing engine can interpret relevant files and produce useful attributes or tables. This is valuable when the data is naturally rich or when future analytical needs are uncertain.\n\nThe phrases schema on write and schema on read help explain the distinction. A schema defines the expected organization and types of data. When structure is enforced before publication into a prepared table, we describe that as a schema-on-write approach. When a processing engine interprets stored files at query or transformation time, we describe that as schema on read. These are useful patterns, not strict definitions that every modern platform must follow. A lake can enforce schemas when producing its files. A warehouse can retain flexible JSON data and interpret portions of it at query time. The important question is when the rules are established and who is responsible for applying them.\n\nAt Millrace, product photographs make a good example. It is possible to represent an image as binary data inside some databases, but the analytics team may have no reason to load every image into a relational reporting table. Object storage can retain each file with a stable identifier and relevant metadata. A product table can reference an authorized location for the image. If an analytical project later identifies packaging defects from photographs, the derived labels can become structured fields while the original evidence remains available under appropriate permissions. The same principle applies to supplier documents and customer attachments.\n\nClickstream records illustrate another case. The web shop produces many events, some of which contain fields used only for occasional investigation. A data lake can retain authorized historical events in an efficient format. A recurring report about purchase conversion might use a smaller modeled table derived from those events. Keeping the original representation may support future analyses, but retention is a business and privacy decision. There is no general justification for preserving every event forever just because object storage is available.\n\nWarehouses and lakes both fail when their responsibilities are misunderstood. A warehouse can become hard to change when every new reporting need requires a long approval and modeling process. Multiple teams may build duplicate tables outside the approved model if they cannot obtain timely changes. A lake can become a collection of poorly described files that nobody trusts. People sometimes call this a data swamp. The files may be inexpensive to store, but finding and interpreting them consumes time. A lack of ownership can also create security and retention problems.\n\nAvoid these outcomes by cataloging datasets, assigning owners, documenting schemas and access rules, and identifying trusted representations. Make it clear which data is an original source, which has been validated and which is ready for a particular analytical purpose. Record lineage so users can understand how a result was produced. Test the most important measures and establish how corrections are handled. A lake and a warehouse can coexist as parts of a useful architecture. The choice is not necessarily between two mutually exclusive products. It is about how data should be retained, interpreted and published for the decisions that matter.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "the-lakehouse",
+      "title": "The lakehouse",
+      "concept": "A lakehouse combines flexible file storage with warehouse-like analytical capabilities. External tables let an engine query files where they reside. Open table formats such as [Apache Iceberg](https://iceberg.apache.org/docs/latest/) and [Delta Lake](https://docs.delta.io/) add table metadata and transaction or version semantics. Multiple engines can share a table only when they support its features, catalog and permissions. These capabilities are distinct; an external file reference alone does not establish transactional table behavior.",
+      "diagram": {
+        "title": "What a lakehouse adds",
+        "source": "flowchart TD\n  F[Files in storage] --> T[Open table format]\n  T --> S[SQL engine]\n  T --> K[Spark engine]\n  S --> R[Reports]\n  K --> M[Models]",
+        "steps": [
+          {
+            "text": "**Files in storage** are cheap and can hold any shape of data.",
+            "highlight": [
+              "F"
+            ]
+          },
+          {
+            "text": "An **open table format** adds transactions, a schema and versions on top of the **files**.",
+            "highlight": [
+              "F",
+              "T"
+            ]
+          },
+          {
+            "text": "A **SQL engine** and a **Spark engine** can both read the same table, if each supports the format and has catalog access and permission.",
+            "highlight": [
+              "T",
+              "S",
+              "K"
+            ]
+          },
+          {
+            "text": "Under those conditions, **reports** and **models** can use one copy of the **files**, through the shared **table format** and either **engine**.",
+            "highlight": [
+              "F",
+              "T",
+              "S",
+              "R",
+              "K",
+              "M"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Querying Millrace clickstream next to sales",
+        "body": "Millrace retains clickstream Parquet files in object storage and publishes governed sales tables in a warehouse. A compatible SQL engine can query the external files and join them to sales data without first importing the clickstream into native warehouse storage. If Millrace also needs concurrent table updates, snapshots and shared processing by different engines, an open table format may be appropriate after compatibility testing."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Look beneath the lakehouse label",
+        "prompt": "Predict the answer to each question, then reveal the distinction.",
+        "items": [
+          {
+            "label": "Where is the underlying data?",
+            "content": "For an external table, the referenced files remain in external storage. A hybrid architecture can also contain native warehouse tables."
+          },
+          {
+            "label": "What does an open table format add?",
+            "content": "It manages table metadata, committed versions and supported schema or transaction semantics above the data files."
+          },
+          {
+            "label": "What can a managed table do that a plain folder cannot establish by itself?",
+            "content": "It can identify a consistent committed table version for compatible readers, with coordinated changes under the supported protocol."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Two writers update a dataset stored as Parquet files. Which additional capability is most relevant to consistent table reads?",
+          "options": [
+            "A shared naming convention for individual file extensions",
+            "A larger number of independently written output folders",
+            "A compression setting applied to all data files",
+            "Table metadata identifying committed snapshots"
+          ],
+          "answer": 3,
+          "rationale": "Metadata that identifies committed snapshots gives readers one consistent version. Naming and compression only organize individual files, and more output folders don't coordinate the writers."
+        },
+        {
+          "question": "Which workload least justifies adding multiple processing engines and open table management?",
+          "options": [
+            "A small team publishing routine SQL reports from governed relational tables",
+            "A shared analytical dataset updated by several compatible engines",
+            "A large file-based dataset needing consistent snapshot reads",
+            "A governed object-storage dataset with a proven cross-engine requirement"
+          ],
+          "answer": 0,
+          "rationale": "Routine SQL reports on governed tables are usually well served by a managed warehouse. Several engines updating shared data, snapshot reads and proven cross-engine needs are reasons to evaluate more."
+        }
+      ],
+      "narration": "The lake and warehouse roles we just discussed can complement each other. A natural question is whether we can combine the flexibility of file storage with the convenience and reliability of analytical tables. That is the motivation behind the lakehouse concept. The term is used in several ways across the industry, and different products emphasize different capabilities. Rather than memorize a marketing definition, distinguish the mechanisms involved and ask which ones a workload actually needs.\n\nStart with the external table. Suppose Millrace keeps historical web events in Parquet files in object storage. The sales team already uses native warehouse tables containing approved order information. An analytical engine that supports external tables can expose the files through a table definition. That definition specifies how to locate and interpret the data. A query can refer to the external table much as it refers to another analytical table. The underlying events remain in the external storage location rather than being copied into the warehouse's native storage simply because we created the external table.\n\nThis enables a useful hybrid architecture. An analyst can join web events to native sales records to investigate the relationship between browsing and purchasing. The organization may avoid a separate initial import of the entire event history. However, the query still performs work and may incur processing or storage access costs. The file layout, permissions and engine capabilities influence performance. A native table might be preferable when the same data is queried repeatedly, needs particular update capabilities or benefits from the warehouse's managed storage features. External access is a choice, not a guarantee of lower cost or faster queries.\n\nNow consider a more demanding situation. Two processing jobs want to update the same analytical dataset. One job writes new events while another replaces records after a correction. If both jobs manipulate a plain folder of files independently, readers may see an inconsistent mixture of old and new data. A folder does not by itself define which files constitute one committed table version. It also does not necessarily provide a safe way to coordinate writers or understand schema changes. We need an additional mechanism to manage the dataset as a table.\n\nOpen table formats such as Apache Iceberg and Delta Lake provide specifications and metadata structures that address this problem. They describe how a table relates to its underlying data files and how changes are committed. A reader can identify a consistent table snapshot or version according to the format's rules. Depending on the format, engine and enabled features, a system may support schema evolution, transaction semantics, historical queries and efficient management of updates. Parquet is frequently used as an underlying data file format, but Parquet and an open table format are not interchangeable. One organizes data inside files; the other organizes files and metadata into a managed table abstraction.\n\nLook at our diagram. The files sit in storage. Above them is the table format and its metadata. A SQL engine and a Spark engine can potentially use that same table. For example, a SQL engine might calculate weekly conversion measures while a Spark workload derives features for an analytical model. They do not necessarily need separate physical copies of the dataset. This is possible only if both engines support the table format and its particular features, can resolve the relevant metadata through an appropriate catalog and have the permissions they need. Support for reading a table does not automatically imply support for every operation that writes to it. Test the actual combination before promising interoperability.\n\nA catalog helps processing engines locate tables and their metadata. Governance determines which identities can read or change them. Retention policies determine which historical versions can remain accessible. Maintenance processes may compact small files, expire obsolete snapshots or remove data that is no longer referenced, according to the relevant format and platform. These responsibilities do not disappear because the table specification is open. Somebody must operate and monitor the system. A team should understand the consequences of a failed write, a concurrent update or an incompatible feature change.\n\nThe architecture can be valuable for a business that wants several analytical engines to use large governed datasets, or that wants to combine flexible storage with reliable table management. It is not automatically necessary for a small organization that has a modest relational dataset and a single reporting workload. A managed SQL warehouse may already provide the features that organization needs. Adding more storage layers, catalogs and processing engines without a corresponding business requirement can make the system harder to maintain.\n\nWhen comparing lakehouse proposals, ask what data remains external, what is stored natively, which table features are supported and which engines can use them. Separate the ability to query an external file from the ability to perform coordinated transactional table updates. Both are useful, and a particular hybrid architecture may use the first without the second. Vendor implementations are evolving, so verify the relevant capabilities for the workload rather than relying on the label alone.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "platforms-compared",
+      "title": "BigQuery, Databricks and Snowflake",
+      "concept": "BigQuery, Databricks and Snowflake all support analytical SQL, scalable processing, governed data and combinations of native or external storage. They differ in operational responsibilities, billing units, programming environments and interoperability. Compare a representative workload rather than advertised peak performance. Documentation links in the comparison identify the capabilities to verify before a procurement decision.",
+      "example": {
+        "title": "A neutral platform comparison",
+        "body": "| Criterion | BigQuery | Databricks | Snowflake |\n|---|---|---|---|\n| Compute | On-demand query processing or capacity | SQL warehouses and other compute options | Virtual warehouses and other managed compute |\n| Cost evaluation | Bytes processed or capacity, plus storage and other services | Databricks Units (DBUs), plus applicable infrastructure charges | Credits, storage and applicable transfer charges |\n| Data | Native tables, plus supported external and Apache Iceberg tables | Delta Lake, plus Apache Iceberg and other supported formats | Native tables and supported external or Iceberg tables |\n| Development | SQL and supported programming interfaces | SQL, Python and Spark-oriented workflows | SQL and Snowpark workflows |\n| Governance | IAM and data access controls | Unity Catalog | Roles and access controls |\n\nOfficial documentation references (December 2026): [BigQuery introduction](https://cloud.google.com/bigquery/docs/introduction), [BigQuery pricing](https://cloud.google.com/bigquery/pricing), [Databricks documentation](https://docs.databricks.com/), [Databricks pricing](https://www.databricks.com/product/pricing), [Snowflake architecture](https://docs.snowflake.com/en/user-guide/intro-key-concepts), [Snowflake cost overview](https://docs.snowflake.com/en/user-guide/cost-understanding-overall). Capabilities and charges vary by configuration and region. Test data sharing and export paths with the actual formats, policies and engines in use."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Recommend a platform",
+        "prompt": "Millrace already has a governed Google Cloud environment and a SQL team. All three candidates meet its modest reporting requirements. Which recommendation is most defensible?",
+        "options": [
+          {
+            "text": "Choose Snowflake solely because its compute resources can be separated by workload",
+            "correct": false,
+            "feedback": "That capability does not establish an advantage for this workload."
+          },
+          {
+            "text": "Choose Databricks because possible future Spark workloads should drive today's purchase",
+            "correct": false,
+            "feedback": "An unconfirmed future requirement does not justify current migration cost."
+          },
+          {
+            "text": "Evaluate BigQuery first using the existing skills, contracts and representative queries",
+            "correct": true,
+            "feedback": "Existing capabilities reduce potential transition costs; measurement still matters."
+          },
+          {
+            "text": "Deploy all three platforms immediately and compare production bills after migration",
+            "correct": false,
+            "feedback": "A controlled evaluation avoids committing to three costly deployments."
+          }
+        ],
+        "rationale": "The existing environment is a relevant advantage when all candidates meet the requirements. Validate it with realistic tests rather than assuming it wins."
+      },
+      "check": [
+        {
+          "question": "A company must preserve the ability to read its analytical data using another engine. Which evaluation criterion is most relevant?",
+          "options": [
+            "The number of dashboard templates included with the service",
+            "Supported formats, catalogs, permissions and export paths",
+            "The maximum number of concurrent queries in a vendor demonstration",
+            "The initial training credit offered under a trial agreement"
+          ],
+          "answer": 1,
+          "rationale": "Another engine needs a format it supports, access to the catalog, permission and a way to export. Dashboard templates, demonstration speed and training credits say nothing about reading the data elsewhere."
+        },
+        {
+          "question": "Which claim most needs workload-specific independent measurement before a purchase?",
+          "options": [
+            "The vendor documents SQL as a supported query language",
+            "The platform describes a role-based authorization mechanism",
+            "The service publishes a pricing model for compute consumption",
+            "The platform will cut our total analytical cost by half"
+          ],
+          "answer": 3,
+          "rationale": "A 50% saving depends on your own workload and costs, so it has to be measured. SQL support, role-based access and a published pricing model can each be checked in the documentation."
+        }
+      ],
+      "narration": "Suppose Millrace has decided to modernize its analytical environment. Three vendors have offered demonstrations. Each can show an attractive dashboard, execute a SQL query and describe a way to work with large datasets. How should the team choose? Begin with what the platforms have in common, then investigate the differences that matter to the business. A demonstration that proves a query can run does not necessarily prove the platform is the best fit for the organization.\n\nBigQuery is Google's managed analytical data warehouse. A team can load native tables and use SQL to query them. Supported external table configurations allow it to query data located outside native storage. Google offers query processing based on data scanned under its on-demand model, as well as capacity-based options. Storage and other services can add charges. The team does not ordinarily manage individual database servers. It still needs to manage data models, access permissions, resource consumption and the reliability of its pipelines. A managed service reduces certain infrastructure tasks but does not eliminate responsibility for the analytical results.\n\nDatabricks provides an analytical platform with roots in Apache Spark and distributed data processing. Its environment supports SQL and programming workflows, including Python. Teams can use SQL warehouses for analytical queries and other compute configurations for engineering or machine learning workloads. Delta Lake and Unity Catalog are important parts of its table-management and governance story. Its pricing depends on the compute product and deployment arrangement, including applicable infrastructure charges. A company that already has substantial Spark experience might find that its existing skills transfer readily to this environment. A company that only needs a few governed SQL reports should still compare the operational burden of the particular configuration it would actually adopt.\n\nSnowflake provides a managed data platform that separates storage from compute. Virtual warehouses are compute resources that can be sized and operated for different workloads. Snowflake also supports other managed compute capabilities, and offers SQL and programming interfaces through Snowpark. It provides native tables as well as supported external and Iceberg table configurations. Charges include compute consumption expressed in credits, storage and applicable additional services. Separate compute resources can help isolate some workloads, but isolation and cost depend on how they are configured and governed.\n\nThese brief descriptions are not exhaustive feature lists. All three platforms continue to develop their capabilities. In particular, do not infer that one is unable to perform an operation just because another emphasizes it in its marketing. Look at official documentation for the specific capability, deployment region and configuration you need. Check whether the feature is generally available, subject to limitations or requires a separate service. The links accompanying the comparison provide a starting point for this work.\n\nCost deserves special attention. A query billed by data processed, a compute resource billed by consumption and a managed service billed through another unit cannot be compared merely by putting the published unit prices beside one another. Estimate the workload that will actually run. How much data will be stored? How frequently will reports refresh? How many users will query them concurrently? How much work is required to ingest and transform the sources? Include idle resources where applicable, development environments, data transfers and the staff time needed to manage the system. Run representative workloads and measure the resulting resource use. Do not assume that an inexpensive demonstration will remain inexpensive at production scale.\n\nConsider interoperability as well. Suppose Millrace stores a large dataset in an open table format. The team wants to use a second engine without copying the entire dataset. Verify that the proposed engines support the relevant format version, catalog, permissions and operations. Exporting data to a common file format can make a future migration easier, but it does not automatically transfer security policies, stored procedures, transformation logic or operational practices. The cost of leaving a platform includes more than the cost of moving files. Examine how data, metadata and business logic can be recovered and used elsewhere.\n\nExisting skills and contracts matter. If Millrace has a team that already operates a suitable Google Cloud environment, a BigQuery proposal might require less new training and procurement work. If its principal workload requires extensive Spark processing and the engineers already have those skills, a Databricks proposal deserves serious consideration. If a governed Snowflake environment already meets its reporting needs, replacing it merely because another platform advertises similar features may create unnecessary disruption. None of those observations establishes a universal winner.\n\nThis course uses Google Cloud for its guided practical experience. The choice of teaching environment should not be mistaken for a claim that every business should choose the same vendor. When you evaluate a platform, write down the business requirements, identify the configurations that meet them, test realistic workloads, compare total costs and document the risks. You should be able to explain your recommendation without relying on a vendor slogan. That is the transferable skill we want to develop.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision exercise",
+      "concept": "A defensible integration design begins with the business decision, then defines freshness and accuracy, establishes authoritative facts, selects movement and transformation patterns, and chooses storage. Reconcile the original measures rather than force legitimately different events into one total.",
+      "example": {
+        "title": "A recommendation for Millrace",
+        "body": "Publish separately labeled order, shipment and receipt measures from the web, store, delivery and finance owners. Use a validated scheduled incremental feed with deletion handling, preserve permitted source details for reprocessing, and transform them into governed warehouse tables at agreed grains and cutoffs. Reconcile each measure to its authority and show a bridge between them. Retain flexible source files separately when there is a justified need. A daily report does not require continuous streaming unless another decision establishes that requirement."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build the recommendation",
+        "prompt": "Arrange these design questions so each answer informs the next.",
+        "items": [
+          "Which business decision will the data support?",
+          "What freshness and accuracy does the decision require?",
+          "Which system owns each fact?",
+          "How should changes move and where should transformation occur?",
+          "Where should the combined data live?"
+        ],
+        "rationale": "The decision establishes requirements; ownership establishes meaning; movement and transformation implement those requirements; storage supports the resulting workload."
+      },
+      "check": [
+        {
+          "question": "An integration team builds a fast pipeline, but a report double-counts orders shipped in multiple packages. Which design step most directly needs revisiting?",
+          "options": [
+            "Selecting the capacity available for the target processing engine",
+            "Choosing the frequency of dashboard refresh and cache expiration",
+            "Establishing source ownership, record grain and relationships",
+            "Estimating the storage cost of retaining historical extracts"
+          ],
+          "answer": 2,
+          "rationale": "Counting an order once requires knowing the record grain and how orders relate to packages. Capacity, refresh frequency and storage cost don't correct a repeated amount."
+        },
+        {
+          "question": "A validated daily pipeline meets the reporting deadline and accuracy target. A proposal would add continuous processing without a new decision requirement. What should the team do?",
+          "options": [
+            "Retain the validated batch unless a new requirement justifies change",
+            "Replace the pipeline because lower latency is always a measurable benefit",
+            "Operate both pipelines indefinitely to avoid choosing a primary design",
+            "Move all data into a new storage platform before reviewing the requirement"
+          ],
+          "answer": 0,
+          "rationale": "The batch already meets the deadline and the accuracy target, so added complexity needs a new requirement. Lower latency isn't a benefit by itself, two pipelines double the work, and a platform move answers a question nobody asked."
+        }
+      ],
+      "narration": "Return to the meeting that opened this module. Three people brought different numbers to the table. The commercial director reported placed orders, fulfillment reported shipped orders and finance reported receipts. Each department had a legitimate reason for measuring its own activity. We now have a set of concepts that can help us respond to that situation. In this closing exercise, we will put those concepts in an order that makes a design easier to defend.\n\nBegin by identifying the decision. Imagine the chief executive asks for a weekly overview of demand, fulfillment and cash collection. That is more useful than a request to build a single revenue dashboard because it names several distinct aspects of the business. Ask the sponsor what action the report should support. Perhaps the commercial director wants to understand demand, the warehouse manager wants to identify unfulfilled orders and finance wants to plan cash. The report can bring those measures together without pretending that they are interchangeable. If a formal accounting revenue measure is required, obtain its definition from the appropriate finance owner.\n\nNext establish the freshness and accuracy requirements. The weekly meeting may need a complete and reconciled view through a defined cutoff. It might not need a continuously changing total while people are discussing it. Specify the reporting period, the time zone and the latest time at which the data must be available. Determine which sources must be complete before the result can be published. Decide how the report should identify missing information or unresolved reconciliation differences. These requirements give the technical team something it can test. A vague instruction to make the dashboard accurate is much harder to implement and verify.\n\nNow identify the authority for each fact. Online checkout events come from the web shop, in-person sales come from the store system, confirmed dispatch and delivery information come from the appropriate fulfillment records, and posted receipts come from finance. Preserve the meaning of each event. Establish the keys that connect orders, shipments and payments. Some orders will have several shipments or several payments. The design must account for that grain rather than joining records indiscriminately and summing repeated amounts. When a relationship is missing or ambiguous, create a visible exception instead of inventing a match.\n\nWith those requirements in place, consider movement. For the weekly executive report, scheduled processing is a reasonable starting point if it can complete before the agreed deadline. A full extract may be adequate when the sources are small. As the population grows, an incremental load can reduce unnecessary repeated work. If we use incremental processing, we must account for deleted records, late changes and recoverable checkpoints. A failed load should not advance the boundary and silently skip data. A separate operational application might need immediate cancellation events, but that does not mean every analytical feed needs the same delivery pattern.\n\nDecide where transformation should occur. If authorized original details can be retained in a cloud analytical environment, loading those details before the main transformations may allow the team to revise business rules and reprocess history. If a source includes fields that must not cross a security boundary, remove or protect them in an approved upstream environment. The design may use both approaches. Document the rule that determines each stage rather than selecting an abbreviation for the entire system and assuming it explains everything.\n\nThen choose where the resulting data lives. Governed warehouse tables are a natural fit for recurring, reconciled executive measures. Flexible files that have a legitimate future use can remain in controlled object storage. External access or open table management may become useful when a specific workload calls for it. Millrace does not need to introduce a second engine solely because a diagram shows that one is possible. Evaluate the capabilities against the actual workload, including the responsibilities that the team will take on.\n\nFinally, explain how the business will know that the design works. Reconcile the order measure to its sources, the fulfillment measure to the relevant shipment records and the receipt measure to finance. Test the keys and the expected relationships. Report the differences that remain between the measures, including timing and definition adjustments. Make the published definitions and as-of timestamps available to users. A shared report is trustworthy when users can trace its numbers and understand the conditions under which they are valid.\n\nImagine presenting the recommendation to the chief executive. You could say that the organization will retain distinct measures, publish a common view using a validated scheduled pipeline and explain the differences explicitly. The technical team can translate that recommendation into contracts, extraction jobs, tests and models. The sponsor can evaluate whether the result supports the intended decisions. This is the bridge between business and engineering that integration practitioners need to build.\n\nTry applying the same method to a different problem. A supplier feed changes, a customer record appears twice or a report arrives late. Resist choosing a product before identifying the decision and the source of the problem. Work through the requirements and choose a design whose complexity is justified. In the next module, we will turn our attention to making transformation logic repeatable and reviewable. A good design is only the beginning; the team must also be able to change it safely.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Align definitions, grain and timing before reconciling measures.",
+      "Assign ownership to each fact and validate data at boundaries.",
+      "Choose file formats based on the shape and use of data.",
+      "Select movement and transformation patterns that meet decision requirements.",
+      "Choose storage based on workload, governance and operational cost."
+    ],
+    "next": "Next, Millrace moves its SQL from individually named files to version control, pull requests and tested pipelines."
+  },
+  "presence": {
+    "overview": "Watch Brett's welcome and course tour in Start Here, and the Module 1 overview on the Canvas module page. Find current links, activities and deadlines there. Brett replies to every initial discussion post.",
+    "discussion": "Find this module's discussion prompt and instructions on the Canvas module page."
+  }
+}

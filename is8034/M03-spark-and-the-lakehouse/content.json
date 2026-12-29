@@ -1,0 +1,1260 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M03-spark-and-the-lakehouse",
+    "title": "When one machine isn't enough",
+    "estimatedMinutes": 140,
+    "overview": "Millrace adds historical click records to a business report, and the job misses Monday's meeting. Learn how Spark divides work, read DataFrame transformations, predict join and union row counts, and decide when a distributed programming engine is worth its cost compared with a managed SQL warehouse.",
+    "objectives": [
+      {
+        "text": "Explain how a driver, executors and partitions share one job, and why shuffles are slow.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Read a short DataFrame job and say what each step does.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Run the same analysis in Spark and in BigQuery, and compare the results and effort.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Combine tables with joins and unions, and predict the row count before running the query.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Decide whether a job belongs in Spark or in a SQL warehouse.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "too-slow-monday",
+      "title": "The query that didn't finish by Monday",
+      "concept": "A slow analytical job can be limited by resources, inefficient logic, or dependencies. Diagnose the critical path before selecting an engine. Distributed processing is useful when the work can be divided and its benefits exceed communication, coordination and operational costs.",
+      "example": {
+        "title": "Three late jobs (fictional)",
+        "body": "| Job | Input | Elapsed time | Evidence |\n|---|---|---|---|\n| Click enrichment | 80 million rows, 80 GB | 60 min | One machine repeatedly spills working data to disk |\n| Sales summary | 2 million rows, 2 GB | 35 min | Accidental many-to-many join inflates intermediate rows |\n| Cash report | 500,000 rows, 0.5 GB | 45 min | Waits 40 min for a source; computes in 5 min |\n\nSizes are illustrative decimal units, not performance benchmarks. The first merits a resource investigation, the second a query repair, the third a dependency investigation."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Diagnose the delay",
+        "prompt": "Classify each symptom by the most likely cause given the evidence.",
+        "categories": [
+          "Too much data for one machine",
+          "A wasteful query",
+          "Waiting for other jobs"
+        ],
+        "items": [
+          {
+            "text": "The same source table is scanned from the start for each of forty regions",
+            "category": "A wasteful query"
+          },
+          {
+            "text": "A necessary local sort repeatedly exhausts available working memory",
+            "category": "Too much data for one machine"
+          },
+          {
+            "text": "The transformation cannot begin until a late supplier extract arrives",
+            "category": "Waiting for other jobs"
+          },
+          {
+            "text": "A narrow date question scans years of irrelevant records",
+            "category": "A wasteful query"
+          },
+          {
+            "text": "The report is ready to run but its predecessor remains queued",
+            "category": "Waiting for other jobs"
+          },
+          {
+            "text": "An otherwise appropriate local calculation exceeds the machine's available memory and storage bandwidth",
+            "category": "Too much data for one machine"
+          }
+        ],
+        "rationale": "Resource limits, unnecessary computation and prerequisite delays require different investigations."
+      },
+      "check": [
+        {
+          "question": "A weekly job misses its deadline for the first time. What should the team establish before buying more compute?",
+          "options": [
+            "Where the elapsed time is spent and whether the output is correct",
+            "Which distributed engine supports the largest number of workers",
+            "Whether the source can be migrated to a different file format",
+            "How many analysts can be trained on the proposed platform"
+          ],
+          "answer": 0,
+          "rationale": "Execution evidence and correctness identify the problem. Worker capacity, format migration and training matter only after the cause is understood."
+        },
+        {
+          "question": "Two jobs each take forty minutes. What cannot be inferred from this information alone?",
+          "options": [
+            "Both exceeded a thirty-minute target",
+            "Whether computing or waiting took the time",
+            "Both had the same observed elapsed duration",
+            "Neither finished within a twenty-minute window"
+          ],
+          "answer": 1,
+          "rationale": "Equal elapsed times can include very different kinds of work or waiting. The other statements follow from the specified durations."
+        }
+      ],
+      "narration": "The Monday meeting at Millrace Outfitters is about to begin. In the first module we established that an order, a shipment and a cash receipt are different business facts. In the second module we learned to preserve the rules that produce the numbers, review changes and validate the results. Now management has another question. Can the company understand how browsing behavior relates to the orders customers eventually place? The team adds two years of click records to its weekly analysis. A job that previously finished within the available window no longer does. Someone suggests using Apache Spark. Before agreeing, we need to know what actually went wrong.\n\nA missed deadline is a symptom. It does not identify the cause. Imagine that a customer tells a delivery company that a package is late. The delay might have occurred before the package was collected, during transport or after it reached the local facility. Adding a second delivery vehicle would not necessarily solve any of those problems. An analytical pipeline has a similar chain of operations. We should investigate where time is spent before selecting a remedy.\n\nThe first possibility is that the working data is too large for the resources available to the job. A transformation may need to retain intermediate values, group records or compare data from several sources. When the available memory is insufficient, an engine may write intermediate information to disk. That can be an appropriate way to finish a job, but repeated movement between memory and storage can be expensive. A more capable machine or a distributed processing design might help. We need evidence of memory pressure, storage activity or another resource limit before deciding.\n\nThe second possibility is that the job performs unnecessary work. In the previous module, we saw how a join can multiply order records when its expected grain is not preserved. Imagine doing that accidentally with a very large source. The job now has to process records that should never have been created. A more powerful engine could process those incorrect records faster, but it would still produce the wrong business result. Correctness comes before performance. Inspect filters, relationships and the amount of data read. Check whether the transformation is doing work that the business question actually requires.\n\nThe third possibility is that the job is waiting. The pipeline may depend on a file that arrives late, a source system that is unavailable or another transformation that has not finished. A report might take three quarters of an hour from its scheduled start to publication while the actual query takes only a few minutes. Optimizing that query cannot recover the time spent waiting for its prerequisite. The dependency graph from Module Two helps us identify those relationships. Record the start and finish of each stage and distinguish the time a task spends queued or waiting from the time it spends executing.\n\nLook at the fictional jobs in the example. They have different input sizes and elapsed times, but the useful information is in the evidence column. One job appears to encounter memory pressure. Another constructs an unintended intermediate population. A third waits for most of its elapsed time. Each requires a different next step. They illustrate why an elapsed time alone is insufficient for a diagnosis.\n\nBig data is not a fixed number of records. A collection that is easy to scan sequentially might be difficult to process when every record must be compared with many others. A wide record can require more working memory than a narrow record. A calculation that produces an enormous intermediate dataset may exceed the resources needed to store the original inputs. The useful question is whether the particular workload fits the capabilities of its execution environment at the required speed and cost.\n\nWe also need to distinguish the business deadline from a technical preference. If a report is used at the Monday meeting, the team needs a validated result before that meeting. It does not automatically need the smallest possible processing time. A scheduled job that finishes with a reliable margin may be sufficient. An expensive redesign to reduce an already acceptable runtime might offer less value than making the source delivery more reliable or improving the tests that protect the result.\n\nThroughout this module we will compare distributed processing with analytical SQL. Spark is a useful engine for workloads that benefit from its distributed computation and programming environment. But a managed warehouse can also distribute work. Choosing between them is not a choice between an ordinary single computer and a collection of computers. It is a decision about the capabilities, controls and operating responsibilities that best support the business workload.\n\nAs we work through the examples, continue using the habits from the earlier modules. Identify the intended grain. Establish which records should be included. Predict the result before running a transformation. Preserve the executable logic and its tests. Then measure what the processing engine actually does. That combination helps us avoid spending money to accelerate an incorrect answer. Our goal is to restore the useful Monday report, not to adopt a particular technology simply because a job has become slow.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "bigger-or-more",
+      "title": "A bigger machine, or more machines",
+      "concept": "Scaling up increases the resources of one machine. Scaling out divides suitable work among multiple machines. Distribution adds scheduling, communication, data movement and partial-failure handling. Managed warehouses also use distributed execution, often without exposing worker management. Choose based on measured workload requirements, not a universal size threshold.",
+      "example": {
+        "title": "Effort comparison, not a benchmark",
+        "body": "Fictional store summary: one machine reads 4 GB and spends 2 minutes computing. Suppose distributing it adds 3 minutes of setup and coordination while reducing computation to 1 minute: total 4 minutes, slower than 2. A separate click-processing job has 120 GB of input and is constrained by one machine. Testing a larger machine or a distributed engine is reasonable; no speedup is assumed."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose the next investigation",
+        "prompt": "A local transformation reads far more columns than needed, and a trace shows most time spent decoding those fields. What is the sensible next step?",
+        "options": [
+          {
+            "text": "Reduce unnecessary column reads and measure again",
+            "correct": true,
+            "feedback": "The observed waste is directly addressable before changing capacity."
+          },
+          {
+            "text": "Increase memory while keeping the same input projection",
+            "correct": false,
+            "feedback": "More memory does not remove the unnecessary reads."
+          },
+          {
+            "text": "Distribute the unchanged transformation across workers",
+            "correct": false,
+            "feedback": "This may parallelize waste while adding coordination."
+          },
+          {
+            "text": "Move the unchanged job to a larger managed service",
+            "correct": false,
+            "feedback": "Migration is premature without repairing the observed inefficiency."
+          }
+        ],
+        "rationale": "Address the measured cause first, then evaluate remaining resource limits."
+      },
+      "check": [
+        {
+          "question": "Which overhead is especially associated with distributing a calculation across machines?",
+          "options": [
+            "Reading the original source records",
+            "Exchanging intermediate data between workers",
+            "Checking whether an amount has a valid type",
+            "Applying the agreed business calculation"
+          ],
+          "answer": 1,
+          "rationale": "Communication between workers is a distribution cost. Reading, validation and calculation also occur in local execution."
+        },
+        {
+          "question": "Why might doubling the workers yield much less than twice the speed?",
+          "options": [
+            "The original input must always be duplicated on every worker",
+            "The engine automatically doubles the number of business records",
+            "A larger cluster necessarily uses a different measure definition",
+            "Some work and coordination cannot be divided evenly"
+          ],
+          "answer": 3,
+          "rationale": "Serial work, communication and uneven task durations limit speedup. Distribution need not duplicate all inputs, change grain or alter definitions."
+        }
+      ],
+      "narration": "Imagine that the Millrace team has established that a particular transformation really is limited by its execution resources. There are two broad ways to increase the available capacity. We can use a larger machine, or we can use several machines that share the work. Both are useful approaches. Neither guarantees that the business result will arrive sooner.\n\nScaling up means increasing the resources available within a single machine or execution environment. A job might need more memory for an intermediate structure, faster storage for reading the inputs, or more processing cores. If the program can use those additional resources, the change may improve performance without requiring the team to redesign how its work is divided. A single modern machine can handle substantial analytical workloads. Do not assume that a dataset requires distributed processing simply because its row count sounds large.\n\nScaling up has limits. Eventually the required machine may be unavailable, too expensive or unsuitable for the desired recovery characteristics. Some computations cannot use every additional core effectively. A job limited by a remote source's throughput may not benefit from more local memory. When considering a larger machine, identify the resource that is actually constrained and measure whether the change helps. A larger allocation that spends most of its time waiting is not a useful investment.\n\nScaling out means distributing suitable work across several processing resources. Imagine counting the number of items in a large warehouse. Several people can count separate areas at the same time, then combine their totals. If the areas contain similar amounts of work and the counting method is consistent, dividing the task may reduce the elapsed time. If one person receives most of the warehouse and the others finish quickly, the result still waits for that person. Dividing work into useful portions matters as much as adding people.\n\nDistributed computer processing has similar trade-offs. The system must decide how to divide the input, assign work, exchange information when calculations depend on other portions, and combine the results. These operations consume resources and time. Network communication is generally more expensive than accessing a value already available to a process in memory. A failure may interrupt one portion of the work while other portions succeed. The execution system needs a strategy for retrying or recovering the affected portion.\n\nConsider our illustrative store summary. On one machine the actual computation takes two minutes. We imagine a distributed arrangement that takes three minutes to start and coordinate, even though the computation itself falls to one minute. The resulting elapsed time is four minutes. That is twice the original duration. These numbers are invented to make the trade-off clear. They do not estimate Spark startup times or predict the performance of any service. In a real evaluation the team would measure setup, execution and recovery costs under comparable conditions.\n\nNow consider Millrace's separate historical click workload. It contains a much larger input and requires substantial working resources. If the operations can be divided efficiently, distributed execution may offer a worthwhile benefit. The team could also evaluate a larger single-machine configuration, especially if the program is already suitable for one. The right choice depends on the workload, the available infrastructure, the deadline and the people responsible for the system.\n\nThere is another important distinction. When we submit a SQL query to a managed cloud warehouse, we may already be using many machines. The warehouse's optimizer and execution service distribute operations behind the interface. We typically do not choose the individual workers or decide how each task is scheduled. Spark exposes a different programming and execution model, with varying degrees of control depending on the deployment. Choosing a warehouse does not necessarily mean abandoning distributed computing.\n\nA useful performance comparison begins with the same intended result. If one proposed implementation reads a different population, omits a validation step or produces a different grain, its apparent speed advantage may not be meaningful. Establish correctness first. Then measure elapsed time, resource consumption and the operational work involved in maintaining the result. Include startup and data movement if the production workload incurs those costs. Separate a one-time experiment from a recurring service with its own reliability requirements.\n\nThink about the team as well. A design that depends on skills nobody has can be difficult to support when a job fails before an executive meeting. A managed service may reduce some infrastructure responsibilities but will not eliminate the need to understand data, code and failure behavior. A team that already operates an effective distributed workflow may have a different cost and risk profile from a team that has never deployed one.\n\nThe point is to choose a sufficient design, not the most impressive design. If the existing query is wasteful, repair it before changing resources. If a necessary local computation is limited by memory, evaluate whether a larger machine is sufficient. If the work genuinely exceeds practical local capacity and can be divided, investigate distribution. In the next sections we will see how Spark divides work and where that approach can become expensive. Keep the business deadline and the correctness of the result in mind as we go.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "driver-and-executors",
+      "title": "Who does what in a Spark job",
+      "concept": "Spark is a distributed computation engine, not a storage system. In a conventional cluster application, a driver coordinates execution, a cluster manager allocates resources, and executor processes run tasks and may retain intermediate data. Failed tasks can often be retried; loss of the driver typically ends that application attempt. See [Spark cluster overview](https://spark.apache.org/docs/latest/cluster-overview.html).",
+      "diagram": {
+        "title": "One Spark job, many workers",
+        "source": "flowchart TD\n  D[Driver: plans the work] --> M[Cluster manager: finds machines]\n  M --> E1[Executor 1]\n  M --> E2[Executor 2]\n  E1 --> R[Results return to the driver]\n  E2 --> R",
+        "steps": [
+          {
+            "text": "The **driver** reads the program, plans the work and asks the **cluster manager** for machines.",
+            "highlight": [
+              "D",
+              "M"
+            ]
+          },
+          {
+            "text": "The **cluster manager** starts the executors: **executor 1** and **executor 2**.",
+            "highlight": [
+              "M",
+              "E1",
+              "E2"
+            ]
+          },
+          {
+            "text": "Each executor works on its own share of the data. **Executor 1** and **executor 2** send their **results** back.",
+            "highlight": [
+              "E1",
+              "E2",
+              "R"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Counting inventory as a metaphor",
+        "body": "A stockroom supervisor assigns three counters separate areas. Their subtotals are 24, 31 and 15 items; the total is 70. The staffing office supplies counters. In Spark, the driver coordinates work, the cluster manager allocates resources and executors compute. Unlike the metaphor, workers may exchange intermediate data, execute several tasks, or write results directly to storage."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Assign execution responsibilities",
+        "prompt": "Match each responsibility to its component in a conventional Spark cluster application.",
+        "categories": [
+          "Driver",
+          "Executor",
+          "Cluster manager"
+        ],
+        "items": [
+          {
+            "text": "Apply a filter to records assigned to a task",
+            "category": "Executor"
+          },
+          {
+            "text": "Coordinate the application and schedule its tasks",
+            "category": "Driver"
+          },
+          {
+            "text": "Hold a cached partition for subsequent computation",
+            "category": "Executor"
+          },
+          {
+            "text": "Allocate resources for application processes",
+            "category": "Cluster manager"
+          },
+          {
+            "text": "Receive the small aggregate requested by the application",
+            "category": "Driver"
+          },
+          {
+            "text": "Make worker capacity available to the application",
+            "category": "Cluster manager"
+          }
+        ],
+        "rationale": "The driver coordinates; executors run and may store task data; the cluster manager supplies resources."
+      },
+      "check": [
+        {
+          "question": "An executor is lost during a deterministic transformation. What may the application do if sufficient resources remain?",
+          "options": [
+            "Restart the entire application for every lost task",
+            "Treat incomplete output as a successful result",
+            "Transfer the driver's planning role to the lost executor",
+            "Retry the affected tasks on available executors"
+          ],
+          "answer": 3,
+          "rationale": "Task recovery may recompute missing work. It does not automatically require restarting everything, publishing incomplete output or transferring the driver role."
+        },
+        {
+          "question": "Why is collecting a large detail result into the driver risky?",
+          "options": [
+            "The operation necessarily changes the original source schema",
+            "The returned data may exceed the driver's available memory",
+            "The cluster manager cannot allocate further tasks after any action",
+            "The operation requires a different business key for each partition"
+          ],
+          "answer": 1,
+          "rationale": "A large collected result concentrates data at the driver. It does not inherently change the schema, stop future allocation or change keys."
+        }
+      ],
+      "narration": "Let us examine the components that make distributed processing possible in Apache Spark. We will use a conventional cluster application as our starting point. Managed services may hide some of these responsibilities, and a remote client can connect to a Spark session rather than run the driver locally. The underlying ideas remain useful when you look at a job that has several processing stages and workers.\n\nSpark is a computation engine. It reads information from supported sources, processes that information and produces results. It can operate on files in object storage, tables made available through a catalog or other supported data systems. It is not itself the permanent database that owns every input. An application can finish and release its compute resources while the authorized source files and published output remain in storage. This separation matters when comparing Spark with a managed analytical warehouse.\n\nThe driver is the process that coordinates the application. It interprets the program and organizes execution. For a structured DataFrame workload, Spark constructs and optimizes plans that describe the requested operations. The driver coordinates the tasks that implement those plans. It also receives information about execution progress and task completion. When the program asks for a result to be returned to the application, the driver participates in collecting that result. The driver does not need to hold every input row for an ordinary distributed computation.\n\nA cluster manager is responsible for making computing resources available. Depending on the environment, it might allocate processes on a cluster or work with a managed service that abstracts infrastructure decisions. The driver obtains resources through the relevant deployment mechanism. For this module, remember the distinction between deciding what work needs to happen and supplying the resources that can perform it.\n\nExecutors are processes that perform tasks for a Spark application. An executor can run multiple tasks using its available resources. It can retain intermediate information in memory or on disk, depending on the operation and configuration. It can also exchange data with other executors. When the processing is finished, the results may be combined into a small value returned to the driver or written to a destination by the distributed work. We should not imagine every processed record traveling through a single central program unless the requested operation requires it.\n\nConsider the stockroom analogy. A supervisor organizes the count. A staffing office supplies workers. Each counter examines a separate area and reports a subtotal. If the counts are twenty-four, thirty-one and fifteen, the combined count is seventy. That simple exercise captures the division between coordination and execution. However, a real Spark job can involve more than independent counts. Workers may need to reorganize information so that records belonging to a common key can be processed together. Some outputs may be written directly rather than handed back to the coordinator.\n\nWhy does this distinction matter when a job fails? Suppose a worker process becomes unavailable while it is performing a task. The application may be able to run the task again on another available executor. If intermediate data was lost, Spark may need to reconstruct that data from its earlier operations or reread the input. Recovery depends on the nature of the work, available resources and retry policies. A retry is not a guarantee that every type of failure can be repaired automatically.\n\nLoss of the driver is different. It coordinates the application and tracks its execution. If that process fails, the application attempt generally cannot simply continue as if nothing happened. A deployment environment may restart the application, but the pipeline still needs a recoverable design. As we learned in Module Two, restarting a job that writes data is only safe when the output operations and checkpoints support that behavior. Distributed execution does not eliminate the need for idempotence.\n\nA common mistake is asking Spark to return every row to the driver. Imagine that a calculation has been spread across many workers precisely because the data is too large to handle conveniently in one place. If the program collects the entire result into the driver process, it can recreate the original memory problem. Returning a small aggregate or a bounded preview is very different from returning a large detail table. Write a large result to an appropriate distributed destination instead, when the intended use allows it.\n\nIf tasks are waiting for available executors, investigate the resource allocation and scheduling environment. If executors are repeatedly running out of memory, examine the work assigned to each task and the nature of its intermediate data. If a small computation appears slow because the driver spends considerable time organizing many tiny tasks, investigate partitioning and overhead. Each symptom points to a different part of the execution model.\n\nReal deployments may allocate several executors on one worker machine, adjust their allocation or use managed infrastructure. You do not need to configure those components from memory in this course. You do need to understand which part coordinates the work, which part performs it and why a distributed system still has limits. In the next section we will look at the slices of data that make those tasks possible.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "partitions-and-tasks",
+      "title": "Splitting data into partitions",
+      "concept": "A partition is a logical slice of distributed data. A task processes a partition for a particular stage; simultaneous task slots constrain concurrency. File count is not necessarily partition count. Many tiny partitions increase scheduling overhead; oversized partitions can be slow or memory-intensive. Row-local operations can often run independently.",
+      "diagram": {
+        "title": "From files to tasks",
+        "source": "flowchart TD\n  F[Click files] --> P1[Partition 1]\n  F --> P2[Partition 2]\n  P1 --> T1[Task 1: keep purchases]\n  P2 --> T2[Task 2: keep purchases]",
+        "steps": [
+          {
+            "text": "Spark splits the **click files** into slices: **partition 1** and **partition 2**.",
+            "highlight": [
+              "F",
+              "P1",
+              "P2"
+            ]
+          },
+          {
+            "text": "**Task 1** handles **partition 1** and keeps only the purchases.",
+            "highlight": [
+              "P1",
+              "T1"
+            ]
+          },
+          {
+            "text": "**Task 2** does the same for **partition 2** at the same time. Neither needs the other.",
+            "highlight": [
+              "P2",
+              "T2"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Three waves of work",
+        "body": "Assume 120 fictional files are mapped to 120 equal-duration input partitions, one task per partition, and 40 available task slots. Idealized waves: 120/40 = 3. At 20 seconds per task, that is about 60 seconds excluding overhead. If one task instead takes 100 seconds, even a task starting immediately finishes no sooner than 100 seconds. Real readers may split or combine files."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Identify the concurrency limit",
+        "prompt": "A stage has 12 equally sized partitions and 30 available task slots. Assume one task per partition and no other work. What limits concurrent execution?",
+        "options": [
+          {
+            "text": "Thirty tasks must start because thirty slots are available",
+            "correct": false,
+            "feedback": "Slots cannot create additional partitions."
+          },
+          {
+            "text": "Six tasks run because each requires two partitions",
+            "correct": false,
+            "feedback": "The stated mapping is one task per partition."
+          },
+          {
+            "text": "Twelve tasks can run; the remaining slots have no task",
+            "correct": true,
+            "feedback": "The stage has only twelve independent tasks."
+          },
+          {
+            "text": "Forty-two tasks run because partitions and slots are added",
+            "correct": false,
+            "feedback": "Partitions describe work; slots describe capacity, not extra tasks."
+          }
+        ],
+        "rationale": "The concurrency limit is the smaller of the number of available tasks and the available slots."
+      },
+      "check": [
+        {
+          "question": "A nightly job reads 200,000 files of about 5 KB each. Every task finishes almost at once, yet the job takes an hour. Which change best fits the evidence?",
+          "options": [
+            "Combine the small files, to cut the opening and scheduling work",
+            "Add workers, so that more of the small files have their own machine",
+            "Split the files further, so that each of the tasks finishes sooner",
+            "Add memory, so that each task can hold more of its file at once"
+          ],
+          "answer": 0,
+          "rationale": "The tasks do little work, so the time goes into finding, opening and scheduling thousands of tiny pieces. More workers or more pieces add to that overhead, and a 5 KB file never runs short of memory."
+        },
+        {
+          "question": "Which operation can ordinarily process each existing partition independently?",
+          "options": [
+            "Globally sort an unordered dataset by customer ID",
+            "Group totals by a key spread across the partitions",
+            "Remove duplicate keys that may occur in different partitions",
+            "Calculate a normalized value from fields in each row"
+          ],
+          "answer": 3,
+          "rationale": "A row-local expression can work independently. Global sorting, grouping and deduplication across partitions generally require coordination."
+        }
+      ],
+      "narration": "How does Spark divide a large dataset into pieces that can be processed simultaneously? A central idea is the partition. A partition is a logical portion of a distributed collection of records. The system can assign the work for that portion to a task. Rather than ask one process to filter every click record, it can ask several tasks to filter different parts of the collection.\n\nPartitions are not necessarily identical to source files. A reader may divide a large file into several input partitions when the format and configuration allow it. It may combine several small files into one partition. Other operations may reorganize the data into a different set of partitions during execution. When examining a job, look at the actual execution plan and task information rather than simply counting the source objects. The source layout is relevant, but it does not completely determine the execution layout.\n\nImagine that we deliberately simplify the situation. Millrace has one hundred and twenty click files and we assume the reader assigns each to one equally sized input partition. The job has forty task slots available, meaning that forty of these tasks can run at once under the simplified assumptions. The first group of forty tasks runs, followed by another group and then a final group. This gives three waves. If each task takes twenty seconds and we ignore scheduling and other overhead, the work requires approximately one minute.\n\nNow suppose only ten partitions are available for a stage, but the environment could run fifty tasks at the same time. At most ten of the relevant tasks can be active for that stage. The remaining task capacity cannot create additional independent portions of work by itself. Adding more workers while keeping the partition layout unchanged may accomplish very little. The team might investigate whether the workload can be divided differently, provided that the resulting overhead remains acceptable.\n\nAt the other extreme, a very large number of extremely small partitions can create unnecessary scheduling costs. Each task needs to be assigned, tracked and completed. A source made up of huge numbers of small files may also require substantial work just to discover and open those objects. The processing itself might be inexpensive compared with organizing the tasks. In that case, combining small inputs or choosing a better file layout could improve efficiency without increasing the amount of compute.\n\nLarge partitions can create a different problem. Return to the hypothetical three-wave job. Suppose one partition takes one hundred seconds to process while most of the others take twenty. Even if the slow task starts immediately, its work cannot finish in less than one hundred seconds. The stage must wait for the required tasks. If the slow task starts in a later wave, the completion time could be greater still. A particularly large partition may also require more memory than the assigned executor can provide for that operation. Examine the distribution of task durations and data sizes rather than only the average.\n\nThe easiest operations to parallelize are often those that need information from only the current row. Consider a filter that retains purchase events. A task can inspect each event in its own partition and retain the relevant ones without consulting events in another partition. A selection of required columns has a similar property. Changing a type or applying a deterministic expression to a value can often be evaluated independently as well. These operations do not inherently require the workers to exchange rows.\n\nOther operations are different. Suppose we want the total purchase value for each store. Records for a given store might appear in many partitions. A task cannot necessarily calculate the final total using only the records in its initial partition. The execution engine needs a way to bring the relevant information together. In the next section we will examine the movement associated with that work. A new stage may have a different partition layout from the input stage.\n\nAn executor can run several tasks, depending on its resources and configuration. Some tasks may compete for memory or storage bandwidth even when processor capacity is available. Other workloads may share the environment. The idealized waves in our example assume equal task durations, fixed available slots and no resource contention. Real execution requires measurement rather than a promise that every task wave takes the same time.\n\nAs a reviewer, ask whether the input has enough reasonably sized partitions for the requested work, and whether a few portions dominate the computation. Avoid selecting a partition count by copying a setting from another project. The appropriate layout depends on record size, input format, operations and resources. Managed systems may adjust aspects of execution automatically, but it remains useful to understand the evidence they expose.\n\nA distributed job is a collection of smaller pieces of work whose results must satisfy one business purpose. Partitions provide the opportunity to perform independent work at the same time. Task scheduling determines how that opportunity is used. Good design balances concurrency against overhead and avoids creating oversized pieces that delay the entire result. This is one reason that simply increasing the number of machines is rarely a complete performance strategy.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "the-shuffle",
+      "title": "The shuffle: why some steps are slow",
+      "concept": "A shuffle redistributes records or intermediate values among partitions. Grouping, global ordering and many joins require redistribution when relevant keys are not already colocated. A shuffle can involve network transfer, serialization, disk I/O and synchronization. Stages are groups of tasks separated by shuffle boundaries. Reduce unnecessary rows and columns; supported aggregates often combine partial results first.",
+      "diagram": {
+        "title": "Totals by store need a shuffle",
+        "source": "flowchart TD\n  A[Partition 1: mixed stores] --> S[Shuffle: group rows by store]\n  B[Partition 2: mixed stores] --> S\n  S --> N[North store total]\n  S --> W[West store total]",
+        "steps": [
+          {
+            "text": "**Partition 1** and **partition 2** each hold sales from both stores, so neither can finish a total alone.",
+            "highlight": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "text": "In the **shuffle**, rows from **partition 1** and **partition 2** cross the network to sit with others from the same store.",
+            "highlight": [
+              "A",
+              "B",
+              "S"
+            ]
+          },
+          {
+            "text": "After the **shuffle**, the **north store** and **west store** totals can be finished separately.",
+            "highlight": [
+              "S",
+              "N",
+              "W"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Eight sales, two partial aggregates",
+        "body": "Fictional partition A: North 10, West 20, North 15, West 5. Partition B: West 8, North 12, West 7, North 18. North total: 10+15+12+18=55; West: 20+5+8+7=40; overall 95. Local sums can produce four key/subtotal records: A North 25, A West 25, B North 30, B West 15. The final groups combine 25+30 and 25+15. Four versus eight is the illustrative intermediate-record count, not an exact count of records crossing a particular network link."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Local operation or exchange?",
+        "prompt": "Assume records are spread across arbitrary partitions and no compatible existing distribution or broadcast optimization applies. Classify the operations.",
+        "categories": [
+          "Needs a shuffle",
+          "No shuffle"
+        ],
+        "items": [
+          {
+            "text": "Keep rows whose event type is purchase",
+            "category": "No shuffle"
+          },
+          {
+            "text": "Calculate a global total separately for every product category",
+            "category": "Needs a shuffle"
+          },
+          {
+            "text": "Remove repeated customer keys that can occur in different partitions",
+            "category": "Needs a shuffle"
+          },
+          {
+            "text": "Convert each amount from cents to dollars",
+            "category": "No shuffle"
+          },
+          {
+            "text": "Globally sort the full collection by transaction date",
+            "category": "Needs a shuffle"
+          },
+          {
+            "text": "Select only the columns used by a later operation",
+            "category": "No shuffle"
+          },
+          {
+            "text": "Add a constant source-system label to each row",
+            "category": "No shuffle"
+          }
+        ],
+        "rationale": "Row-local operations need no exchange; global key-based grouping, deduplication and ordering usually require redistribution under these assumptions."
+      },
+      "check": [
+        {
+          "question": "A join needs only product key and amount, and a date restriction is valid before the join. Which change most directly reduces exchanged data?",
+          "options": [
+            "Increase executor memory but retain all columns",
+            "Sort the input before applying the date restriction",
+            "Cache the unfiltered input on each run",
+            "Apply the valid filter and project needed columns"
+          ],
+          "answer": 3,
+          "rationale": "Reducing the rows and columns entering the join reduces possible exchange. Memory, sorting and caching do not remove unnecessary data."
+        },
+        {
+          "question": "Why does globally ordering an arbitrarily partitioned result often cost more than filtering rows?",
+          "options": [
+            "Ordering requires coordination across partitions",
+            "Filtering requires collecting all surviving rows centrally",
+            "Ordering must copy each source table in full",
+            "Filtering cannot use several executors concurrently"
+          ],
+          "answer": 0,
+          "rationale": "Global ordering coordinates records across partitions. A row-local filter need not collect its result centrally or execute serially; copying each source is not a requirement of sorting."
+        }
+      ],
+      "narration": "In the previous section, we looked at operations that can be performed independently on different parts of a dataset. A filter is a good example. If the program asks us to retain purchase events, each task can evaluate the records in its own partition. It does not need to ask another task what happened in a different part of the input. Some of the most useful analytical questions are not quite that simple.\n\nImagine that Millrace wants a total amount for each store. Its source files arrive in time order, so an individual file can contain purchases from several stores. North store's purchases may appear in every partition. West store's purchases may also appear throughout the input. An executor cannot necessarily determine the final amount for a store by looking only at its own records. The relevant information must somehow be brought together.\n\nA shuffle is a redistribution of intermediate data among partitions so that the next operation can use the appropriate groups of records. For a grouping operation, the engine may assign records with the same grouping key to a common destination partition. For a join, the engine may arrange matching keys from both inputs so that a task can compare them. For a global sort, the engine needs an arrangement that supports the required ordering across the result. The exact physical strategy is selected by the execution engine and may differ from one job to another.\n\nWhy does movement matter? A task may need to serialize values into a form suitable for transfer, write intermediate data, send information across a network and read it again. Another task must be ready to consume it. Some operations also need to sort or build an in-memory structure from the received records. These activities can consume processor time, memory, storage bandwidth and network capacity. A calculation that appeared inexpensive when applied to a small example can become costly when it requires the exchange of a very large intermediate dataset.\n\nLook at the diagram. Both starting partitions contain a mixture of purchases from North and West. Neither partition can independently establish both final store totals. The conceptual shuffle reorganizes the information so that the final totals can be calculated for each store. The diagram is about the dependency between the operations, not a claim that every original record must always travel across the network.\n\nOur fictional example illustrates a useful optimization. The first partition contains four transactions. Its North amounts sum to twenty-five and its West amounts also sum to twenty-five. The second partition produces a North subtotal of thirty and a West subtotal of fifteen. We can combine the North subtotals to obtain fifty-five and the West subtotals to obtain forty. The overall amount is ninety-five, whether we sum all eight original values or combine the partial sums.\n\nFor many ordinary aggregates, Spark can perform this kind of partial calculation before the final grouping. Four key and subtotal records are sufficient to represent the eight detail records for this particular calculation. For a large workload, local partial aggregation can reduce the amount of intermediate information exchanged. Do not assume that every aggregate can be reduced to a single subtotal. Some operations need more complex intermediate state, and the benefit depends on the distribution of keys and the operation being performed.\n\nA stage is a group of tasks whose work can proceed together before another required exchange or dependency boundary. A shuffle commonly separates stages. Once the preceding stage has produced the necessary intermediate data, tasks in a later stage can read their assigned portions. Think of a stage as an execution phase, rather than a particular line of SQL or Python. Several row-local expressions can be combined within one phase. A single high-level query can produce several stages.\n\nWhen reviewing a slow job, investigate how much data reaches each expensive operation. Suppose the business question concerns purchases made during a particular week. If the transformation can apply that filter before a large join, fewer records may need to participate in the exchange. If the result uses only a few columns, avoid carrying unrelated attributes through the calculation. Modern optimizers can sometimes move filters or eliminate unused columns automatically. The team must express the intended population correctly and inspect the actual plan rather than assume an optimization occurred.\n\nThere is an important qualification when we classify operations as requiring a shuffle. If the records are already distributed in a compatible way, a particular execution strategy may avoid an additional exchange. A join to a genuinely small reference table may use broadcasting instead. A global operation may have different implementations depending on the input and the engine. The classification in this section describes the usual need for coordination when relevant records are spread across arbitrary partitions.\n\nAs a manager, you do not need to tune every execution setting. Ask instead whether the expensive stage is necessary, how much information it exchanges, and whether a smaller equivalent intermediate representation is possible. Check that the proposed optimization preserves the business result. The most valuable improvement might be to reduce the amount of work rather than increase the resources that perform it.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "one-slow-task",
+      "title": "When one task does all the work",
+      "concept": "Skew occurs when uneven data or work makes a few tasks disproportionately expensive. A dominant key or default value can concentrate records in a shuffle partition. Inspect task durations and key frequencies before adding capacity. Consider legitimate separate processing of exceptional keys or supported adaptive skew-join optimization. [Spark SQL performance tuning, version 4.3.0 when checked](https://spark.apache.org/docs/latest/sql-performance-tuning.html) describes adaptive query execution (AQE) and skew handling in sort-merge joins.",
+      "example": {
+        "title": "The last task controls the stage",
+        "body": "Fictional click analysis: missing customer IDs are mapped to `UNKNOWN` before grouping. Nine tasks each take 12 seconds; one takes 96 seconds. If all ten start together and no other stages intervene, the stage takes 96 seconds, not the average of (9×12+96)/10=20.4 seconds. More idle slots alone cannot shorten the long task. Investigate the exceptional key and whether anonymous sessions should be modeled separately."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Investigate the outlier",
+        "prompt": "A stage has enough task slots. Task times in seconds are 6, 7, 6, 8, 72, 7. The long task reads far more shuffle data than the others. What should the team investigate first?",
+        "options": [
+          {
+            "text": "Increase slots but retain the partition layout",
+            "correct": false,
+            "feedback": "Unused slots do not automatically divide the long task."
+          },
+          {
+            "text": "Reduce worker count to keep all slots busy",
+            "correct": false,
+            "feedback": "Utilization alone does not resolve the large portion."
+          },
+          {
+            "text": "Reduce the number of columns in the output",
+            "correct": false,
+            "feedback": "Projection may help, but the uneven input needs diagnosis."
+          },
+          {
+            "text": "Inspect key frequencies and the oversized partition",
+            "correct": true,
+            "feedback": "The disproportionate read and duration suggest skew."
+          }
+        ],
+        "rationale": "Investigate whether an uneven key distribution concentrates work before selecting a capacity or data-layout remedy."
+      },
+      "check": [
+        {
+          "question": "An engineer proposes deleting click rows that have no customer ID, because they cause one very slow task. What should happen first?",
+          "options": [
+            "The owner of the measure decides whether those visits count",
+            "The engineer confirms that the job is faster without the rows",
+            "The rows get one shared ID, so that the join can keep them",
+            "The cluster gets more memory, so that no rows are deleted"
+          ],
+          "answer": 0,
+          "rationale": "Deleting rows changes what the report measures, so its owner decides. A faster job can still be a wrong one, a shared ID keeps the rows together under one key, and memory doesn't settle whether the visits belong."
+        },
+        {
+          "question": "A pipeline replaces missing customer IDs with a common label and joins on it. Why can this become expensive?",
+          "options": [
+            "The label excludes all missing rows from equality joins",
+            "The label assigns a unique key to each anonymous row",
+            "Many records can concentrate under one matching key",
+            "The label prevents input files from being partitioned"
+          ],
+          "answer": 2,
+          "rationale": "A shared sentinel can concentrate rows and create unintended matches. It does not make keys unique, remove records or prevent file partitioning."
+        }
+      ],
+      "narration": "Imagine that the Millrace team opens the monitoring information for a Spark job. Almost every task has finished. Most of the available workers are now idle, but one task is still processing its share of the data. The business report cannot move to its next required phase until that work completes. This is a different performance problem from having too few processing resources for a uniformly divided workload.\n\nData skew means that the distribution of data or work is uneven. It is often associated with a particular key. For example, an online retailer may have one very large business customer that accounts for a substantial fraction of the transactions. A group-by operation using customer identifier can assign much more work to the partition containing that customer than to other partitions. The same situation can occur with a popular product or a default category. It is the distribution of work, rather than the mere presence of a large dataset, that creates the imbalance.\n\nMissing identifiers deserve special attention. Suppose a transformation replaces every unknown customer identifier with one common value. It then groups or joins on that value. A large population of unrelated anonymous visitors may now be represented by the same key. That representation could be useful for a particular count of anonymous activity, but it does not establish that all those visitors are one customer. In an ordinary equality join, null values do not match other null values by default. Replacing them with a common non-null sentinel changes the semantics and can create both a large matching group and an incorrect relationship.\n\nConsider the task times in our fictional example. Nine tasks each need twelve seconds. The remaining task needs ninety-six seconds. If all tasks start together, the required stage takes ninety-six seconds to finish. The average task time is much lower. Nine times twelve is one hundred and eight; adding ninety-six gives two hundred and four seconds of task duration across ten tasks. The average is twenty point four seconds. That average would be a misleading estimate of stage completion time because the long task controls the critical path.\n\nAdding more machines may provide additional slots, but if the stage already had enough slots for all its tasks, those slots cannot simply take over portions of an existing oversized task. The team should investigate why the slow task has so much work. Compare its input size, shuffle read, processing time and any memory or disk pressure with the other tasks. Then examine the distribution of the relevant keys. A slow task alone does not prove skew; a worker could be slow for another reason. The combined evidence is what supports the diagnosis.\n\nOne possible response is to improve the treatment of missing or exceptional keys. If anonymous activity belongs in a separate measure, process it separately under an agreed business rule. Do not simply discard it to make the job faster. That could exclude a population that the business needs. If a dominant known key represents a legitimate large customer, a team may design a way to process partial calculations for that key and combine them correctly. The appropriate technique depends on the calculation.\n\nSpark also has mechanisms that can adjust certain execution strategies using information observed during a run. Adaptive query execution uses runtime statistics to revise parts of a query's physical plan. In supported sort-merge join situations, skew-join optimization can split unusually large shuffle partitions and arrange the necessary matching data so that more tasks share the work. This is not a promise that the engine can fix every form of skew. It depends on the operation, runtime, configuration and execution plan. A group-by problem or a semantic error in the key may need a different solution.\n\nWe do not need to memorize tuning parameters in this course. We need to understand the reason for investigating the task distribution. A job that spends most of its time waiting for one large partition may require a different response from one in which all tasks are consistently busy. Adaptive features are useful, but a business team should not rely on them to correct a badly defined relationship between records.\n\nImagine comparing two proposals to improve the weekly job. One proposes adding workers because the job is slow. The other identifies that the last task receives most of the anonymous click records, explains how they will be handled separately, and proposes a comparison of both runtime and output totals. The second proposal has a more direct connection to the evidence. It also identifies the possibility that the apparent performance issue is partly a modeling issue.\n\nSkew is another example of why a distributed engine is not an automatic cure for a difficult workload. The ability to divide work is valuable only when the resulting pieces can be processed effectively. When a job is slow, inspect the distribution, identify the cause and preserve the meaning of the data while evaluating a remedy. This level of reasoning is sufficient for choosing and reviewing an architecture; detailed tuning belongs with the engineers responsible for operating the actual workload.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "plan-then-run",
+      "title": "Spark plans first and runs later",
+      "concept": "DataFrame transformations describe a logical computation; actions request execution of a result, such as count, show or a write. Spark can optimize the combined plan before running tasks. Some metadata and analysis work may happen earlier. Repeated actions can recompute unsaved intermediate results. SQL engines also plan queries before executing them.",
+      "example": {
+        "title": "A short lazy computation",
+        "body": "Assume a configured Spark session `spark` and a table `clicks` with event_type and store_id columns.\n```python\nclicks = spark.table('clicks')\npurchases = clicks.filter(\"event_type = 'purchase'\")\nneeded = purchases.select('store_id')\nby_store = needed.groupBy('store_id').count()\nby_store.show()\n```\nThe first four lines identify the source, retain purchase events, select the key and describe a grouped count. The final line requests display and triggers computation of the result (possibly only enough output for the preview). `groupBy(...).count()` defines an aggregate DataFrame; `DataFrame.count()` on its own is an action."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "From description to result",
+        "prompt": "A program filters valid deliveries, groups them by route and writes the resulting counts. Arrange the simplified execution sequence.",
+        "items": [
+          "Describe the filter and grouped calculation",
+          "Request the output through a write action",
+          "Optimize the plan for the requested computation",
+          "Execute tasks over the required partitions",
+          "Finish writing the computed result"
+        ],
+        "rationale": "The action requests a result from the described plan. Optimization and execution produce the output; analysis and metadata work may also occur earlier."
+      },
+      "check": [
+        {
+          "question": "A DataFrame job contains `raw = spark.table('returns')`, `valid = raw.filter('amount > 0')`, `keys = valid.select('order_id')`, and `keys.show()`. Which line requests the computed preview?",
+          "options": [
+            "The table reference assigned to raw",
+            "The filter assigned to valid",
+            "The projection assigned to keys",
+            "The call to keys.show()"
+          ],
+          "answer": 3,
+          "rationale": "The show action requests a computed preview. The preceding lines describe source and transformations."
+        },
+        {
+          "question": "Why might counting a prepared DataFrame and then writing it repeat expensive upstream work?",
+          "options": [
+            "Both actions create identical permanent copies",
+            "Transformations run eagerly before an action",
+            "Separate actions may recompute an unpersisted plan",
+            "The second action changes the business definition"
+          ],
+          "answer": 2,
+          "rationale": "An unsaved or uncached computation may be evaluated again for another action. Permanent copies, eager execution and changed definitions are not necessary consequences."
+        }
+      ],
+      "narration": "When you read a Spark DataFrame program, you may notice something that differs from the experience of writing a query and submitting it immediately to a warehouse. Several lines can describe operations without producing an actual output. Then a line that asks to display, count or write the result causes the engine to perform the necessary computation.\n\nA transformation describes how to derive a new distributed result from an existing one. A filter describes the records that should remain. A selection describes the columns that should be available. A join describes how two populations relate. A grouping and aggregation describe a new grain and calculation. These operations can be combined into a logical plan. The program has expressed what it wants, but the engine does not necessarily execute a complete data-processing job at every line.\n\nAn action requests a result that must be computed. Asking to display records is an action. Asking for the count of a DataFrame is another. Writing a result to a destination also triggers execution. Spark can examine the collection of operations that lead to that requested result and choose a physical execution strategy. It may eliminate columns that the final calculation never uses or move a valid filter closer to the input. The chosen strategy must preserve the requested semantics.\n\nLook at our short example. The first line identifies a table of click events in a configured Spark session. The second line describes a filter that retains purchase events. The third line selects the store identifier. The fourth line groups the remaining records by store and describes a count for each group. The final line asks the engine to show the grouped result. That is when the program requests actual computation of the result. Metadata lookup, schema resolution and analysis can occur earlier.\n\nThere is a subtle distinction in the example. A grouped count produces a new DataFrame containing one count for each group. That is part of the transformation plan. Calling count directly on a DataFrame asks for the number of rows and returns a value to the program. The same English word appears in two related operations, but the context tells us whether we are describing a new distributed table or requesting a computed result. Students do not need to memorize this syntax; read the operation in context.\n\nConsider why the engine benefits from seeing several transformations together. If we filter purchase events, select the store key and calculate counts, there is no reason to move other unused attributes into the grouping operation. If the input format and source permit it, Spark may be able to avoid reading those attributes in the first place. The optimizer can consider these opportunities when it constructs the physical plan. It cannot decide that the business would prefer to count a different type of event. The program is still responsible for the intended question.\n\nLazy execution also changes how errors appear. Imagine a transformation that attempts to convert a field to a numeric type. The expression may be accepted when the DataFrame is constructed. The actual data might contain a value that cannot be converted under the current settings. The problem may appear when a later action causes the expression to be evaluated. A person debugging the program should investigate the earlier transformations that feed the action, not assume the final line is the origin of the error.\n\nAnother consequence is that requesting two results may cause some of the same work to be executed twice. Suppose a program counts the rows of an expensive prepared DataFrame and then writes it to storage. The count is one action and the write is another. Unless the relevant result is retained and reusable, Spark may compute some transformations again. Caching or persisting a suitable intermediate result can help in some workloads. It also consumes resources and needs a lifecycle. A saved table is a different kind of reuse with durable storage and its own governance requirements. Do not cache every intermediate object simply because the option exists.\n\nSQL has a related distinction between expressing a query and executing it. A warehouse parses and optimizes the query, then selects operations that produce its result. The user generally submits the full statement as one unit. Spark DataFrame code can construct a sequence of expressions programmatically before requesting an output. Both systems are capable of planning work rather than treating every written clause as a separate physical pass over the data.\n\nDistinguish a description of logic from evidence that it ran. A notebook can contain a beautifully organized sequence of transformations without establishing that the final result was built. A successful preview may not exercise every record that a complete write would process. Record which action ran, what input was used and which tests checked the resulting population.\n\nAs we learned in Module Two, a team should version the transformations and validate the intended behavior. Lazy evaluation does not change that responsibility. It gives the execution engine flexibility to arrange work efficiently, while making it especially important for an analyst to understand when a result is requested and what that request actually proves.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "read-a-dataframe",
+      "title": "Reading a DataFrame job",
+      "concept": "A DataFrame is a distributed table-like collection with named columns and a schema. Read each operation as a change to population, columns or grain. `filter` keeps matching rows; `select` projects columns; `withColumn` derives or replaces a column; `groupBy` and `agg` define grouped measures. A write requests execution. Students read these examples, not write them from memory. See the [PySpark DataFrame API](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/dataframe.html).",
+      "example": {
+        "title": "From purchase lines to weekly totals",
+        "body": "Assume `spark` is a configured session, `purchase_lines` contains one row per line with store_id, week_start (DATE), status, quantity (INT) and unit_price (DECIMAL), and `weekly_purchases` is a dedicated replaceable output table. All amounts are in the same currency.\n```python\nfrom pyspark.sql import functions as F\nlines = spark.table('purchase_lines').select('store_id','week_start','status','quantity','unit_price')\npaid = lines.filter(F.col('status') == 'completed')\nvalued = paid.withColumn('line_value', F.col('quantity') * F.col('unit_price'))\nweekly = valued.groupBy('store_id','week_start').agg(F.sum('line_value').alias('total'))\nweekly.write.mode('overwrite').saveAsTable('weekly_purchases')\n```\nLine 1 names the functions library. Line 2 selects fields while keeping the line grain. Line 3 keeps completed lines. Line 4 calculates each line's value, without changing grain. Line 5 produces one row per store-week with a total. Line 6 writes that grouped result, replacing the dedicated complete output. Actual deployment must support the destination and its permissions; do not overwrite a shared production table experimentally.\n\nYou may also see `sum('line_value')` written straight after `groupBy`, without `agg`. It adds up the column in the same way and names the result for you."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Read the transformation sequence",
+        "prompt": "A delivery report reads parcel records, keeps delivered parcels, calculates each parcel's fee from its weight and rate, and publishes route-week totals. Arrange the operations in dependency order.",
+        "items": [
+          "Read parcel records with their required fields",
+          "Retain the delivered parcel population",
+          "Calculate each parcel's fee from the source values",
+          "Group by route and reporting week",
+          "Write the aggregated output"
+        ],
+        "rationale": "Each later operation consumes the preceding representation. Grouping changes the grain from parcel to route-week; writing requests the result."
+      },
+      "check": [
+        {
+          "question": "A program groups service records by region and service_type, then sums the charge. What does one output row represent?",
+          "options": [
+            "One original service record with an added total",
+            "One region, regardless of the service type",
+            "One region and service-type combination",
+            "One service type, regardless of region"
+          ],
+          "answer": 2,
+          "rationale": "Both grouping fields establish the grain. The aggregate is not an original record or a group over just one field."
+        },
+        {
+          "question": "A DataFrame filter retains `quantity > 0`. What happens to a record whose quantity is NULL?",
+          "options": [
+            "The condition is unknown, so the row is excluded",
+            "The missing quantity is converted to zero and retained",
+            "The comparison treats the missing quantity as positive",
+            "The row is retained until the next groupBy operation"
+          ],
+          "answer": 0,
+          "rationale": "An ordinary comparison with NULL is unknown and a filter retains true conditions only. No conversion or later grouping is required to remove the row."
+        }
+      ],
+      "narration": "A DataFrame is one of the most useful ways to represent structured information in Spark. If you know SQL, you already have most of the conceptual background you need to read a simple DataFrame program. Think of a DataFrame as a table with named columns and a schema, whose records can be processed across partitions. The execution engine decides how the operations are performed.\n\nYou do not need to memorize Python syntax for this module. Our goal is to read a short program and translate it into business language. Ask the same questions that we used when reviewing SQL changes in Module Two. What does one row represent? Which records remain in the result? What new attributes or calculations have been introduced? At what point does the program actually request a result?\n\nConsider the example. The first line imports a collection of Spark functions and gives it a short name. When you see that name followed by a dot, the program is referring to an operation provided by the library. For example, the column function identifies a named column, and the sum function describes an aggregation. The import does not transform the purchase records. It simply makes the functions available to the program.\n\nThe next line refers to the purchase line table through the configured Spark session. It also selects the fields that the calculation needs. The original grain is one row per purchase line. The projection changes which attributes are available, but it does not by itself remove rows or combine them. In SQL terms, think of a select list that names particular columns. Choosing fewer columns can help the engine avoid carrying unnecessary information through later operations.\n\nThe third line retains records whose status indicates completion. This is analogous to a where condition. A purchase that has not completed is not part of this particular measure. If a status is missing, the ordinary equality condition is not true, so the record is not retained. The measure owner must agree on the intended treatment. The code makes that choice visible.\n\nThe fourth line adds a derived attribute. The value of each line is calculated by multiplying quantity by unit price. The expression refers to the two named fields in the current record. The grain has not changed. There is still one row for every retained purchase line, but each row now has a calculated line value. If a value needed for the calculation is missing, the resulting amount may also be missing. A suitable data test should establish that the required inputs are present.\n\nThe fifth line changes the grain. The group-by operation names the store identifier and the week as grouping fields. The aggregate expression sums the line values for each combination. The alias supplies a name for the resulting amount. Instead of one record per purchase line, the new DataFrame describes one record per store and week present in the retained input. A later query must not interpret that weekly total as the amount belonging to a single purchase.\n\nFinally, the write operation requests that the result be produced and stored. In the example, the destination is a dedicated table whose full contents are meant to be rebuilt from the complete input. The overwrite mode is appropriate only under that stated contract. An analyst experimenting in a development environment must not use a shared production destination. As we discussed last week, a branch separates code changes but does not automatically isolate their effects on data.\n\nNotice that we translated every line into a familiar relational operation. Reading the code did not require knowing how to allocate executors or tune the shuffle. It required understanding which population the program describes and how the meaning of a row changes. A reviewer can use those questions to identify risks even if the reviewer does not write Python every day.\n\nSpark also supports SQL. A team may use the DataFrame API to assemble transformations programmatically, or express a suitable transformation as a SQL statement. Both can use the structured query engine. The older RDD interface offers lower-level distributed collection operations. It is useful to recognize the term in historical examples, but it is not the interface we use here. In particular, notebook environments based on Spark Connect do not support the RDD API. Use the supported DataFrame operations for the environment in which you are working.\n\nWhen comparing alternative implementations, pay attention to types. An amount represented as a decimal is not necessarily equivalent to a binary floating-point approximation. A timestamp may be interpreted using a session time zone. The input column names and types must match the intended contract. Do not assume that code which looks similar produces identical values under different settings.\n\nPractice reading a program from the source to the destination. Identify its filtering conditions, derived fields and grouping keys before worrying about how the physical computation is distributed. Ask where validation should occur, especially before an aggregation that could conceal missing or repeated records. If you can explain what each line does to the business data and what one row means afterward, you have acquired the skill needed for this part of the course.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "same-question-twice",
+      "title": "The same question in SQL and in Spark",
+      "concept": "The same analytical question can be expressed in BigQuery GoogleSQL and PySpark DataFrames. Align the source snapshot, population, keys, types, date boundaries and rounding rules before comparing results. Spark also supports SQL. Compare correctness and total effort, not just the time displayed for one query.",
+      "example": {
+        "title": "Same six records, same two totals",
+        "body": "Fictional input `weekly_orders`: one row per order. Columns are store_id STRING, week_start DATE, status STRING, amount NUMERIC (BigQuery) or DECIMAL (Spark), with equivalent values in each configured environment.\n\n| Store | Week start | Status | Amount |\n|---|---|---|---:|\n| N | 2027-01-04 | completed | 40 |\n| N | 2027-01-04 | completed | 35 |\n| W | 2027-01-04 | completed | 60 |\n| W | 2027-01-04 | canceled | 20 |\n| N | 2027-01-11 | completed | 50 |\n| W | 2027-01-04 | completed | 15 |\n\nBigQuery GoogleSQL (default dataset set):\n```sql\nSELECT store_id, SUM(amount) AS total\nFROM weekly_orders\nWHERE status = 'completed'\n  AND week_start = DATE '2027-01-04'\nGROUP BY store_id;\n```\nPySpark (same named table in configured catalog):\n```python\nfrom pyspark.sql import functions as F\norders = spark.table('weekly_orders')\nvalid = orders.filter(\"status = 'completed' AND week_start = DATE '2027-01-04'\")\nresult = valid.groupBy('store_id').agg(F.sum('amount').alias('total'))\nresult.show()\n```\nBoth retain four rows and produce two groups: N = 40+35 = 75; W = 60+15 = 75. Combined 150. No ordering is guaranteed by either example."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Explain the different totals",
+        "prompt": "Two implementations summarize equivalent business events but return different totals. Predict what to inspect, then reveal.",
+        "items": [
+          {
+            "label": "One count is smaller",
+            "content": "Compare the eligible row populations, key multiplicities, and whether a count counts rows or populated values."
+          },
+          {
+            "label": "Events around midnight move between dates",
+            "content": "Compare the source timestamp type, reporting time zone and date-boundary rule."
+          },
+          {
+            "label": "The difference appears only in fractional amounts",
+            "content": "Compare decimal versus floating types and whether rounding occurs per row or after aggregation."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "Which DataFrame operation corresponds most directly to `WHERE status = 'received'`?",
+          "options": [
+            "select('status')",
+            "groupBy('status')",
+            "filter(\"status = 'received'\")",
+            "agg(F.count('status'))"
+          ],
+          "answer": 2,
+          "rationale": "A filter retains the specified population. Selection chooses columns, grouping establishes a grain and aggregation calculates a measure."
+        },
+        {
+          "question": "The same logic reads a table with the same name in each engine. BigQuery's total is higher by exactly one order, which was entered this morning. What is the most likely cause?",
+          "options": [
+            "The Spark job read an earlier copy of the table",
+            "Spark dropped the order because its key was NULL",
+            "BigQuery counted the order twice during its scan",
+            "The engines rounded the currency values differently"
+          ],
+          "answer": 0,
+          "rationale": "A gap of one recent order points to two versions of the data, so compare when each copy was taken. Nothing suggests a missing key or a repeated row, and rounding wouldn't add up to one whole order."
+        }
+      ],
+      "narration": "Suppose two analysts at Millrace are assigned the same question. The first works in BigQuery and writes SQL. The second is preparing a Spark workflow and expresses the calculation using DataFrames. The organization wants to compare the two approaches. It must begin by establishing that the analysts are actually answering the same question.\n\nLook at the six fictional records. We want to measure completed orders during a specified reporting week, grouped by store. One record is canceled. Another is completed but belongs to a different week. Those records are legitimate source events, but they do not belong to the population for this measure. Four records remain. Two belong to the North store and two belong to the West store. The amounts for each store sum to seventy-five, so the combined total is one hundred and fifty.\n\nThe BigQuery statement identifies the source table, specifies the fields needed in its result, filters the population and groups the retained rows. Although the select list appears first in the written statement, we can understand the intended logic as identifying the source, selecting the relevant records, forming the groups and calculating their amounts. The output contains one row per store represented in that population. It is not a table of individual orders.\n\nThe Spark version describes the same operations in a different form. The first line makes the functions library available. The next identifies the source through the session. The filter expression contains the same two conditions as the SQL query. Grouping by store and summing the amount defines the same output grain and calculation. The final display request triggers the computation of the result. There is no requirement that the two engines display the groups in the same order unless we explicitly request an ordering.\n\nA business might have a SQL team that can review the first easily, while another team uses Python to assemble several related transformations. Understanding that both express the same relational logic helps reviewers separate the business rule from the particular syntax. It also helps them investigate differences instead of assuming that one programming language inherently calculates a more accurate number.\n\nSuppose the actual results disagree. Before blaming either engine, ask whether the inputs are identical. Two tables with the same name in different environments may represent different snapshots. One may have received a late update. One may contain a corrected order that the other has not yet received. Even perfectly equivalent code would produce different results on those inputs. Record the relevant version or extraction boundary and compare source populations.\n\nNext establish the grain. A source labeled orders may contain one record per order in one environment and one per order line in the other. A join to a reference table may multiply one population while preserving the other. Compare counts and key multiplicities before the final aggregation. The techniques from Module Two are useful here. A total alone cannot reveal whether the discrepancy came from the number of contributing records or the values being aggregated.\n\nMissing values also matter. A count of all rows is different from a count of populated values in one column. A filter involving a missing value may exclude the record. A sum generally ignores missing inputs, but the result for a group with no populated amounts requires careful interpretation. If one implementation replaces missing amounts with zero and another preserves them, they may communicate different meanings even when some aggregate totals happen to agree. Establish the required behavior explicitly.\n\nCheck types and rounding. A decimal amount intended to represent currency should be handled consistently. Rounding individual records before adding them can produce a different total from adding their unrounded values and rounding the total. Neither choice is inherently correct for every business measure. The requirement determines where rounding belongs. Similarly, binary floating-point arithmetic may yield small representation differences. Agree on the comparison method and tolerance appropriate to the data.\n\nTime boundaries are another common cause. If the source contains timestamps, the two implementations must agree on how those timestamps map to reporting dates and weeks. A transaction near midnight may belong to different dates when interpreted in different time zones. The example avoids that ambiguity by using an already established date field. In a real pipeline, document the rule that produced that field and verify it in both environments.\n\nOnly after verifying comparable outputs should the team compare execution effort. One environment may already have the data and necessary permissions in place. Another may require setting up a session, reading from a different storage system or packaging dependencies. Record those activities if the real workload requires them. Also consider how easily another qualified person can review the logic, diagnose an error and repeat the run.\n\nA small example helps us establish semantic equivalence. It does not establish which engine will perform better on a larger workload with different data distributions and resource settings. The useful conclusion is that we can express and validate the same question in both environments. A fair performance decision needs representative evidence, including the work required to operate each option. This will be particularly important when we approach the guided comparison later in the module.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "predict-the-join",
+      "title": "Predict the row count: joins",
+      "concept": "For an equality join, predict matches per key. An inner join produces one row for each matching pair; a left join produces all matching pairs plus one NULL-extended row for each unmatched left row. A unique parent key limits each left row to at most one match. Count rows, distinct keys and key multiplicities before joining; compare actual cardinality to the prediction.",
+      "example": {
+        "title": "Five orders and four stores",
+        "body": "Fictional orders: O1→N, O2→N, O3→W, O4→S, O5→X. Stores: N, W, S, E, all unique. Ordinary equality on store_id.\n\n| Order | Matching store rows | Inner rows | Left rows |\n|---|---:|---:|---:|\n| O1 | 1 | 1 | 1 |\n| O2 | 1 | 1 | 1 |\n| O3 | 1 | 1 | 1 |\n| O4 | 1 | 1 | 1 |\n| O5 | 0 | 0 | 1 |\n| Total | 4 | 4 | 5 |\n\nE has no orders and does not enter either result. O5 has NULL for right-side fields in the left result. The expected counts are derived by hand, not reported as executed cloud results.\n```sql\nSELECT o.order_id, s.store_id AS matched_store\nFROM orders AS o\nLEFT JOIN stores AS s ON o.store_id = s.store_id;\n```"
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Predict a left join",
+        "prompt": "A parcel table has four rows with route keys A, A, B and Z. The route master contains unique keys A, B and C. What is the row count after a left join from parcels on route key?",
+        "options": [
+          {
+            "text": "Three rows: one for each matched parcel",
+            "correct": false,
+            "feedback": "That is the inner-join count; Z is also retained by a left join."
+          },
+          {
+            "text": "Four rows: three matches and one unmatched parcel",
+            "correct": true,
+            "feedback": "Every parcel contributes one row because the master key is unique."
+          },
+          {
+            "text": "Five rows: include the unmatched route C as well",
+            "correct": false,
+            "feedback": "A left join does not introduce right-only rows."
+          },
+          {
+            "text": "Two rows: one for each distinct matching route",
+            "correct": false,
+            "feedback": "A join does not automatically group parcels by route."
+          }
+        ],
+        "rationale": "Three parcels match one parent each and one has no parent. The left join retains all four parcels."
+      },
+      "check": [
+        {
+          "question": "Six claims have policy keys P1, P1, P2, P5, P8 and P8. The policy table has one row each for P1, P2 and P4. How many rows does an inner join return?",
+          "options": [
+            "Three rows",
+            "Six rows",
+            "Two rows",
+            "Four rows"
+          ],
+          "answer": 0,
+          "rationale": "The two P1 claims and the P2 claim each match one policy, so three rows return. Six is the left-join count, two counts the matching keys instead of the claims, and four adds policy P4, which no claim uses."
+        },
+        {
+          "question": "Before a large equality join, which information best supports a cardinality prediction?",
+          "options": [
+            "The total storage size of each table",
+            "Occurrences of each joining key on both sides",
+            "The number of selected output columns",
+            "The order in which the input rows are stored"
+          ],
+          "answer": 1,
+          "rationale": "Key multiplicities determine matching pairs and identify unmatched populations. Storage size, projection width and input order do not determine cardinality."
+        }
+      ],
+      "narration": "A useful analyst can often predict the number of rows a join should produce before executing it. This is not just a technique for solving a classroom problem. It is a way to protect business measures and avoid unnecessary processing. The number of records produced by a join depends on how often each key occurs in the two inputs and on the type of join requested.\n\nStart with a simple reference table. Suppose each store identifier occurs exactly once in Millrace's store master. The order table contains one row for every order, and each order has a store identifier. Several orders may refer to the same store. That is a legitimate relationship. We expect a store to have many orders, but an order should match at most one row in the stated store master.\n\nAn inner join returns every matching pair of records. For each order, find the store records that have the same key. If exactly one store matches, the order contributes one resulting row. If no store matches, the order contributes no row. If several stores match, the order contributes several rows. In this first example the parent key is unique, so several matches cannot occur. The only question is whether each order has a match.\n\nA left join includes those same matching pairs, but it also retains a left row when no right row matches. The attributes that would have come from the right side are represented as null. The original order identifier and amount remain available. This is useful when the business needs to include all orders while identifying orders whose store reference is unresolved. The unmatched order has not been assigned to a real store simply because it appears in the result.\n\nLook at the five orders in the example. The first two refer to North. The third refers to West, and the fourth refers to South. All four find a matching store record. The fifth refers to a key that is not present in the master. The inner join therefore produces four rows. The left join produces those four matching pairs and one additional row for the unmatched order, for a total of five. The East store has no order in this input and does not appear in either result because the operation starts from orders.\n\nThere is a common misconception that a left join always preserves the row count of its left input. It preserves the presence of each left row, but it can produce more rows when there are several right matches. Our five-row prediction is valid because we established the uniqueness of the right-side key. Without that assumption, the correct prediction could be larger. This distinction is important when you evaluate a query that combines a transactional dataset with a history or classification table.\n\nAnother misconception is that the result depends only on the total sizes of the input tables. Two tables with a thousand rows each can produce no matching pairs, a thousand matching pairs or many more, depending on how their keys overlap and repeat. The distinct key count is useful for understanding the population, but it is not sufficient on its own to predict the result. We need the count of rows associated with each relevant key.\n\nUse a simple method. First identify the intended grain of both inputs. Then establish the joining fields and the expected uniqueness of those fields. For a small example, list the number of matching right rows for each left row. For a larger dataset, count occurrences per key on both sides and examine unmatched keys and unexpected repeats. Predict the result from those counts. Execute the query and compare the observed result to the prediction before using it to calculate a measure.\n\nWhen a key occurs only on the left, its inner contribution is zero and its left-join contribution is one for each left row. When a key occurs on both sides, multiply the number of matching left rows by the number of matching right rows. We will examine that multiplication more closely in the next section. With ordinary equality, missing keys do not match other missing keys by default. A deliberately null-safe matching condition would have different semantics and would need its own prediction.\n\nThe same relational reasoning applies in Spark and in BigQuery. The engines may use different execution strategies to bring records together, but the intended join condition determines which pairs belong in the result. A broadcast strategy should not change the number of matching pairs compared with an equivalent shuffle strategy. If the two engines produce different row counts on the same input, inspect their actual conditions, types and null handling.\n\nThis prediction is especially valuable before running an expensive job. If the team expects one row per order but the key counts indicate several matches for many orders, correct the model before allocating resources to the calculation. After execution, retain the row-count and key-level tests we discussed in Module Two. A prediction establishes what ought to happen. The observed result provides evidence about what did happen. Comparing them helps reveal either an incorrect assumption or an unexpected transformation before the number reaches a decision maker.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "joins-that-multiply",
+      "title": "When both sides repeat",
+      "concept": "When the same key appears on both sides of an equality join, its matching-pair count is left multiplicity × right multiplicity. Preserve each input's legitimate grain. Aggregate to the intended common grain or use a more specific matching key before combining measures. DISTINCT is not a substitute for establishing the correct relationship.",
+      "example": {
+        "title": "Two shipments and three lines",
+        "body": "Fictional order M8 has shipments S1 and S2, and purchase lines L1 $20, L2 $30, L3 $50. Joining on order_id alone produces (S1,L1), (S1,L2), (S1,L3), (S2,L1), (S2,L2), (S2,L3): six rows. Summing line amounts after this join gives 20+30+50+20+30+50=$200, twice the true $100. For an order-grain output, aggregate lines to $100 and shipments to a count of 2 before joining the resulting single rows. If the analysis instead requires shipment-line detail, use a valid shipment-to-line relationship, not all possible pairs.\n```sql\nWITH l AS (\n  SELECT order_id, SUM(amount) AS total FROM order_lines GROUP BY order_id\n), s AS (\n  SELECT order_id, COUNT(*) AS shipments FROM shipments GROUP BY order_id\n)\nSELECT l.order_id, l.total, COALESCE(s.shipments, 0) AS shipments\nFROM l LEFT JOIN s USING (order_id);\n```\nAssume complete inputs and valid line and shipment keys; a missing shipment group is known to mean no shipment for this example."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Keep the measures at their grain",
+        "prompt": "A subscription has several legitimate payments and several service visits. Management needs one row per subscription with total payments and a visit count. Which design fits?",
+        "options": [
+          {
+            "text": "Join payment and visit details, then sum every payment",
+            "correct": false,
+            "feedback": "Every payment can repeat for each matching visit."
+          },
+          {
+            "text": "Join the details and apply DISTINCT to the full result",
+            "correct": false,
+            "feedback": "Distinct payment-visit pairs may remain, preserving the multiplication."
+          },
+          {
+            "text": "Prepare payment totals and visit counts by subscription, then join",
+            "correct": true,
+            "feedback": "Both measures are prepared at the desired common grain."
+          },
+          {
+            "text": "Keep only the newest payment and newest visit before joining",
+            "correct": false,
+            "feedback": "That discards legitimate historical activity."
+          }
+        ],
+        "rationale": "Preserve valid detail separately and combine summaries at the intended subscription grain."
+      },
+      "check": [
+        {
+          "question": "A key occurs four times in a left input and five times in a right input. What is its inner-join contribution?",
+          "options": [
+            "Nine matching rows",
+            "Twenty matching rows",
+            "Five matching rows",
+            "Four matching rows"
+          ],
+          "answer": 1,
+          "rationale": "Every left occurrence pairs with every right occurrence, so 4×5=20. Adding occurrences or selecting one input's count does not count the pairs."
+        },
+        {
+          "question": "Why can applying DISTINCT after an unintended many-to-many join fail to repair a monetary total?",
+          "options": [
+            "DISTINCT changes every missing amount into zero",
+            "DISTINCT always groups the result by the business key",
+            "Different matching pairs can still remain in the result",
+            "Different source tables cannot be used with DISTINCT"
+          ],
+          "answer": 2,
+          "rationale": "The pairs can differ in their selected attributes, and legitimate identical-looking rows can also be lost. DISTINCT does not establish the intended grain."
+        }
+      ],
+      "narration": "Last time we predicted the result of a join in which the reference table contained unique keys. Now consider a more challenging situation. The relationship between two business processes can be valid while the proposed way of combining them is not. This happens particularly often when several detail tables share a parent identifier.\n\nImagine an order at Millrace Outfitters that contains several different purchase lines. The warehouse sends the items in two shipments because they are not all available at the same location. Each shipment has its own identifier, and each purchase line has its own identifier. Both tables are meaningful. The repeated order identifiers reflect the actual grain of the business process.\n\nAn analyst decides to join the shipment table directly to the purchase line table using the order identifier. What will the engine do? For each shipment, it will find every purchase line with that order identifier. It has not been told which lines were contained in which shipment. It therefore returns every pair that satisfies the condition. If there are two shipments and three lines, there are six matching pairs. This is exactly the requested result from the perspective of relational logic.\n\nLook at the amounts in our example. The three purchase lines have values of twenty, thirty and fifty dollars. Together they represent one hundred dollars of merchandise. The first shipment matches all three lines, so the resulting records include the complete hundred dollars once. The second shipment also matches all three lines. The joined result now includes the same hundred dollars a second time. A sum of the line amount over those six rows produces two hundred dollars. The processing engine has not made an arithmetic mistake. The problem is that the calculation uses a relationship that does not represent the intended business fact.\n\nFor an ordinary equality join, the number of matching pairs associated with a key is the number of occurrences on one side multiplied by the number on the other side. If several keys participate, calculate the contributions separately and add them. For a left join, a left key with no match contributes its original left rows instead of zero. Remember that a null key does not match another null key under ordinary equality. These qualifications matter when we move from an invented example to a real dataset.\n\nHow should we repair the example? Start with the intended grain. If the report needs one row per order, prepare the information from each detail table at that grain. Add the valid line amounts to obtain the order total. Count the distinct legitimate shipment records according to their agreed key. Then join the two prepared order-level results. In the example, the result contains one row for the order, a merchandise amount of one hundred dollars and a shipment count of two. We have preserved both measures without multiplying either.\n\nIf the business instead wants to know the amount associated with each shipment, a different relationship is needed. There may be a shipment detail table identifying the order lines and quantities included in each package. Use that more specific mapping. If the source does not supply it, the analyst cannot infer the actual allocation simply from a shared order identifier. An allocation rule might be possible, but the business must approve it and the resulting estimate must be labeled appropriately.\n\nA tempting shortcut is to apply distinct after the join. This removes identical rows according to the selected columns. The six shipment-line pairs in the example are distinct if their shipment and line identifiers are included. Removing duplicates would not eliminate any of them. If we omit the shipment identifier, some repeated values might disappear, but so might legitimate purchase lines that happen to have the same visible attributes. Distinct is appropriate when the intended question is about distinct combinations. It is not a general repair for a many-to-many relationship.\n\nThis is also a performance concern. Imagine the same mistake involving a large population of orders. The engine may create a substantial intermediate result before calculating the final total. That additional work consumes time and resources, and it still produces an incorrect measure. Fixing the grain can improve correctness and reduce the amount of data that must move or be aggregated. Purchasing additional workers before addressing the relationship would accelerate the wrong calculation.\n\nBefore running a join, review the source grain and the desired output. Estimate the multiplicities associated with the keys. If the join is supposed to preserve a particular entity, check whether the other input has the necessary uniqueness. When both sources legitimately repeat, decide whether to aggregate, choose a more precise key or preserve a many-to-many result because it is genuinely the intended population.\n\nAfter execution, compare the actual counts with the prediction. We will return in Module Six to more detailed investigation of finished tables and the tests used to detect subtle reconciliation problems. For now, focus on prevention. Be able to explain which pairs a join will create before asking the engine to create them. The habit of predicting cardinality is useful regardless of whether the calculation runs in a SQL warehouse or across a cluster of Spark executors.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "stacking-tables",
+      "title": "Stacking tables: unions",
+      "concept": "A union stacks compatible rows rather than matching them. BigQuery `UNION ALL` retains all rows; `UNION DISTINCT` removes duplicate complete output rows. Ordinary set operations align columns by position unless a name-based modifier is used. PySpark `union` keeps duplicates and aligns by position; `unionByName` aligns by name. Verify types, semantics and source identity before stacking. See [GoogleSQL set operations](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax#set_operators) and [PySpark unionByName](https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.DataFrame.unionByName.html).",
+      "example": {
+        "title": "The swapped identifiers",
+        "body": "Fictional store input columns (order_id, customer_id): (S21,C9), (S22,C8). Web input columns (customer_id, order_id): (C6,W18), (C5,W19). Both fields are STRING. A position-based stack puts C6 and C5 into order_id and W18 and W19 into customer_id, with four rows and no type error. Correct alignment retains four rows with IDs S21,S22,W18,W19.\n```sql\nSELECT order_id, customer_id, 'store' AS source FROM store_sales\nUNION ALL\nSELECT order_id, customer_id, 'web' AS source FROM web_sales;\n```\nAlternatively, BigQuery supports `UNION ALL BY NAME` for matching column names. PySpark can use:\n```python\nfrom pyspark.sql import functions as F\nstores = spark.table('store_sales').withColumn('source', F.lit('store'))\nweb = spark.table('web_sales').withColumn('source', F.lit('web'))\ncombined = stores.unionByName(web)\ncombined.show()\n```\nBoth examples assume the named tables are available with the stated fields and no other columns in the DataFrames."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the combination",
+        "prompt": "Classify the requested output. Assume compatible schemas for unions and stated matching keys for joins.",
+        "categories": [
+          "Join",
+          "UNION ALL",
+          "UNION DISTINCT"
+        ],
+        "items": [
+          {
+            "text": "Combine all daily sales from two nonoverlapping months",
+            "category": "UNION ALL"
+          },
+          {
+            "text": "Attach a supplier's name to each matching purchase",
+            "category": "Join"
+          },
+          {
+            "text": "List the unique product codes observed in two extracts",
+            "category": "UNION DISTINCT"
+          },
+          {
+            "text": "Attach a route description to each parcel using its route key",
+            "category": "Join"
+          },
+          {
+            "text": "Preserve every valid service event from two regions",
+            "category": "UNION ALL"
+          },
+          {
+            "text": "Match each refund to its associated order record",
+            "category": "Join"
+          }
+        ],
+        "rationale": "Union all stacks the complete populations, union distinct selects unique output combinations, and joins match related records."
+      },
+      "check": [
+        {
+          "question": "Two compatible transaction tables contain seven and nine rows. Two complete rows appear in both. What does UNION ALL produce?",
+          "options": [
+            "Sixteen rows, including repeated combinations",
+            "Fourteen rows, excluding the repeated combinations",
+            "Nine rows, using the larger source population",
+            "Eighteen rows, adding another copy of the overlaps"
+          ],
+          "answer": 0,
+          "rationale": "Union all retains the sum of both inputs: 7+9=16. Removing repeated combinations would be a different operation."
+        },
+        {
+          "question": "A nightly job stacks two regional extracts with unionByName. Tonight it fails because one extract has no discount column. What should the team do first?",
+          "options": [
+            "Switch to a position-based union, which ignores the names",
+            "Allow missing columns, so that tonight's job can finish",
+            "Drop the discount column from the other regional extract",
+            "Find out why the column is missing before changing the job"
+          ],
+          "answer": 3,
+          "rationale": "A missing column may signal a change in the source, and the right fix depends on the cause. A position-based union can put values in the wrong fields, allowing missing columns fills the gap with NULL without asking why, and dropping the column discards good data."
+        }
+      ],
+      "narration": "We have spent several sections examining joins, which combine information by matching records. A different operation is needed when two sources describe the same kind of business fact and we want to put their records together. Imagine that Millrace receives a file of purchases made at its stores and a separate file of purchases made through its website. If the reporting team wants a list containing purchases from both channels, it may need a union rather than a join.\n\nA union stacks rows into a common set of columns. Imagine two sheets of paper with the same headings. Instead of putting the sheets side by side and trying to match individual entries, we place the records from the second sheet below the records from the first. The result represents a larger population of the same kind of record. The relevant question is whether the columns have equivalent meanings and whether the source populations are intended to overlap.\n\nIn BigQuery GoogleSQL, union all retains every row contributed by its inputs. If the store source contains two records and the web source contains two records, the result contains four records. This count does not require matching any identifier. An order that appears in both inputs would be present twice unless another operation resolves the duplication. That might be correct if the two rows represent different events, or incorrect if they represent two copies of the same event.\n\nUnion distinct removes duplicate complete output rows. It does not automatically identify a business entity or know whether two identical-looking rows represent the same occurrence. For example, two legitimate purchases can have the same customer, product and amount. If the selected fields do not include a transaction identifier, those records can look identical. Removing one would reduce the measured population incorrectly. Use distinct only when the intended output really is a set of unique selected combinations, or when a carefully established rule justifies that operation.\n\nAnother risk is the order of the columns. Look at the fictional store and web records in the example. Both sources contain an order identifier and a customer identifier, but their columns are arranged differently. If we use a position-based union, the first column of the web input is treated as the first column of the result. That column holds customer identifiers. The corresponding store column holds order identifiers. Since both values are text, the engine may accept the operation without a type error.\n\nThe result still contains four records. A row-count check alone will not detect the mistake. But two records now have customer identifiers in the order field and order identifiers in the customer field. A subsequent join to a customer master might fail or produce an incorrect match. The pipeline has preserved the number of rows while damaging their meaning. It is another example of why a successful query does not by itself establish correctness.\n\nOne way to prevent the error is to explicitly name the columns in the same order in each select list. That makes the intended alignment visible to reviewers. BigQuery also provides a by-name modifier for set operations. When used with the required compatible column names, it matches columns by their names rather than their positions. This is useful when column order varies between otherwise compatible sources. It does not establish that two identically named fields have the same business definition, so a contract remains necessary.\n\nPySpark offers a similar distinction. The DataFrame union method aligns columns by position and retains duplicate rows. The union by name method aligns corresponding fields using column names. The latter also has an option to allow missing columns, which can fill absent fields with null. Use that option only when the intended schema permits missing attributes. An absent field might indicate a source change that should block publication rather than be silently accepted.\n\nNotice the extra source column in the example. It records whether a purchase came from the store or web system. It can also be important when identifiers are unique only within their original systems. If the same order identifier can appear independently in both channels, the combination of source and identifier may be part of the business key. Conversely, if both sources describe the same actual order, a source label alone does not resolve which record should contribute to the combined measure.\n\nWhen choosing between a join and a union, start with the business question. Do we need attributes from a matching record, such as a supplier name attached to a purchase? A join may fit. Do we need to combine records of the same kind from different periods or systems? A union may fit. Do we specifically need the unique values observed across both populations? A distinct union may fit.\n\nBefore executing a large stack, check that corresponding fields share compatible types, units, definitions and grain. Establish whether the populations may overlap and how repeated business keys will be treated. Predict the row count for an all-rows union, then verify the actual count and source subtotals. A distinct operation requires an additional prediction about which complete combinations are repeated. These are inexpensive reasoning habits compared with investigating an incorrect report after publication.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "small-table-trick",
+      "title": "How Spark joins without moving everything",
+      "concept": "A shuffle join may redistribute both inputs so matching keys can meet. A broadcast hash join for a suitable equality join can distribute a small build-side table to executor processes while avoiding redistribution of the large input for that join. Spark may choose this strategy from statistics or a hint; memory, join type and actual sizes matter. See [Spark SQL performance tuning, version 4.3.0 when checked](https://spark.apache.org/docs/latest/sql-performance-tuning.html).",
+      "diagram": {
+        "title": "A broadcast join",
+        "source": "flowchart TD\n  S[Stores: small table] --> E1[Executor 1: purchases, part 1]\n  S --> E2[Executor 2: purchases, part 2]\n  E1 --> J[Joined rows]\n  E2 --> J",
+        "steps": [
+          {
+            "text": "A full copy of the small **stores** table goes to **executor 1** and **executor 2**.",
+            "highlight": [
+              "S",
+              "E1",
+              "E2"
+            ]
+          },
+          {
+            "text": "For this join, the large purchases input can stay in its existing partitions: **executor 1** and **executor 2** each match their own part.",
+            "highlight": [
+              "E1",
+              "E2"
+            ]
+          },
+          {
+            "text": "**Executor 1** and **executor 2** produce the **joined rows** with no shuffle of the purchases.",
+            "highlight": [
+              "E1",
+              "E2",
+              "J"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Broadcast a small store master",
+        "body": "Fictional input: 2,000,000 purchase rows, 60 unique store rows, four executors. In a simplified shuffle scenario, both inputs are repartitioned, accounting for 2,000,060 logical row placements; actual network transfers depend on locality. In a broadcast scenario, four full copies of 60 reference rows yield 240 reference-row placements and no repartitioning of purchases for that join. These are illustrative counts, not bytes or measured network traffic. If all purchases match, both strategies return 2,000,000 rows."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a join strategy to evaluate",
+        "prompt": "A large set of delivery events is joined by equality to a verified, compact route master. The master fits comfortably in executor memory and the join type is supported. Which candidate should the engineer evaluate?",
+        "options": [
+          {
+            "text": "Broadcast the route master to the workers",
+            "correct": true,
+            "feedback": "Moving the compact lookup can avoid redistributing the large input for this join."
+          },
+          {
+            "text": "Broadcast the full delivery history to every worker",
+            "correct": false,
+            "feedback": "Replicating the larger side increases memory and transfer demands."
+          },
+          {
+            "text": "Repartition both inputs before every local filter",
+            "correct": false,
+            "feedback": "That adds unnecessary exchange before row-local operations."
+          }
+        ],
+        "rationale": "For a supported join, broadcasting a truly small build side is a plausible strategy; confirm the plan and memory use."
+      },
+      "check": [
+        {
+          "question": "In a broadcast join that uses a small product master as its build side, what can remain in its existing partitions for that join?",
+          "options": [
+            "The only copy of the product master",
+            "The large transaction input",
+            "The completed report's global sort order",
+            "The entire driver's collected result"
+          ],
+          "answer": 1,
+          "rationale": "The large input can be matched locally against replicated reference data. The master is copied, and the join does not establish a global order or require collecting all output."
+        },
+        {
+          "question": "Which change most strongly suggests reconsidering a previously successful broadcast strategy?",
+          "options": [
+            "The output columns are given clearer aliases",
+            "The same source snapshot is queried a second time",
+            "The joining keys are documented in the repository",
+            "The small table outgrows each executor's memory"
+          ],
+          "answer": 3,
+          "rationale": "A larger copied build side can pressure memory on each executor. Aliases, repeated queries and documentation do not inherently create that risk."
+        }
+      ],
+      "narration": "The last few sections have focused on what a join means. We can predict the pairs that belong in the result without knowing which physical strategy the engine uses. That separation between business logic and execution is important. Once we establish the intended relationship, the processing engine can sometimes choose a more efficient way to produce the same pairs.\n\nConsider Millrace's large collection of purchase records. Each purchase has a store identifier. The store master contains a relatively small number of records with information about those stores. We want to attach the appropriate store attributes to each purchase. The store key is unique in the master, so if every purchase has a valid reference, the join should retain the purchase grain. We do not want the strategy selected by the engine to change that prediction.\n\nOne possible strategy is to repartition both datasets by the joining key. Records from different input partitions are redistributed so that a task can compare the purchase records for a store with the appropriate reference record. This can be useful when neither side fits conveniently into a small lookup structure. But when the purchase input is very large and the reference input is genuinely small, moving or reorganizing the larger population can be unnecessary.\n\nA broadcast join offers an alternative for suitable join types. Imagine that each worker already has a share of the purchase records. Instead of sending those purchase records elsewhere to find their store, provide each worker with a complete copy of the small store reference. The worker can match the keys of its own purchase records against that reference. In a broadcast hash join, the small build side can be prepared as a lookup structure for those matches. The large input does not need to be repartitioned just to find the reference attributes.\n\nThe diagram shows two executor processes, each with a portion of the large dataset. A copy of the small reference reaches both. Each executor can perform its share of the join locally and produce its portion of the output. This is a simplified picture of the operation. Other parts of the query may still require data movement. The original purchase data may have been read from remote storage, and a later grouping could introduce another shuffle. Avoid interpreting the diagram as a guarantee that the entire job has no network traffic.\n\nLook at our illustrative numbers. There are two million purchase records and sixty reference records. In a simple strategy that repartitions both inputs, the redistribution has two million and sixty logical record placements to consider. Not every placement is necessarily a transfer across a network. Some values may already be on the appropriate worker. In the alternative scenario, four executor processes each receive a complete copy of the sixty reference records. That is two hundred and forty reference-row placements. The purchase input stays in its existing partition arrangement for this join.\n\nThe size of a row in bytes matters, along with compression, serialization, executor placement and the actual implementation. A reference table with few extremely wide records may require more memory than expected. A table with many narrow records may still be manageable. Measure the actual build-side size and its representation rather than choosing solely from the number of rows.\n\nSpark can select a broadcast strategy automatically for appropriate joins using available size estimates and runtime information. An engineer may also provide a hint to indicate a preferred strategy. A hint is not a magic guarantee that the resulting execution is appropriate or that the available resources can hold the copied data. The supported strategy depends on the join condition, join type and environment. BigQuery and other analytical engines can make related choices behind their SQL interfaces. An analyst does not need to manage every physical operation manually.\n\nThere is a significant risk if the reference table grows. Suppose a dataset that once contained a compact list of locations becomes a large history of every location change. Broadcasting the entire history can require substantial memory on each executor. The old size assumptions may no longer hold. In addition, the history may contain several records for each location, which changes the number of matches unless the query selects the applicable version. The performance and semantic questions should both be revisited.\n\nThe right question in a review is not whether broadcast is always better than shuffle. Ask whether the build side is small enough for the intended environment, whether the join strategy is supported and whether the measured execution evidence indicates an improvement. Verify that the output contains the same business population and totals as the equivalent operation. Changing the physical strategy should not silently change the joining condition or the grain.\n\nFor this course, the architectural lesson is sufficient. Sometimes it is cheaper to move a small lookup to where a large population already resides than to redistribute the large population. That principle appears in several analytical systems. Understanding it helps you make sense of a query plan and ask why a job is expensive, without memorizing engine settings. The goal remains the same: produce the correct result using a reasonable amount of work.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "one-table-two-engines",
+      "title": "One copy of the data, two engines",
+      "concept": "An open table format such as Apache Iceberg manages data files and table metadata. With supported catalogs, features and permissions, Spark and BigQuery SQL can read a shared table without making separate native copies. Coordinate snapshot selection, ownership and writers; verify compatibility rather than assuming every feature works in both engines. BigQuery Studio supports [PySpark via Spark Connect](https://docs.cloud.google.com/bigquery/docs/use-spark), whose APIs do not include RDDs. See [reading Iceberg managed tables with Spark](https://docs.cloud.google.com/bigquery/docs/read-lakehouse-iceberg-rest-catalog-tables-spark).",
+      "diagram": {
+        "title": "Two engines, one table",
+        "source": "flowchart TD\n  F[Files in cloud storage] --> T[Open table format]\n  T --> C[Catalog: names and permissions]\n  C --> S[Spark]\n  C --> Q[BigQuery SQL]",
+        "steps": [
+          {
+            "text": "The data stays as **files in cloud storage**, and an **open table format** makes them behave as a table.",
+            "highlight": [
+              "F",
+              "T"
+            ]
+          },
+          {
+            "text": "The **catalog** helps engines locate the table metadata; configured permissions govern access to the **open table format** data.",
+            "highlight": [
+              "T",
+              "C"
+            ]
+          },
+          {
+            "text": "With compatible features, catalog access and permissions, **Spark** and **BigQuery SQL** can read the same committed table without a separate base copy.",
+            "highlight": [
+              "C",
+              "S",
+              "Q"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "From two extracts to a shared table",
+        "body": "Fictional Millrace scenario: a 120 GB governed click table is exported into a separate 120 GB working copy for Spark. The original and copy occupy 240 GB in this simplified inventory, excluding metadata, backups and compression differences. If both engines can read a compatible shared Iceberg table instead, the 120 GB base dataset need not be exported solely for the second engine. Both still consume compute, may create intermediate outputs, and must use an agreed snapshot. The web analytics owner approves the schema, access and retention."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "What could still go wrong?",
+        "prompt": "Predict the risk in each case before revealing the explanation.",
+        "items": [
+          {
+            "label": "An engine lacks support for a table feature",
+            "content": "A shared format does not guarantee identical feature support. Verify supported types, snapshots and operations for both runtimes."
+          },
+          {
+            "label": "Two authorized jobs try to write concurrently",
+            "content": "Use a supported commit protocol and catalog, handle conflicts, and define who can modify each population. Read support alone is insufficient."
+          },
+          {
+            "label": "Nobody owns the table's definition",
+            "content": "Both engines can efficiently produce misleading results from the same ambiguous data. Assign ownership, grain, tests and review responsibilities."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "What does the catalog contribute when compatible engines access an open table?",
+          "options": [
+            "A way to locate the named table and its metadata",
+            "A permanent copy of every row for each engine",
+            "A guarantee that both engines implement every feature",
+            "A replacement for the business definition of each field"
+          ],
+          "answer": 0,
+          "rationale": "The catalog provides discovery and metadata access within the configured permissions. It does not make native copies, guarantee compatibility or define the business meaning."
+        },
+        {
+          "question": "Which problem is not resolved merely by having both engines read one shared table?",
+          "options": [
+            "The need to maintain separate base exports solely for the two readers",
+            "The need for each compatible reader to locate table metadata",
+            "A disagreement about which events belong in an approved measure",
+            "The ability to access the same committed file-based representation"
+          ],
+          "answer": 2,
+          "rationale": "Shared storage does not settle a semantic disagreement. A supported common table can address duplication and discovery, but the owner must still establish the measure."
+        }
+      ],
+      "narration": "Return to the storage choices we examined in Module One. A warehouse provides governed analytical tables. A lake can retain files in flexible formats. A lakehouse can add table management and analytical access to file-based storage. Now that we understand the role of a distributed processing engine, we can examine why an organization might want different engines to read the same governed dataset.\n\nImagine two Millrace employees using click records. One is a data scientist preparing features for a model. The other is an analyst investigating the relationship between browsing and purchases. The scientist prefers a Spark workflow, while the analyst works in SQL. In a traditional arrangement, one team might export a copy of the data for the other. Each can perform the necessary calculation, but the organization now has more than one copy to maintain.\n\nOur fictional example assumes that the original click table occupies one hundred and twenty gigabytes and that a separate export occupies the same amount. Together those two copies occupy two hundred and forty gigabytes. The arithmetic excludes other storage costs and assumes equivalent representation. In a real system, the formats and compression could differ. The purpose of the example is to identify duplicated storage and movement, not predict the savings from adopting a product.\n\nAn additional concern is freshness. If the analyst queries the original dataset on Monday morning while the scientist still uses an export created last week, their results might differ for a legitimate reason. The two teams need to compare the same source version if they intend to establish that their logic produces equivalent results. Maintaining copies also means that access restrictions, deletion requirements and schema changes need to be coordinated across those copies.\n\nAn open table format can help address this problem. Apache Iceberg is one example. It defines metadata that identifies the files belonging to a table and manages changes to the table's state. Readers can work with a committed snapshot rather than attempt to infer a table from an arbitrary collection of files. This is different from the physical file format used to store individual records. A collection of Parquet objects does not automatically establish an Iceberg table just because both systems can read Parquet.\n\nLook at the diagram. The data remains in cloud storage. Table metadata describes a managed representation of that data. A catalog lets an engine locate the named table and its metadata. The environment also applies the relevant access controls. If Spark and BigQuery support the chosen table configuration, both can read the underlying data without first loading a separate native copy solely for each engine.\n\nThere are several qualifications. A catalog does not make every table feature available in every engine. A change in schema, partition layout or supported data types may affect one engine differently from another. An engine may support reading a table without supporting the same set of writing operations. Review the actual platform documentation for the configuration and operations you intend to use. Do not assume that a supported read path is also a supported multi-writer arrangement.\n\nConsider two jobs updating the same table. They may begin with the same snapshot and attempt to commit different changes. The table format and catalog need a way to coordinate those changes, and the engines need to support the relevant commit protocol. Even then, the organization must decide which process is authorized to modify which data. The format does not independently resolve competing business policies. A correction approved by the web analytics owner should not be overwritten by an unrelated experimental job.\n\nA shared table also does not imply that two queries always observe the same snapshot. One may begin before a new version is committed and another afterward. The team should record the version or other appropriate source boundary when comparing results. Both computations still consume resources. Either may generate intermediate files, cached data or derived tables. Sharing the base representation eliminates a particular reason to copy data; it does not eliminate all storage, processing or movement.\n\nGoogle provides several ways to use Spark and BigQuery together. Its documentation describes supported access to Iceberg managed tables from Spark. It also describes creating a Spark Connect interactive session from a BigQuery Studio Python notebook. Spark Connect lets a client express supported operations for execution in a Spark session; it does not mean that ordinary BigQuery SQL queries have been converted into the same engine. The older RDD interface is not supported through Spark Connect. The DataFrame examples in this module use the structured interface appropriate to that setting.\n\nAs a manager, ask who owns the common table, how its meaning is documented, which identities can access it, and how changes are reviewed. These are the same questions we asked about versioned transformations in Module Two. One shared copy can reduce duplication, but only if it has a trustworthy definition and appropriate operational controls. Otherwise the organization has created a more efficient way to share an unreliable dataset. Select the architecture that meets the actual workload and governance requirements, and verify the features rather than trusting the word open.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "spark-or-warehouse",
+      "title": "Spark or the SQL warehouse?",
+      "concept": "Start with the SQL warehouse when the data is already there and SQL meets the requirement. Evaluate Spark when distributed custom processing, established Spark code, specialized libraries or portable workloads justify its added responsibilities. Compare data movement, correctness, elapsed time, resource charges and the people who will operate it. Google now calls Dataproc and Serverless for Apache Spark [Managed Service for Apache Spark](https://docs.cloud.google.com/managed-spark/docs). See current [BigQuery pricing](https://cloud.google.com/bigquery/pricing) and [Managed Service for Apache Spark pricing](https://cloud.google.com/products/managed-service-for-apache-spark/pricing); billing depends on configuration.",
+      "diagram": {
+        "title": "Where should this job run?",
+        "source": "flowchart TD\n  J[New job] --> Q{Does SQL do it well?}\n  Q -->|Yes| W[Use the warehouse]\n  Q -->|No| T{Can the team run Spark?}\n  T -->|Yes| S[Use Spark]\n  T -->|No| R[Simplify it or get help]",
+        "steps": [
+          {
+            "text": "For each **new job**, ask first: **does SQL do it well?**",
+            "highlight": [
+              "J",
+              "Q"
+            ]
+          },
+          {
+            "text": "If **SQL does it well**, **use the warehouse**. Most reporting stops here.",
+            "highlight": [
+              "Q",
+              "W"
+            ]
+          },
+          {
+            "text": "If **SQL** doesn't fit, ask whether **the team can run Spark** and support it.",
+            "highlight": [
+              "Q",
+              "T"
+            ]
+          },
+          {
+            "text": "If **the team can run Spark**, **use Spark**. If not, **simplify it or get help** before committing.",
+            "highlight": [
+              "T",
+              "S",
+              "R"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two decisions, five questions",
+        "body": "| Question | Weekly finance summary | Historical click session preparation |\n|---|---|---|\n| Where are inputs? | Governed warehouse tables | Governed files in cloud storage |\n| Does SQL fit? | Grouping and approved joins | Validated custom session algorithm and library |\n| What moves? | Existing warehouse inputs | File access and derived session output |\n| Who operates it? | Existing SQL team | Existing Spark engineering team |\n| What must be measured? | Correctness, deadline and query cost | Same plus library, session setup and recovery effort |\n\nRecommendation: keep the summary in SQL; evaluate Spark for the custom session workflow. The second choice depends on evidence that the established algorithm and distributed execution justify the added effort, not merely on the presence of click records."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Place the workload",
+        "prompt": "Choose the most reasonable starting point given the stated existing capabilities.",
+        "categories": [
+          "SQL warehouse",
+          "Spark"
+        ],
+        "items": [
+          {
+            "text": "A daily margin summary over governed BigQuery tables already meets its deadline",
+            "category": "SQL warehouse"
+          },
+          {
+            "text": "A team's tested Python code scores two years of sensor logs with a specialized library",
+            "category": "Spark"
+          },
+          {
+            "text": "Thousands of scanned forms must be parsed each night by code the team already runs on a cluster",
+            "category": "Spark"
+          },
+          {
+            "text": "A weekly report joins orders to stores and totals the amounts by region",
+            "category": "SQL warehouse"
+          },
+          {
+            "text": "The same processing code must run on two cloud providers, and engineers already operate it that way",
+            "category": "Spark"
+          },
+          {
+            "text": "Analysts need a reference table joined to sales and summed by month",
+            "category": "SQL warehouse"
+          }
+        ],
+        "rationale": "Use the existing sufficient SQL environment for ordinary relational analytics. Evaluate Spark when the specific programming or operating requirements make it appropriate."
+      },
+      "check": [
+        {
+          "question": "A finance analyst's SQL report runs in nine minutes and is needed once a day at 8 am. A colleague offers to rewrite it in PySpark so that it finishes in four. What is the strongest reason to keep the SQL?",
+          "options": [
+            "PySpark can't total currency amounts as exactly as SQL can",
+            "The time saved has no value, and the owner can maintain it",
+            "A nine-minute job is too small to be divided among several machines",
+            "Spark can't read tables that were created in a SQL warehouse"
+          ],
+          "answer": 1,
+          "rationale": "The report already meets its deadline, and the person who owns it can support it. Spark has exact decimal types, can divide small jobs, and can read warehouse tables through supported connections, so the other reasons are false."
+        },
+        {
+          "question": "Which cost should the sponsor consider even if it is absent from the cloud compute bill?",
+          "options": [
+            "The storage bytes charged by the selected service",
+            "Training and on-call support for the new execution model",
+            "The metered compute units consumed by the workload",
+            "The network transfer charged for a remote input"
+          ],
+          "answer": 1,
+          "rationale": "Staff capability and incident response are operating costs. The other examples are potential metered service charges."
+        }
+      ],
+      "narration": "You now know enough about Spark to have a more useful conversation than asking whether Spark is faster than SQL. A better question is whether a particular calculation belongs in the organization's managed SQL warehouse or in a Spark workflow. We can make that decision using a small set of practical questions.\n\nFirst, where is the data already available? If the organization maintains its governed orders and payments in a warehouse, a routine analytical query may not require another processing environment. The warehouse can execute joins, grouping, filtering and many other analytical operations across distributed resources. Moving the entire input to a separate environment just to calculate a familiar summary may add unnecessary work. A shared open table can reduce copying, but the team still has to establish how each engine accesses and processes it.\n\nSecond, does SQL express the intended work well? A weekly finance summary is a natural example. We can select the approved population, combine tables at a common grain and calculate the relevant totals. A SQL team can review those operations and test the result. Spark also supports these operations. That does not mean Spark is necessary for this job. If the warehouse meets the required deadline, accuracy and operating cost, the existing approach is a reasonable starting point.\n\nConsider a different workload. Millrace wants to turn years of raw click records into browsing sessions using an established algorithm and a specialized programming library. The team already maintains and tests that code in a distributed Spark environment. The calculation may benefit from processing many independent users or sessions in parallel, subject to the need for correct ordering and handling of exceptional keys. In that situation, Spark deserves consideration because its programming model and the team's existing capabilities fit the work.\n\nDo not infer that SQL is incapable of producing sessions or that Spark is required whenever a calculation is complicated. SQL has powerful analytical functions, and modern warehouses also support a variety of programming interfaces. Compare the specific implementations. The hypothetical choice depends on an existing validated algorithm, the needed libraries, the data layout and evidence of operational value. If an equivalent SQL solution is simpler and meets the same requirements, that could change the recommendation.\n\nThird, consider data movement and execution. What needs to be read, transferred, transformed and written? A large intermediate result may create expensive communication even when the input fits comfortably in storage. An inefficient join can be expensive in either environment. Use our earlier row-count predictions to check the logic. Then compare representative physical plans and resource measurements. Do not compare a complete validated workload in one environment with an incomplete demonstration in the other.\n\nFourth, consider the people. Who can implement the calculation, review its business logic and diagnose a failed run early in the morning? If the team has SQL expertise but no experience operating distributed Python workflows, a new Spark deployment introduces a learning and support obligation. If the organization already uses Spark for similar tasks, reusing the available practices may reduce that burden. A managed service can reduce infrastructure administration, but it does not remove the need for data validation, dependency management or recovery planning.\n\nFifth, evaluate the overall cost. BigQuery has different compute billing models, including consumption based on data processed and capacity-based options. Google's managed Spark service has serverless and cluster deployment options with different resource charges. Storage, transfer and other services can add costs in either arrangement. The published billing units are not directly comparable without modeling the actual workload. Check the current pricing documentation rather than relying on a remembered price.\n\nThe service now called Managed Service for Apache Spark was previously known under names including Dataproc and Serverless for Apache Spark. Those older names may appear in articles, existing job configurations or hiring descriptions. It is not a reason to discard useful architectural knowledge. The principles of partitions, tasks, data movement and governed results remain applicable.\n\nLook at the decision diagram. We begin by asking whether SQL meets the need well. If it does, the warehouse is a sensible candidate. If the work requires capabilities that justify Spark, ask whether the team can operate it responsibly. If not, consider simplifying the problem or obtaining the necessary help.\n\nFor Millrace, the two recommendations can coexist. The weekly finance summary stays in the warehouse. A separate custom click-processing workflow may run in Spark and publish a validated result that the warehouse can use. There is no need to migrate every analytical query to a common engine just because one workload benefits from a different approach. Where appropriate, shared storage and documented interfaces can connect the results.\n\nKeep a record of the assumptions behind the decision. Identify the correctness requirements, deadline, representative data and staff responsibilities. State what evidence would cause the team to reconsider. This makes the decision reviewable as the data and organization change. The strongest recommendation is not the one that uses the newest tool. It is the one that explains why the chosen combination of capabilities and operating effort serves the business.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "before-the-lab",
+      "title": "Before the lab: one analysis, two tools",
+      "concept": "The guided lab, Compare data analytics with BigQuery and Managed Service for Apache Spark, belongs to [Data Management and Storage in the Cloud](https://www.skills.google/paths/420/course_templates/1304) (sign-in required for the lab). Compare how an analytical question is expressed, validated and operated. Older material may call the Spark service Dataproc. Menus can change. A small guided comparison cannot establish a universal performance ranking.",
+      "example": {
+        "title": "A comparison note (illustrative)",
+        "body": "Use these four questions as a personal observation aid; no additional submission is implied.\n\n| Dimension | What to notice |\n|---|---|\n| Setup | Which resources and environment are needed? |\n| Expression | Example: a SQL WHERE clause and a DataFrame filter can describe the same population. |\n| Errors | Where does an invalid expression or input become visible? |\n| Validation | Which counts, keys and totals establish equivalent output? |\n\nThe completed expression row is a model of the reasoning, not a claim about a particular lab step."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Notice three things",
+        "prompt": "Predict what you can learn from the comparison before revealing the guidance.",
+        "items": [
+          {
+            "label": "Which approach is quicker to prepare?",
+            "content": "Observe the environment and steps actually required. Distinguish one-time setup from repeated effort; do not assume either is always simpler."
+          },
+          {
+            "label": "How can you confirm equivalent answers?",
+            "content": "Use the same input, population, grain and types; compare relevant counts and totals under the same definitions."
+          },
+          {
+            "label": "Who could maintain each version?",
+            "content": "Consider the team's SQL, Python, distributed-processing and incident-response skills. A successful exercise does not establish a production operating model."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "On a tiny dataset, one engine spends two minutes starting up and the other starts at once. What does that suggest about a two-hour job on far more data?",
+          "options": [
+            "The slower starter will take about twice as long overall",
+            "The faster starter will finish first by a similar margin",
+            "Both engines will need proportionally longer to start up",
+            "Very little, because startup is a small part of a long job"
+          ],
+          "answer": 3,
+          "rationale": "A fixed startup cost dominates a tiny run and nearly disappears in a long one, where data movement and memory matter more. The other statements stretch one small observation to a different workload."
+        }
+      ],
+      "narration": "The guided comparison for this module is called Compare data analytics with BigQuery and Managed Service for Apache Spark. The exact screens and instructions can evolve, so use the current instructions rather than relying on a description of particular buttons.\n\nBegin with the question being answered. In an earlier section we expressed a weekly order summary in SQL and in a DataFrame program. We established the intended population, the grouping fields and the calculation before discussing how the two environments execute the work. That is the habit to bring to the guided comparison. If two tools produce outputs that look different, ask whether the underlying questions and source representations are equivalent.\n\nConsider setup effort. In a real organization, one analytical environment may already contain the relevant data and have the required permissions. Another may require a configured session, a connection to an authorized storage location or additional dependencies. Setup effort can matter for a small, occasional task. For a recurring workload, some of that work may happen only once or may be automated. Distinguish what a person must do each time from what is already provided by the environment. Do not assume that a guided exercise exposes every production responsibility.\n\nThe next dimension is how the logic is expressed. A SQL statement describes a relation and its transformations. A DataFrame program can describe the same operations through a sequence of methods. If you encounter a filter, identify the condition and the retained population. If you encounter grouping, identify what one row represents afterward. If a program requests a display or writes an output, identify the action that causes computation. You can translate the code into plain business language without memorizing its syntax.\n\nFor example, suppose two hypothetical calculations retain transactions whose status indicates completion. One expresses that restriction using a where condition. Another calls a filter method on a DataFrame. We should expect equivalent population selection when the field values, types and condition semantics agree. That observation is more valuable than remembering whether the first method was typed into a notebook or a query editor. The interface can change while the relationship between the operations remains meaningful.\n\nA third dimension is error behavior. In one environment, an invalid field reference may be reported during analysis or compilation. In another, a problem with an actual value may appear when a later action requests execution. When an error occurs, read the message and trace the logic that leads to the failing operation. Check whether the source, schema or expression differs from what the program assumes. Avoid changing several unrelated lines at once merely to make the message disappear.\n\nThe fourth dimension is validation. A successful execution indicates that the requested operation was completed, but it does not prove the intended business result. Compare the expected and observed row counts. Identify which grouping fields determine the output grain. If the two environments produce totals, verify that the source population and calculation agree. When the result differs, inspect keys, missing values, data types, date boundaries and rounding before concluding that an engine has made an error.\n\nOur observation note provides a compact way to organize these questions. It is an aid to your own understanding. The example entry illustrates how a SQL where condition and a DataFrame filter can correspond. You might record that a particular operation is easier for you to understand in one representation, or that one environment reveals a certain kind of error more clearly.\n\nGoogle's Managed Service for Apache Spark was previously described using names such as Dataproc. Older documents may use those terms. Recognize the relationship, but follow the current environment's documentation for supported operations. A product name alone does not tell you whether a particular notebook uses a remote Spark session or whether a particular API is available.\n\nFinally, be cautious about performance claims. A small guided dataset is useful for understanding the mechanics of a calculation and comparing the result. It is not a representative benchmark for every possible workload. Startup time may dominate a small calculation. At a larger scale, data movement, memory pressure, partition balance and other factors may dominate instead. Results can also depend on caching, resource allocation, data layout and concurrent workloads.\n\nSuppose one approach appears faster during a small experiment. You can describe what you observed under those conditions. You cannot conclude that it will always be faster in the company's production environment. A fair evaluation would use representative data, comparable correctness requirements and repeated measurements under documented conditions. It would include setup and maintenance effort when those are relevant to the decision.\n\nBy the end of the comparison, try to explain what both approaches accomplished and what evidence would establish that their outputs agree. Think about which members of a hypothetical team could maintain each implementation. Then identify what additional information would be needed before recommending either environment for a larger workload. That is the practical outcome of the exercise. You are learning a way to evaluate tools, rather than learning to select a tool simply because one small example ran successfully.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: does Millrace need Spark?",
+      "concept": "Resolve the cause before recommending an engine. Predict join cardinalities, repair the unintended grain, reduce unnecessary inputs, validate totals and measure again. Keep ordinary reporting in SQL when sufficient; evaluate Spark for the separate custom click-session workload if its requirements and support model justify it.",
+      "example": {
+        "title": "Recommendation to the operations lead",
+        "body": "The slow weekly report combines repeated shipment and purchase-line keys and reads click records outside its needed period. Prepare the measures at their agreed grain, apply the valid date restriction and validate the resulting report before measuring again. Keep the corrected report in SQL if it meets the deadline; evaluate Spark separately for the established custom session-processing algorithm over the historical click files. Include staff capability, recovery and resource consumption in the comparison. Reconsider if representative validated tests show that the current environment no longer meets the business requirement."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build the evidence-based decision",
+        "prompt": "Arrange the investigation steps so each informs the next.",
+        "items": [
+          "Diagnose the source of the observed delay",
+          "Predict the population and row counts at the relevant joins",
+          "Repair the logic, validate and measure the workload again",
+          "Evaluate whether SQL still satisfies the requirements",
+          "Select the sufficient engine and establish operational ownership"
+        ],
+        "rationale": "Identify the cause, repair correctness and waste, and use new evidence to compare execution environments. Assign ownership when committing to a design."
+      },
+      "check": [
+        {
+          "question": "Which evidence would most strongly support moving a workload from a warehouse to Spark?",
+          "options": [
+            "The report's source tables have doubled in size since last year",
+            "A vendor's demonstration ran a similar join in a third of the time",
+            "A test on the team's own data met a need that SQL could not meet",
+            "Most of the new analysts on the team prefer Python to SQL"
+          ],
+          "answer": 2,
+          "rationale": "A test on representative data ties the decision to a requirement. Growth alone doesn't show that the warehouse is failing, a vendor's demonstration uses other data, and a language preference isn't a business need."
+        },
+        {
+          "question": "Which argument is weakest in a proposal to migrate an existing report?",
+          "options": [
+            "The existing environment cannot support a required validated calculation",
+            "A representative comparison includes execution and recovery effort",
+            "The source has become large, so Spark must be the correct engine",
+            "The team can support the proposed workflow and verify its outputs"
+          ],
+          "answer": 2,
+          "rationale": "Input size alone does not establish the appropriate engine. Required capabilities, representative measurements and an operating model provide stronger evidence."
+        }
+      ],
+      "narration": "We began this module with a report that missed the Monday meeting at Millrace. We now have a method for deciding whether that recommendation addresses the actual problem. In this closing exercise, consider what we know about the workload and what evidence we still need.\n\nThe report combines sales information with fulfillment records and historical click data. Its purpose is to provide a weekly view of business activity. As we learned in Module One, the company should keep measures such as placed orders, shipments and cash receipts distinct where their definitions differ. Adding click information does not remove those distinctions. Establish the approved meaning of the new measure before changing the processing environment.\n\nThe first piece of evidence concerns the join. The proposed transformation combines purchase lines and shipment records directly on their shared order identifier. Some orders contain several lines and are delivered in several shipments. But the resulting join can produce all possible line and shipment pairs for each order. If the weekly report adds the line values after that operation, it can overstate the amount.\n\nWe can predict this effect before executing the full query. Establish the number of relevant records per order in each input. For a matching key, multiply the two occurrences to obtain the number of pairs. Add the contributions for the keys involved. Determine how unmatched keys should be handled according to the required join type. If the intended output is an order-level measure, prepare the inputs at that grain or use the specific relationship needed to represent the business event. Do not remove repeated rows merely because they seem inconvenient.\n\nThe second piece of evidence concerns the input population. The team added historical click data, but the weekly question needs only the applicable period of those records. A valid date restriction can reduce the amount of unnecessary data that reaches the joins and other processing stages. Confirm that the restriction is consistent with the question. Some analyses need earlier events to establish context or session boundaries, so a filter must not be introduced solely because it reduces execution time.\n\nNow propose a repair. Preserve the authorized original details, prepare the relevant shipment and purchase measures at the agreed grain, and apply the appropriate restriction to the click population. Test the resulting key multiplicities and reconcile the reported amounts to their authorities. Compare the validated result with the intended business definition. As we learned in Module Two, put the transformation and tests under version control, review the change and protect the approved publication until the candidate is validated.\n\nOnly after establishing correctness should we measure performance again. The repaired transformation may create far fewer intermediate records and read a more appropriate input. If it now completes within the required window at an acceptable cost, there is no reason to move that report solely because Spark is available. If the job still misses the deadline, inspect where the time is spent. Is it waiting for a source? Does it need a different storage layout? Is a particular processing operation genuinely limited by resources? The next action should follow the evidence.\n\nMillrace has another requirement that deserves a separate evaluation. A team needs to turn historical click logs into browsing sessions using an established custom algorithm. The workflow uses programming libraries and is maintained by people familiar with Spark. If its calculation can be partitioned appropriately and the measured benefits justify the effort, Spark may be a useful environment for that work. The team must still handle exceptional keys, ordering requirements and validation. The fact that an algorithm is distributed does not make its result correct.\n\nA governed click-session dataset may become an input to the ordinary reporting environment. Compatible shared table storage might avoid a separate base export, or a controlled pipeline might publish the needed derived data to the warehouse. Choose that interface based on supported capabilities, data access and the intended contract. Do not introduce a shared platform merely because the two teams use different programming languages.\n\nImagine explaining the recommendation to the operations lead. The weekly report is slow partly because it performs unnecessary and incorrect work. We will repair its grain and population, validate the results and measure its ability to meet the deadline. We will evaluate Spark separately for the custom click-processing requirement, using representative inputs and the resources and people necessary to support it. If the evidence changes, we will revisit the decision.\n\nThe organization has more than one workload, and the best operating environment can differ among them. Begin with the business decision, understand the source and expected output, predict the behavior of the transformation, and compare viable designs using evidence. Keep correctness and recoverability in the discussion, not just elapsed time.\n\nIn the next module we will examine another challenge that often appears in application and click data: records nested inside other records. The risk of accidentally multiplying a parent amount will return in a different form. The habits you practiced here, especially asking what one row represents and predicting how many records a transformation produces, will help you recognize that risk before the next report reaches management.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Diagnose resource limits, wasteful logic and dependency delays before selecting an engine.",
+      "Understand drivers, executors, partitions, shuffles and skew at the workload level.",
+      "Read DataFrame operations in terms of grain, population and execution.",
+      "Predict join and union cardinality before running a transformation.",
+      "Choose Spark or SQL based on correctness, capabilities, workload and operating effort."
+    ],
+    "next": "Next, Millrace receives application data as JSON with records inside records. Learn how to query nested data without accidentally counting parent values more than once."
+  },
+  "presence": {
+    "overview": "Watch Brett's Module 3 overview on the Canvas module page and read his midweek lab check-in announcement. Canvas contains current activities, links and deadlines.",
+    "discussion": "There is no graded discussion this week. Send questions about the lecture or lab to Brett through Canvas Inbox."
+  }
+}

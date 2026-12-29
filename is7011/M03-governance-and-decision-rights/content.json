@@ -1,0 +1,1277 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS7011",
+    "title": "IT Management",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M03-governance-and-decision-rights",
+    "title": "Who decides? Governance and decision rights",
+    "estimatedMinutes": 135,
+    "overview": "BT had a backup for emergency calls. Why did it struggle when people needed it? [Ofcom’s 2024 investigation](https://www.ofcom.org.uk/phones-and-broadband/telecoms-infrastructure/bt-fined-17.5m-for-999-call-handling-failures) gives us a chance to examine who could have insisted on better evidence. Separate governance from daily management, assign six decisions and build a model for technology and AI use.",
+    "objectives": [
+      {
+        "text": "Explain the difference between IT governance and IT management.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Assign decision rights for six common IT decisions.",
+        "bloom": "Apply"
+      },
+      {
+        "text": "Design a lightweight governance model, including AI use decisions, for a mid-size company.",
+        "bloom": "Create"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "when-nobody-decided",
+      "title": "When nobody decided",
+      "concept": "A decision can go missing even when every task has an owner. Look for the moment when someone needed to commit money, accept a risk or interrupt service. Find out who could actually do it, what evidence they had and how much time they had left. A technician may know the backup is weak while a director believes the recovery plan has been tested. Both can be telling the truth if the test covered the wrong thing. Distinguish a missing decision from a bad call by someone with clear authority.",
+      "example": {
+        "title": "What the warning failed to trigger",
+        "body": "[Ofcom’s 2024 findings on BT](https://www.ofcom.org.uk/phones-and-broadband/telecoms-infrastructure/bt-fined-17.5m-for-999-call-handling-failures) describe inadequate warning arrangements and a recovery platform unable to handle reasonable demand. The UK regulator imposed a £17.5 million fine. Ask who could reject a readiness claim. Compare [the UK regulators’ 2022 action against TSB](https://www.fca.org.uk/news/press-releases/tsb-fined-48m-operational-resilience-failings) over migration and outsourcing controls with [Australia’s 2025 action on ANZ’s risk management](https://www.apra.gov.au/news-and-publications/apra-accepts-court-enforceable-undertaking-anz-and-increases-capital-add-1). At TSB ask who challenged the supplier. At ANZ ask who could insist on correction. Those questions are our analysis, not findings about individual employees."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Identify the decision to investigate in each regulator’s account. Open each card to compare your hypothesis.",
+        "items": [
+          {
+            "label": "BT had a backup but struggled under demand.",
+            "content": "Who could reject the backup as inadequate? Check what demand was tested and who could require more capacity."
+          },
+          {
+            "label": "TSB relied on an outside provider for a migration.",
+            "content": "Who could insist on independent readiness evidence before moving customers? A supplier report cannot settle the bank’s acceptance decision."
+          },
+          {
+            "label": "ANZ’s regulator identified a reactive risk culture.",
+            "content": "Who could require action before a loss? Look for authority to demand correction and check progress. These are investigation questions, not attributed findings."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A supplier reports a failed rehearsal. Which observation most strongly suggests a gap in authority?",
+          "options": [
+            "The supplier reported the defect after lunch",
+            "The crew used an outdated copy of the instructions",
+            "Neither party can postpone the launch",
+            "The backup needed an hour to start taking calls"
+          ],
+          "answer": 2,
+          "rationale": "Timing, slow recovery and outdated instructions concern execution. Inability to delay leaves the readiness decision unassigned."
+        }
+      ],
+      "narration": "It’s six thirty on a Sunday morning. You call for an ambulance. Somebody answers. You start to give your location and find yourself back in a queue. Think about the measure that might appear on a manager’s screen. A call came in and someone answered. By that measure the system worked. From your end there’s still a very important piece of business unfinished.\n\nThat scene is an illustration. The problem behind it is real. In June of twenty twenty three, a fault disrupted emergency calls in the United Kingdom. The company connecting those calls was BT. The British communications regulator, Ofcom, later described calls dropping during transfer and callers being put back in line. A backup existed. Getting traffic onto it proved difficult. Even once it was carrying calls, the backup struggled.\n\nSuppose you could sit in on just one meeting before that morning. Would you choose the meeting where an engineer reviewed a file, the meeting where someone accepted the recovery test, or the meeting where executives decided how much spare capacity to buy? Keep your choice in mind. Each meeting offers a different opportunity to protect the caller.\n\nHere’s the distinction I’d take into the room.\n\nImagine asking everyone around the table, did you finish your part? You might hear yes all the way around. Now try a different question. If the backup couldn’t carry a busy morning’s calls, which one of you could have sent the plan back? Listen for a name, then ask what that person would have seen before signing. If you get a clear answer, you can examine the judgment they made. If everyone points to somebody else, you’ve learned something about the way the work was divided.\n\nTake the recovery test. Imagine a technician places ten calls and every one gets through. A report goes upstairs with a check mark next to recovery. The technician was asked whether the equipment could connect a call. The director thought the test answered whether the company could carry Sunday morning traffic if the main system failed. Which question did the person signing the report have authority to settle?\n\nThere’s a practical way to follow this trail. Ask to see the last time somebody said the service was ready. Read the precise claim. Find the evidence behind it. Then ask what the person could have done if the evidence had gone the other way. If they could only add a footnote, keep looking for the person who could commit funds or restrict the service. That’s where the decision lived, if it lived anywhere.\n\nConsider a second case. In twenty twenty two, two British financial regulators announced penalties against TSB Bank over problems surrounding a major technology migration. A migration means moving work or records from one system to another. TSB relied on outside services. When you hire a specialist to manage the move, it’s tempting to take the specialist’s progress report as your decision about readiness.\n\nImagine the supplier shows you that every account was copied. You’re the bank. Before authorizing the move, you might also want evidence that customers can sign in, find the right balances and make payments at busy times. A copy can be accurate while access fails. The supplier can answer an important technical question while the bank still has a business decision to make.\n\nFor a third perspective, consider Australia’s banking regulator. In twenty twenty five it accepted an enforceable undertaking from ANZ over weaknesses in how the bank managed risks outside its financial exposures. That’s a formal commitment to make changes. The regulator called out a tendency to react to problems. This is a broader risk case. It gives us a question to carry into technology meetings. Who has enough authority to require a repair while the harm is still a possibility?\n\nTry that question at a smaller business. Picture a parts distributor whose weekend orders disappear from a report every so often. The analyst fixes the spreadsheet each Monday. The warehouse catches up by lunch. The manager sees a clean report every afternoon. What evidence of the risk ever reaches the person who controls the repair budget?\n\nOne answer is to count every manual correction and show what would happen if the analyst took a vacation. Another is to give the warehouse lead authority to request a formal review after the second missed shipment. The count makes the risk visible. The right to call a review gives somebody a way to act.\n\nReturn to the meeting you picked. A better file review might prevent one particular error. A demanding recovery test might catch weaknesses that matter across dozens of different errors. A budget decision might give the recovery team the means to act on a failed test. You can defend any of those choices if you explain what the person knew and what action was available then.\n\nThat last word matters. Once we know the outcome, almost every warning looks decisive. We’ll practice making these calls with the information a manager could reasonably have had at the time.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "governance-versus-management",
+      "title": "Governing IT is not managing IT",
+      "concept": "**Governance** means evaluating choices, directing the organization and monitoring whether the direction still makes sense. **Management** plans and runs the work inside that mandate. Both look at results. Ask what can change after the review. A manager might reschedule a rehearsal. A governing body might withdraw permission to move payroll until employees can be paid during an outage. The distinction follows the authority being exercised, even when the same executive wears both hats. Compare [ISO’s 2024 governance standard overview](https://www.iso.org/standard/81684.html) and [ISACA’s 2025 discussion of COBIT](https://www.isaca.org/resources/isaca-journal/issues/2025/volume-2/the-governance-game-of-chess-mapping-isoiec-27001-2022-to-cobit).",
+      "diagram": {
+        "title": "Governance sets the limits and management works within them",
+        "source": "flowchart LR\n  G[Governance: evaluate, direct, monitor] -->|direction and limits| M[Management: plan, build, run]\n  M -->|results and risks| G",
+        "steps": [
+          {
+            "text": "Governance evaluates alternatives, directs the work and monitors outcomes.",
+            "highlight": [
+              "G"
+            ]
+          },
+          {
+            "text": "Management plans, builds and runs services within that direction.",
+            "highlight": [
+              "M"
+            ]
+          },
+          {
+            "text": "Governance sends limits to management. Management returns results and risks for review.",
+            "highlight": [
+              "G",
+              "M"
+            ]
+          }
+        ],
+        "description": "Governance evaluates alternatives, directs the work and monitors outcomes. Management plans, builds and runs services within that direction. Governance sends limits to management. Management returns results and risks for review."
+      },
+      "example": {
+        "title": "Moving payroll to a cloud service",
+        "body": "A fictional manufacturer pays 1,200 people. Its executive committee requires a tested way to pay everyone if the cloud provider goes offline. Payroll chooses a backup file process and rehearses it. The rehearsal pays 1,150 correctly. Management investigates the 50 exceptions. The committee asks whether the evidence meets its condition and withholds the move. Both reviews use the same report."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Which payroll meeting?",
+        "prompt": "Classify the action by what the participants have authority to change.",
+        "categories": [
+          "Governance",
+          "Management"
+        ],
+        "items": [
+          {
+            "text": "Schedule an overnight payroll rehearsal",
+            "category": "Management"
+          },
+          {
+            "text": "Set the maximum interruption employees may face",
+            "category": "Governance"
+          },
+          {
+            "text": "Decide whether payroll may be outsourced",
+            "category": "Governance"
+          },
+          {
+            "text": "Correct an overtime calculation",
+            "category": "Management"
+          },
+          {
+            "text": "Compare deposits with time sheets",
+            "category": "Management"
+          },
+          {
+            "text": "Withdraw permission after a failed trial",
+            "category": "Governance"
+          },
+          {
+            "text": "Assign staff to resolve exceptions",
+            "category": "Management"
+          },
+          {
+            "text": "Reconsider the company’s continuity requirement",
+            "category": "Governance"
+          }
+        ],
+        "rationale": "Outsourcing, tolerance, permission and the requirement define or revisit the mandate. Scheduling, calculation, comparison and staffing carry it out."
+      },
+      "check": [
+        {
+          "question": "An executive reviews missed payments. Which follow-up exercises governance?",
+          "options": [
+            "Revise the conditions for authorizing the payroll move",
+            "Trace each error to its original time sheet",
+            "Assign unmatched records to payroll staff",
+            "Schedule a joint rehearsal"
+          ],
+          "answer": 0,
+          "rationale": "Revising the conditions changes the mandate. Assigning, scheduling and tracing are ways to carry it out."
+        },
+        {
+          "question": "A hospital sets a recovery target for scheduling. Which action is management within that target?",
+          "options": [
+            "Set acceptable downtime for all clinical scheduling services",
+            "Choose the covered facilities",
+            "Permit exceptions to the enterprise target",
+            "Arrange a rehearsal with both clinics"
+          ],
+          "answer": 3,
+          "rationale": "A rehearsal implements direction. Tolerance, scope and permission to depart from the rule establish direction."
+        }
+      ],
+      "narration": "You get two invitations for Friday. Both say payroll review. At nine, payroll supervisors will work through a list of incorrect deposits. At ten, the executive committee will decide whether to go ahead with a move to an outside payroll service. The same chief financial officer is attending both meetings. Which meeting is about governance? What would you have to hear to change your mind?\n\nListen to what happens when the chief financial officer hears about a mistake. If she asks a supervisor to rerun Friday’s deposits, she’s managing payroll. If she asks the committee to reconsider the conditions under which the company will trust a provider with payday, she’s exercising governance. One person can do both before lunch. The clue is whether the group is getting a job done under the current rules or deciding what those rules ought to be.\n\nListen for three verbs in the executive meeting. Evaluate means take competing needs seriously before choosing a direction. Direct means say what the organization will pursue and what it must protect along the way. Monitor means look for evidence that the direction is working and reconsider it when conditions change. Those ideas appear in international guidance on governing technology and in a framework called Cobit. \n\nLet’s put the executives to work. A cloud provider offers to run payroll using systems it operates for many employers. The manufacturer could stop maintaining an old application. Payroll staff could spend less time installing updates. In return, the employer would depend on another company at the exact moment money has to move. An hourly employee waiting on rent money has very little interest in which company missed the deadline.\n\nTo evaluate the offer, ask what else the firm could do. Keeping the current system has a price and a risk of its own. Running both systems for a while costs more, but gives the firm a chance to compare results. Moving everyone in one weekend saves some expense and leaves less room to catch mistakes. A recommendation that prices only the preferred option hides the choice.\n\nTo direct the work, the executives give payroll a condition. Show us how you’ll pay everybody if the provider goes offline. They also give the payroll director a budget for the test, a date to report back and a route to ask for more help. Without those pieces, the condition could become a wish that people learn to repeat.\n\nNow put yourself in the nine o’clock meeting.\n\nPicture the payroll director arriving with a stack of test results. The provider went offline in the rehearsal, just as planned. The backup file got eleven hundred and fifty payments right. The company employs twelve hundred people. Before anyone calls the rehearsal a success, the director has to explain what happened to the other fifty.\n\nWhat would you ask about those fifty people? Suppose every exception came from a plant that runs overnight shifts. The test missed a rule for hours that cross midnight. Your payroll supervisor can change the calculation, prepare sample records and arrange another rehearsal. The supervisor can do all of that inside the authority already granted.\n\nAt ten, someone points out that almost ninety six percent of employees would have received the right amount. That sounds impressive. Would you round it up and go ahead? The firm committed to covering everyone. Knowing the exceptions cluster in one plant also changes the meaning of the average. Imagine trying to explain the success rate to the entire night shift.\n\nMonitoring here means asking whether to continue under the original terms. The committee can require a new test, fund a temporary manual payment option or delay the move. If there are obligations the employer must meet, the committee has to meet them whichever route it takes. A vote can’t waive a duty owed to employees.\n\nThere’s a subtler mistake on the other side. Suppose the committee spends the rest of the hour debating which file format payroll should use. A director happens to know the old application very well. Is the director helping? Possibly. Technical knowledge can reveal an assumption nobody else caught. But when the committee starts issuing detailed instructions about file design, ask who will be responsible for changing that design when the next defect appears.\n\nLook again at the two calendar invitations. If the nine o’clock group has delegated authority to set the company’s payroll continuity policy, part of that meeting could be governance. If the executive meeting consists entirely of assigning people to test shifts, the executives are managing. Titles and calendars are weak clues.\n\nA useful habit is to close each conversation with a sentence the next group can act on. Payroll says, we found a shift rule, here’s the repair and here’s our evidence. The committee says, the condition still stands, here’s when we’ll reconsider and here’s who may authorize the move. Now the two meetings form a loop. Direction goes out. Results and unresolved risks come back. Neither group has to guess what the other meant.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "decision-rights",
+      "title": "Decision rights: who decides, who is heard",
+      "concept": "A **decision right** gives a role authority to choose a course of action within a defined scope. Input gives another role a real chance to influence that choice. A veto is different again. It lets someone stop a particular action on stated grounds. Describe each right separately, including what happens when someone is unavailable. Otherwise a request for advice can silently turn into a requirement for unanimous consent, or the person who controls the calendar can quietly make the choice for everyone.",
+      "example": {
+        "title": "Who can change the priority list?",
+        "body": "[GitLab’s cross-functional prioritization handbook, consulted in 2026](https://handbook.gitlab.com/handbook/product/product-processes/cross-functional-prioritization/) invites people to advocate for changes while assigning prioritization to designated individuals in each section. [GitLab’s task group guidance](https://handbook.gitlab.com/handbook/company/working-groups/task-groups/) identifies a directly responsible individual as the group’s decision maker. In a hypothetical contest between two fixes, an engineer may supply evidence that changes the ranking. That influence alone does not grant the engineer final authority."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "One remaining slot",
+        "prompt": "Sales and service disagree on two eligible changes. The product director owns the monthly sequence. Who settles this?",
+        "options": [
+          {
+            "text": "Sales decides after consulting service",
+            "correct": false,
+            "feedback": "The customer relationship supplies evidence, not scheduling authority."
+          },
+          {
+            "text": "Product decides after hearing both teams",
+            "correct": true,
+            "feedback": "The director holds the right and should hear both claims."
+          },
+          {
+            "text": "Engineering chooses the quicker change to deliver",
+            "correct": false,
+            "feedback": "Effort informs the choice but cannot settle relative value."
+          },
+          {
+            "text": "Both sponsors must agree on the order",
+            "correct": false,
+            "feedback": "That gives each sponsor an unassigned veto."
+          }
+        ],
+        "rationale": "The director can hear competing claims without transferring the decision."
+      },
+      "check": [
+        {
+          "question": "A buyer must consult security on a permitted purchase. Security prefers another vendor but cites no binding restriction. What follows?",
+          "options": [
+            "The matter automatically returns to the executive team",
+            "The buyer decides after consultation",
+            "The purchase waits for agreement by both parties",
+            "Security substitutes its preferred supplier"
+          ],
+          "answer": 1,
+          "rationale": "Consultation requires hearing the concern. It supplies neither a veto nor an automatic escalation or transfer of authority."
+        },
+        {
+          "question": "A privacy lead can stop exports containing personal data. The lead blocks one file. Which next action stays inside that right?",
+          "options": [
+            "Pick the order of unrelated analytics projects",
+            "Specify what must be removed for release",
+            "Cancel the sales export budget",
+            "Choose a replacement campaign for the sales department"
+          ],
+          "answer": 1,
+          "rationale": "Identifying the prohibited fields explains the stop. Campaigns, budget and unrelated priorities are separate business choices."
+        }
+      ],
+      "narration": "A sales director has promised a customer that a new feature will be available next month. Engineering has room for one change. The support team wants a repair that would save hundreds of customers a phone call. Who gets the slot?\n\nYou can learn a lot about a company by asking three people that question separately. Sales says the customer commitment settled it. Engineering says the work has already been scheduled. Support says the head of product is still deciding. All three may have documents to back up their stories. What they lack is a shared understanding of what counts as a decision.\n\nTry an experiment. Tell a colleague, I need your advice before I decide. Then try, I need your permission before I proceed. You’ve just changed a decision right with a handful of words. In the first conversation, your colleague can change your mind. In the second, they can keep you from acting even if your mind is made up. A veto is a narrower power to stop a choice for a particular reason. It matters which of those invitations you meant to send.\n\nTry writing down the decision in a single sentence. Which of two eligible changes gets the remaining development slot this month? We’ve already narrowed the problem. We’re assuming both changes are permitted. We’re assuming the size of the team stays fixed. We’ve separated the choice of work from the question of whether sales was authorized to make that promise. Those might belong to different people.\n\nNow let’s borrow a practice from a company that publishes its working arrangements. GitLab’s handbook describes how priorities get set across functions. People can make a case for changing priorities. Specific individuals have responsibility for prioritization in their areas. Elsewhere the handbook talks about a directly responsible individual. That’s the person a group can turn to for a decision. Treat the handbook as a description of intended practice. We can’t infer how every disagreement inside the company turns out.\n\nIn our example, let the product director hold the right to choose between eligible changes. Ask sales to bring the customer agreement. Ask support to bring a sample of calls and an estimate of the time customers lose. Ask engineering whether either change could be delivered safely within the month. Tell everyone when that evidence is needed and offer a way to challenge a factual error before the choice is made.\n\nSales brings an email from the customer saying the feature would be welcome. A closer look shows that the signed agreement makes no such commitment. That changes the cost of waiting. Support brings two hundred calls. Engineering discovers that a single customer placed eighty of them while testing its own system. That changes the estimate of how many people the repair would help. Consultation earns its place by changing the quality of the facts.\n\nSuppose security now reports that the feature would expose one customer’s records to another. A standing policy gives the security lead power to stop a release on that ground. What happens to the product director’s authority? It still applies to eligible changes. The unsafe version is no longer eligible. Security can keep it out without acquiring the right to decide which of the remaining features has more business value.\n\nBe precise about what would remove the stop. A corrected design and an independent test might do it. Give the team a named reviewer and a way to resolve a disagreement about the test. An unexplained hold that can last forever gives a reviewer far more power than the policy intended.\n\nNow imagine the product director goes on leave. The planning meeting ends without a decision. On Monday a developer starts the feature because the sales director has sent three messages. By Wednesday switching would waste two days. By Friday the choice is effectively made. That’s a shadow decision. Someone exercised authority through momentum, without having to defend the trade.\n\nYou can avoid that outcome with a deputy and a default. The deputy can pick eligible work while the director is out. If both are unavailable, finish existing commitments and keep the open slot available until the designated executive responds. Sometimes leaving capacity idle for a short time costs less than creating an obligation you can’t unwind. Other situations need a different default, especially when waiting itself puts people at risk.\n\nWhat if the director chooses the repair and sales remains unhappy? Record the strongest argument for the feature, the reason it lost and the condition that would change the result. A signed commitment arriving tomorrow could reopen the choice. A fourth message repeating yesterday’s preference probably shouldn’t.\n\nAt the end of this exercise, see whether you can call the customer. Can you tell them who decided, what changed the decision and when you can give them a reliable update? If you still have to say that everyone is checking with everyone else, you’ve found the next piece of work.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "six-decisions",
+      "title": "Six IT decisions IT shouldn't make alone",
+      "concept": "[Ross and Weill’s 2002 HBR article on IT decisions, in the course pack](https://hbr.org/2002/11/six-it-decisions-your-it-people-shouldnt-make) gives senior leaders six questions.\n\n1. How much can the business invest?\n2. Which capabilities deserve it?\n3. Which services should everyone share?\n4. What quality is worth paying for?\n5. Which security and privacy exposures can the organization accept within its obligations?\n6. Who answers for a disappointing result?\n\nEach question trades one business interest against another. Technology leaders should explain feasibility, cost and consequences. Executives need to own the trade, even when they delegate a technical choice or make a decision together.",
+      "example": {
+        "title": "A distributor has six calls to make",
+        "body": "At fictional Riverbend Supply, executives set a two million dollar limit and put order accuracy first. Operations and IT jointly choose a shared inventory service and a recovery target. Executives set the permitted exposure for customer records after privacy review. The operations chief owns the promised drop in errors. IT chooses how to replicate records within those terms. The replication method is a separate technical decision."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Separate the six decisions from technical work",
+        "prompt": "Use Riverbend’s charter. Executives own spending, priorities, exposure and business accountability. Operations and IT share service design. IT owns implementation.",
+        "categories": [
+          "Business executives",
+          "IT leaders",
+          "Jointly"
+        ],
+        "items": [
+          {
+            "text": "Choose a supported replication method",
+            "category": "IT leaders"
+          },
+          {
+            "text": "Set the total annual investment limit",
+            "category": "Business executives"
+          },
+          {
+            "text": "Choose order accuracy over lead generation",
+            "category": "Business executives"
+          },
+          {
+            "text": "Select a monitoring agent within the standard",
+            "category": "IT leaders"
+          },
+          {
+            "text": "Pick the test automation library",
+            "category": "IT leaders"
+          },
+          {
+            "text": "Accept permitted residual privacy risk",
+            "category": "Business executives"
+          },
+          {
+            "text": "Set the shared inventory recovery target",
+            "category": "Jointly"
+          },
+          {
+            "text": "Decide which branches must share a stock service",
+            "category": "Jointly"
+          }
+        ],
+        "rationale": "The limit, priority and exposure are executive trade-offs. Replication, monitoring and test tooling implement them. Recovery and sharing need both operational and technical consent."
+      },
+      "check": [
+        {
+          "question": "A service can recover in four hours or in one hour at twice the cost. Which question belongs with the business sponsor?",
+          "options": [
+            "How should remote copies exchange daily updates?",
+            "Which test tool measures restoration most accurately?",
+            "Which driver reads faster?",
+            "How much downtime can customers reasonably tolerate?"
+          ],
+          "answer": 3,
+          "rationale": "The sponsor values interruption against cost. Replication, storage and test tooling inform feasibility."
+        },
+        {
+          "question": "The order system was delivered as agreed but errors persist. Who should own a correction spanning sales and fulfillment?",
+          "options": [
+            "The executive who can change both workflows",
+            "The integration test engineer",
+            "The project scheduler",
+            "The supplier’s manager responsible for implementation"
+          ],
+          "answer": 0,
+          "rationale": "Changing both workflows requires business authority. Supplier delivery, test ownership and scheduling do not grant it."
+        }
+      ],
+      "narration": "You’re the chief information officer at Riverbend Supply. That means you lead the company’s technology work. The chief executive hands you a list of requests and says, you’re the expert, tell us what to spend. Before you take the list back to your office, think about what you’d have to decide on behalf of everybody else.\n\nSuppose your list includes a faster warehouse network and a proposal to open another depot. You know what the network costs. Do you also get to decide that the company can live without the depot? Jeanne Ross and Peter Weill raised this problem in a Harvard Business Review article in two thousand two. They identified six choices that call for business judgment. As we work through them, listen for the point where your technical estimate ends and somebody has to say what the business is willing to give up.\n\nLet’s take the questions into a budget meeting. Start with the total. The technology group can price the requests. Finance can show cash available and the cost of borrowing. Neither calculation tells you whether the company should spend another million on inventory systems or put that money into an additional depot. The executive group has to compare opportunities across the business. A percentage of sales from a competitor can give you a useful question. It can’t choose between that depot and those systems.\n\nNext comes the capability. Remember that a capability is something the business needs to be able to do. A director wants new handheld devices. Ask which ability those devices would improve. If the answer is picking the right parts, test that claim against the error records. If most mistakes happen when someone enters a substitute part at the sales desk, buying scanners for the warehouse could leave the biggest problem intact.\n\nThird, decide what to share. One stock record across branches would let a salesperson promise an item held elsewhere. A common service also forces branches to agree on when an item counts as available. One branch keeps emergency stock for local customers. Another sells everything on the shelf. A shared record could expose that emergency stock to orders from across the region. The disagreement about what counts as available belongs in the room with the people responsible for those promises.\n\nFourth, set the quality level. A service level is a measurable commitment about performance. During a failure, how soon must staff be able to reserve stock again? Suppose a one hour recovery costs an extra hundred thousand dollars compared with a four hour recovery. Ask what the warehouse can do on paper during those hours, how many orders would be lost and how reliable those estimates are. The engineers can offer ways to recover. The business needs to value the time.\n\nFifth, talk about exposure. Giving every branch access to every buyer’s history might help a service representative solve a problem in one call. It might also let people see details they have no reason to handle. Ask what information the representative actually needs. Have privacy and security specialists identify requirements and remaining exposure after protections are in place. That remaining exposure is called residual risk. An executive can decide whether a permitted risk is worth taking. Nobody in this meeting can authorize a breach of an obligation.\n\nSixth, agree who will answer for the result while there’s still time to change it. Ross and Weill put the uncomfortable question of failure on the table. Imagine the software arrives on schedule and errors stay flat. Who has the authority to change sales practices, retrain staff or stop the rollout? Giving the technology lead sole responsibility for the business outcome makes little sense if that person can’t change the work at the sales desk.\n\nHere’s how Riverbend might divide the work.\n\nThe executives put two million dollars on the table and make accurate orders the priority. Operations and IT agree to share stock information and decide how quickly it must come back after a failure. Executives hear from the privacy team before accepting any remaining exposure. The operations chief answers for fewer mistakes. How to keep the copies of the data in step? The engineers can handle that part.\n\nJoint decisions need a rule for disagreement. At Riverbend, operations and technology both sign the proposed recovery target. If they can’t agree, the executive group chooses among feasible options before the budget closes. A proposal outside the spending limit returns to that group even if both signers like it.\n\nThe article dates from a different technology market. You’ll hear people talk about subscribing to software or renting computing power by the hour. Those choices change how fast a bill can grow and how easily a team can start spending. They make it especially useful to ask which decisions have already been made and which ones are hiding in the first invoice.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "governance-archetypes",
+      "title": "Common governance patterns",
+      "concept": "A governance pattern describes who holds the final right for one kind of decision.\n\n- A **business monarchy** gives it to senior business leaders.\n- An **IT monarchy** puts technology specialists in charge.\n- A **federal** arrangement joins central leaders with business units.\n- A **duopoly** pairs IT with one other group.\n- In a **feudal** arrangement each unit decides for itself.\n- Under **anarchy**, individuals choose independently.\n\nThese labels come from older research on decision rights. Use them to describe actual authority, without assuming one pattern wins everywhere. Ross and Weill describe these patterns in their 2005 article A Matrixed Approach to Designing IT Governance.",
+      "example": {
+        "title": "A local choice and a shared priority",
+        "body": "[Amazon’s 2024 shareholder letter](https://www.aboutamazon.com/news/company-news/amazon-ceo-andy-jassy-2024-letter-to-shareholders) describes local decisions when reversal is easy. [GitLab’s prioritization process, consulted in 2026](https://handbook.gitlab.com/handbook/product/product-processes/cross-functional-prioritization/) assigns responsibility across functions and welcomes challenges. A reversible local experiment can fit unit authority. A shared product needs someone to reconcile requests. Neither account establishes one pattern for the entire company. Check who can actually bind the parties before assigning a label."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Who can bind the company?",
+        "prompt": "Classify by final authority. Advisers do not vote.",
+        "categories": [
+          "Business monarchy",
+          "IT monarchy",
+          "Federal",
+          "Duopoly"
+        ],
+        "items": [
+          {
+            "text": "Marketing and IT must both sign",
+            "category": "Duopoly"
+          },
+          {
+            "text": "Corporate business officers alone set spending",
+            "category": "Business monarchy"
+          },
+          {
+            "text": "The executive business council alone picks investments",
+            "category": "Business monarchy"
+          },
+          {
+            "text": "Central officers and branch leaders share votes",
+            "category": "Federal"
+          },
+          {
+            "text": "Technology directors alone choose database standards",
+            "category": "IT monarchy"
+          },
+          {
+            "text": "Only the CIO can approve a supported runtime",
+            "category": "IT monarchy"
+          },
+          {
+            "text": "Operations and IT share final approval",
+            "category": "Duopoly"
+          },
+          {
+            "text": "Division presidents and corporate leaders vote together",
+            "category": "Federal"
+          }
+        ],
+        "rationale": "Business executives alone and IT alone are the two monarchies. IT with one partner forms a duopoly. Central and unit leaders sharing authority form a federal arrangement."
+      },
+      "check": [
+        {
+          "question": "Regional directors offer advice on shared software. Corporate business executives alone vote. Which change would make this federal?",
+          "options": [
+            "Ask regional directors to present evidence",
+            "Require the CIO and marketing chief alone to sign",
+            "Give regional directors binding votes",
+            "Publish the voting record to all regions"
+          ],
+          "answer": 2,
+          "rationale": "Binding regional and central rights make it federal. Presentations and visibility add input, while IT and marketing alone form a duopoly."
+        },
+        {
+          "question": "An IT director and the sales chief must approve pricing software together. Branches provide estimates. Which observation confirms a duopoly?",
+          "options": [
+            "Sales consults the regional directors",
+            "The executive team can proceed without either signature",
+            "IT estimates the cost for sales",
+            "Both signatures are needed before work can proceed"
+          ],
+          "answer": 3,
+          "rationale": "Two binding rights establish the partnership. Input and estimates are weaker, and an unrestricted executive choice would displace it."
+        }
+      ],
+      "narration": "Imagine that a company owns four restaurants. Each manager can change the lunch special. A central group sets the policy for handling payment cards. The technology director chooses the software that connects the registers. Who runs this company? If your answer depends on which of those decisions we’re talking about, you’re already thinking in the right unit of analysis.\n\nLet’s follow a proposal that two restaurant managers love and two hate. Can each restaurant go ahead on its own? Can the head office impose one answer? Or do the managers get votes that count alongside the head office vote? Those arrangements put power in different places. Ross and Weill gave six recurring patterns names in their earlier research. Think of the names as a shorthand for what you discover when people disagree. One chain could easily use several patterns in the same afternoon.\n\nA monarchy can be a group. The word tells you which kind of leader has the last word. A room full of executives can listen carefully to every restaurant manager and still be a business monarchy if the executives alone make the choice.\n\nConsider a decision about the total cost of accepting card payments. Senior business leaders may want one ceiling because the chain negotiates rates together. Putting that choice at the center gives the chain a consistent position. It can also hide the fact that a restaurant near a stadium sees a very different pattern of transactions on game days. To make the central decision work, get information from the people serving those customers.\n\nNow consider the technical format used to transmit a payment. The technology group can choose a supported format within the terms already approved. You gain consistency and avoid asking restaurant managers to settle details they rarely encounter. The danger comes if the technology group quietly picks a format that rules out a payment method customers rely on. A business choice has slipped inside a technical one.\n\nFor a federal arrangement, invite the restaurant managers and the corporate officers to share actual voting rights over a common loyalty program. Everyone will have to honor the rewards, so the group has a reason to reach a common answer. The cost is time. Decide how many votes are needed and how the chair handles a tie. Otherwise the restaurant with the least interest in the program may be able to keep everyone waiting.\n\nA duopoly narrows participation. Give the technology group and marketing joint authority over the design of the loyalty service within its budget. Marketing knows which offers customers will value. Technology knows which balances can be kept accurate across locations. If those two groups can commit the company together, they form a duopoly. If the restaurant managers also have binding votes alongside central leadership, revisit the federal pattern.\n\nWhat about the lunch special? Each location knows what’s in the kitchen and what the neighborhood buys. A feudal arrangement lets each manager decide. That works until a customer sees a special advertised across town and expects the same price here. You might keep the local freedom and require the advertisement to name the location.\n\nFinally, let individual staff members choose their own method for keeping personal reminders about opening tasks. Independent choice can be cheap and harmless. Let them independently choose where to store customer payment details and the costs spill over to everyone. The same degree of freedom fits one choice and fails another.\n\nTwo real companies give us clues about how to look for these patterns.\n\nIn his letter to shareholders for twenty twenty four, Amazon’s chief executive explains why a choice that’s easy to undo can often stay with the people closest to it. GitLab’s handbook gives you a different question to ask. When people from several functions want the same resources, who is expected to settle the priority? Notice that reversibility and shared demand give us reasons to distribute authority differently.\n\nThere’s a trap in comparing those accounts. A local Amazon team might be acting within very precise central boundaries. A GitLab decision maker might invite dozens of people to challenge a priority while retaining authority to settle it. If we just count people in the meeting, we could describe both arrangements incorrectly.\n\nAsk a more revealing question. Who could disagree and still be required to live with the result? Suppose marketing objects to the payment format and the technology director can proceed anyway. Marketing had input. Now suppose the director has to get a marketing signature before proceeding. The pattern has changed even if everybody attends exactly the same meeting.\n\nThose early studies captured organizations at a particular point in time. Don’t use their survey results as a current ranking of how successful firms operate. Borrow the categories and gather fresh evidence. You can often find it in a rejected request. Find the person who could make the refusal stick, then identify the boundary of that power. That will tell you more about governance than a list of committee members.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-matrix",
+      "title": "Writing it down: a one-page decision matrix",
+      "concept": "A **decision matrix** records the choice, the role with final authority, required input and the boundary of that authority. Put decisions down the side and roles across the top, or read each row as a sentence. RACI labels who is responsible for doing work, accountable for the result, consulted beforehand and informed afterward. Those labels help assign tasks. Add an explicit decision rule for the moment of disagreement. Include the evidence needed, a deadline and a fallback so that somebody can use the row under pressure.",
+      "example": {
+        "title": "Read these rows aloud",
+        "body": "Riverbend uses three rows.\n\n- **Refund within policy.** Service lead decides after checking the invoice. Finance receives a log.\n- **Refund above policy.** Finance director decides after sales explains the loss. The deputy covers absences.\n- **Change the policy.** Executives decide after finance and service review error rates. Existing limits apply until they do."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Find the missing decision",
+        "prompt": "Which row would leave a disputed refund unresolved?",
+        "options": [
+          {
+            "text": "Service approves routine refunds",
+            "correct": false,
+            "feedback": "The policy defines the lead’s boundary."
+          },
+          {
+            "text": "Finance decides exceptions after sales comments",
+            "correct": false,
+            "feedback": "The consultant has a voice and finance has authority."
+          },
+          {
+            "text": "Sales and service advise on disputed credits",
+            "correct": true,
+            "feedback": "Neither adviser can settle the dispute."
+          },
+          {
+            "text": "The duty director decides when finance is absent",
+            "correct": false,
+            "feedback": "This supplies a fallback when finance is unavailable, so decisions don't stall."
+          }
+        ],
+        "rationale": "A row full of input can still lack a decision maker."
+      },
+      "check": [
+        {
+          "question": "Refunds up to $500 go to service. Larger ones go to finance. A single incident produces two $350 credits. What clarification matters most?",
+          "options": [
+            "Whether the ceiling applies per incident",
+            "Who issued the original invoice",
+            "How frequently service posts the exception log",
+            "Which finance analyst reconciles daily totals"
+          ],
+          "answer": 0,
+          "rationale": "The unit determines whether the amount is $350 or $700 for approval. Reporting, reconciliation and invoice authorship cannot settle that."
+        },
+        {
+          "question": "A matrix names a decision maker and two advisers. Routine work stops during vacations. What is the smallest useful change?",
+          "options": [
+            "Post open requests daily",
+            "Notify both advisers",
+            "Name a deputy with the same limits",
+            "Include the director in status calls"
+          ],
+          "answer": 2,
+          "rationale": "A deputy restores authority. More consultation, meetings and visibility still leave nobody able to act."
+        }
+      ],
+      "narration": "A customer has been charged twice for the same shipment. You’re standing at a service desk. Your screen says the refund needs approval. A document in the staff folder says finance is accountable and customer service is responsible. Can you give the money back while the customer is still standing there?\n\nImagine turning the staff document into something you could use with the customer watching. You’d want to find the kind of refund in front of you, follow that row to the person who can say yes, and know what to show them. That’s the start of a decision matrix. Across the top go the roles. Down the side go the choices. The real test comes when a colleague objects or the person whose name you found is away. Can you still tell the customer what happens next?\n\nLet’s build a row together. Start with a verb. Approve a refund for a verified duplicate charge up to five hundred dollars.  A duplicate charge of eight hundred dollars sits outside this row. Naming the boundary keeps the service desk from making policy one angry conversation at a time.\n\nPut the service lead in the decision column. Put the agent in the column for the person who checks the invoice and payment history. Finance receives a record at the end of the day. Do we need a finance opinion on every duplicate? If the rule is clear and the records match, the cost of waiting for another person may exceed the value of another opinion.\n\nHere’s how the rows might sound to someone using a screen reader.\n\nI’d teach a new Riverbend agent to listen for three different requests.\n\nIf the customer wants a refund the rules already cover, show the service lead the invoice and log the result for finance. If the customer wants an exception, bring the sales explanation to the finance director or the designated deputy. If sales wants every future customer to get that exception, you’re talking about a policy change. Executives hear from finance and service before they change the rule. Until then, the old limit holds.\n\nYou may hear the letters R, A, C and I pronounced together as RACI. Let’s translate them for this refund. The agent is responsible for processing the credit. The service lead is accountable for following the refund policy. A fraud specialist is consulted if the records look unusual. Finance is informed when the money moves. That’s a sensible description of work. We still need to say explicitly whether the service lead can approve the credit and what counts as unusual.\n\nTry a boundary case. The customer shows you two charges of exactly five hundred dollars. One is correct. The other is a duplicate. The amount to refund is five hundred, which is within a rule that says up to five hundred. If the row says less than five hundred, the answer changes. A two minute conversation about that difference can save a long wait when the store is busy.\n\nNow imagine three duplicate charges on one account, each for four hundred dollars. Can the agent issue three credits? That depends on whether the limit applies per charge, per incident or per customer over a period. Pick a unit that matches the exposure you intended to control. At Riverbend, assume the rule applies to the total for a single incident. Twelve hundred dollars goes to finance. Splitting the credit into smaller pieces doesn’t change who decides.\n\nAsk the agent to enter both examples into the system. If the software silently accepts the larger total, you have found a gap between policy and practice.\n\nPut time in the row as well. A finance director who is out of the country can become a very expensive bottleneck. Designate a deputy who can see the same records and exercise the same authority during the absence. If both are unavailable, tell the agent when a supervisor will contact the customer. Never promise a refund that nobody on duty can authorize.\n\nLet’s test the matrix from the other end. Ask the finance director what reaches them. If the director says every refund comes through for approval, while the service lead thinks only exceptions do, check the software. Sometimes a screen built years ago still routes every request to the old approver. Your written decision right and your working decision right are different.\n\nA simple test is to watch an agent handle three examples. Give them a routine case, a case exactly on the boundary and a case with the usual approver absent. Ask them to explain out loud who can act next. You’ll hear the places where the row asks them to guess.\n\nFinally, keep a reason for changing a row. If repeated duplicates trace back to a payment fault, the finance director can ask for a policy review and a separate repair to the payment process. Granting one refund, changing the rule for future refunds and fixing the source of duplicates are three different decisions. Give each a home.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "portfolio-choices",
+      "title": "Portfolio choices: what gets funded",
+      "concept": "A **portfolio** is the set of investments competing for the same resources. Intake records the requested result. Triage sorts requests by urgency, fit, evidence and constraints. A business case compares costs, benefits and alternatives for plausible candidates. Someone authorized to trade across departments funds a subset. Review actual results and use them to improve the next round. Defer a valuable idea with a specific condition for reconsideration. Decline a proposal whose underlying case fails. A list of unranked approvals leaves the hardest decision to whoever schedules the scarce staff.",
+      "diagram": {
+        "title": "From request to funded work",
+        "source": "flowchart LR\n  R[Request] --> T[Triage]\n  T --> B[Business case]\n  B --> F[Funding decision]\n  F --> V[Review results]\n  V -.->|lessons| T",
+        "steps": [
+          {
+            "text": "A request goes to triage for urgency, fit and feasibility.",
+            "highlight": [
+              "R",
+              "T"
+            ]
+          },
+          {
+            "text": "Triage sends viable requests to a business case comparing alternatives.",
+            "highlight": [
+              "T",
+              "B"
+            ]
+          },
+          {
+            "text": "The case informs a funding decision across competing requests.",
+            "highlight": [
+              "B",
+              "F"
+            ]
+          },
+          {
+            "text": "Funded work goes to results review, which sends lessons back to triage.",
+            "highlight": [
+              "F",
+              "V",
+              "T"
+            ]
+          }
+        ],
+        "description": "A request goes to triage for urgency, fit and feasibility. Triage sends viable requests to a business case comparing alternatives. The case informs a funding decision across competing requests. Funded work goes to results review, which sends lessons back to triage."
+      },
+      "example": {
+        "title": "Six requests and one constrained quarter",
+        "body": "Riverbend has $120,000 and eight weeks of specialist time. A required certificate renewal costs $40,000 and two weeks. A proven picking fix costs $80,000 and six weeks. A routing trial needs supplier data. A depot move needs a signed lease. A duplicate reporting tool adds no capability. An obsolete label printer upgrade serves a closed line. Only ready work that protects service or reduces picking errors gets money this quarter."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Spend the quarter",
+        "prompt": "Use Riverbend’s six requests. Preserve the required renewal, fund the ready repair and hold viable requests only for a concrete trigger.",
+        "categories": [
+          "Fund now",
+          "Defer",
+          "Decline"
+        ],
+        "items": [
+          {
+            "text": "Routing trial without supplier records",
+            "category": "Defer"
+          },
+          {
+            "text": "Certificate expiring before the next round",
+            "category": "Fund now"
+          },
+          {
+            "text": "Second reporting tool with identical functions",
+            "category": "Decline"
+          },
+          {
+            "text": "Picking fix validated at comparable sites",
+            "category": "Fund now"
+          },
+          {
+            "text": "Move into a depot without a signed lease",
+            "category": "Defer"
+          },
+          {
+            "text": "Printer upgrade for the closed line",
+            "category": "Decline"
+          }
+        ],
+        "rationale": "Renewal and repair use the available budget. Data and lease are real dependencies. Duplicate reporting and retired equipment have no remaining case."
+      },
+      "check": [
+        {
+          "question": "A trial could cut freight costs but depends on a sample the carrier has promised. The firm funds only ready work. What should the chair do?",
+          "options": [
+            "Approve the trial based on projected savings",
+            "Revisit when usable records arrive",
+            "Decline because the benefit is still uncertain",
+            "Protect the full budget on the strength of the promise"
+          ],
+          "answer": 1,
+          "rationale": "The sample is a specific readiness condition. Promises cannot support funding or a reservation, while permanent rejection discards a testable idea."
+        },
+        {
+          "question": "Two requests fit the budget. Each needs the same engineer for five of the remaining eight weeks. What should the sponsor change?",
+          "options": [
+            "Sequence the work across funding periods",
+            "Divide the eight weeks equally",
+            "Approve both requests against the available annual budget",
+            "Raise the benefit estimate on the larger request"
+          ],
+          "answer": 0,
+          "rationale": "Ten weeks of demand exceed eight. Approval and revised benefits add no capacity, and an even split leaves both short."
+        }
+      ],
+      "narration": "Here’s a budget meeting you might recognize. Every request has a sponsor. Every sponsor has a spreadsheet showing a positive return. The total cost fits the budget. Three months later almost nothing is finished. It turns out that five different plans each included the same engineer for most of April.\n\nWhat did the executives approve? They approved a collection of attractive promises. They still owe the company a choice about which promises it can keep together.\n\nSpread the proposals out on a table and put a single calendar beside them. When you try to put all five projects on that calendar, you’re looking at the portfolio. That’s the collection of work you’re considering together. You need a way to sort the requests quickly, compare the ones that deserve a closer look and commit real people and money. You also need to tell a sponsor whether to come back with better evidence or put the idea away.\n\nTake a look inside a quarter at Riverbend.\n\nPicture yourself at Riverbend Supply as the quarter begins. You’ve got a hundred and twenty thousand dollars and eight weeks of a specialist’s time. Renewing a certificate will take forty thousand dollars and two weeks. Fixing a picking problem takes the other eighty thousand and six weeks. Four more sponsors want your attention. One needs records from a supplier. One needs a lease. The other two want another reporting tool and an upgrade for a printer on a line that’s closed.\n\nWe’ll work through the decision as if we were chairing the meeting. Start with intake. A short request should name the person who needs something to change, what happens today, the result the sponsor wants and what happens if we wait. Ask for a rough cost and the scarce people required. If nobody knows the cost yet, say how much it would take to find out. \n\nNext, sort the requests. That’s triage. The certificate lets an existing service keep operating. Imagine the current certificate expires before the next funding round. Ask the service owner to confirm that date and check whether there’s a less expensive way to meet the requirement. A mandatory outcome deserves attention. A particular vendor’s proposed solution still deserves scrutiny.\n\nSet aside forty thousand dollars and two specialist weeks for that renewal. We have eighty thousand dollars and six weeks left. The picking repair fits both limits exactly. A trial at one warehouse showed fewer errors. Before buying the repair for the other sites, ask whether those sites use the same picking process and whether the result lasted after the trial staff went home.\n\nLet’s put some numbers behind the claim. Suppose the repair prevents a hundred errors a month across the network. Each avoided error saves ninety dollars in freight and handling. That’s nine thousand dollars a month. At that rate, nine months yields eighty one thousand dollars in avoided costs. You’ve just about recovered the purchase price before allowing for ongoing costs or the value of time.\n\nNow cut the expected reduction in half. Fifty errors a month at ninety dollars saves forty five hundred dollars a month. It takes about eighteen months to reach the same point. Would you still fund it? That depends on how long the system will be used and what else the team could do. A useful business case shows the assumption that can change the vote.\n\nThe routing trial has a different issue. A supplier has to provide delivery records. The data agreement hasn’t been signed. Put the supplier manager’s name beside the request and bring it back when a usable sample arrives. The depot move also has a clear condition. Wait for the lease. Don’t reserve six weeks of anybody’s time based on a real estate conversation that may go nowhere.\n\nDecline the duplicate reporting tool and the printer upgrade. In each case, tell the sponsor why. The current reporting service already supplies the requested information. The line using those printers is closed. If the reporting sponsor comes back with a gap the current service genuinely can’t fill, that’s new evidence worth hearing.\n\nHere’s a judgment call. Our funded pair uses every specialist week. Suppose the specialist also handles emergencies. The plan has no room for a bad day. You could negotiate backup coverage, reduce the rollout to fewer sites, or fund only the renewal until you have a safe plan. A portfolio that fits on paper can still be too fragile to run.\n\nConsider what you would cancel to free one additional specialist week. Before the meeting ends, give somebody the right to revisit the picking repair. Ask for errors per thousand orders, along with order volume and actual handling costs. Otherwise a quiet month can look like a successful repair. Have the sponsor return with the result and a recommendation about continuing.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "funding-models",
+      "title": "Funding projects or funding teams",
+      "concept": "Project funding buys a bounded change with acceptance criteria and an endpoint. Persistent team funding buys continuing capacity to improve a service. It delegates more choices about the next piece of work to people close to users. Executives still decide the budget, desired result and conditions for renewal. The difference becomes visible when evidence changes. Can the team switch from building a feature to fixing the underlying service without seeking a new appropriation? Neither approach excuses weak evidence, uncontrolled spending or an unclear handover.",
+      "example": {
+        "title": "When the money follows the service",
+        "body": "[Defra’s 2018 account of funding product teams](https://defradigital.blog.gov.uk/2018/10/29/funding-product-teams-not-projects/) describes a UK government department moving away from projects. Stable groups initially could switch between unrelated work. Focusing each group on a product clarified what it was meant to improve. In a [InfoQ’s 2018 interview on moving from projects to products](https://www.infoq.com/news/2018/07/challenges-from-projects-to-prod/), Carmen DeArdo recalls quarterly reviews of product funding at Bell Labs. Both accounts are historical. At Riverbend the equivalent move would give the ordering team a quarterly budget and authority to shift effort between search and stock accuracy."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Where does the money go?",
+        "prompt": "Identify what the sponsor is paying for.",
+        "categories": [
+          "Project funding",
+          "Team funding"
+        ],
+        "items": [
+          {
+            "text": "Ongoing ownership of checkout reliability",
+            "category": "Team funding"
+          },
+          {
+            "text": "A defined warehouse transfer ending at acceptance",
+            "category": "Project funding"
+          },
+          {
+            "text": "A one-time conversion with a final reconciliation",
+            "category": "Project funding"
+          },
+          {
+            "text": "Capacity to reduce cancellations as evidence changes",
+            "category": "Team funding"
+          },
+          {
+            "text": "A continuing group free to change its feature list",
+            "category": "Team funding"
+          },
+          {
+            "text": "A site closure with an agreed handoff",
+            "category": "Project funding"
+          }
+        ],
+        "rationale": "Transfer, conversion and closure have endpoints. Reliability, cancellation improvement and flexible capacity give teams continuing authority."
+      },
+      "check": [
+        {
+          "question": "An ordering team can drop planned features when a better way to cut cancellations emerges. Which evidence most strongly confirms persistent team funding?",
+          "options": [
+            "The developers meet each week with operations",
+            "The team has a permanent name and reporting structure",
+            "The contract pays at milestones",
+            "Renewal depends on the team’s continuing service results"
+          ],
+          "answer": 3,
+          "rationale": "Renewal against outcomes funds ongoing capacity. A name, payment calendar or meeting cadence can occur in a project."
+        },
+        {
+          "question": "A business must retire a warehouse system after one verified transfer. Operations has accepted future support. Which budget best fits?",
+          "options": [
+            "A standing team to support future migrations",
+            "An annual conversion fund for all departments",
+            "A product budget renewed on warehouse sales growth",
+            "A transfer budget ending at acceptance"
+          ],
+          "answer": 3,
+          "rationale": "A defined handover fits project funding. Permanent capacity lacks ongoing scope, sales is remote from the transfer and pooled demand is unproven."
+        }
+      ],
+      "narration": "A customer calls to ask why the website let her buy something that isn’t available. The project manager who launched the site has moved to another job. The people handling support can correct the order. They have no money to fix the way the site checks stock. Whose budget is this?\n\nThe question takes us back to the difference between running a project and owning a product. This time we’ll follow the money.\n\nHere’s a question I like to ask when a budget comes up for renewal. If you discovered tomorrow that the feature you promised wouldn’t help a single customer, what could you do with the money? A project sponsor might need to authorize a change in scope. A team funded to improve a service might be able to try a different fix that very morning. Either way, somebody has to answer for what the company gets back. The difference is how much room the team has to change course.\n\nStart with a good use of a project. Riverbend has to move the data from a warehouse it’s closing into the system used by the remaining sites. There’s a fixed set of records. The warehouse manager and finance director can agree on how to confirm the totals. A receiving team will maintain the records after the old site closes. A temporary budget can pay for the move, the checks and a short period of help after the transfer.\n\nWrite the ending before you start. Who accepts the records? Who can require another comparison if the totals disagree? Where does an error found next month go? If the budget ends on the day the records move and nobody has accepted responsibility, the company has bought itself another argument.\n\nNow consider the ordering service. Every season brings new products, new suppliers and new ways for the stock record to go wrong. The business wants fewer orders that it later has to cancel. At the start of the quarter, the team suspects people can’t find substitute items. Halfway through the quarter it discovers a delay between the warehouse selling its last unit and the website learning about it.\n\nWith a narrowly defined project to build a substitute search feature, a move to fix that delay may need an amended agreement. That can be appropriate. The sponsor authorized a particular purchase and deserves a say in changing it. But the time it takes to get another approval has a cost when the problem occurs every day.\n\nWith a funded ordering team, the sponsor can set a different boundary. Spend up to three hundred thousand dollars this quarter to reduce cancellations caused by unavailable stock. Stay inside the existing privacy and reliability requirements. Changes to supplier contracts come back to the executive group. Within those terms, the product lead can shift work toward getting the warehouse update through sooner.\n\nThere’s a useful historical example from Britain. Defra is the government department concerned with the environment, food and rural affairs. Its digital organization wrote about its experience in twenty eighteen. Keeping people together gave them stability. Yet a stable group could still be moved from one unrelated priority to another. The department’s account draws attention to what the group stays responsible for over time. Having familiar colleagues and having continuing responsibility for an outcome are different benefits.\n\nHere’s a test you can use at the next budget review. Ask what the sponsor expects to see if the team drops a planned feature. If the sponsor needs a fresh business case for every small change, the team has limited discretion. If the sponsor asks what evidence caused the switch and how the new work will improve the agreed measure, the team has a meaningful right to adapt.\n\nThat right needs a check. Suppose cancellations fall because the website simply hides anything with fewer than ten units on the shelf. The team has improved its measure and may have lost a great many good orders. Put completed sales and customer complaints beside the cancellation rate. Ask the team to explain movements in all three before renewing the budget.\n\nYou also need an exit. A service might reach a point where modest maintenance is enough. Another problem may deserve the people more. A regular review can continue, shrink, redirect or retire the investment. Persistent describes the responsibility between reviews. It doesn’t guarantee the same staffing forever.\n\nGive the sponsor a practical question for renewal. Which problem will go unattended if we move this team, and who will answer the next customer call? Price that gap alongside the new opportunity before you move the people.\n\nImagine funding both examples in one company. In a twenty eighteen interview, Carmen DeArdo recalled product funding coming up for review every three months at Bell Labs. That rhythm gives you one place to start. Give the warehouse move an ending and a receiving owner. Give the ordering service a result and room to learn. Then check that the same person hasn’t been promised full time to both efforts. Funding arrangements can change the way a choice gets made. They can’t create extra hours in the week.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "guardrails-not-gates",
+      "title": "Guardrails, not gates",
+      "concept": "A **guardrail** establishes a condition teams can meet without asking for a fresh decision each time. A **gate** holds a particular action until an authorized reviewer decides. An approved configuration can enforce a guardrail and produce evidence automatically. Reserve individual review for choices that require judgment, carry severe consequences or fall outside known protections. Write down who owns the rule, how exceptions expire and how to challenge a rule that blocks legitimate work. A convenient default only protects the business if teams can actually use it.",
+      "example": {
+        "title": "The approved path through a cloud catalog",
+        "body": "[AWS’s 2022 NatWest case study](https://aws.amazon.com/blogs/machine-learning/part-2-how-natwest-group-built-a-secure-compliant-self-service-mlops-platform-using-aws-service-catalog-and-amazon-sagemaker/) describes a catalog for teams to deploy standardized machine learning environments themselves. AWS reports setup time falling from days to hours. Teams could reuse an approved configuration rather than arrange a new custom setup. The account does not establish that every approval disappeared. In a similar design, a request to use a new category of customer data would still need a separate decision."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Same setup, different records",
+        "prompt": "The approved test service permits invented orders. A researcher wants actual addresses. What fits?",
+        "options": [
+          {
+            "text": "Use the template and audit access later",
+            "correct": false,
+            "feedback": "An access log cannot grant permission for a new use."
+          },
+          {
+            "text": "Keep the template and review the data request",
+            "correct": true,
+            "feedback": "The environment is familiar. The information creates a new exposure."
+          },
+          {
+            "text": "Require a new architecture vote on every test setup",
+            "correct": false,
+            "feedback": "That repeats a settled decision and leaves the data question open."
+          },
+          {
+            "text": "Approve if the trial lasts under a week",
+            "correct": false,
+            "feedback": "Short duration can reduce exposure without authorizing this use."
+          }
+        ],
+        "rationale": "Keep reusable technical controls and review the particular change in risk."
+      },
+      "check": [
+        {
+          "question": "A team uses a preconfigured workspace for invented orders. What change most clearly requires a fresh permission decision?",
+          "options": [
+            "Resetting access for an already authorized tester",
+            "Rerunning the calculation overnight",
+            "Loading customer addresses for analysis",
+            "Adding more simulated international orders to the sample"
+          ],
+          "answer": 2,
+          "rationale": "Actual addresses introduce a new exposure. More sample data, reruns and permitted access changes stay within scope."
+        },
+        {
+          "question": "Every project requests the same safe extension from seven to ten days. What would reduce delay while retaining control?",
+          "options": [
+            "Make the tested ten-day limit standard for eligible teams",
+            "End expiry for trusted teams",
+            "Require two owners to approve each extension",
+            "Have teams renew access at a weekly review meeting"
+          ],
+          "answer": 0,
+          "rationale": "A tested default retains expiry. Open access removes the boundary, while additional signatures or meetings preserve delay."
+        }
+      ],
+      "narration": "You’re trying to open a test environment. That’s a separate place where a team can try software without affecting customers. The request form asks you to pick settings for the network, storage, access and deletion of test files. You copy last month’s request. Three people read it, make no changes and approve it on Thursday. You submitted it on Monday.\n\nWhat judgment did those three people exercise? If the answer is that they checked whether you picked the standard settings, there may be a better use for their time.\n\nImagine opening that form tomorrow and finding the approved settings already in place. You can get to work as long as you stay inside them. That’s a guardrail. Now imagine that the form stops and asks a reviewer to decide whether your particular request is safe. That’s a gate. You can use both in the same process. The trick is to decide which answers you can settle ahead of time and which ones depend on something only the requester can tell you.\n\nThink of a paved road. Somebody has done the work to make an ordinary journey easy. In a technology organization, the road could be a catalog entry called temporary test environment. Choose it and the system creates a private space, gives access to the named team, records who requested it and schedules deletion after a week. The team can start work while the company retains a record of the choice.\n\nThe work of approval has moved. Someone with authority had to decide which settings were acceptable and which teams were eligible. Engineers had to build the settings into the service. Someone had to try to create a public copy and check that the attempt failed. Those decisions can be made carefully once and exercised many times.\n\nA real example comes from NatWest Group. In twenty twenty two, Amazon Web Services described how the banking group used a catalog to make standard environments available for machine learning work. Machine learning uses patterns in examples to make estimates or predictions. A team experimenting with a model needs a place to do that work. The supplier reported that providing new environments went from taking days to taking a few hours. It’s a supplier account of a particular implementation, so treat the timing as an illustration. It tells us very little about the bank’s permission process for any particular dataset.\n\nThat distinction matters. Having a place to work doesn’t mean you can put anything you like in it. Imagine Riverbend offers a standard environment for made up orders. A team wants to understand why customers abandon a purchase. It asks to load actual order histories, including delivery addresses. The team says it’s using the standard environment, so it should be covered.\n\nPause and decide which condition changed. The technical setup may be identical. The possible harm to a person has changed. A privacy reviewer needs to understand why addresses are necessary, whether less detailed information would work and what the company is entitled to use. That’s a good candidate for a gate. A catalog that checks only the environment name will miss it.\n\nConsider a different request. Researchers need ten days instead of seven because a calculation runs slowly. The information is still fictional. The cost is small. You could let the platform owner grant a dated extension inside an existing spending limit. If almost everybody asks for the same extension, review the default. A pile of exceptions is information about how the rule fits the work.\n\nWhat should happen when the system that checks the rule goes down? For an experiment with sensitive records, hold the request until a reviewer can establish that the protections are present. For a temporary space with invented records, there may be a documented alternative using a previously checked setup. Make that choice while you have time to think. Otherwise the person receiving a frustrated call may effectively set company policy.\n\nThe road itself can wear out. A configuration that was safe last year may depend on a component nobody maintains today. Give the platform owner a list of environments using each version and the ability to retire an unsafe version. Tell teams how to move their work and how long the older version remains available.\n\nOne more test for the platform owner is to ask a new employee to find the approved path without help. If an experienced colleague has to send a private link, the protection may be much less widespread than its designers believe.\n\nNow look at the original form. For each field, ask whether the acceptable answer is known in advance. Set that answer automatically where possible. For each signature, ask what fact could lead the signer to say no. Keep a human decision where the answer requires context. That gives reviewers a smaller queue and a clearer reason to spend time on the requests that reach them.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "governance-at-speed",
+      "title": "Governance at the speed of delivery",
+      "concept": "A change board can coordinate dangerous work across services. Requiring its signature for every routine change also creates a queue. [DORA’s 2019 research on approvals (PDF)](https://dora.dev/research/2019/dora-report/2019-dora-accelerate-state-of-devops-report.pdf#page=50) associated heavy external approvals with weaker delivery performance and found no evidence that formal approval reduced failure rates. That finding does not predict the result of removing a particular control. Try independent peer review, automated checks and visible recovery evidence on a narrow class of changes. From Brett’s bookshelf, [The DevOps Handbook, second edition](https://itrevolution.com/product/the-devops-handbook-second-edition/) explores how delivery and operations teams can share responsibility.",
+      "diagram": {
+        "title": "Two ways to approve a change",
+        "source": "flowchart TD\n  C[Code change] --> A[External change board]\n  C --> P[Peer review and automated tests]\n  A --> D[Deploy]\n  P --> D",
+        "steps": [
+          {
+            "text": "A code change can go to an external change board for a coordinated decision.",
+            "highlight": [
+              "C",
+              "A"
+            ]
+          },
+          {
+            "text": "Alternatively, a code change can go through peer review and automated tests.",
+            "highlight": [
+              "C",
+              "P"
+            ]
+          },
+          {
+            "text": "Both review paths lead to deployment when their conditions are met.",
+            "highlight": [
+              "A",
+              "P",
+              "D"
+            ]
+          }
+        ],
+        "description": "A code change can go to an external change board for a coordinated decision. Alternatively, a code change can go through peer review and automated tests. Both review paths lead to deployment when their conditions are met."
+      },
+      "example": {
+        "title": "A Wednesday queue for routine changes",
+        "body": "A fictional retailer sends every change to a Wednesday meeting. A correction ready Thursday waits nearly a week. In a pilot, another engineer reviews routine changes to store hours. Tests check time zones and overnight openings. The system records both checks before release. Changes to payment routing still require coordination with treasury. Compare elapsed time, customer errors and recovery for the same kind of change."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Predict one effect on delay and one on reliability before revealing each change.",
+        "items": [
+          {
+            "label": "Replace a weekly queue with trained peer review and relevant tests.",
+            "content": "Routine work may move sooner. Track failures and recovery to see whether the checks protect customers."
+          },
+          {
+            "label": "Remove the board and skip its cross-service coordination.",
+            "content": "Waiting may fall while incompatible releases collide. Preserve the coordination function."
+          },
+          {
+            "label": "Let a board consider only changes with shared cutover windows.",
+            "content": "Routine requests can move independently. Compare conflict rates and the time critical requests spend waiting."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A team eliminates weekly approvals and releases faster. What evidence most helps judge stability?",
+          "options": [
+            "Releases completed each month",
+            "Failures and recovery time for similar releases",
+            "Time between a request and the first review",
+            "Developer attendance at planning meetings"
+          ],
+          "answer": 1,
+          "rationale": "Failure and recovery show disruption. Volume and waiting measure delivery speed, while attendance captures participation."
+        },
+        {
+          "question": "A board used to identify conflicting cutovers. Peer checks now cover code quality. What responsibility could still justify a meeting?",
+          "options": [
+            "Repeat the assigned engineer’s code inspection",
+            "Sign off on the wording of routine release notes",
+            "Coordinate changes sharing a bank window",
+            "Read the results of routine regression tests"
+          ],
+          "answer": 2,
+          "rationale": "Coordinating a shared window addresses a dependency local reviews can miss. Log reading, duplicate inspection and wording checks do not."
+        }
+      ],
+      "narration": "It’s Thursday morning. A customer points out that the store locator lists the wrong closing time for stores open past midnight. The developer finds a small error and prepares a correction before lunch. The next change meeting is Wednesday. Do you leave the wrong hours online through another weekend?\n\nLet’s give the meeting a fair hearing. Perhaps the last time a team changed the store locator it also broke the page customers use to schedule pickups. Managers understandably want someone to look beyond the line of code that changed. The real question is who can spot that danger and what they need to see.\n\nWhat would we expect to see if that extra signature protected customers? We’d expect fewer changes to go wrong. In twenty nineteen, researchers from a group called DORA looked for that benefit. They found that teams facing heavier outside approvals tended to perform worse on delivery. They couldn’t establish that the extra formality brought down the rate of failed changes. That’s a reason to look closely at what happens on Wednesday before deciding which parts of the meeting to keep.\n\nDevOps is a way of bringing the people who change software closer to the people who keep it running. DORA is a research program that studies technology delivery. Its finding is easy to overstate. Imagine that the companies with the most trouble introduced the most approvals in response. You might see poor performance and many approvals together even if some approvals helped. An observed relationship gives you a reason to investigate your own process. It doesn’t settle what caused what.\n\nWalk the correction down two paths. On the first path the developer writes a description, attaches the test results and waits for the board. The board may notice a competing update to the pickup service. That’s valuable. It may also spend two minutes reading the same results the developer supplied and wave the change through. If you don’t know which usually happens, start recording what the board changes or stops and why.\n\nOn the second path, an engineer who didn’t write the correction reviews it. That person checks how the locator handles a closing time after midnight. They ask what happens when the clock moves forward in spring. An automated test runs known examples through the new code and compares the results with expected hours. A separate check confirms that a pickup can still be booked for an open store. The system keeps the reviewer’s identity, the tested version and the results.\n\nBoth paths lead to a release decision. Release means making the change available to users. The team might start with a handful of stores and compare the published hours with the store managers’ records. If a mismatch appears, a named person can restore the previous version. That action is often called a rollback. Rehearse it. A button labeled restore tells you very little about what will actually come back.\n\nHow would you tell whether the new path is helping? Start the clock when the correction is ready for review. Stop it when customers can use the corrected service. Count changes that need intervention after release and track how long customers experience a problem. Include weekends. A Thursday change that looks quick in business hours can leave a family driving to a closed store on Sunday.\n\nSuppose twenty routine changes used the old route and one needed a repair. The next twenty took the new route and one needed a repair. Both groups have a failure rate of five percent. Have we proved the routes are equally safe? A single additional problem would double one rate. Also, a typo and a broken checkout can both count as one failure. Look at severity and keep watching across more changes before you expand the pilot.\n\nWhat about a switch to a new payment processor? Two teams may have to change systems at the same moment. The bank may have a narrow testing window. Money can move before an error becomes visible. A board that can bring those parties together has something useful to decide. Give it that decision. Ask it to resolve timing conflicts, verify recovery arrangements and establish who can halt the switch.\n\nOne more consideration. Some commitments require a particular form of independent review. Establish those requirements before changing the process. Make sure the evidence will be available to someone who asks six months later.\n\nCheck that the reviewer can reject a change without losing a performance bonus. An independent signature has little value if the reviewer pays a personal price every time a correction goes back for more work.\n\nGo back to the customer who called about the hours. Can you tell that customer when the correction will appear, who checked it and what happens if it’s still wrong? That’s a more demanding standard than telling them the ticket went through Wednesday’s meeting.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "culture-and-decisions",
+      "title": "Culture is a governance choice",
+      "concept": "A **decision norm** is an expectation people learn from what actually happens in a room. When a junior analyst raises a problem, the chair’s response teaches everyone whether evidence can change a decision. Psychological safety means people believe they can take interpersonal risks such as admitting an error. It can coexist with demanding standards. Invite independent observations before announcing a preference, test disagreement against evidence and tell the group what changed. From Brett’s bookshelf, explore Laszlo Bock’s [Work Rules!](https://shop.hachettebookgroup.com/products/work-rules-9781455554805) and Richard Sheridan’s [Joy, Inc.](https://www.penguinrandomhouse.com/books/312832/joy-inc-by-richard-sheridan/) as practitioner perspectives.",
+      "example": {
+        "title": "The person who spotted the mismatch",
+        "body": "[Google’s guide to team effectiveness, consulted in 2026](https://rework.withgoogle.com/intl/en/guides/understand-team-effectiveness) discusses psychological safety and structured team conversations. In an adaptation for Riverbend, each participant privately writes one reason a launch could fail. The chair reads the concerns before giving a recommendation. One analyst identifies an overlooked night shift. The chair commissions a test and reports the result. This exercise illustrates the idea rather than reproducing a Google procedure."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The chair has already endorsed launch",
+        "prompt": "Which practice would best surface contrary evidence before the vote?",
+        "options": [
+          {
+            "text": "Collect independent observations before debate",
+            "correct": true,
+            "feedback": "People can flag a concern before hearing the preferred answer."
+          },
+          {
+            "text": "Let each department endorse readiness in turn",
+            "correct": false,
+            "feedback": "Public endorsements can make a later objection difficult."
+          },
+          {
+            "text": "Have the sponsor summarize the key objections first",
+            "correct": false,
+            "feedback": "A sponsor may filter out the very observations you need."
+          },
+          {
+            "text": "Ask for concerns after the launch vote",
+            "correct": false,
+            "feedback": "The commitment is already made when the evidence arrives."
+          }
+        ],
+        "rationale": "Independent observations give the chair specific claims to test without assigning a veto."
+      },
+      "check": [
+        {
+          "question": "A junior analyst flags missing orders. Which chair response makes future evidence more likely to surface?",
+          "options": [
+            "Require approval to raise concerns",
+            "Thank the analyst and move on",
+            "Seek a vote on confidence in the analyst’s report",
+            "Trace one order and report the finding"
+          ],
+          "answer": 3,
+          "rationale": "Tracing verifies the claim and closes the loop. A confidence vote tests reputation, and dismissal or preclearance discourages reporting."
+        },
+        {
+          "question": "Reported defects double after anonymous reporting starts. What should the sponsor examine before judging quality?",
+          "options": [
+            "The number of employees who attended training",
+            "Verified defects per comparable release",
+            "The number of anonymous submissions by department",
+            "The total number of reports"
+          ],
+          "answer": 1,
+          "rationale": "Verified defects with a common denominator help distinguish harm from willingness to report. Counts and attendance cannot separate them."
+        }
+      ],
+      "narration": "A senior vice president walks into a room and says, great news, we’re ready to launch. Then she asks if anybody sees a problem. A new analyst has a report showing that some orders are missing. He looks around. His manager is smiling. The supplier has brought doughnuts. Nobody else says a word.\n\nWhat would it cost that analyst to speak first? He might be wrong. He might delay a launch people have worked on for months. He might get asked why he waited until now. The decision matrix gives him a place to offer input. The meeting has made that right expensive to use.\n\nSuppose the analyst decides to speak. His colleagues are about to learn a rule that appears in no handbook. They’ll find out what happens to somebody who risks embarrassing the boss. That learned expectation is a decision norm. When people feel able to admit a mistake or question a conclusion without fear of humiliation, researchers call it psychological safety. You can make that kind of candor welcome and still ask the analyst to bring a specific order number and defend his interpretation.\n\nThink of culture as something you can observe in the handling of one uncomfortable fact. You don’t need to ask the vice president whether she values honesty. Watch what she does when the analyst finally says that thirty orders disappeared from yesterday’s report.\n\nShe could ask him to explain why his department always brings bad news so late. She could thank him and move on without doing anything. Or she could ask for one order number and have someone follow it through the system. All three responses take about the same amount of time to start. Only one gives the room a quick way to learn whether the concern matters.\n\nLet’s follow an order. It was placed at eleven fifty last night at a store in another time zone. The warehouse report closes at midnight in the company’s home office. The order exists, but it will appear on tomorrow’s list. Now we have a specific question. Does the customer expect shipment today? If so, a report that is technically accurate could still make the warehouse miss a promise.\n\nNotice what the chair has done. She has separated the analyst’s standing in the company from the quality of the evidence. She has also protected the launch from a vague objection. Once we know the cause, we can find the affected orders, determine whether they matter and decide what to do. Taking a concern seriously doesn’t give the person raising it a permanent veto.\n\nGoogle’s work on team effectiveness gives us a useful starting point for conversations like this. A team may look at how comfortable people feel raising difficult issues and talk about a specific experience. Google studied its own environment. The mix of people and work in a distribution center can be quite different. If you borrow a practice, test whether it helps the people in your room contribute useful information.\n\nHere’s an experiment. Before the next launch meeting, ask each person to write down an observation that could change the recommendation. Collect the observations before the most senior person speaks. Give someone who understands the work a chance to explain each concern. Have the chair state which concerns need checking and which fall outside the decision. Put a name and a return time beside each open question.\n\nIf the meeting involves a supplier, think about the contract too. The supplier may receive a large payment on launch day. An employee may worry that reporting a defect will cost a colleague a bonus. A chair can invite honest opinions all morning and still lose important information to those incentives. Provide a separate reporting route and make it clear who can examine a concern independently.\n\nWhat would tell us the experiment is working? The number of objections could go up because people feel safer or because the software has gotten worse. Look at examples. Did a concern surface early enough to change a test? Did the original reporter hear what happened? Did the group learn that an alarming number was harmless? That last result can be valuable too. It saves the next meeting from debating the same unexplained number.\n\nA hard case is a concern that turns out to be wrong. If the chair celebrates only the people who prevented disasters, everyone else learns to wait for certainty. Thank the person for bringing a specific observation, explain what the check showed and improve the report so the same confusion is less likely.\n\nGo back to those doughnuts. You can still celebrate the team’s work. Just decide what evidence you need before you declare the result. The person with the least seniority in the room may be the only person who has looked at last night’s orders.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "ai-use-decisions",
+      "title": "Deciding about AI use",
+      "concept": "Classify the **use** of artificial intelligence by the data involved, the consequence of an error and the ability to catch or reverse it. In this teaching model, low risk uses follow ordinary controls, limited risk uses need additional checks, and high risk uses need independent scrutiny before anyone proceeds. Some uses may be off limits. These are local categories informed by [NIST’s 2023 AI Risk Management Framework (PDF)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf#page=36) and the [European Commission’s AI Act guidance](https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act). They do not determine legal status. Check applicable obligations separately with qualified advisers.",
+      "example": {
+        "title": "Four uses of one assistant",
+        "body": "Riverbend’s communications lead can use an approved assistant to brainstorm public slogans. A service lead verifies drafts of routine replies before sending. A purchasing lead checks summaries of confidential bids inside a restricted system. Those two drafting tasks receive limited risk controls. A proposal to rank job applicants goes to the hiring executive and independent reviewers as high risk. Review can end in refusal."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "What changes if the tool is wrong?",
+        "prompt": "Use the teaching tiers. Assume approved systems, ordinary review for public ideas and active verification for drafts.",
+        "categories": [
+          "Low risk",
+          "Limited risk",
+          "High risk"
+        ],
+        "items": [
+          {
+            "text": "Draft a routine reply from a private order",
+            "category": "Limited risk"
+          },
+          {
+            "text": "Screen candidates out of interviews",
+            "category": "High risk"
+          },
+          {
+            "text": "Rank workers for overtime assignments",
+            "category": "High risk"
+          },
+          {
+            "text": "Brainstorm titles for a public event",
+            "category": "Low risk"
+          },
+          {
+            "text": "Summarize confidential bids for a buyer to verify",
+            "category": "Limited risk"
+          },
+          {
+            "text": "Suggest fictional names for demo products",
+            "category": "Low risk"
+          }
+        ],
+        "rationale": "Public brainstorming is easy to discard. Drafts with private inputs need extra checks. Access to jobs and pay demands independent scrutiny."
+      },
+      "check": [
+        {
+          "question": "An assistant drafts routine replies in a protected account. Which change most weakens human review?",
+          "options": [
+            "Drafts send unless stopped within seconds",
+            "Reviewers receive a link to the original transaction",
+            "Reviewers can replace the entire suggested reply",
+            "A second reviewer samples replies after they are sent"
+          ],
+          "answer": 0,
+          "rationale": "A tiny intervention window removes effective choice. Source access and editing aid review, and sampling adds oversight."
+        },
+        {
+          "question": "A recruiter reviews only applicants ranked near the top by a new tool. Which test best reveals overlooked candidates?",
+          "options": [
+            "Assess a sample below the cutoff independently",
+            "Time the shortlisting process",
+            "Compare two independent reviews of the top ten candidates",
+            "Survey interviewers about the quality of finalists"
+          ],
+          "answer": 0,
+          "rationale": "Reviewing excluded candidates can expose missed talent. Finalists and speed leave exclusions unexamined."
+        }
+      ],
+      "narration": "A vendor offers one artificial intelligence assistant at a single price per employee. Marketing wants help naming a promotion. Customer service wants help answering complaints. Human resources wants the assistant to sort job applicants. The purchasing manager asks for one yes or no. How many decisions do you see?\n\nStart with the contract. The company might decide it’s willing to buy access under specific terms. Now take the individual uses. An assistant that produces a clumsy slogan and an assistant that quietly moves a qualified applicant to the bottom of a list put different things at stake. A good contract doesn’t settle either question.\n\nImagine the assistant gets a name wrong. On a list of possible promotions, you cross it out. In a reply to a buyer, the wrong name might mean you’ve opened somebody else’s account. On a hiring list, a mix-up might cost somebody an interview. The same slip calls for a different response each time. We’ll call those levels low, limited and high risk. Before choosing a level, ask what the tool can see, who could be hurt and whether anyone has a real chance to catch the mistake.\n\nNIST is the United States National Institute of Standards and Technology. Its framework gives organizations a way to assign responsibilities, understand context, measure risk and respond. European rules use their own categories and definitions. We’re using three plain labels to practice routing decisions inside a fictional business. Never send somebody a classroom label as evidence of legal compliance.\n\nLet’s take the simplest request. Marketing will supply public descriptions of an event and ask for twenty possible slogans. A person will choose whether to use any of them. An ordinary review can check the claims before publication. Name the marketing lead as owner and keep the work inside an approved account. Low risk still has an owner and a check.\n\nMove to customer service. An assistant drafts a response about an order. It can see a customer’s shipping status. It might invent a refund or give the wrong arrival day. The company restricts access to the order being handled. An agent sees the source record beside the draft and has time to correct it. The agent can discard the whole thing. A supervisor samples sent replies and watches complaints about inaccurate promises. That’s a limited risk arrangement for routine correspondence.\n\nTry removing one condition. The company decides to send every draft automatically unless the agent intervenes within five seconds. Does the person still provide meaningful review? Imagine opening the order, checking the customer’s question and comparing the dates in five seconds. A person named in a procedure may have no practical chance to change the result. Reassess the use before turning that feature on.\n\nPurchasing presents a different problem. A bid summary may stay entirely inside the business, yet expose a supplier’s confidential pricing to another negotiating team. Keep access narrow and require a buyer to compare the summary to the original. If the system begins excluding suppliers based on those summaries, the consequence changes. The permission to summarize shouldn’t travel automatically to a decision about who gets considered.\n\nNow think about the hiring proposal. An applicant may never know that a ranking changed the chance of getting an interview. A recruiter who reads only the highest ranked applications can catch some poor choices among those selected. Who examines the people the system misses? That question alone can change your testing plan.\n\nBefore allowing any trial that affects real applicants, ask the hiring executive to explain the purpose, alternatives and reasons the proposed signals matter for the job. Bring in appropriate legal, privacy and technical expertise. Plan an independent comparison against a job related standard, including people the system would have screened out. Look for differences in errors across relevant groups using data the organization is permitted to examine. Decide how a person can challenge a mistake and who can suspend the system. If you can’t establish a defensible route, don’t proceed.\n\nWhat does monitoring look like after approval? For draft replies, count inaccurate promises per hundred messages reviewed. Keep a separate count of serious incidents. A single disclosure to the wrong customer may justify stopping the tool even when the overall accuracy looks excellent. For higher stakes decisions, someone independent of the team selling the benefits should be able to challenge the evidence.\n\nWrite down what would trigger a fresh decision. A change of supplier model, a new source of information or a move from suggestion to automatic action can all change the risk. You don’t need to wait for an annual meeting to notice those changes.\n\nWhen purchasing asks again for an answer, try this. We can buy access for defined work, here’s who owns each use, and these activities stay off until somebody with the right authority has evidence to proceed. That’s an answer people can actually follow.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "shadow-it-and-ai",
+      "title": "Shadow IT and shadow AI",
+      "concept": "**Shadow IT** is technology used outside organizational oversight. Shadow AI includes assistants employees bring into work without review. Some uses reflect a slow or inaccessible approved process. Others create immediate exposure. In the [2024 Microsoft and LinkedIn survey report (PDF)](https://info.microsoft.com/rs/157-GQE-382/images/EN-CNTNT-Whitepaper-SRGCM13652-Work_Trend_Index_Annual_Report.pdf), 78% of AI users reported bringing their own AI tools to work. [Microsoft’s overview of the 2024 Work Trend Index](https://news.microsoft.com/source/2024/05/08/microsoft-and-linkedin-release-the-2024-work-trend-index-on-the-state-of-ai-at-work/) describes a survey of 31,000 people across 31 countries. Bringing a tool does not establish misconduct. Investigate the work and information involved before deciding to allow, guide or block.",
+      "diagram": {
+        "title": "Three responses to shadow AI",
+        "source": "flowchart TD\n  U[Unapproved AI use found] --> A[Allow and register]\n  U --> G[Guide with a safer tool]\n  U --> B[Block and explain]",
+        "steps": [
+          {
+            "text": "Discovery of an unapproved AI use opens three possible responses.",
+            "highlight": [
+              "U"
+            ]
+          },
+          {
+            "text": "For a permitted use, allow it and register an owner.",
+            "highlight": [
+              "U",
+              "A"
+            ]
+          },
+          {
+            "text": "For a legitimate need with a safer route, guide the team to that tool.",
+            "highlight": [
+              "U",
+              "G"
+            ]
+          },
+          {
+            "text": "For an unsafe transfer, block it and explain the reason.",
+            "highlight": [
+              "U",
+              "B"
+            ]
+          }
+        ],
+        "description": "Discovery of an unapproved AI use opens three possible responses. For a permitted use, allow it and register an owner. For a legitimate need with a safer route, guide the team to that tool. For an unsafe transfer, block it and explain the reason."
+      },
+      "example": {
+        "title": "An employee found a faster way",
+        "body": "Agents paste customer complaints into a personal chatbot to shorten them. Stop that transfer and contact the incident team to assess past exposure. Guide agents to a restricted summarizer with a working account and a review step. Allow and register an approved workflow that summarizes public notices. These responses can coexist because they apply to different actions."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Respond to the actual use",
+        "prompt": "Allow permitted work missing only registration. Guide a team toward a better route before a transfer. Block prohibited transfers already happening.",
+        "categories": [
+          "Allow",
+          "Guide",
+          "Block"
+        ],
+        "items": [
+          {
+            "text": "Approved public summary missing from inventory",
+            "category": "Allow"
+          },
+          {
+            "text": "Permitted headline brainstorming in an approved account",
+            "category": "Allow"
+          },
+          {
+            "text": "An agent needs help finding the protected drafting service",
+            "category": "Guide"
+          },
+          {
+            "text": "An employee uploads private complaints to a personal account",
+            "category": "Block"
+          },
+          {
+            "text": "A buyer asks for a safe way to summarize bids",
+            "category": "Guide"
+          },
+          {
+            "text": "A team sends restricted records to an unauthorized provider",
+            "category": "Block"
+          }
+        ],
+        "rationale": "Register the two approved uses. Help the agent and buyer find protected workflows. Stop unauthorized transfers and assess prior exposure."
+      },
+      "check": [
+        {
+          "question": "Staff already sent private complaints to an unauthorized service. What should happen first?",
+          "options": [
+            "Wait for the next contract review to assess the provider",
+            "Survey the team about its preferred assistant",
+            "Stop transfers and alert incident staff",
+            "Register the service for review"
+          ],
+          "answer": 2,
+          "rationale": "Containment and assessment address potential exposure. Registration, preference research and procurement review cannot contain it."
+        },
+        {
+          "question": "An approved tool has a three-week access queue. Employees seek personal alternatives. Which measure tests whether guidance actually helps?",
+          "options": [
+            "Frequency of policy reminders",
+            "Time to complete work through the approved route",
+            "Weekly count of visits to the access form",
+            "Personal subscriptions reported by staff"
+          ],
+          "answer": 1,
+          "rationale": "Completion time tests whether the safe route is practical. Reminders, visits and disclosures show activity without confirming access."
+        }
+      ],
+      "narration": "An agent has six minutes to read a complaint, find the order, call the warehouse and leave a note for the next shift. The complaint runs to four pages. The approved assistant is available to supervisors. The agent has a personal account that will produce a summary in seconds. What do you expect to happen at four fifty on a Friday afternoon?\n\nIt’s easy to say that people should follow the policy. Now picture the supervisor praising the agents with the shortest calls. Which instruction do people experience every hour?\n\nWhen someone finds their own way to get the job done and the people responsible for technology have no idea it’s happening, you may hear the term shadow IT. A personal assistant used that way is one example of shadow AI. How widespread is the habit of bringing your own tool? In twenty twenty four, Microsoft and LinkedIn reported that seventy eight percent of the AI users in their study brought their own tools to work. The broader survey reached thirty one thousand people in thirty one countries.\n\nLet’s be careful with that survey. The percentage refers to people using artificial intelligence in the study. If you had a hundred employees and only fifty used these tools, applying that percentage to the fifty would give thirty nine people. Applying it to the entire staff would give seventy eight. Neither number is a measurement of your organization. The arithmetic simply shows you why the denominator matters.\n\nThere’s another leap to avoid. Somebody might bring an application that the employer permits. A company could even reimburse a personal subscription under a documented policy. The survey gives you a reason to ask about visibility. It can’t tell you how many employees exposed information or broke a rule.\n\nGo back to the agent. You learn that a customer’s name, address and account history were pasted into a personal service. Separate what needs to happen immediately from what needs to improve over the next month. Have the agent stop transferring records. Use the company’s incident process to get the right people involved. Establish which service was used, when it happened, what kinds of information were involved and who else might be affected. Avoid making additional copies of the complaint as you ask for help.\n\nThe team handling incidents can evaluate the exposure and decide what steps apply. You don’t yet know what the provider kept or whether anyone else saw it. Be honest about that uncertainty. Treating uncertainty as proof of safety and treating it as proof of public disclosure are both mistakes.\n\nNow decide what to do about the work. I’d use three responses. Allow and register a use when it’s permitted, understood and missing only from the inventory. That inventory is a record of what tools people use, for what purpose and under whose supervision. A communications team summarizing public event notices with an approved account might fit here.\n\nGuide a team when the business need makes sense and a safer route exists. Give the agent an account that works, show how to open a complaint inside the protected service and leave time to compare a draft with the original. Sit with someone through a real shift. If the safe route takes twelve minutes and the performance target is six, you haven’t finished the job.\n\nBlock an action when it crosses a firm boundary. Sending private customer histories into an unapproved personal service is one example. A block is more useful when it explains the reason, names a contact and points to a workable alternative. A blank error message invites an employee to try the same thing from a different device.\n\nThere’s a tension here. If every report of an unapproved tool turns into a public reprimand, how quickly will the next employee report an accidental disclosure? Give people a clear way to report mistakes promptly. Investigating behavior fairly and making it easy to report a problem can support each other.\n\nHow would you measure improvement? Count how long it takes to get access to the approved service. Sample the summaries for missing details. Track reports of attempted unsafe transfers alongside the number of people actually using the supported route. A decline in reports alone could mean people have stopped telling you.\n\nAsk the person working the evening shift to show you how to get help when the approved service fails. If their only option is to wait until morning, agree on a manual procedure and a realistic workload for that interval.\n\nImagine returning to the service desk a month later. The agent can open the approved assistant, check the summary and finish the note inside a realistic time allowance. A supervisor knows what to do if a complaint includes especially sensitive information. The inventory has an owner who can answer questions. That’s a credible claim about oversight because you can watch it happen on a busy afternoon.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "board-oversight",
+      "title": "What boards should ask about big IT programs",
+      "concept": "A board overseeing a major system replacement needs a shared account of the business change, evidence of readiness and an exit it can still exercise. [Peppard and Reich’s 2025 California Management Review abstract](https://cmr.berkeley.edu/2025/11/68-1-boards-of-directors-and-the-governance-of-large-it-investments-they-dont-know-what-they-dont-know/) describes blind spots including optimism, excess data and an overly technical focus. Their recommendations include shared understanding and an agreed scorecard. Ask why action is urgent, what success means, which executive owns it, what evidence would prompt a pause and when an alternative becomes unavailable. Put the answer beside the next spending request.",
+      "example": {
+        "title": "The board sees a green status report",
+        "body": "A distributor reports that 94% of conversion tests pass. Three questions change the meeting. Which orders failed? Every failure involves a high volume customer. Who accepts the resulting delay? Nobody with service authority has signed. When can the old system still be retained? The extension option expires before the next board meeting. Directors request an early decision on the extension and independent evidence on those orders."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "The conversion looks nearly complete",
+        "prompt": "The board suspects the passing tests conceal a service threat. Which question probes that concern directly?",
+        "options": [
+          {
+            "text": "Which customer commitments do failed tests cover?",
+            "correct": true,
+            "feedback": "This connects exceptions to actual business exposure."
+          },
+          {
+            "text": "How many scripts did the supplier run?",
+            "correct": false,
+            "feedback": "Volume does not identify the consequence of a failure."
+          },
+          {
+            "text": "Which test automation platform did the team select?",
+            "correct": false,
+            "feedback": "Tool selection says little about which orders are at risk."
+          },
+          {
+            "text": "How much of the test budget have we spent?",
+            "correct": false,
+            "feedback": "Spending cannot tell the board whose orders would fail."
+          }
+        ],
+        "rationale": "A small group of failures can put a major share of sales at risk."
+      },
+      "check": [
+        {
+          "question": "A new ordering system will split some shipments across two invoices. The program director owns delivery of the software. The commercial director owns customer agreements. The board wants evidence that buyers will accept split billing. Who should be accountable for resolving this before launch?",
+          "options": [
+            "The program director, using the release checklist",
+            "The commercial director, using buyer confirmations",
+            "The finance director, using reconciled invoice totals",
+            "The IT director, using completed interface tests"
+          ],
+          "answer": 1,
+          "rationale": "The commercial director can confirm terms with buyers and negotiate any changes. Accurate totals and successful data transfers establish technical readiness. The program director can track the issue but lacks authority over customer terms."
+        },
+        {
+          "question": "An old system extension expires before the next board meeting. Which request protects a real choice?",
+          "options": [
+            "Add a decision chart to the next board packet",
+            "Request weekly progress updates",
+            "Ask the vendor to refresh its conversion forecast",
+            "Decide on the costed fallback before the option expires"
+          ],
+          "answer": 3,
+          "rationale": "A decision before expiry preserves the option. Updated reporting and forecasts cannot extend a contract by themselves."
+        }
+      ],
+      "narration": "Your board packet arrives on a tablet. It has sixty pages of charts. The first page says the new ordering system is on schedule. The second says spending is within budget. The last asks you to release another two million dollars. You have fifteen minutes before the next item. Where do you start?\n\nI’d start with the last page. What becomes difficult to undo if you say yes today? Then I’d ask what becomes difficult to undo if you wait. That second question is just as important. A contract option can expire while a board is waiting for a better report.\n\nTry closing the packet for a moment. Could you tell another director why the company needs to act this year? Could you say whose job will change and how you’ll know whether customers are better off? If two of you give different answers, a vote to go ahead may mean two very different things. A common understanding of the change gives directors a way to decide which of those sixty pages deserves their attention first.\n\nA system replacement is sometimes called replatforming. You move an important business function onto a different technical foundation. It might sound like a job for a technology specialist. Think about what happens when a new ordering system changes how a warehouse handles partial shipments. A salesperson may need to explain a new delivery promise. Finance may have to recognize two invoices where it expected one. Customers may reject a shipment that arrives in pieces.\n\nJoe Peppard and Blaize Horner Reich describe a problem that directors can recognize even without technical training. People in the room may have very different pictures of what they’re buying. Try asking a director, the operations chief and the program leader to describe a successful Monday morning after the change. Listen for the point where their stories diverge.\n\nThe director expects customers to place orders exactly as before. Operations expects the warehouse to close for the morning to reconcile stock. The program leader expects a week of manual orders for large accounts. Those plans can’t all be true at the same time. It’s better to find out while you can still change the sequence.\n\nLet’s work through a sample report.\n\nA distributor tells its directors that ninety four percent of the tests passed. Then someone asks to see an order that failed. It belongs to a major account. So do the others. The person who could accept a service delay hasn’t signed off, and the option to keep the old system expires before the directors meet again. They ask for an independent check and an earlier decision on the extension.\n\nNinety four percent sounds precise. Imagine a hundred tests, with six failures. Now imagine those six tests cover every type of order used by a customer that supplies a third of your revenue. The percentage of passing tests tells you very little about the revenue exposed. Ask for a view by business consequence alongside the engineering totals.\n\nNext, ask who owns that consequence. The program director might be responsible for delivery. Only the commercial executive can negotiate a temporary change in service with the customer. You need a person who can bring those pieces together and return with a recommendation. Assigning the issue to the program office without that authority will produce a very well documented delay.\n\nThen price the exit. Suppose it costs two hundred thousand dollars to keep the old system available for another quarter. Is that expensive? Compare it with the cost of stopping shipments, running two systems, retraining staff twice and losing the chance to move on time. Some of those costs occur only under one option. Put them side by side so you don’t count the same loss twice.\n\nAsk exactly what the extension buys. The supplier may promise access to the software while the staff who know how to operate it have already been reassigned. A usable alternative needs people, working data and a rehearsal. Check whether transactions entered into the new service could still be carried back to the old one. The real point of no return may arrive well before the contract ends.\n\nSet a signal for the next decision. By the final rehearsal, require the large customer’s order types to complete from receipt through invoice, with the customer’s totals independently checked. If they fail, bring the extension decision forward. Give the board the date by which it must act and a recommendation from the executive who owns service.\n\nDirectors also need to know why the change deserves attention now. Aging software by itself tells them very little. Show when support ends, which changes the old system can no longer handle and what continuing to operate it would cost. Make the case for standing still as honestly as the case for moving.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "governance-failure-case",
+      "title": "Case: a governance failure",
+      "concept": "A **decision review** reconstructs what was knowable before each choice, who could act and how the action could change the result. [Ofcom’s 2024 findings on BT’s emergency service](https://www.ofcom.org.uk/phones-and-broadband/telecoms-infrastructure/bt-fined-17.5m-for-999-call-handling-failures) distinguish a configuration fault from weaknesses in detecting disruption, switching systems and handling demand on the backup. The regulator describes conditions and consequences. The roles and controls proposed here are our design exercise. A stronger test could have exposed a weakness while there was time to act. It cannot guarantee that every call would have connected.",
+      "example": {
+        "title": "BT emergency calls on 25 June 2023",
+        "body": "[Ofcom’s three-phase chronology and penalty, July 2024](https://www.ofcom.org.uk/phones-and-broadband/telecoms-infrastructure/bt-fined-17.5m-for-999-call-handling-failures) begins at 06:24 with disrupted calls. At 07:33 a failed switch led to a full outage. From 08:50 the backup carried traffic with limitations until normal service returned at 16:56. Nearly 14,000 attempts from 12,392 distinct callers failed. Text relay also suffered disruption. The regulator fined BT £17.5 million for inadequate preparation."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Predict, then reveal",
+        "prompt": "Propose an authorized role and an observable test at each point. These are possible controls, not claims about BT’s org chart.",
+        "items": [
+          {
+            "label": "Transfers fail but the cause is unknown.",
+            "content": "A duty manager can declare a major incident based on completed transfers falling outside tolerance."
+          },
+          {
+            "label": "A shift must switch to a backup under pressure.",
+            "content": "A service director can require a successful rehearsal by a different shift before accepting readiness."
+          },
+          {
+            "label": "The backup connects calls but struggles under load.",
+            "content": "The continuity executive can demand a realistic capacity and text relay test and escalate a shortfall for funding."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A backup connects a single test call. Which Ofcom finding makes that evidence particularly weak?",
+          "options": [
+            "The company notified the regulator of the incident",
+            "A switch instruction was difficult for staff to follow",
+            "The recovery system struggled with demand",
+            "A configuration error triggered the initial disruption"
+          ],
+          "answer": 2,
+          "rationale": "One call cannot demonstrate capacity under load. The trigger, reporting and instructions address different parts of the incident."
+        },
+        {
+          "question": "A director wants to test whether revised switch instructions are usable. Which evidence fits?",
+          "options": [
+            "The author verifies every edit",
+            "The supplier certifies the recovery platform’s capacity",
+            "A different shift completes a rehearsal unaided",
+            "A manager signs the revised guide"
+          ],
+          "answer": 2,
+          "rationale": "An unfamiliar shift demonstrates usability. Author checks and signatures review text, and capacity testing addresses another weakness."
+        }
+      ],
+      "narration": "We started with a caller who couldn’t get through. Now we’re going to slow the incident down. Your job is to decide where a different exercise of authority might have changed the experience of that caller. I’ll separate what the regulator reported from the controls we might design ourselves.\n\nBT connects emergency calls in the United Kingdom. On Sunday, June twenty fifth, twenty twenty three, the service experienced serious disruption. The following year, Ofcom published the results of its investigation. It described nearly fourteen thousand unsuccessful attempts from twelve thousand three hundred and ninety two different callers. Someone can try more than once. Those counts answer different questions. Neither tells us how many people suffered a particular injury.\n\nImagine you’ve been asked to review the incident. Put a sheet of paper over the part of the report that tells you how it ended. At each point, uncover only what the people on duty could have known by then. Ask yourself what you’d be prepared to do with that information. As we move from the first warning to the switch and then to the load on the backup, notice how the person who could have made a difference changes.\n\nThe first period began at six twenty four in the morning. Agents experienced problems including restarts and dropped connections during transfers. Ofcom later identified an error in a configuration file. A configuration file contains settings that tell software how to operate. The people handling the incident initially didn’t know what was causing the trouble.\n\nFreeze the story there. What decision could a shift leader make without knowing the cause? One option is to declare a serious incident based on the effect on callers. That declaration could bring in extra help and begin preparations to switch systems while another group investigates. You’d need reliable information about calls failing to reach their destination. A count of available employees or running computers could miss the problem.\n\nOfcom found shortcomings in warnings and procedures for assessing the situation. Our proposed remedy is to give a duty manager authority to start a response when transfer failures cross a defined threshold. A threshold is the point at which a signal calls for action. Derive it from the service’s obligations and tested behavior. Don’t invent a convenient delay while people are waiting for emergency assistance.\n\nThe second period began at seven thirty three. The first attempt to move calls to the recovery platform failed. Ofcom linked the error to inadequate documentation and a team unfamiliar with the procedure. What had affected some calls became a total outage. Think about the pressure on an operator trying to carry out an unfamiliar sequence while callers are already losing connections.\n\nYou might tell the team to write clearer instructions. Take the next step. Who can refuse to certify that a shift is ready? Imagine a service director who requires a team unfamiliar with the document to perform the switch in a controlled rehearsal. The author stands back. Whenever the team has to ask the author what a sentence means, record the gap and correct it. Repeat with a different shift. A signature now means somebody demonstrated the ability to perform the work.\n\nAt eight fifty the backup began handling traffic successfully enough to reduce failed attempts. Yet it struggled with demand. Normal service wasn’t fully restored until four fifty six that afternoon. A successful switch and a successful service are separate claims.\n\nOfcom also reported disruption to text relay. People who depend on that service to communicate faced risks extending beyond a voice call to the emergency services. If you test only the busiest channel, you may overlook people with the fewest alternatives. Ask for evidence of successful completion through each supported route.\n\nFor this third decision, move back in time to the purchase of recovery capacity. Imagine the executive responsible for continuity receives a report showing the backup can take calls. Ask that executive to require a demonstration under a realistic mix of demand, including the functions callers need. If the demonstration fails, the executive needs authority to secure improvements or take the issue promptly to the people who can. A failed test left in a folder protects nobody.\n\nThe regulator imposed a fine of seventeen and a half million pounds. It also recognized actions BT took, including improvements to monitoring, recovery arrangements and instructions. That distinction is important. We’re examining the preparation documented around this incident. We can’t infer the condition of the service today from that report.\n\nWhich decision would you change first? Earlier detection might shorten the period of confusion. Rehearsal might reduce the chance of a failed switch. Capacity testing might reveal why the alternative couldn’t sustain service. Pick one and describe the link to a particular consequence. Then name the part of the incident your proposal would leave unresolved. That last sentence is how a decision maker earns trust when the evidence is incomplete.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "lightweight-model",
+      "title": "Designing a lightweight governance model",
+      "concept": "Lightweight governance puts routine decisions close to the work and gives exceptions a clear destination. Choose a few decisions that repeatedly stall or expose the company to harm. For each, specify one home, a person authorized to act, required evidence, limits and a route for disagreement. Reuse existing meetings where possible. Give artificial intelligence uses a named owner and a way to reassess changes. Pilot the design against actual requests. Review delays and missed risks together so faster decisions do not hide weaker protection.",
+      "example": {
+        "title": "The model that fits on one page",
+        "body": "Riverbend’s executives choose investments monthly. Product leads sequence funded work each week. A platform owner maintains approved configurations and rules on technical exceptions. A risk lead convenes specialists for consequential AI uses before release. A duty manager can suspend unsafe work immediately. Once a quarter the operations chief reviews delayed requests, expired exceptions and customer harm with those owners."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Build a model people can use",
+        "prompt": "A division has approval delays and unsafe shortcuts. Arrange the work so each action has the evidence it needs.",
+        "items": [
+          "Trace a disputed request to the choice that stalled",
+          "Assign the uncovered choice to an authorized role",
+          "Agree on evidence and limits with the named owner",
+          "Trial the proposed rule on routine and exception cases",
+          "Revise the rule using observed delays and missed risks"
+        ],
+        "rationale": "A real dispute identifies the choice. Its owner defines a testable rule. Trial results support revision."
+      },
+      "check": [
+        {
+          "question": "Routine purchases wait for two committees to confirm fixed limits. Which redesign fits?",
+          "options": [
+            "Send purchases to the sponsor",
+            "Automate both limits and audit a sample of orders",
+            "Combine both committees into a monthly review",
+            "Let each buyer decide which limit to apply"
+          ],
+          "answer": 1,
+          "rationale": "Both checks remain enforceable with sampling. Meetings and sponsor routing preserve waits, while buyer discretion changes the policy."
+        },
+        {
+          "question": "An exception permits supplier access until a repair ends. Access often remains active for months. What would close that gap?",
+          "options": [
+            "Expire access and require a reason to renew",
+            "Ask purchasing to retain a copy of each repair invoice",
+            "Add access totals to the quarterly steering report",
+            "Email suppliers about open access"
+          ],
+          "answer": 0,
+          "rationale": "Expiry changes actual access. Reminders, reporting and invoices leave the permission in place."
+        }
+      ],
+      "narration": "Imagine your chief executive gives you permission to fix the approval process. There’s one condition. You can’t add a permanent meeting to the calendar. Where do you start?\n\nI’d ask three people to bring me the last request they had to chase. One brings a purchase that sat in two different finance meetings. Another brings an experiment that took longer to approve than it took to run. The third brings a change that went straight into production and surprised the people who answer customer calls. We have two problems with waiting and one problem with acting too soon.\n\nI’d resist the urge to start by drawing a new organization chart. Instead, pick a decision that keeps getting lost. Find a place people already meet where somebody has the authority to settle it. Now see how much of the ordinary work you could safely let people do on their own. Keep a way to call for help when the facts change. That’s lightweight governance. Let’s try it on those requests.\n\nLook closely at the purchase. A division wanted an additional subscription to a service the company already buys. Finance checked that the division had money. A second group checked that the supplier was approved. Both groups met monthly. The request missed the second meeting by an hour. A modest purchase waited almost another month.\n\nCould the buyer check both facts at the time of the request? Suppose the purchasing system can verify the available balance and the approved supplier list. Give the buyer authority inside a limit. Keep a record and sample the decisions later. A new supplier still goes through the people who can assess the contract. You’ve removed a wait for the common case while preserving a place for a new judgment.\n\nNext, design the route for an experiment. Ask what information the team wants to use, who will see the output and what action the output can trigger. An experiment with invented examples and no customer contact can often follow a standard path. A trial that changes which customers get an offer needs a different conversation. Give the risk lead the power to call that conversation promptly and identify the executive who can accept a permitted exposure.\n\nNow tackle the surprise release. A team changed the wording on a return screen. Support agents were still using the old explanation. The problem may be as simple as the absence of a notification. Adding a formal approval by the head of support might delay every change without improving the information that agents receive. Ask the support lead which changes require updated instructions and include a check for those instructions in the release routine.\n\nHere’s a compact design for Riverbend.\n\nOnce a month, executives decide where to invest. Each week, product leads can change the order of funded work. The platform owner maintains the standard setups and handles technical exceptions. The risk lead brings specialists together before a consequential AI use goes live. If something dangerous happens tonight, the duty manager can stop it. Every quarter the operations chief checks where people waited, which permissions should have expired and whether customers were hurt.\n\nYou’ll notice several people in that design. How do we keep them from all reviewing the same issue? Break a request into the choices it contains. Funding a service belongs to the executives. Selecting an approved configuration can happen inside the platform rules. Authorizing a sensitive use is a separate decision. Put the answer to each choice in a place the others can read. Nobody needs to repeat a budget debate to check whether an account is configured correctly.\n\nThink about an exception. Riverbend gives a supplier temporary access to investigate a difficult fault. Record the permitted area, the person who can remove access and the time it ends. Have access end automatically where possible. When the supplier asks for more time, ask what remains unresolved. An extension deserves a fresh decision because yesterday’s reason may no longer apply.\n\nPilot the design with a single department. Time a routine request from submission to a usable answer. Watch a difficult request travel through the exception route. Ask somebody on the evening shift to report a potentially harmful use of a tool. If nothing happens until a monthly meeting, you’ve discovered a serious gap.\n\nAt the quarterly review, bring a few measures and a few stories. Compare time spent waiting with time spent investigating. Count decisions returned because evidence was missing. Ask whether any exceptions remained open after their reason disappeared. Include an example of a fast decision that went wrong. A short queue is a poor achievement if customers are paying for mistakes.\n\nGive someone the authority to retire a control. Perhaps supplier checks are now built into purchasing, yet the old committee continues to review every receipt. Ask the committee what it caught in the last quarter that the new process missed. If the answer is nothing, try sampling and set a date to reconsider.\n\nThat’s how you keep the page short. Each line earns its place by improving a choice people actually face. Each time you add a line, try it against a busy day, a missing approver and a request that sits exactly on the limit.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: design the model",
+      "concept": "Design a decision model for fictional Mill Creek Equipment, a regional rental firm with 600 employees. A branch manager promised faster delivery, finance froze hiring and dispatch started testing an assistant without telling anyone. The same dispatch team is supposed to improve reliability and absorb more orders. Separate the decisions behind those conflicts. For each one, choose the forum, name the person who can commit the firm and add a condition that protects customers. Test your design against a request that crosses two boundaries at once.",
+      "example": {
+        "title": "Dispatch decisions at Mill Creek Equipment",
+        "body": "The executive committee controls new spending and company promises. The product lead can reorder funded dispatch work. The platform owner supplies standard environments and access rules. The risk director chairs AI review for new uses. Mill Creek has $90,000 available. Weekend coverage costs $70,000 and a routing upgrade costs $60,000. An assistant could draft driver notes or determine who receives overtime. One vendor wants access to live routes."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Route the rental decisions",
+        "prompt": "Use Mill Creek’s charter. Route the specific choice in each item, even if another part of the proposal needs a separate decision.",
+        "categories": [
+          "Executive committee",
+          "Architecture guardrail",
+          "Product team",
+          "AI review"
+        ],
+        "items": [
+          {
+            "text": "Assess whether an assistant may rank drivers for overtime",
+            "category": "AI review"
+          },
+          {
+            "text": "Choose between weekend coverage and a routing purchase",
+            "category": "Executive committee"
+          },
+          {
+            "text": "Move a driver warning ahead of a cosmetic change",
+            "category": "Product team"
+          },
+          {
+            "text": "Choose the next dispatch usability test within budget",
+            "category": "Product team"
+          },
+          {
+            "text": "Provision the approved space for fictional routes",
+            "category": "Architecture guardrail"
+          },
+          {
+            "text": "Enforce the standard test account expiry",
+            "category": "Architecture guardrail"
+          },
+          {
+            "text": "Commit every branch to a new arrival guarantee",
+            "category": "Executive committee"
+          },
+          {
+            "text": "Evaluate an assistant that drafts driver notes",
+            "category": "AI review"
+          }
+        ],
+        "rationale": "Executives own money and promises. The product lead owns sequence and testing. The platform owner enforces standard setup and expiry. The risk director evaluates both new AI uses separately."
+      },
+      "check": [
+        {
+          "question": "Mill Creek gets a free trial that ranks drivers using live route histories. What remains unresolved after the fee is waived?",
+          "options": [
+            "Which branch budget should absorb the subscription fee",
+            "Whether the quote fits the purchasing limit",
+            "The price of the software subscription during the trial",
+            "Data sharing and use of rankings for pay"
+          ],
+          "answer": 3,
+          "rationale": "Free access settles the fee and related budget questions. It leaves exposure of live data and effects on workers unresolved."
+        }
+      ],
+      "narration": "A concrete crew rents a lift for Monday morning. Six people are standing at the site. The lift is across town. The branch manager promised an eight o’clock arrival because a screen showed an available machine. Dispatch knew there was no driver available until ten.\n\nYou’ve just taken over technology at Mill Creek Equipment. At your first meeting, three proposals arrive. Pay for weekend coverage so teams can stage equipment early. Buy better routing software. Let an artificial intelligence assistant choose which drivers get extra hours. Everyone wants an answer before another crew spends the morning waiting.\n\nHere are the facts you can rely on.\n\nThere are six hundred people at Mill Creek. Finance has frozen hiring. Dispatch has quietly started trying an assistant. The executives control spending and the promises made across branches. The product lead can rearrange work that’s already paid for. The platform owner sets access rules and the risk director reviews new uses of artificial intelligence. You have ninety thousand dollars. Coverage costs seventy thousand. Routing costs sixty thousand. And the supplier wants to see live routes before you buy.\n\nTake a moment to make your own first choice. Which decision belongs in the executive meeting? Which can somebody make this afternoon without asking the executives? Identify one action you’d stop until you know more. Try to name a person by role each time. If your answer is a department, ask who in that department can give the driver an answer.\n\nLet’s start with the money. Together the two purchases cost a hundred and thirty thousand dollars. That’s forty thousand above the available amount. A product lead can’t solve that gap by putting both items on a priority list. Ask the executive committee to choose what it’s willing to give up. Let the operations chief present the evidence and the committee chair record the decision under the agreed voting rule.\n\nWhat evidence would matter? Take the last twenty late deliveries and separate the ones with no driver from the ones where a driver lost time on the road. If most problems start before anybody turns a key, a faster route may do very little. If drivers regularly leave on time and then double back across town, the routing case becomes stronger. Ask whether weekend coverage is even feasible under the hiring freeze. It might require a different schedule or an explicit exception.\n\nThere’s also work the product team could do inside its current budget. The product lead can move a warning about driver availability ahead of a cosmetic change to the dispatch screen. Make that permission conditional on using existing data access and keeping a reliable way to dispatch manually. Test the warning with a branch employee. A warning that appears after the customer receives a confirmation comes too late.\n\nNow take the vendor’s request. A vendor wants to demonstrate routing with live locations. The platform owner can offer a standard environment with invented routes today. Live locations fall outside that permission. Identify who can evaluate the need to disclose them, which contract terms apply and how access would end. Don’t quietly move real records into a demonstration because someone called it a trial.\n\nThe assistant brings two distinct questions. Drafting a note for a dispatcher to check may be manageable with limited access and a comparison against the order. Assigning overtime affects people’s earnings. Ask the risk director to bring in workforce expertise and an independent reviewer. Require a way to challenge a mistaken assignment. Keep actual decisions with authorized people while the proposal is examined. Buying the assistant decides neither use.\n\nTry combining the last two issues. The supplier offers to rank drivers using live routes free of charge for a month. Which boundary did the discount change? It changed the cost. The data exposure and the effect on employees remain. Record two separate decisions. One concerns permission to share information. The other concerns permission to use a ranking in a staffing decision. Either one can stop the proposed trial.\n\nFinally, check the design against Monday morning. Who can tell the branch that an eight o’clock promise is unavailable? Give the dispatch supervisor authority to withhold confirmation until both the lift and a driver are secured. Let the branch offer the customer a later time or find a substitute. Track how many confirmed deliveries actually arrive within the promised window. Also track how many customers walk away because they can’t get a time. Otherwise refusing every difficult order could make performance look wonderful.\n\nIf your model only works when all four leaders are present, try it again on a holiday weekend. Choose deputies and make sure they can actually see the records they need.\n\nYou began with a crew waiting for a lift. End with an answer somebody can give that crew. Who can commit to an arrival time, what must they verify, and who steps in if the plan breaks down? A workable answer to those questions is a better test of your design than a perfect chart.",
+      "activityMinutes": 5
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Governance sets direction and limits, then checks results. Management delivers within those terms.",
+      "Make authority explicit for spending, priorities, shared services, service quality, acceptable exposure and accountability.",
+      "Give routine work a safe path, assign exceptions and reassess AI uses when their effects change."
+    ],
+    "next": "Visit the Module 3 page in Canvas for next steps and links before we turn to project costs and overruns in Module 4."
+  },
+  "presence": {
+    "overview": "The Module 3 overview video on Canvas introduces the scenario with Brett as board chair."
+  }
+}

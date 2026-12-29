@@ -1,0 +1,1319 @@
+{
+  "schemaVersion": 1,
+  "course": {
+    "code": "IS8034",
+    "title": "Big Data Integration",
+    "accent": "#B5001B"
+  },
+  "module": {
+    "id": "M05-events-and-streaming",
+    "title": "Data that doesn't wait for tonight's batch",
+    "estimatedMinutes": 142,
+    "overview": "Millrace's flash sale exposes the danger of stale stock and then the unexpected risks of faster messages. Learn how events reach independent consumers, how to handle repeats and disorder, how database changes reach the warehouse, and how to decide which business decisions deserve fresher data.",
+    "objectives": [
+      {
+        "text": "Explain publish and subscribe messaging, and compare Pub/Sub with Kafka.",
+        "bloom": "Understand"
+      },
+      {
+        "text": "Trace a change from a source database to a warehouse through change data capture.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Predict the effect of late, duplicate and out-of-order events on a running total.",
+        "bloom": "Analyze"
+      },
+      {
+        "text": "Decide how fresh the data needs to be, and what that freshness costs.",
+        "bloom": "Evaluate"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "the-last-jacket",
+      "title": "The jacket that sold twice",
+      "concept": "Module 1 introduced batch and event-driven integration. Here we investigate reliability after choosing events. A fast stock copy is not an authoritative reservation mechanism: checkout needs an atomic availability check and reservation (both happen together or neither does). Event consumers must handle repeats, missing changes, disorder and lateness. Faster transport alone does not make a result correct.",
+      "example": {
+        "title": "The last jackets (fictional)",
+        "body": "Millrace's one-hour sale begins at 10:00 with five available jackets. At 10:10 the store sells three; at 10:20 the web shop accepts four orders using the unchanged overnight figure. Assume no replenishment or other commitments.\n\n| Time | Website display | Actual uncommitted stock before web commitments |\n|---|---:|---:|\n| 10:00 | 5 | 5 |\n| 10:10 | 5 | 2 |\n| 10:20 | 5 | 2 |\n\nOnly two of the four web orders can be fulfilled from stock; two are excess commitments. Seven commitments against five jackets produce a shortage of two. In a later sale, switching to messages creates new problems: repeated deliveries inflate the counted sales, and delayed messages arrive after the reporting hour."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Three views of a delayed update",
+        "prompt": "A delayed warehouse dispatch notification reaches three users. Predict what each user needs to investigate.",
+        "items": [
+          {
+            "label": "Customer awaiting a parcel",
+            "content": "Whether the promised delivery is still achievable, not simply whether a dashboard refreshed."
+          },
+          {
+            "label": "Dispatch supervisor",
+            "content": "Whether the parcel was actually dispatched and whether the carrier has the correct instructions."
+          },
+          {
+            "label": "Billing analyst",
+            "content": "Whether the dispatch belongs in the approved billing population and reporting period."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A ticketing site refreshes its availability display every second. Two customers still reserve the same last seat. What control is missing?",
+          "options": [
+            "One step that both checks and reserves the seat",
+            "A longer history of the availability figures displayed",
+            "A separate display refresh for each customer on the site",
+            "A daily comparison of completed reservations against tickets"
+          ],
+          "answer": 0,
+          "rationale": "Atomic reservation prevents competing commitments. A longer history, separate refreshes and later comparisons may help other aspects but do not prevent the race."
+        },
+        {
+          "question": "A utility receives every meter message, but its reported usage is inflated. Which explanation remains possible?",
+          "options": [
+            "Some delivered readings were applied more than once",
+            "The source necessarily sent fewer readings than expected",
+            "The network necessarily lost the latest observation",
+            "The arrival clock always matches the measurement clock"
+          ],
+          "answer": 0,
+          "rationale": "Receiving every message does not establish exactly one business contribution. Repeated application can inflate usage; the other claims do not follow."
+        }
+      ],
+      "narration": "Imagine that Millrace Outfitters announces a flash sale on a jacket. Customers can buy it at a store or on the website. The business wants the two channels to share the same availability information. In the previous modules we explored how sources can describe different business facts, how to manage the transformations that connect them, and how to preserve grain when we prepare their data. \n\nOur fictional sale begins at ten in the morning. There are five jackets available. The website displays the number loaded by the overnight batch. A customer visiting a store buys three of those jackets. That leaves two. The website continues to show five because its analytical copy has not been refreshed. A few minutes later it accepts four commitments. The business has now promised seven jackets when it has only five available.\n\nThe shortage is two. Notice what we are counting. There are five actual units, three store sales and four accepted web commitments. We are not claiming that seven jackets somehow left the building. Two of the commitments cannot be fulfilled using the stock in this example. Somebody will need to obtain more inventory, substitute a product with the customer's agreement, or cancel a commitment. The delayed information has produced a practical consequence.\n\nA member of the team suggests sending a message whenever inventory changes. That is a reasonable candidate for reducing the delay in the website's copy. But there is a second requirement. The checkout process must not treat a recently displayed amount as permission to promise inventory. Two customers might see the same available quantity at almost the same moment. Both might attempt to buy it before either receives the other's update. An authoritative inventory service needs to check and reserve the available units as one controlled operation.\n\nThat distinction matters because an analytical copy and an operational decision have different responsibilities. A stream can help distribute information about a completed reservation. It can keep a display reasonably current and notify other processes. The reservation service is responsible for deciding whether the commitment can be made. A faster copy cannot replace that authority or provide atomicity by itself.\n\nNow imagine that Millrace implements an event-driven integration for its sales. During the next promotion the stock team receives changes much sooner, but the reconciliation still fails. Some messages are received more than once. A register loses its connection and sends several sales after the reporting period has ended. A report uses the time at which a message was processed rather than the time at which the sale occurred. Each of these issues has a different cause and requires a different safeguard.\n\nWe will use this situation to learn what the message system can and cannot promise. First we need to describe an event so another application knows what actually happened. Next we need a mechanism for several readers to receive relevant events independently. Then we need to understand what happens when a reader cannot confirm that it has completed its work. The result is not necessarily a straightforward sequence in which every operation occurs once and finishes immediately.\n\nThe delivery system has its own notion of a message. The business has a notion of a sale or another event. Those identities need not be the same. A producer that retries a publication can create more than one message for the same business event. A receiving application that retries its work can apply a single message more than once. We will distinguish those problems from two legitimate sales that happen to have identical product and quantity values.\n\nWe will also distinguish the time an event occurs from the time a processing system observes it. An hourly measure might need to be corrected if an earlier event arrives late. The team must agree on whether the first published total is provisional, how long it may be revised and how corrections reach its users. A dashboard that changes without explanation may make the business less confident in the data, even if it becomes more accurate.\n\nLater in the module we will look at changes that originate in a database rather than an application message. A warehouse copy may need to reflect inserted records, updated attributes and deletions. Reading the database's change history can provide information that periodic queries against its current rows cannot. That integration also needs a reliable starting point, progress monitoring and reconciliation.\n\nModule One asked whether a business decision justified fresher data. This module builds on that question. We will examine the additional work the organization takes on once it chooses an event-driven approach. We need to be able to explain the behavior of a message and predict how it affects a result before relying on that result for an important decision.\n\nAt the end we will return to Millrace's sale and propose an integration design that addresses the separate needs of checkout, store management and finance. We will not recommend continuous processing for every report. Our aim is to make the business decision timely enough and trustworthy enough, without buying complexity that the people using the information cannot put to work.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "what-is-an-event",
+      "title": "What an event says",
+      "concept": "An event records something that happened; a state describes a value at a particular version or time; a command requests an action. Treat a published business event as immutable; issue a linked correction when needed. Give it a stable event ID, business key, event time and explicit payload/schema contract. Retries reuse the business event ID even when transport IDs differ.",
+      "example": {
+        "title": "An application sale event",
+        "body": "Fictional message:\n```json\n{\n  \"event_id\": \"S501\",\n  \"event_type\": \"sale_completed\",\n  \"order_id\": \"M501\",\n  \"sku\": \"J41\",\n  \"quantity\": 2,\n  \"occurred_at\": \"2027-03-20T14:12:00Z\",\n  \"schema_version\": 1\n}\n```\nS501 identifies this sale event; its type describes the fact; M501 identifies the order; J41 identifies the product; quantity is two units; the UTC timestamp records occurrence; schema_version identifies the payload contract. Assume one stock location is established by the source contract. A retry keeps S501."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Fact, snapshot or request?",
+        "prompt": "Classify these messages from a bicycle rental service by their stated meaning.",
+        "categories": [
+          "Event",
+          "State",
+          "Command"
+        ],
+        "items": [
+          {
+            "text": "Bike B7 is currently available",
+            "category": "State"
+          },
+          {
+            "text": "A bike was returned at the depot",
+            "category": "Event"
+          },
+          {
+            "text": "Lock bike B7 at the station",
+            "category": "Command"
+          },
+          {
+            "text": "A rental agreement was canceled",
+            "category": "Event"
+          },
+          {
+            "text": "Extend the reservation if permitted",
+            "category": "Command"
+          },
+          {
+            "text": "The account's current balance is twelve dollars",
+            "category": "State"
+          }
+        ],
+        "rationale": "A state reports a value, an event records a completed occurrence, and a command requests action without asserting its success."
+      },
+      "check": [
+        {
+          "question": "A grocery supplier's sale events carry a quantity field. One publisher counts cases and another counts single units, and a combined total comes out wrong. What was missing from the event contract?",
+          "options": [
+            "A shorter name for the shared quantity field",
+            "An agreed unit of measure for the quantity",
+            "A faster way to deliver the sale events",
+            "A larger number type for the quantity value"
+          ],
+          "answer": 1,
+          "rationale": "Two publishers can use the same field name for different units, so the contract must say what the number measures. A new name, faster delivery or a larger number type leaves the mismatch in place."
+        },
+        {
+          "question": "A carrier previously published an incorrect parcel weight event. Several systems already consumed it. How should the producer communicate the repair?",
+          "options": [
+            "Change each receiving system's database directly",
+            "Republish the old event with an unrelated identity",
+            "Issue a linked correction with an agreed effect",
+            "Remove the parcel key from the original history"
+          ],
+          "answer": 2,
+          "rationale": "A new linked correction makes the intended repair visible to consumers. Local edits, unrelated duplicates and removing identity do not reliably correct downstream state."
+        }
+      ],
+      "narration": "An event is a record of something that happened. In business systems that might be a completed purchase, a parcel collected by a carrier or a payment posted to a ledger. The information can be sent to other applications so they can respond to that fact. Before we discuss the machinery that transports it, we need to establish what the record actually says.\n\nThere is an important difference between an event, a state and a command. A sale completed is an event. The available quantity of a product is a state, describing what is believed to be true at a particular point. A request to reserve a product is a command. It asks a responsible service to attempt an operation. A command does not prove that the operation succeeded. The service may reject it because the required stock is unavailable.\n\nConsider a warehouse that receives a message requesting a shipment. It should not immediately interpret that message as evidence that the shipment occurred. It must distinguish the request from confirmation of the completed activity. Similarly, a customer order may be placed, accepted, paid, canceled or fulfilled at different times. Each occurrence has its own meaning. \n\nOur example represents a completed sale from Millrace. It contains a property identifying the event itself. That identifier is intended to remain stable whenever the same business event is transmitted again. A producer might have to retry a publication after a network failure. If it uses the original event identifier, the consumer has information that can help distinguish the retry from a different sale.\n\nThe message also includes an event type. That tells the receiving application which contract describes the payload. A sale completed is not the same event as a reservation expired. Even when both records contain a product code and quantity, the intended effect can differ. For example, the expired reservation may release availability rather than consume it. Do not infer the direction of an inventory change solely from the presence of a quantity field.\n\nThe order identifier connects this event to a business entity. There may be several events associated with one order over its lifecycle. They share the order key but have distinct event identifiers. The product code identifies the product whose inventory is involved. In a production design the inventory identity might also include the location. \n\nThe quantity describes the number of units involved in the occurrence. We use a number rather than a formatted description because the consumers need a defined analytical value. The meaning of that number still requires a contract. A sale quantity might refer to units, cases or another business unit. Two publishers using the same property name do not necessarily use the same unit of measure. The checks and documented definitions from the earlier modules still apply.\n\nThe occurrence timestamp establishes when the business event happened. In the example it is expressed in coordinated universal time. This gives the receiving system a common reference for grouping records and comparing times across locations. The timestamp is not the moment at which a receiving application finally completes its processing. We will use both notions of time later, especially when messages are delayed.\n\nThe schema version identifies the contract used to interpret the payload. In Module Four we saw how applications can change the shape and meaning of documents. A consumer of events has the same problem. If a producer changes a field's representation, the receiving application must understand which version it is reading. Preserve compatible contracts during a transition, and make unsupported versions visible rather than silently interpreting them incorrectly.\n\nWhat happens if the producer discovers that it reported the wrong quantity? A published event is a record of what was communicated at that point. Other systems may already have processed it. Replacing an old file or editing a message in place cannot reliably undo every downstream effect. A correction should itself be communicated as an event, with an identifier and a reference to the occurrence it corrects. Its effect must be defined by the business contract.\n\nFor instance, a correction could reverse the original contribution and establish the approved replacement. Another design could publish the new authoritative state with a source version. These choices are different. The receiving systems need a consistent rule so they do not count both the original and replacement as independent activity. Retaining the relevant history also lets the organization explain why a previously published total changed.\n\nA useful event contract answers four practical questions. What occurred? Which business entity does it concern? When did the occurrence take place? How can we recognize the same occurrence if we see it again? Additional information such as a schema version or source sequence may be necessary for the particular workflow.\n\nThese questions are not merely documentation for programmers. They determine whether a manager can trust a running figure and whether a data engineer can repair a failed processing job. In the next sections we will see how events move among applications. The quality of the identity and business contract will determine what the readers can safely do with them.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "publish-and-subscribe",
+      "title": "Publish once, let many listen",
+      "concept": "Publishers send messages to a topic. Each unfiltered subscription has its own delivery and acknowledgment state; several workers on one subscription share its work. A new subscription normally receives future publications, not earlier ones; retained topic messages can be replayed with seek. Independence holds subject to shared quotas, retention and failures. See [Pub/Sub subscription overview](https://docs.cloud.google.com/pubsub/docs/subscription-overview) and [message replay](https://docs.cloud.google.com/pubsub/docs/replay-overview).",
+      "diagram": {
+        "title": "One topic, three readers",
+        "source": "flowchart TD\n  W[Web shop] --> T[Topic: sales]\n  R[Store registers] --> T\n  T --> A[Subscription: stock]\n  T --> B[Subscription: warehouse]\n  T --> C[Subscription: marketing]",
+        "steps": [
+          {
+            "text": "The **web shop** and the **store registers** publish each sale to one **topic**. They don't know who reads it.",
+            "highlight": [
+              "W",
+              "R",
+              "T"
+            ]
+          },
+          {
+            "text": "The **topic** gives the **stock** subscription its own copy of every message.",
+            "highlight": [
+              "T",
+              "A"
+            ]
+          },
+          {
+            "text": "The **warehouse** and **marketing** subscriptions each get their own copy from the same **topic**.",
+            "highlight": [
+              "T",
+              "B",
+              "C"
+            ]
+          },
+          {
+            "text": "If **marketing** stops for an hour, **stock** and **warehouse** carry on.",
+            "highlight": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Three readers during a promotion",
+        "body": "Fictional sales topic: stock, warehouse and marketing subscriptions exist before an hour containing 36 distinct publications. Stock and warehouse each successfully acknowledge all 36. Marketing acknowledges 12, then stops. Assuming adequate retention and no other deliveries acknowledged, marketing has 24 unacknowledged business messages left; delivery attempts may exceed that count. Stock and warehouse have no corresponding backlog from those 36."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Add an independent reader",
+        "prompt": "A logistics service already publishes departure events. A customs team needs its own complete future feed, independent of the dispatch workers. What should it request?",
+        "options": [
+          {
+            "text": "Join the existing dispatch worker pool",
+            "correct": false,
+            "feedback": "Workers share one subscription's deliveries."
+          },
+          {
+            "text": "Create an authorized separate subscription",
+            "correct": true,
+            "feedback": "This supplies independent delivery and progress."
+          },
+          {
+            "text": "Add another destination to each producer",
+            "correct": false,
+            "feedback": "The existing topic already provides fan-out."
+          },
+          {
+            "text": "Replay the dispatch worker's local output",
+            "correct": false,
+            "feedback": "That depends on another consumer's results."
+          }
+        ],
+        "rationale": "A separate subscription supplies independent progress for an authorized reader."
+      },
+      "check": [
+        {
+          "question": "An insurance notification consumer is slow, but the fraud consumer uses a different subscription to the same topic. What can the fraud team ordinarily do?",
+          "options": [
+            "Pause until the notification consumer catches up",
+            "Continue its own deliveries and acknowledgments",
+            "Acknowledge notifications on the other subscription",
+            "Read only events the notification consumer has completed"
+          ],
+          "answer": 1,
+          "rationale": "Subscriptions track progress separately, subject to shared service limits. One reader's acknowledgment does not control another's."
+        },
+        {
+          "question": "A weather publisher has no topic retention. A new subscription is created after yesterday's messages were published. What should the reader expect by default?",
+          "options": [
+            "Every publication since the topic was created",
+            "Future publications after its subscription exists",
+            "Previously acknowledged events from another subscription",
+            "Yesterday's entire feed reconstructed from topic metadata"
+          ],
+          "answer": 1,
+          "rationale": "Without retained older topic messages and replay, a new subscription starts with future publications. Other subscriptions and metadata are not historical archives."
+        }
+      ],
+      "narration": "We have described an event as a record of a business occurrence. Now consider how many parts of an organization may need that record. Millrace's store register and website both produce sales information. The inventory team needs to reflect completed sales in an availability copy. The warehouse needs information for fulfillment. The marketing team may want to summarize activity during a promotion. A single occurrence can be useful to several different readers.\n\nOne approach would be to create a separate connection from each source to each reader. The source would need to know where to send the information, and every new consumer could require a change to the producer. This resembles the point-to-point integration problem from Module One. As the number of connections increases, the teams need to coordinate more endpoints and failure behavior.\n\nPublish and subscribe messaging introduces an intermediary. A publisher sends messages to a named topic. The topic provides a logical destination for a particular stream of information. Consumers establish subscriptions that identify the messages they want to receive. The producer can publish to the topic without implementing a separate connection to every authorized reader. \n\nLook at the diagram. Both the web shop and the store registers publish their sales to one topic. The stock subscription receives the messages relevant to its consumer. The warehouse subscription receives its own deliveries. The marketing subscription receives its own deliveries as well. Each subscription maintains its own acknowledgment state. One team confirming that it has completed its work does not confirm completion for another team.\n\nOur example describes an hour containing thirty-six distinct messages. The stock and warehouse readers each successfully acknowledge all thirty-six. The marketing reader processes and acknowledges twelve before stopping. It has twenty-four of those business messages remaining to acknowledge, assuming retention is sufficient. There may have been additional delivery attempts, so a count of attempts is not necessarily the same as the number of distinct messages remaining.\n\nThe other two subscriptions do not need to wait for marketing to finish. Their acknowledgment state is separate. A temporary failure in one consumer need not prevent the other consumers from doing their work. Of course, the service and the underlying organization can still have shared resource limits, permission failures or wider outages. Independence does not mean that no common dependency exists.\n\nThere is a distinction between three subscriptions and three workers receiving from one subscription. Imagine that the warehouse workload becomes large enough to require several worker processes. Those workers can share the work associated with the warehouse subscription. They are not each meant to receive an independent complete copy for separate business purposes. If each application needs to process every applicable message independently, arrange separate subscriptions rather than treating a group of workers as separate readers.\n\nWhat happens when a new reader appears? Suppose the loss-prevention team wants to receive future sale events. It can establish an authorized subscription to the existing topic. The publisher does not ordinarily need to change its routing logic for that reader. It may need to change the contract if the new use requires information that was never published, and access to the existing information still needs approval.\n\nA new subscription does not ordinarily receive all the messages ever published to a topic. By default, it receives messages published after the subscription exists. Topic message retention can make earlier messages available for replay, within the configured period, using the supported seek behavior. Retention and replay are deliberate configuration and recovery choices, not a promise of a permanent historical archive.\n\nThat matters if a team wants to reconstruct an old report. A subscription created today cannot automatically reconstruct last month's activity. The required information may be outside the retention window. An authorized historical event store or another source may be needed to initialize the consumer. Once the consumer has caught up, it can continue receiving new events through its subscription. The initial history and the continuing messages need a clear boundary to avoid gaps or overlap.\n\nPub/Sub supports different ways for messages to reach a subscriber. A consumer may pull messages when it is ready to process them, or a configured push endpoint can receive messages through requests initiated by the service. There are also export subscription arrangements. These delivery modes have different implementation details. For this course, focus on the shared concepts of publisher, topic, subscription and independent progress.\n\nAn important management responsibility is to know who consumes the information. A producer might not maintain a direct connection to every reader, but changes to the schema or meaning can still affect those readers. A shared event contract should have an owner and a method for notifying affected consumers. The organization must also control which identities can publish, subscribe and access sensitive payloads.\n\nThe value of messaging is not just speed. It gives applications a way to communicate facts without requiring every recipient to complete its work at the same moment. That helps a business introduce new uses and recover individual consumers. In the next section we will look at the mechanism that establishes a reader's progress, and why it can cause the same message to be delivered again.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "acknowledge-and-redeliver",
+      "title": "Did you get that? Acknowledgment",
+      "concept": "Acknowledge after durable, successful handling. If acknowledgment is not confirmed, Pub/Sub may redeliver, including after an acknowledgment deadline expires. Default delivery is at least once, subject to retention and delivery configuration; no global order is promised. Use bounded retries and a configured dead-letter topic for persistent failures. Exactly-once delivery is conditional (pull, supported regional scope, successful acknowledgment); publisher duplicates and external side effects still require safeguards. See [exactly-once delivery](https://docs.cloud.google.com/pubsub/docs/exactly-once-delivery).",
+      "diagram": {
+        "title": "Why a message comes back",
+        "source": "flowchart TD\n  P[Message delivered] --> S[Subscriber saves the sale]\n  S --> Q{Acknowledged in time?}\n  Q -->|Yes| D[Done]\n  Q -->|No| P",
+        "steps": [
+          {
+            "text": "A **message is delivered**, and the **subscriber saves the sale**.",
+            "highlight": [
+              "P",
+              "S"
+            ]
+          },
+          {
+            "text": "After the **subscriber saves the sale**, it attempts to acknowledge the delivery. Did the acknowledgment succeed within its deadline?",
+            "highlight": [
+              "S",
+              "Q"
+            ]
+          },
+          {
+            "text": "A successful acknowledgment marks the delivery **done**; default at-least-once delivery can still produce repeats.",
+            "highlight": [
+              "Q",
+              "D"
+            ]
+          },
+          {
+            "text": "If the acknowledgment is not confirmed, the **message can be delivered** again, even though the sale was already saved.",
+            "highlight": [
+              "Q",
+              "P"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Saved but not acknowledged",
+        "body": "Fictional inventory copy starts at 17 units. A completed sale of 3 units arrives. First durable update: 17−3=14. The worker crashes before acknowledgment. Redelivery triggers a naive second update: 14−3=11, although the correct copy is 14. If the event ID and state update are committed together, redelivery sees the prior event, leaves stock at 14 and acknowledges it."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Handle a document notification safely",
+        "prompt": "A records service consumes a notification to register a document. Arrange its simplified safe-handling sequence.",
+        "items": [
+          "Receive the notification",
+          "Check the stable event identity under a concurrency-safe protocol",
+          "Commit the registration and handled identity durably",
+          "Acknowledge successful handling"
+        ],
+        "rationale": "The result and occurrence identity are committed before acknowledgment, allowing safe retries after a failure."
+      },
+      "check": [
+        {
+          "question": "A subscriber confirms receipt of an expense event before storing its ledger contribution. It crashes immediately afterward. What is the risk?",
+          "options": [
+            "The contribution is lost, with no redelivery due",
+            "The expense automatically appears twice in the ledger",
+            "The topic removes every other consumer's copy",
+            "The business event acquires a later occurrence time"
+          ],
+          "answer": 0,
+          "rationale": "Early acknowledgment can prevent ordinary redelivery of work that was not saved. It does not automatically duplicate the expense, acknowledge other subscriptions or change event time."
+        },
+        {
+          "question": "An image-indexing subscriber saved its result but receives the same delivery again. Which evidence would explain that behavior?",
+          "options": [
+            "A different image was uploaded by the producer",
+            "The image's business identifier changed after processing",
+            "A new subscriber was created for another department",
+            "The original acknowledgment was never confirmed"
+          ],
+          "answer": 3,
+          "rationale": "A missing or unsuccessful acknowledgment can make a message eligible for retry after durable work. A new image, changed business identity or unrelated subscription does not explain this repeated delivery."
+        }
+      ],
+      "narration": "A message delivery is not necessarily evidence that the receiving application completed its business work. Suppose a worker reads a completed sale and needs to update a stock copy. Reading the message, saving the result and informing the messaging service of completion are separate operations. The failure behavior depends on what happens between them.\n\nIn Pub/Sub a subscriber acknowledges a delivered message to indicate that it has handled the delivery. A pull subscriber can send an acknowledgment after performing its work. The service uses its subscription state to determine which messages remain eligible for delivery. A delivery has an acknowledgment deadline. If the service does not receive a successful acknowledgment, the message can become eligible for redelivery. A client can extend the deadline within supported behavior while work continues.\n\nThis creates a useful recovery mechanism. A worker might stop unexpectedly before it finishes processing a record. Another worker can receive the message and attempt the work. Without such a mechanism, a temporary interruption could leave some deliveries unprocessed without an obvious way to recover them. The application still needs to respect retention limits and handle messages that repeatedly fail.\n\nNow consider a slightly different failure. A worker receives a message, saves its result successfully and then stops before acknowledging the delivery. From the perspective of the application's destination, the business operation already occurred. From the perspective of the messaging service, it has not received confirmation. The service may deliver the message again. \n\nLook at the example. The inventory copy contains seventeen units. The message describes a sale of three. The worker subtracts those units and saves fourteen. Before acknowledging the message, it crashes. A replacement worker receives the same occurrence and, without any protection, subtracts three more. The copy now says eleven. The business has not sold another three units. The second subtraction is an unintended effect of repeated processing.\n\nThe diagram shows the decision from the perspective of delivery. If acknowledgment arrives successfully, the delivery is considered complete under the configured service behavior. If confirmation is not received in time, the service may send the message again. With default at-least-once delivery, duplicate deliveries are possible even under ordinary running conditions. A successful acknowledgment in the default mode is not a universal promise that the message can never be redelivered.\n\nWhat if we acknowledge as soon as we receive a message instead? That would reduce some opportunities for redelivery, but it introduces the opposite risk. Suppose the worker acknowledges and then stops before saving the stock change. The delivery may no longer be offered for ordinary processing, while the business result was never recorded. An application can lose an intended contribution even though the service has successfully delivered the message.\n\nThe safe design needs to connect durable work with a record of the business occurrence that was handled. If the destination can commit the state update and the processed event identity as one transaction, a subsequent delivery can recognize the original result. It can leave the state unchanged and acknowledge the delivery. A separate non-atomic check followed by an update is not sufficient when multiple workers might race or a failure might occur between the writes.\n\nSome operations interact with external systems rather than one transactional database. A subscriber might request a payment or send a notification. The external system may need to accept an idempotency key, which is an identifier that lets it recognize a repeated request, or supply another reliable way to establish whether the operation already happened. No messaging acknowledgment alone provides a distributed transaction spanning arbitrary services. We will examine idempotent handling more closely when we discuss repeated events.\n\nSometimes a message cannot be processed despite several attempts. Its schema might be unsupported or a required reference might be permanently invalid. Repeatedly retrying that record can consume resources and delay useful work. A configured dead-letter topic can provide a destination for messages that cannot be delivered or acknowledged after the relevant attempts. The team must monitor that destination, determine the cause and provide an authorized recovery process. Moving a failed message does not make its business contribution correct.\n\nGoogle Pub/Sub also offers an exactly-once delivery feature for supported pull subscriptions. Within its documented regional scope, a successfully acknowledged message is not redelivered under that guarantee. The client must handle acknowledgment outcomes and deadline behavior appropriately. This feature does not prevent a publisher from publishing two distinct messages describing the same event. Nor does it ensure that an arbitrary downstream business operation was performed exactly once.\n\nFor a manager evaluating a proposal, the useful question is what has actually been guaranteed. Is the service confirming receipt or durable processing? Can the same business occurrence reach the destination several times? How does the destination recognize completed work after an interruption? What happens if the message is still invalid after repeated attempts?\n\nThe distinction between message delivery and business effect is foundational. A retry is often a valuable recovery feature, not a defect to eliminate. Design the work so that a retry does not introduce an additional contribution. Then acknowledge according to the processing contract. That way the system can recover from an interruption without turning a single occurrence into several business events.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "pubsub-and-kafka",
+      "title": "Pub/Sub or Kafka?",
+      "concept": "Kafka and Pub/Sub both support asynchronous publication and independent readers. Kafka retains records in ordered partitions; consumer groups track offsets and share partition work. Pub/Sub tracks acknowledgments per subscription and abstracts partition sizing. Both support replay within retention. Managed Kafka exists, including [Google Cloud Managed Service for Apache Kafka](https://docs.cloud.google.com/managed-service-for-apache-kafka/docs/overview). See [Apache Kafka documentation](https://kafka.apache.org/documentation/) and [Google's comparison](https://docs.cloud.google.com/pubsub/docs/choose-pubsub-kafka).",
+      "example": {
+        "title": "Two viable decisions",
+        "body": "| Fictional company | Requirements | Initial recommendation |\n|---|---|---|\n| Harbor Paper | Existing Kafka applications, retained partition logs, established offset recovery and compatible connectors | Evaluate managed Kafka to preserve the application contract |\n| Willow Theater | New Google Cloud services, independent delivery acknowledgments, variable demand and no need to manage partition sizes | Evaluate Pub/Sub to reduce broker capacity planning |\n\nBoth require permissions, retention policies, monitoring and safe downstream processing. No price or throughput ranking is implied."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Recognize the contract",
+        "prompt": "Classify each documented feature by its primary messaging interface.",
+        "categories": [
+          "Pub/Sub",
+          "Kafka",
+          "Both"
+        ],
+        "items": [
+          {
+            "text": "A consumer selects a position within a retained partition",
+            "category": "Kafka"
+          },
+          {
+            "text": "Independent logical readers can consume a common publication",
+            "category": "Both"
+          },
+          {
+            "text": "A subscription maintains individual delivery acknowledgment state",
+            "category": "Pub/Sub"
+          },
+          {
+            "text": "A producer publishes records to a named topic",
+            "category": "Both"
+          },
+          {
+            "text": "Ordinary consumer groups assign topic partitions to members",
+            "category": "Kafka"
+          },
+          {
+            "text": "The application does not size topic partitions",
+            "category": "Pub/Sub"
+          }
+        ],
+        "rationale": "Kafka exposes partition positions and group assignment; Pub/Sub exposes subscription acknowledgment state and abstracts partition sizing. Both support topics and independent consumption."
+      },
+      "check": [
+        {
+          "question": "A Kafka consumer records an offset after writing a derived result. What does the offset identify?",
+          "options": [
+            "Its progress within a particular partition",
+            "The business time at which the result occurred",
+            "The number of independent subscriber groups",
+            "The identifier of every record in the topic"
+          ],
+          "answer": 0,
+          "rationale": "The offset is a position in one partition. It is neither a global business identity nor a timestamp or group count."
+        },
+        {
+          "question": "A media company must rebuild a derived index after a software defect. Its architect compares Kafka and Pub/Sub. Which condition matters for replay in either service?",
+          "options": [
+            "Every consumer must use the same progress marker",
+            "The required records must still be retained",
+            "The original producer must resend the entire topic",
+            "The readers must share one consumer identity"
+          ],
+          "answer": 1,
+          "rationale": "Both services can replay eligible retained records, using different mechanisms. Shared progress or identity is unnecessary; producer retransmission is not inherently required."
+        }
+      ],
+      "narration": "The two technologies in this section solve related communication problems. Both let a producer publish information without directly connecting to each receiving application. Both can support several independent consumers. They are not identical, and the choice should be based on the requirements of the workload and the organization's existing capabilities.\n\nKafka represents a topic as a log divided into partitions. Think of each partition as a sequence of records to which new records are appended. Each record has a position within its partition, called an offset. A consumer can use that position to establish where it has reached in the sequence. The offset is local to that partition. It is not a timestamp or an identifier that orders every record in the entire topic.\n\nConsumers can be organized into groups. In the ordinary consumer group model, the available partitions are assigned among the group's members. A member reads its assigned partitions. Adding members can increase the available processing capacity up to the limits of the assignment and workload. Another consumer group can independently read the same retained records. The two groups can make progress at different rates.\n\nImagine that a team needs to rebuild a derived result. If the relevant records are still retained, a Kafka consumer can seek to an earlier position and read them again. The team must establish the correct starting position and ensure that repeated processing is safe. Log retention is a policy, not an unlimited guarantee that every historical record remains available. A compacted topic may also retain a different representation of history from a topic maintained as a complete chronological event log.\n\nPub/Sub presents a different model. A publisher sends a message to a topic, and subscriptions track their own deliveries and acknowledgments. The consumer generally does not manage offsets within user-defined partitions. It can concentrate on its own processing and acknowledgment responsibilities. The service can deliver messages to multiple workers in a subscription, subject to configuration and quotas.\n\nPub/Sub also supports retaining and replaying messages under supported settings. For instance, a subscription can seek to a supported timestamp or snapshot. That mechanism differs from choosing a Kafka partition offset, but both systems have ways to revisit eligible retained information. A comparison that says one system can replay and the other cannot would be misleading.\n\nConsider the two fictional companies in the table. Harbor Paper already has a group of applications built around Kafka. Its recovery procedure uses partition positions and its engineers maintain compatible connectors. A migration to a different service would require reviewing those contracts and changing how progress and recovery are represented. A managed Kafka deployment may let the company reduce infrastructure administration while preserving much of its existing programming model.\n\nWillow Theater is starting a new set of applications on Google Cloud. The team needs independent subscribers and expects demand to vary. It does not have an established Kafka application estate. Pub/Sub is a reasonable candidate because it abstracts broker and partition sizing from the application team. The team still needs to design its event identities, permissions, retention, failure handling and monitoring.\n\nDo not assume that choosing Kafka always means purchasing and operating servers yourself. Managed Kafka services exist, including one on Google Cloud. Those services can take responsibility for substantial parts of the underlying infrastructure. The customer still needs to make relevant decisions about cluster capacity, partition design and application behavior. The exact division of responsibility depends on the service.\n\nSimilarly, do not interpret the term managed as an assurance that no operational work remains. Pub/Sub consumers still need to handle failures, monitor unacknowledged messages and respect quotas. The organization must decide how long to retain information and how to recover a consumer that falls behind. A well-operated managed service can reduce particular infrastructure obligations without eliminating application responsibilities.\n\nOrdering is another consideration. Kafka's log has order within a partition. Pub/Sub supports ordering for messages with the same ordering key when the required settings and publishing conditions are met. Neither arrangement should be interpreted as a promise that unrelated events everywhere in a distributed system are delivered in the order in which they occurred. The next section examines why that distinction matters for business state.\n\nWhen evaluating the tools, ask what existing applications expect from the messaging interface. How do they identify progress? What recovery boundary do they use? How much of the retained history must remain available? Which entities need ordered handling? Who will operate the platform and the consumers? A team familiar with one environment may have valuable tested procedures that would be expensive to replace.\n\nPricing and performance depend on the deployment, traffic, storage, operations and service configuration. A useful comparison uses representative workload measurements and current pricing information. Do not infer the cheapest or fastest choice from a product name or an architecture picture. Nor should the course require students to configure an additional platform merely to understand its design.\n\nThe principle is to choose the communication contract and operating model that meet the business requirement. Both tools can be appropriate. We are learning enough of their architecture to ask the right questions when an organization proposes one of them.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "order-and-keys",
+      "title": "Order is only promised in lanes",
+      "concept": "Ordering guarantees are scoped. Pub/Sub can preserve service-received order for a key when ordering is enabled and publishing conditions are met; Kafka orders records within a partition. Neither fixes incorrect source order. Choose a key covering the entity whose changes depend on one another. A hot key limits parallelism; too-fine keys split dependent changes. Use source versions for state updates. See [Pub/Sub ordering](https://docs.cloud.google.com/pubsub/docs/ordering).",
+      "example": {
+        "title": "An order is canceled before an older update arrives",
+        "body": "Fictional M502 source sequence: version 1 placed (2 units); version 2 changed (3 units); version 3 canceled (0 units). Arrival sequence: v1, v3, v2. A naive last-arrival state becomes active for 3 units instead of canceled for 0. Publish the correctly sequenced changes using M502 as the ordering key, with the required service settings; also reject older versions at the destination. Final state is canceled even if an older version is replayed."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose the lane",
+        "prompt": "A hotel system publishes room availability updates from several properties. Every update belongs to one property-room combination; unrelated rooms may proceed independently. Which ordering key fits?",
+        "options": [
+          {
+            "text": "The hotel chain identifier",
+            "correct": false,
+            "feedback": "This unnecessarily serializes unrelated rooms."
+          },
+          {
+            "text": "A unique ID for each update",
+            "correct": false,
+            "feedback": "Distinct events for one room need a shared scope."
+          },
+          {
+            "text": "The update's calendar date",
+            "correct": false,
+            "feedback": "A room's updates may cross date boundaries."
+          },
+          {
+            "text": "The property and room identifiers",
+            "correct": true,
+            "feedback": "This groups changes to the same state."
+          }
+        ],
+        "rationale": "Scope ordering to the business entity whose state must be updated consistently."
+      },
+      "check": [
+        {
+          "question": "A delivery stream uses depot ID as its Pub/Sub ordering key with ordering enabled. Which sequence is not established by that setting?",
+          "options": [
+            "Service-received order of updates sharing one key",
+            "Delivery order within one supported ordering scope",
+            "The relative order of messages within the same key",
+            "Business occurrence order across different depots"
+          ],
+          "answer": 3,
+          "rationale": "Ordering keys do not establish a global order across depots. Even within a key the service order is not necessarily original business occurrence order."
+        },
+        {
+          "question": "A service routes every independent device's update through one ordering key. What drawback should its architect investigate?",
+          "options": [
+            "The messages no longer contain business identifiers",
+            "All updates become indistinguishable duplicate events",
+            "Unrelated work is constrained to one ordered lane",
+            "The consumers can never recover a retained message"
+          ],
+          "answer": 2,
+          "rationale": "One broad ordering scope can constrain parallel work. It does not remove IDs, make events duplicates or inherently prevent replay."
+        }
+      ],
+      "narration": "When we receive records from a distributed system, their arrival order may differ from the order of the business occurrences. Several producers can publish at different rates. A network interruption can delay an earlier message. A worker can retry a delivery while another worker completes later work. An application that updates a business state must understand which order matters.\n\nConsider a Millrace purchase. It is placed, then modified, then canceled. The first occurrence establishes an order for two units. The second changes it to three. The final occurrence cancels the commitment. These are not three independent additions to a total. They describe successive versions of the state of the same order.\n\nSuppose a consumer receives the original placement, then the cancellation, then the modification that was delayed. If it simply replaces the current state with whatever it read most recently, it first records two units, then zero, then three. The latest result says that the order is active, even though the source has canceled it. The arrival sequence has changed the meaning of the result.\n\nOne approach to this problem is to arrange related messages into an ordering scope. In Pub/Sub this can be an ordering key. When the relevant feature is enabled and the documented publishing conditions are met, messages associated with a particular key are delivered in the order in which the service receives them. Messages associated with different keys are not guaranteed to follow a common order.\n\nIn Kafka the ordering scope is the partition. A producer can use a key to arrange for related records to be written to the same partition under a suitable partitioning strategy. Records in a partition have a defined log order. A consumer can read that sequence. The application's own processing design must preserve the required effects; assigning concurrent asynchronous work can otherwise undermine the ordering of completed side effects.\n\nFor the purchase in our example, the order identifier is a natural key. The placement, change and cancellation all belong to the same order. We can retain order where it is important without requiring every occurrence across Millrace to pass through one global sequence.\n\nThere is an important qualification. An ordered service does not necessarily receive the original occurrences in the correct business sequence. A producer could send a cancellation before a previously failed modification finally reaches the service. The service might preserve the order in which those publications arrived, while the business version sequence differs. Ordering at the transport layer is valuable, but it is not a substitute for defining source sequence.\n\nA consumer can compare an incoming version with the most recent source version already applied to the order. If it has applied the cancellation at version three, the earlier modification at version two cannot replace that state. Such a comparison needs reliable source-defined ordering and a concurrency-safe update. It can also protect against replay during recovery.\n\nThink about selecting the ordering key for a more complex workload. If the business requires ordered changes for each stock item at each location, the key might identify the item and location together. If the requirement concerns an order's lifecycle, the key should identify the order. Choose the scope based on the entity whose changes depend on one another, rather than merely choosing a convenient field that appears in the message.\n\nA key that is too broad can reduce the amount of work that can proceed independently. Suppose every update uses a single key for the whole company. The system may need to serialize a large population of otherwise unrelated operations. A slow or failing event can delay work that has no business relationship with it. Kafka's partition-level ordering can similarly constrain a consumer group's parallelism when all relevant records are routed to one partition.\n\nA key that is too narrow creates another risk. If every event receives a unique ordering key, the placement and cancellation of the same order need not share any delivery order. We have retained uniqueness of the key but lost the relationship that motivated ordering. The event identifier serves a different purpose from an ordering key. Do not confuse the two.\n\nSome keys can also receive substantially more activity than others. In Module Three we saw how an uneven distribution can make one task disproportionately expensive. An unusually busy ordering key or partition creates a related operational concern. Additional workers may not speed up a sequence whose ordering requirements limit concurrent work. Monitor the actual distribution and investigate whether the business permits a different decomposition.\n\nFinally, distinguish between the order needed to reconstruct an eventual correct state and the order needed to take an irreversible action. Ignoring an old status may repair a display, but it cannot undo a shipment that was already sent incorrectly. A consumer performing an operational action needs appropriate authorization and state checks. Its correctness cannot rest only on a convenient arrival order.\n\nThe goal is not to impose one universal order on every event. Identify the smallest business scope that requires coordinated changes, verify the actual service guarantee and preserve the source sequence where it matters. That gives us a defensible combination of correctness and parallel work.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "two-clocks",
+      "title": "Two clocks: happened and arrived",
+      "concept": "Event time describes when the business occurrence happened; processing time describes when a particular processing step handles it. Record both with a clear definition; arrival at ingestion is one observable processing boundary. Use UTC timestamps and explicit reporting time zones. Delays can shift processing-time totals without shifting event-time totals.",
+      "diagram": {
+        "title": "One sale, two times",
+        "source": "flowchart LR\n  S[Sale at 1:58] --> O[Register offline]\n  O --> A[Arrives at 3:10]\n  S --> H1[Counted at 1 o'clock by event time]\n  A --> H2[Counted at 3 o'clock by arrival]",
+        "steps": [
+          {
+            "text": "A **sale at 1:58** happens while the **register is offline**.",
+            "highlight": [
+              "S",
+              "O"
+            ]
+          },
+          {
+            "text": "The **register** reconnects, and the sale **arrives at 3:10**.",
+            "highlight": [
+              "O",
+              "A"
+            ]
+          },
+          {
+            "text": "By event time, the **sale at 1:58** is **counted at 1 o'clock**.",
+            "highlight": [
+              "S",
+              "H1"
+            ]
+          },
+          {
+            "text": "By arrival time, the sale that **arrives at 3:10** is **counted at 3 o'clock**.",
+            "highlight": [
+              "A",
+              "H2"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "An offline register reconnects",
+        "body": "Fictional times in UTC; each row is one sale. Arrival means first successful ingestion for this example.\n\n| Sale | Event time | Arrival |\n|---|---|---|\n| S61 | 13:42 | 15:08 |\n| S62 | 13:55 | 15:09 |\n| S63 | 14:06 | 15:11 |\n\n| Hour beginning | Event-time count | Arrival-time count |\n|---|---:|---:|\n| 13:00 | 2 | 0 |\n| 14:00 | 1 | 0 |\n| 15:00 | 0 | 3 |\n\nTotal 3 under either clock after all arrive. Delays: 86, 74 and 65 minutes. The diagram separately illustrates a 13:58 sale arriving at 15:10 (72 minutes)."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the clock",
+        "prompt": "Classify the timestamp needed for each stated measure.",
+        "categories": [
+          "When it happened",
+          "When it arrived"
+        ],
+        "items": [
+          {
+            "text": "When residents submitted permit applications",
+            "category": "When it happened"
+          },
+          {
+            "text": "When the message ingestion service was busiest",
+            "category": "When it arrived"
+          },
+          {
+            "text": "When a courier actually collected a package",
+            "category": "When it happened"
+          },
+          {
+            "text": "When a warehouse receiver first observed telemetry",
+            "category": "When it arrived"
+          },
+          {
+            "text": "When the integration worker began handling an alert",
+            "category": "When it arrived"
+          },
+          {
+            "text": "When a customer actually authorized payment",
+            "category": "When it happened"
+          }
+        ],
+        "rationale": "Business occurrence measures use event time; measurements of integration workload use the defined arrival or processing boundary."
+      },
+      "check": [
+        {
+          "question": "A fleet report groups refueling by the time a warehouse receives each record. Drivers need a report of fuel purchased during their shift. What change addresses the mismatch?",
+          "options": [
+            "Group by the dashboard's publication time",
+            "Group by purchase occurrence time and shift boundaries",
+            "Group by the time the subscriber acknowledges each record",
+            "Group by the order in which files were named"
+          ],
+          "answer": 1,
+          "rationale": "The shift measure belongs to the occurrence clock and its agreed boundaries; the other clocks describe integration or presentation."
+        },
+        {
+          "question": "A claims team wants to rebuild its hourly incident measure and measure ingestion delay. Which fields must it preserve?",
+          "options": [
+            "The occurrence time and the ingestion time",
+            "The latest ingestion hour and the source table name",
+            "The report publication date and message size",
+            "The subscriber name and a daily processing count"
+          ],
+          "answer": 0,
+          "rationale": "Both timestamp boundaries are needed to reconstruct the event hour and calculate elapsed time. The other fields omit essential timing information."
+        }
+      ],
+      "narration": "When you look at a business report organized by hour, you might assume that its time field describes when the business activity happened. In a distributed integration, there may be several relevant timestamps. If we do not define which one is used, the report can tell a different story from the one its reader expects.\n\nEvent time is the time of the occurrence described by the record. For a sale, the business may define that as the time the transaction was completed at the register. Processing time is the time at which a particular system processes the record. A system can also record when it first receives the event, when it saves it and when it publishes a derived result. Those are distinct points along the path. In this example we use the first successful ingestion time as the arrival clock.\n\nImagine a register at a Millrace store losing its network connection. The register can still record sales under its authorized offline procedure. The messages remain local until the connection is restored. Once the network returns, the register sends its accumulated records to the receiving system. Those sales did not all occur at the moment the connection was restored.\n\nLook at our fictional timeline. One sale happens at thirteen forty-two and another at thirteen fifty-five. A third happens at fourteen oh six. The receiver observes them at fifteen oh eight, fifteen oh nine and fifteen eleven respectively. The first record spends eighty-six minutes between occurrence and arrival. The second spends seventy-four minutes and the third sixty-five.\n\nIf we count the sales by occurrence hour, the hour beginning at thirteen contains two. The hour beginning at fourteen contains one. The hour beginning at fifteen contains none of these occurrences. If we count by arrival hour instead, the first two hours contain zero observed arrivals and the third contains all three. Both totals equal three once all the records have arrived, but their distribution across time differs.\n\nWhich distribution is correct? That depends on the question. A store manager wants to know when customers actually purchased items. The occurrence clock is the appropriate starting point for that measure. A platform engineer may want to know when the ingestion system experienced a surge of messages. The arrival clock describes that workload. Neither clock is inherently superior for every purpose.\n\nThe diagram follows one more sale. It happens at one fifty-eight and arrives at three ten. The event belongs in the hour beginning at one under the business clock. It belongs in the hour beginning at three under the arrival clock. Moving the record into the arrival hour does not change the business occurrence; it changes the question answered by the report.\n\nAn event-time report creates a challenge when a period has ended but its records have not all arrived. Suppose a dashboard publishes the count at the end of each hour. At fourteen, the receiving system may not yet know about the two offline sales. The team has to decide whether the displayed figure is provisional and when it can be corrected. We will explore windows and late-event rules shortly.\n\nBoth clocks need to be retained if the organization wants to investigate delays and rebuild a report. A timestamp supplied by the producer can help reconstruct the business population. An ingestion timestamp can reveal transport and processing delay. If we retain only the latter, reconstructing the occurrence hour may be impossible. If we retain only the former, we may not know whether the integration met its delivery objective.\n\nTime zones are another source of mistakes. Two stores may operate in different local time zones. A timestamp without its offset or an agreed interpretation can be ambiguous. Use a common UTC representation for instants and record the information necessary to interpret a business-local reporting date. An hourly report for a particular store might need to convert the timestamp to the store's reporting time zone before grouping.\n\nDaylight saving changes can make local clock labels repeat or skip. A local hour is not always an unambiguous identifier of a time interval. Specify how the reporting system identifies intervals and handles those transitions. We do not need to memorize conversion functions in this section; the requirement is to recognize that a time-zone decision belongs in the business contract.\n\nSource clocks also need scrutiny. A disconnected device might have a clock that is inaccurate. A negative apparent delivery delay can result from clock disagreement rather than an event traveling backward in time. Compare clocks, validate the producer's timestamp and decide how to flag unreliable values. Simply replacing every event time with arrival time could conceal the original problem.\n\nA useful review of a time-based measure asks which occurrence or processing boundary defines its timestamp, which time zone defines its reporting intervals, and how late records affect published figures. A useful review of integration performance asks how long it took to move from the source occurrence to the intended available result.\n\nWhen someone reports a sudden surge, resist the temptation to treat it immediately as a change in customer behavior. Check whether the source activity occurred during that interval or whether earlier events accumulated and arrived together. The two timestamps let us distinguish those interpretations and choose the appropriate response.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "same-event-twice",
+      "title": "The same event twice",
+      "concept": "A running total applies a contribution per business event, not per delivery. Idempotent handling leaves the intended result unchanged when the same occurrence is processed again. Commit the handled identity with the effect, or maintain a unique event ledger and aggregate it. Setting an authoritative state is repeat-safe only with appropriate version checks. Retain deduplication evidence for the supported replay horizon.",
+      "example": {
+        "title": "Five deliveries, four sales",
+        "body": "Fictional inventory starts at 20 units. Four distinct completed sales are delivered in five messages.\n\n| Delivery | Event ID | Units sold | Naive stock | Safe stock |\n|---|---|---:|---:|---:|\n| First | S71 | 2 | 18 | 18 |\n| Second | S72 | 3 | 15 | 15 |\n| Third | S71 | 2 | 13 | 15 |\n| Fourth | S73 | 4 | 9 | 11 |\n| Fifth | S74 | 1 | 8 | 10 |\n\nCorrect sales: 2+3+4+1=10 units; correct final stock 10. Naive sales 12; final stock 8. This is an analytical copy, not the checkout reservation authority."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Protect a grant disbursement",
+        "prompt": "A grant system consumes an approved disbursement event and records its ledger effect in a transactional database. Which design protects the amount if delivery is repeated?",
+        "options": [
+          {
+            "text": "Commit the effect and event identity together",
+            "correct": true,
+            "feedback": "The transaction protects the durable effect against replay."
+          },
+          {
+            "text": "Acknowledge before recording the disbursement",
+            "correct": false,
+            "feedback": "Early acknowledgment can leave missing work."
+          },
+          {
+            "text": "Ignore events with equal recipient and amount",
+            "correct": false,
+            "feedback": "Distinct payments can have equal values."
+          },
+          {
+            "text": "Keep only a short in-memory list of deliveries",
+            "correct": false,
+            "feedback": "A restart loses that temporary evidence."
+          }
+        ],
+        "rationale": "Use a durable identity and effect protocol; equality of business amounts is not identity."
+      },
+      "check": [
+        {
+          "question": "A parking service receives two $6 payments for the same vehicle. What evidence distinguishes two legitimate payments from a retry?",
+          "options": [
+            "The fact that the two amounts are equal",
+            "The stable business event IDs on the records",
+            "The interval between their arrival timestamps",
+            "The fact that they share a vehicle identifier"
+          ],
+          "answer": 1,
+          "rationale": "Stable occurrence identities distinguish the payments. Equal amounts, arrival timing and shared entity keys do not establish whether they are the same business event."
+        },
+        {
+          "question": "A meal voucher consumer discards processed-event IDs after an hour, but an outage recovery replays yesterday's messages. What is the risk?",
+          "options": [
+            "The recovery automatically changes their event times",
+            "Old contributions can be treated as new again",
+            "Yesterday's source IDs become unique across subscriptions",
+            "The message service necessarily rejects the replay"
+          ],
+          "answer": 1,
+          "rationale": "Expired deduplication evidence can permit duplicate effects. The source identity and occurrence time need not change; replay eligibility is a separate retention question."
+        }
+      ],
+      "narration": "The recovery behavior from our earlier acknowledgment example creates an important design requirement. A consumer must be able to receive an occurrence again without treating that occurrence as an additional business contribution. We call that property idempotence. For the operations we discuss today, the effect of handling the same event again should leave the intended business state unchanged.\n\nThis matters most for a running total. A running total begins with an amount, then applies each new contribution. In an inventory copy a completed sale might reduce the quantity and a receipt might increase it. In a financial measure a transaction might increase an approved total. The calculation can be maintained as events arrive rather than recomputed from all historical records every time.\n\nNow look at the delivery table. We begin with twenty units. The first sale reduces the count by two, leaving eighteen. The second reduces it by three, leaving fifteen. The third delivery contains the same business event identifier as the first. If we subtract its quantity again, the count falls to thirteen. But the source did not report another business sale. It reported an occurrence we have already handled.\n\nThe next two distinct sales reduce the actual available quantity by four and one. The naive running count reaches eight. The protected count reaches ten. We can verify that result by summing the quantities from the four distinct business events. Two plus three plus four plus one equals ten units sold. Subtracting that amount from the initial twenty leaves ten. The incorrect figure is two units lower because one contribution was applied twice.\n\nOne way to protect the calculation is to maintain a record of event identities that have already been handled. When a worker receives an occurrence, it checks whether its identity is present. If not, the worker applies the contribution and records the identity. Those operations need a concurrency-safe, durable mechanism. Two workers must not independently conclude that an identity is new and both apply its effect.\n\nA transaction that records the handled identity and changes the derived state together can provide that property in a suitable destination. If the transaction fails, neither effect becomes durable. If it succeeds but the acknowledgment fails, the next attempt can discover the prior result. The reader can then complete its acknowledgment without introducing another contribution. A separate memory cache of recently handled messages is not necessarily enough to protect a durable result.\n\nAnother approach is to maintain a ledger containing one record per business event. Use the stable event identity to establish that population and calculate the total from its legitimate records. A retry can leave the event ledger unchanged. This approach can make audit and repair easier because the contributions remain individually visible. The storage, processing and governance costs of retaining that history must be considered.\n\nBe careful about the word keyed. Some analytical databases allow a table to declare a key without enforcing uniqueness during ordinary writes. A team needs an actual method of maintaining the one-event-per-row contract, such as an appropriate merge process, staging and validation, or an enforced unique destination. A declaration alone is not proof that the event population contains no repeated identities.\n\nA third strategy is to publish the resulting authoritative state rather than an incremental contribution. Reapplying a message that sets a quantity to the same value can leave that value unchanged. But an older state could arrive after a newer one and overwrite it. A reliable source version and conditional application are therefore important. A state update is not automatically safe merely because its operation is assignment rather than addition.\n\nThese approaches answer different operational requirements. A compact processed-identity table can support a fast incremental update. An event ledger supports reconstructing and explaining contributions. Versioned state messages can be useful for maintaining a current copy. Some organizations combine them, depending on the business need and the available destination guarantees.\n\nHow long should handled identities remain available? Suppose the consumer remembers events for a short period, but its recovery process can replay a much older set of messages. Once an identity has been removed from its tracking state, the consumer may interpret that old occurrence as new. The retention decision must reflect ordinary retry behavior, outages and the intended replay horizon. If longer reprocessing is required, rebuilding from a governed ledger may be safer than applying old contributions to a current total.\n\nDo not try to recognize duplicates merely by comparing their payload values. Two customers might purchase the same product in the same quantity at nearly the same time. Those are separate business occurrences and should both count. Conversely, a publisher might send the same business event twice using distinct transport message identifiers. The business event identity, not superficial similarity or the broker's delivery identity alone, is the basis for the intended calculation.\n\nDuring a design review, ask the author to demonstrate a retry after durable work, not just a successful first delivery. Predict the correct total and compare it after replay. Include a case in which two legitimate events have equal amounts. This is a small test that distinguishes safe handling from an implementation that either overcounts repeated occurrences or discards valid contributions.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "out-of-order",
+      "title": "When yesterday's news arrives last",
+      "concept": "Independent exact additions and subtractions produce the same final sum in any arrival order if all distinct contributions are applied once. Intermediate totals may differ. State-setting operations require a reliable source sequence and conditional application; last arrival is not necessarily newest state. Do not use event time alone when clocks or ties make ordering ambiguous.",
+      "example": {
+        "title": "A price and a stock sequence",
+        "body": "Price: source version 7 sets $40; version 8 sets $35. Arrival 8 then 7 leaves a naive price of $40; a version-aware copy remains $35.\n\nStock begins at 1; receipt +5, sale −4, receipt +2 are three distinct events.\n\n| Delivery order | Intermediate stock | Final |\n|---|---|---:|\n| +5, −4, +2 | 6, 2, 4 | 4 |\n| −4, +2, +5 | −3, −1, 4 | 4 |\n\nThe second arrival sequence temporarily looks negative although the original source sequence never was. This is a copy, not evidence of an actual oversell."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Does arrival order change the answer?",
+        "prompt": "Assume every distinct event is applied once, exact arithmetic, and no extra rules. Classify the final result of each naive operation.",
+        "categories": [
+          "Same result in any order",
+          "Depends on the order"
+        ],
+        "items": [
+          {
+            "text": "Replace a patient's current contact preference",
+            "category": "Depends on the order"
+          },
+          {
+            "text": "Add independent donations to a campaign total",
+            "category": "Same result in any order"
+          },
+          {
+            "text": "Count separate completed inspections",
+            "category": "Same result in any order"
+          },
+          {
+            "text": "Replace the current room assignment",
+            "category": "Depends on the order"
+          },
+          {
+            "text": "Sum independently posted fuel quantities",
+            "category": "Same result in any order"
+          },
+          {
+            "text": "Set a machine's current maintenance status",
+            "category": "Depends on the order"
+          }
+        ],
+        "rationale": "Independent sums and counts commute; replacing a state with the last arrival can select an older version."
+      },
+      "check": [
+        {
+          "question": "A personnel directory receives complete department assignments. The source numbers each one as it changes. How should the directory keep an old assignment from replacing a newer one?",
+          "options": [
+            "Apply an update only if its number is higher than the stored one",
+            "Use whichever update has the largest department code",
+            "Apply the update with the latest ingestion timestamp",
+            "Reject any update whose department differs from the stored one"
+          ],
+          "answer": 0,
+          "rationale": "Source versions establish state order. Department codes, arrival timestamps and refusing legitimate changes do not establish the latest version."
+        },
+        {
+          "question": "A tool-lending dashboard briefly shows an impossible negative balance, but its later count reconciles to the authority. Which scenario could explain it?",
+          "options": [
+            "Each completed loan was necessarily duplicated",
+            "The warehouse received a newer full state twice",
+            "A delayed return arrived after a related loan",
+            "The source permanently deleted all return records"
+          ],
+          "answer": 2,
+          "rationale": "Delayed positive contributions can cause a temporary deficit even when the final sum is correct. The other explanations do not establish that pattern."
+        }
+      ],
+      "narration": "Some business calculations are sensitive to the order in which events arrive, while others are sensitive primarily to whether every distinct contribution has been included. Understanding the difference can help us choose a suitable safeguard. It also helps us explain why a live display sometimes appears wrong before the system has caught up.\n\nBegin with a price. Imagine that Millrace sets the price of a product to forty dollars, then later approves a reduction to thirty-five. The price changes describe versions of one state. We do not want to add those numbers. We want the most recent approved value.\n\nSuppose the lower price reaches the receiving system first. It is stored successfully. The earlier price message arrives later because its publication was delayed. A consumer that accepts the last arrival unconditionally replaces thirty-five with forty. The resulting display no longer agrees with the current source state. \n\nA reliable source version helps us resolve that situation. In our example, the earlier price has version seven and the later price has version eight. A destination that has already applied version eight should not replace it with version seven. The comparison needs to be part of a safe update protocol so that concurrent workers do not defeat the intended rule. Repeated versions should also have a defined interpretation.\n\nA timestamp can sometimes provide a useful sequence if the producer guarantees that its timestamp establishes the relevant business ordering. But wall clocks can disagree, and several changes can have the same timestamp. A source sequence number or another deterministic source-defined ordering is often more appropriate. A timestamp that merely records arrival cannot establish which source state is newer.\n\nNow consider a different kind of event. We maintain an inventory copy by applying independent quantities received and sold. The initial count in our example is one. In the actual source sequence, a receipt adds five, a sale removes four, and a later receipt adds two. The intermediate source quantities are six, two and four. None is negative.\n\nSuppose the sale message is delivered first, followed by the smaller receipt and then the larger receipt. The copy initially subtracts four from one and displays negative three. It then adds two and displays negative one. Finally the remaining receipt arrives and the result reaches four. The two arrival sequences have the same final total. \n\nThis follows from the arithmetic of exact additive contributions. We can add five, subtract four and add two in a different order and obtain the same final number, provided that the same distinct contributions occur exactly once and that the operation has no additional order-dependent rules. If the system clips every negative intermediate value to zero, for example, the result may depend on arrival order. \n\nThe temporary negative figure can still cause trouble. A downstream alert might interpret it as evidence that the business promised unavailable inventory. A manager might contact a store about a supposed shortage that did not occur. Another automated application might take a consequential action before the missing receipt arrives. Eventual agreement with the source does not mean that every intermediate result was suitable for every decision.\n\nOne response is to distinguish a provisional analytical copy from a confirmed operational state. The reader can display an indicator of the copy's progress or completeness. A rule might wait for relevant source versions or verify a concerning condition against the authority before initiating a costly action. The appropriate response depends on the urgency and cost of the decision.\n\nDo not apply the price version rule indiscriminately to additive events. If a receipt with an earlier version arrives after a sale with a later version, simply discarding the earlier receipt may remove a legitimate contribution. The correct rule for reconstructing a sum differs from the rule for replacing a current value with a later complete state. Identify whether the message contains an increment, a complete replacement or some other operation.\n\nThe same issue appears when database changes are captured. Some records contain the latest row values, while others may describe partial changes or operations. Applying only the latest entry is sufficient to reconstruct a current row only when that entry contains the required complete state and the relevant deletion and sequence information. We will examine that assumption in the change capture sections.\n\nIn practice a business workflow can contain a mixture of operation types. An account balance might be derived from posted transactions, while an account status is a versioned state. A message describing a correction may need a reference to an earlier transaction and an agreed effect. A single generic last-write-wins rule would not express all of those meanings correctly.\n\nReview the proposed consumer by asking what would happen if two events were exchanged in the arrival sequence. Would the final value remain the same? Would an intermediate alert or external action change? Which source information establishes the legitimate sequence? Test representative cases rather than assuming that ordered transport will solve every application-level dependency.\n\nThe goal is to maintain the intended business result while recognizing the limitations of the currently observed information. Some calculations can tolerate disorder in their final result; others require explicit sequencing. Any decision based on the intermediate state needs its own completeness and authority requirements.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "late-events",
+      "title": "How long do you wait?",
+      "concept": "An event-time window groups occurrences into an interval, for example [13:00, 14:00). A watermark estimates progress in event time; it is not proof of completeness. Define publication triggers, allowed lateness and correction behavior. Waiting to publish can use a later trigger without changing the watermark itself. See [Apache Beam windowing and late data](https://beam.apache.org/documentation/programming-guide/#windowing).",
+      "diagram": {
+        "title": "When a sale arrives after the total is published",
+        "source": "flowchart TD\n  W[One o'clock window] --> C[Watermark passes 2:00]\n  C --> P[Total published]\n  L[Late sale arrives] --> D{Which rule?}\n  P --> D\n  D --> X[Drop it]\n  D --> U[Correct the total]",
+        "steps": [
+          {
+            "text": "The **one o'clock window** groups occurrences by event time; the **watermark passes 2:00** when the processor estimates progress beyond that boundary.",
+            "highlight": [
+              "W",
+              "C"
+            ]
+          },
+          {
+            "text": "When the **watermark passes 2:00**, the **total is published**.",
+            "highlight": [
+              "C",
+              "P"
+            ]
+          },
+          {
+            "text": "After the **total is published**, a **late sale arrives**. The team needs a **rule**.",
+            "highlight": [
+              "P",
+              "L",
+              "D"
+            ]
+          },
+          {
+            "text": "One **rule** is to **drop it** from the published result. Another is to **correct the total**. A later first-publication trigger could instead have waited.",
+            "highlight": [
+              "D",
+              "X",
+              "U"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "One hour, three publication rules",
+        "body": "Fictional 13:00–14:00 window, UTC. At processing time 14:02 the watermark passes 14:00; 18 sales are known. One additional sale that occurred at 13:50 arrives at 14:08. Assume no further changes.\n\n| Rule | First publication | Total after 14:10 |\n|---|---|---:|\n| Close at watermark; drop later events from report | 18 at 14:02 | 18 |\n| Wait to publish until 14:10; accept this late event | 19 at 14:10 | 19 |\n| Publish provisionally and accept corrections through 14:10 | 18 at 14:02 | 19 (corrected at 14:08) |\n\nFirst-publication delays relative to 14:00 are 2, 10 and 2 minutes. Waiting adds 8 minutes versus immediate publication; the late event arrives 18 minutes after occurrence."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Choose a publication policy",
+        "prompt": "A hospital's staffing coordinator needs a near-immediate count of arrivals for planning. The coordinator can accommodate revisions, and a reconciled count must be available later. Which policy fits?",
+        "options": [
+          {
+            "text": "Delay the first report until all historical records are reconciled",
+            "correct": false,
+            "feedback": "This sacrifices the stated early planning need."
+          },
+          {
+            "text": "Publish immediately and permanently discard all late arrivals",
+            "correct": false,
+            "feedback": "This fails the later completeness need."
+          },
+          {
+            "text": "Publish a provisional figure and correct it under an agreed rule",
+            "correct": true,
+            "feedback": "The two stages serve early planning and reconciliation."
+          },
+          {
+            "text": "Group all records by ingestion time regardless of the staffing question",
+            "correct": false,
+            "feedback": "This can shift arrivals into the wrong business interval."
+          }
+        ],
+        "rationale": "A provisional event-time result and documented corrections fit both requirements."
+      },
+      "check": [
+        {
+          "question": "An event-time watermark passes the end of an airport departure window. What does that establish?",
+          "options": [
+            "Every departure in that period has necessarily arrived",
+            "The final report is prohibited from receiving corrections",
+            "The source has permanently closed its departure database",
+            "The processor estimates it has passed the window"
+          ],
+          "answer": 3,
+          "rationale": "A watermark estimates event-time progress. It is not proof of all records, a prohibition on corrections or a source shutdown."
+        },
+        {
+          "question": "A water district publishes a provisional event-hour reading count, then accepts a delayed reading from that hour. Which published figure should its correction address?",
+          "options": [
+            "The count for the hour when the correction was sent",
+            "The count for the reading's original occurrence hour",
+            "The total count of subscription acknowledgments",
+            "The number of processing workers active at arrival"
+          ],
+          "answer": 1,
+          "rationale": "The late occurrence belongs to its original event-time window. The other quantities concern processing or a different period."
+        }
+      ],
+      "narration": "In an ordinary batch report, the team often waits until a defined collection period has ended and the relevant source is available. A streaming report can begin calculating much sooner. But it still needs to decide which occurrences belong to the period and when it is prepared to publish a result. \n\nA window is a defined slice of time used to group events. Our example uses an hourly event-time window beginning at thirteen and ending immediately before fourteen. A sale occurring at exactly fourteen belongs to the next hour under that convention. \n\nSuppose the processing system has received most of the events associated with the hour, but it cannot know with absolute certainty that every relevant event has arrived. A disconnected register could still contain a sale. A source could have paused for another reason. The system needs a way to estimate how far the event-time stream has progressed.\n\nA watermark is such an estimate. In systems such as Apache Beam, it represents progress with respect to event time. A watermark passing the end of a window can inform the system that it is appropriate to emit a result under a chosen trigger. It does not prove that no earlier event will ever arrive. The behavior of the estimate depends on the source and execution environment.\n\nLook at the diagram. The window contains events that occurred during the hour beginning at one. When the watermark passes two, the configured trigger publishes a result. An additional sale arrives afterward with an occurrence time inside the earlier hour. We cannot solve the problem merely by assigning the sale to the hour when it arrived if the measure is defined by occurrence.\n\nOur fictional timeline starts with eighteen sales known when the watermark passes the window end at fourteen oh two. A further sale arrives six minutes later. It actually occurred at thirteen fifty, so its delay from occurrence to arrival is eighteen minutes. If the business wants a complete count for the earlier hour, its correct total in this example is nineteen.\n\nOne policy is to finalize the report when the watermark passes the end and exclude subsequent late events from that result. The first publication occurs two minutes after the hour ends. It remains eighteen even after the additional sale arrives. This policy favors a stable and early figure but sacrifices completeness for that event. The excluded record might still be retained for audit or a separate final reconciliation.\n\nA second policy is to wait until fourteen ten before publishing. Under the stated rule, the late sale is accepted before that publication. The reader receives nineteen, ten minutes after the hour closes. Compared with the first policy, the reader waits another eight minutes. This policy does not necessarily require changing the watermark estimate. The publication trigger can deliberately wait longer, and the pipeline can retain window state long enough to incorporate the event.\n\nA third policy is to publish the known count provisionally at fourteen oh two and revise it after accepting the late event. The first figure is eighteen. At fourteen oh eight, the correction makes it nineteen. The reader receives information early but must understand that it can change. A downstream consumer needs a way to replace or reconcile the earlier result rather than interpret the correction as a second complete hour of sales.\n\nBeam distinguishes windows, triggers, allowed lateness and accumulation behavior. Those concepts should not be confused with a feature that groups by processing or system time. For the purposes of this module, we are considering event-time windows and the business choice about when to emit and revise their results.\n\nThe choice has a cost. Waiting delays a decision. Dropping late contributions can make a report incomplete. Correcting a published result can require downstream updates, new explanations and additional retained processing state. There may also be a point beyond which the organization cannot maintain every window in active memory or storage. An authorized replay or reconciliation path can address exceptional records outside the ordinary late-event policy.\n\nConsider the people receiving the figure. A store manager may find an explicitly provisional count useful during a promotion. A finance process may prefer to wait for a reconciled result before treating it as official. An automated decision may require verification of current authoritative state rather than relying on an incomplete hourly aggregate. These readers need different contracts even if they use the same underlying events.\n\nWhen defining a time-based measure, state the event-time interval, the expected publication delay, the rule for accepting late contributions, and how revisions are communicated. Determine what evidence establishes completeness for the final version. Test a record immediately before a boundary, another immediately after it, and a delayed record whose occurrence belongs to a previously published interval.\n\nThe lesson is not to find one universally correct waiting period. We need to make the trade-off explicit. An early result can be valuable, but its reader must know whether it is provisional and what might cause it to change. A final result needs a defensible completeness and reconciliation rule.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "reading-the-change-log",
+      "title": "Reading the database's diary",
+      "concept": "Log-based change data capture (CDC) reads supported committed database changes from a recovery or replication log. It can expose intermediate updates and deletes that a periodic query of current rows cannot see. A change record identifies the operation, business key, source position and available values. Capture tools include [Datastream](https://docs.cloud.google.com/datastream/docs/events-and-streams) and [Debezium](https://debezium.io/documentation/). Logging, permissions, retention and source-specific limitations matter.",
+      "diagram": {
+        "title": "From a change to the warehouse",
+        "source": "flowchart TD\n  A[App updates a row] --> D[Source database]\n  D --> L[Change log]\n  L --> C[Capture tool reads the log]\n  C --> H[Change history table]\n  C --> M[Current copy of the table]",
+        "steps": [
+          {
+            "text": "An **app updates a row** in the **source database**.",
+            "highlight": [
+              "A",
+              "D"
+            ]
+          },
+          {
+            "text": "The **source database** writes the change to its **change log**.",
+            "highlight": [
+              "D",
+              "L"
+            ]
+          },
+          {
+            "text": "The **capture tool reads the log** using source sequence information, including supported deletes.",
+            "highlight": [
+              "L",
+              "C"
+            ]
+          },
+          {
+            "text": "The **capture tool** can keep every change in a **history table**, or apply each one to a **current copy**.",
+            "highlight": [
+              "C",
+              "H",
+              "M"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "A customer record comes and goes",
+        "body": "Fictional customer C501 does not exist in either nightly snapshot, at 00:00 or the following 00:00. Between them the supported database log records:\n\n| Time | Position | Operation | Region after change |\n|---|---:|---|---|\n| 08:10 | 101 | INSERT | North |\n| 09:25 | 102 | UPDATE | East |\n| 11:40 | 103 | UPDATE | West |\n| 16:05 | 104 | DELETE | — |\n\nA timestamp query on the current table at the second snapshot finds zero rows for C501. The change history contains four operations, spanning 7 hours 55 minutes from insert to delete. The current state is absence; the history is not empty."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Observe an intermediate change",
+        "prompt": "An online catalog changes a product category in the morning and changes it back before the nightly query. What could supported log capture show that comparing the nightly values cannot?",
+        "options": [
+          {
+            "text": "Only the final category from the current table",
+            "correct": false,
+            "feedback": "The final value can be queried directly."
+          },
+          {
+            "text": "Both committed category changes during the day",
+            "correct": true,
+            "feedback": "The log can retain the intermediate operations."
+          },
+          {
+            "text": "The reason every customer viewed that product",
+            "correct": false,
+            "feedback": "Database changes do not establish customer intent."
+          },
+          {
+            "text": "All future changes before the app commits them",
+            "correct": false,
+            "feedback": "Capture observes supported changes, not future decisions."
+          }
+        ],
+        "rationale": "A change sequence can reveal intermediate operations that leave no difference in the current row."
+      },
+      "check": [
+        {
+          "question": "A planning team needs each active dealer's current address once a day. The source has a reliable modified timestamp, and dealers are never deleted. What would log-based capture add for this need?",
+          "options": [
+            "The addresses of dealers the source has never stored",
+            "A guarantee that every address was entered correctly",
+            "Little, since a daily query already returns what they need",
+            "A daily copy that no longer needs any source permissions"
+          ],
+          "answer": 2,
+          "rationale": "A timestamp query can be enough when the need is the latest surviving rows. Log capture earns its extra operating work when intermediate changes or deletes matter."
+        },
+        {
+          "question": "Why might log-based capture reduce load compared with frequent scans of a large source table?",
+          "options": [
+            "It eliminates the database's need to record transactions",
+            "It transfers all source processing to the warehouse",
+            "It guarantees that initial copying has no source cost",
+            "It follows changes instead of rescanning rows"
+          ],
+          "answer": 3,
+          "rationale": "Following changes can avoid repeated table scans. Logging, snapshots and source resource use remain."
+        }
+      ],
+      "narration": "Until now we have discussed events that an application deliberately publishes. A database can provide another source of changes. Suppose Millrace maintains a customer table in a transactional system. The analytics team wants the warehouse to reflect changes to that table without copying the entire database every time a customer updates an attribute.\n\nIn Module One we considered incremental extraction. An extractor might ask the source for records whose modification timestamp is later than the last successful extraction. This can be a useful design when the source supports the required contract. However, the query normally examines the rows that exist at the time of extraction. It may not reveal every operation that occurred between two observations.\n\nConsider the customer in our example. At midnight there is no record for this identifier. In the morning an application creates it and assigns a region. Later the region changes twice. Before the next midnight the customer record is deleted under the stated source procedure. When the nightly extraction examines the current table, there is no row for this customer.\n\nThe two snapshots therefore agree about the absence of the record. They do not tell us that nothing happened during the day. Four operations occurred. The insertion establishes a record. The two updates alter the region. The deletion removes it. A report measuring registrations or changes during that day may need information that cannot be recovered from the two current snapshots alone.\n\nMany transactional databases maintain logs to support recovery or replication. A database needs to record information about changes so it can recover an appropriate committed state after a failure. Depending on the database and configuration, a capture tool can read changes from that log or through the source's supported replication interface.\n\nThis approach is called log-based change data capture, often abbreviated to CDC. The capture process identifies supported changes and makes them available to another system. It can provide a sequence of inserts, updates and deletes without asking the application to publish a separate business message for each operation. That does not mean every possible database operation is supported by every capture tool.\n\nLook at the diagram. The application changes a source row. The database records the change in its log. A capture tool reads the relevant information and forwards it to the destination. The receiving system can store change records as a history or use the information to maintain a current copy. Those outputs answer different questions.\n\nThe change record normally needs several kinds of information. The operation indicates whether the row was inserted, updated or deleted. The key identifies the affected business record. The payload contains the values available under the configured source mechanism. Some systems expose values before and after a change, while others provide only particular fields. Do not assume every source supplies a complete before image.\n\nThe source position helps identify the change in the replication sequence. Different databases express position differently, and a capture tool may supply additional metadata. A position may need several components to establish a meaningful order. It is not necessarily an ordinary integer that can be compared across different databases. Our fictional numbered sequence is deliberately simpler so we can reason about it.\n\nNotice the difference between database changes and business events. An update to a customer row says that a stored attribute changed. It may not explain why it changed, who authorized it or whether a new business process was completed. A business event may carry additional context that the database log does not establish. Select the integration mechanism based on the information required, rather than treating the two representations as identical.\n\nLog-based capture can reduce repeated queries against a busy transactional table. Instead of periodically scanning many rows to look for changed timestamps, the capture mechanism can follow supported change information. This does not mean it imposes no source load. Replication configuration, initial snapshots, retained logs and lookups can consume storage and computing resources. Monitor the source and use supported settings.\n\nGoogle's Datastream is one example of a managed change capture service. It supports selected sources and destinations, including BigQuery. Debezium is another family of CDC connectors that can expose database changes to downstream systems. Both have source-specific requirements. A team should verify the supported database version, permissions, logging configuration and treatment of particular operations before designing a production pipeline.\n\nA capture process also needs a starting point. If we begin reading today's changes without knowing the source's initial state, we may not be able to reconstruct every row that existed before today. An initial snapshot and the subsequent stream need an agreed boundary. We will examine the correctness of that relationship in the next two sections.\n\nFor a business reviewer, the important distinction is that a log reveals a sequence of supported changes, while a periodic query normally observes a current population. A timestamp query may be sufficient when the requirement concerns the latest surviving records. If intermediate changes and deletions are important, capture can provide evidence that those snapshots do not. The additional operating responsibilities must be justified by the business need.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "applying-changes",
+      "title": "Applying changes in the warehouse",
+      "concept": "An append-only change history preserves captured operations; a merged copy represents current state. To reconstruct state from a complete normalized history of full after-images, choose the latest source position per key, then exclude keys whose latest operation is DELETE. Identical repeated changes do not alter that result; conflicting versions are violations. Datastream supports merge and append-only modes; BigQuery CDC has a freshness/merge-cost trade-off via `max_staleness`. See [Datastream BigQuery destination](https://docs.cloud.google.com/datastream/docs/destination-bigquery) and [BigQuery CDC](https://docs.cloud.google.com/bigquery/docs/change-data-capture).",
+      "example": {
+        "title": "Six changes, two current records",
+        "body": "Fictional normalized `customer_changes` contains complete after-images (the full row after the change) for nondeletes and a unique comparable INT64 position per source operation. The history begins before these keys exist.\n\n| Position | Customer | Operation | Tier |\n|---:|---|---|---|\n| 201 | A | INSERT | Basic |\n| 202 | B | INSERT | Basic |\n| 203 | A | UPDATE | Plus |\n| 204 | C | INSERT | Basic |\n| 205 | B | DELETE | NULL |\n| 206 | C | UPDATE | Plus |\n\nLatest A=203 Plus; B=205 deleted; C=206 Plus. Six history rows, three keys ever present, two current rows.\n```sql\nWITH latest AS (\n  SELECT customer_id, operation, tier,\n    ROW_NUMBER() OVER (\n      PARTITION BY customer_id ORDER BY source_pos DESC\n    ) AS rn\n  FROM customer_changes\n)\nSELECT customer_id, tier FROM latest\nWHERE rn = 1 AND operation != 'DELETE';\n```\nExpected A Plus and C Plus, no guaranteed display order. This is a simplified normalized schema, not Datastream's native append-only metadata."
+      },
+      "interaction": {
+        "type": "choice",
+        "title": "Rebuild a registration state",
+        "prompt": "A course register's normalized history contains R1 inserted, R2 inserted, R1 deleted, R1 reinserted with a newer source position. Which current population follows?",
+        "options": [
+          {
+            "text": "Only R2, because R1 was once deleted",
+            "correct": false,
+            "feedback": "The later reinsertion restores R1."
+          },
+          {
+            "text": "Only R1, because its position is the newest overall",
+            "correct": false,
+            "feedback": "Latest means per key, not globally."
+          },
+          {
+            "text": "All four operations, because each is retained in history",
+            "correct": false,
+            "feedback": "This describes history rather than current state."
+          },
+          {
+            "text": "R1 and R2, using the latest operation for each key",
+            "correct": true,
+            "feedback": "Both latest operations establish current rows."
+          }
+        ],
+        "rationale": "Select the latest applicable operation for each key; a later legitimate insertion can restore a previously deleted key."
+      },
+      "check": [
+        {
+          "question": "A change feed sends only the columns that changed. An analyst keeps the latest record per customer and finds most columns empty. What explains it?",
+          "options": [
+            "The feed sent the records in the wrong source order",
+            "The customers were deleted before the query ran",
+            "The latest record is not a complete row on its own",
+            "The warehouse merged two customers under one key"
+          ],
+          "answer": 2,
+          "rationale": "The latest-record pattern needs complete after-images. With partial updates, the consumer must combine each change with the earlier state. The feed is behaving as designed, so order, deletes and merged keys are not needed to explain the empty columns."
+        },
+        {
+          "question": "A normalized CDC reconstruction filters out deletes before selecting the latest change per key. What can happen?",
+          "options": [
+            "All current rows become historical delete markers",
+            "Source positions are automatically renumbered",
+            "A deleted entity reappears from an earlier record",
+            "Every repeated change is converted to an insert"
+          ],
+          "answer": 2,
+          "rationale": "Removing the delete first can expose an older surviving operation as latest. It does not alter positions or convert other operation types."
+        }
+      ],
+      "narration": "A change capture service can send information about changes to a warehouse. The next design decision concerns the representation that the organization wants to maintain. Do we want a record of the changes that occurred, or do we want a table representing the current state of the source? \n\nImagine a team maintaining customer information for Millrace. A history table can append a record for each captured operation. When a customer's classification changes, another record appears. When the customer is deleted, the history can contain a deletion marker. The original history records need not be overwritten just because the current value changed.\n\nA current copy has a different purpose. It attempts to represent the latest applicable state for each source key. An insert establishes a row, an update changes its attributes and a delete removes it. The table may be convenient for current analytical queries because its population is intended to match the corresponding source state at an established replication boundary.\n\nConsider the six changes in the example. Customer A is inserted as Basic and subsequently changes to Plus. Customer B is inserted as Basic and then deleted. Customer C is inserted as Basic and subsequently becomes Plus. The history contains six rows and three distinct customer identifiers. The current table should contain two rows, one for A and one for C, both with the Plus classification.\n\nNotice that counting all the history rows would not count current customers. Counting distinct identifiers in the history would include customer B, who no longer belongs to the current source population. The current state is determined by the most recent applicable operation for each key, not merely by whether we have encountered that key at some point.\n\nLook at the query. We begin with a normalized change table containing a comparable source position. The window expression partitions its records by customer identifier and ranks the changes in descending source order. The highest position receives a row number of one. The outer query retains the latest record for each key and excludes the keys whose latest record represents a delete.\n\nThe order of these operations is important. Suppose we removed deletion records before ranking the changes. Customer B's insertion would become the latest surviving record for that key. The query would incorrectly return B as a current customer. The deletion is evidence about the current state and must be considered before deciding whether the entity belongs in the result.\n\nSeveral assumptions make the example work. The history begins before the relevant keys exist, or has been initialized with an appropriate snapshot. Its nondeletion records contain complete after-images of the fields required for the result. The source position establishes a reliable sequence. If two copies of an identical change have the same position, selecting either gives the same values. Conflicting payloads at the same identity or position need investigation rather than arbitrary tie-breaking.\n\nA partial update is a different problem. If the latest record supplies only one modified attribute, it may not describe the complete current row. The consumer needs the earlier state and a rule for applying that change. The simple latest-record query is therefore not a universal change capture implementation. Understand the actual source contract before selecting it.\n\nA merged table can maintain the latest state incrementally. This may reduce the work that a current-state query needs to perform. A replayed older change must not replace a newer state, and a delayed update must not resurrect a key that was deleted at a later source position. The destination needs a supported sequence and delete-handling mechanism.\n\nGoogle Datastream can replicate data into BigQuery using merge or append-only write modes. Its actual metadata and change record types differ from our simplified example and can depend on the source and configuration. Datastream documentation also describes limitations involving certain large-object columns and rapid changes. Do not treat an append-only output as proof that every possible source operation is preserved indefinitely.\n\nBigQuery's change data capture ingestion supports applying upserts and deletes. Its staleness setting can allow queries to use a recently applied state rather than require every pending modification to be merged immediately. Background merge work and runtime application can consume compute. The setting is a trade-off between the freshness needed for a query and the cost and latency of applying changes. It does not by itself bound delay between the original database and the capture service.\n\nMany organizations retain both a governed history and a current representation. A history may help explain or reconstruct a previous result. A current copy can make routine reports simpler. The two representations must use compatible identities, sequence boundaries and retention rules. The organization must also honor deletion and privacy obligations rather than preserving all historical personal information automatically.\n\nWhen reviewing a CDC proposal, ask which population each table represents, how the sequence is established, how deletes are handled and what evidence supports its currentness. The six-row example is small enough to check without executing the query. Use the same reasoning to develop fixtures for an actual pipeline. In the next section we will examine how the current copy can drift even when its processing jobs appear healthy.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "when-copies-drift",
+      "title": "When the copy drifts from the source",
+      "concept": "A CDC copy can drift because snapshot and stream boundaries leave gaps or overlap, log retention expires, unsupported operations or schema changes are missed, or deletes are mishandled. Monitor source and applied progress, lag, errors and heartbeat delivery. Reconcile equivalent populations at a common source boundary; use counts, keys and measures. Restore from an authorized consistent snapshot when the required history is unavailable.",
+      "example": {
+        "title": "Fourteen stale customers",
+        "body": "Fictional source snapshot at position 540 contains 486 current customers. At the same boundary the warehouse has 500 unique customers. Key comparison finds all 486 source keys in the copy plus 14 extra keys, each deleted in the retained change log before position 540. No other mismatches are found in this simplified audit. 500−486=14. The delete handler had not applied these operations. Repair the delete handling, replay the 14 supported deletions safely and recheck the common boundary: expected 486."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Diagnose a replication symptom",
+        "prompt": "Classify the most direct cause given the evidence in each independent case.",
+        "categories": [
+          "Gap in the stream",
+          "Deletes ignored",
+          "Capture is behind"
+        ],
+        "items": [
+          {
+            "text": "Every source position is present eventually, but the applied checkpoint is old",
+            "category": "Capture is behind"
+          },
+          {
+            "text": "The source no longer contains several keys, but their removal records remain unapplied in the destination",
+            "category": "Deletes ignored"
+          },
+          {
+            "text": "The source purged a required log segment before capture resumed",
+            "category": "Gap in the stream"
+          },
+          {
+            "text": "A closed branch is absent at the source but still contributes to the replica's active branch count",
+            "category": "Deletes ignored"
+          },
+          {
+            "text": "The queue is growing while the capture process continues advancing",
+            "category": "Capture is behind"
+          },
+          {
+            "text": "An initial snapshot ends before the first available captured position",
+            "category": "Gap in the stream"
+          }
+        ],
+        "rationale": "Lag means progress is delayed, a gap means required changes are unavailable or missed, and ignored deletes leave obsolete keys."
+      },
+      "check": [
+        {
+          "question": "A medical inventory replica receives no business changes overnight. What evidence helps distinguish a quiet source from a broken path?",
+          "options": [
+            "A larger warehouse table allocation",
+            "The previous day's number of distinct products",
+            "A screenshot of the dashboard's last refresh",
+            "A monitored heartbeat traversing the capture path"
+          ],
+          "answer": 3,
+          "rationale": "A heartbeat establishes progress of the monitored path even when business traffic is quiet. Storage, historical counts and display refresh do not establish capture progress."
+        },
+        {
+          "question": "A bank compares its live account register at noon to a copy applied only through an earlier source checkpoint. Why can that comparison mislead?",
+          "options": [
+            "The copy must contain more accounts than the source",
+            "The source's primary key becomes invalid during replication",
+            "Both populations necessarily contain the same account values",
+            "Changes made since that checkpoint can look like errors"
+          ],
+          "answer": 3,
+          "rationale": "Compare equivalent source boundaries. Changes after the copy's applied point can explain differences without a capture defect."
+        }
+      ],
+      "narration": "A capture process may report that it is running, while its warehouse copy no longer represents the source correctly. A successful connection and a sequence of completed jobs are useful operational evidence, but they do not establish that the intended population has arrived or that every relevant change was applied.\n\nOne source of drift is the transition from an initial copy to continuous capture. Imagine that the team takes a consistent snapshot of a source table and then begins reading subsequent changes. It needs to know the source boundary represented by the snapshot. The change stream must cover the appropriate changes after that boundary. If it starts too late, some changes may never reach the copy.\n\nIf it starts earlier, the team may encounter some operations that are already reflected in the snapshot. Overlap can be manageable when the implementation has a supported way to reconcile the snapshot and stream. Unprotected incremental effects could instead be applied twice. Use the capture tool's supported snapshot and checkpoint procedure rather than inventing a boundary from an approximate clock reading.\n\nA second issue is log retention. A source database cannot necessarily retain its replication history forever. If a capture tool falls behind and the source removes the required log segment, the tool may be unable to resume at its previous position. Increasing the retention period can reduce that risk within operational constraints. It does not reconstruct information that has already disappeared.\n\nWhen required history is unavailable, the recovery plan may need a new consistent snapshot or another authoritative source of the missing information. Simply restarting the capture from today's position can leave the warehouse with a permanent gap. The team needs to identify the population affected and validate the replacement before treating it as current.\n\nSchema changes can also cause a mismatch. An application may rename a field, change a type or alter a key. The capture tool and destination need to support the change, and the consumer must understand its business meaning. Some operations or data types may have special replication limitations. An operation that does not produce the expected supported change record can escape the ordinary capture process. Check the source documentation rather than assuming that every bulk operation is captured in the same way.\n\nA familiar problem is mishandling deletes. Imagine that the warehouse correctly applies new and changed customer records but ignores a deletion event. The destination can gradually accumulate entities that should no longer be present. A report may show a growing population even though the source has fewer current customers.\n\nLook at the fictional audit. We compare the source and warehouse at the same established source position. The source has four hundred eighty-six unique customers. The warehouse has five hundred. The difference is fourteen. That number alone does not tell us what went wrong. Perhaps several source keys are missing while even more unexpected keys remain in the copy.\n\nThe key comparison in our example establishes that every source customer is represented. It also identifies fourteen extra keys. The retained change log shows that each of those customers was deleted before the comparison boundary. The capture process received those deletions, but the step that applies changes to the warehouse ignored them. \n\nAfter repairing the handler, the team can safely replay those supported deletion operations and compare again at an equivalent boundary. The expected population is four hundred eighty-six. In a live environment, additional changes could occur during the repair. The team should use a controlled source boundary and account for those changes rather than expecting an arbitrary later source count to remain constant.\n\nA warehouse copy that is several minutes behind may legitimately differ from the source as it exists right now. Comparing them without establishing an equivalent point can produce a false alarm. Conversely, comparing only when traffic is low might conceal a persistent problem. Measure the source's progress and the destination's applied progress separately.\n\nHow can the team tell whether a quiet capture means that nobody changed anything or that the integration stopped observing changes? One useful technique is a heartbeat. A supported periodic signal or controlled source operation can help establish whether information is moving through the relevant path. Measure the age of the latest heartbeat at the destination and compare it with the expected interval.\n\nA heartbeat does not prove that every business record is correct. It shows that a particular monitored path has made progress. Pair it with source-specific checkpoints, lag measurements, error monitoring and targeted reconciliation. Investigate whether the capture, transport or destination application step is responsible when a measurement becomes abnormal.\n\nRecall the tests from Module Two. The transformation and its assertions belong together. A useful change capture test includes a deletion, a repeated update, an older version arriving late and a source schema change that the contract does not permit. Record the source position used for the test and determine what an invalid candidate should do. A green pipeline icon is not enough evidence for an approved report.\n\nThe goal is to maintain a copy whose completeness and freshness can be explained. Define what lag the business can tolerate, how the team detects missing changes and how it restores the affected population when recovery from the existing log is no longer possible. Reconciliation is an ongoing responsibility, not a one-time activity at installation.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "what-fresh-costs",
+      "title": "What fresher data costs",
+      "concept": "Freshness has costs: compute and storage, more frequent state application, monitoring and recovery, and revisions to provisional results. Micro-batches (small loads every few minutes) can meet many decision deadlines. Specify the actor, action, maximum acceptable data age, how to measure that age, and fallback. Refresh frequency alone is not an end-to-end freshness guarantee.",
+      "example": {
+        "title": "Three fictional staffing-report designs",
+        "body": "Supervisors review demand every half hour. Assume one equally sized worker for each candidate; worker-hours are illustrative, not cloud billing.\n\n| Design | Activity per day | Worker time |\n|---|---|---:|\n| Nightly | One 12-minute run | 0.2 h |\n| Every 15 minutes | 96 runs × 2 minutes | 3.2 h |\n| Continuous | One worker active 24 h | 24 h |\n\n96×2=192 minutes; 192/60=3.2 hours. Continuous uses 20.8 additional worker-hours over the periodic option. The periodic design is a candidate if source delay, processing and publication fit the review deadline. Measure actual costs and benefits."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Budget the hidden work",
+        "prompt": "A transit agency wants to update its planning display more frequently. Predict the extra responsibility in each proposal.",
+        "items": [
+          {
+            "label": "Replace a daily load with frequent small runs",
+            "content": "More scheduling, merge or query overhead and more recovery checkpoints, even if each run is short."
+          },
+          {
+            "label": "Keep an event consumer operating continuously",
+            "content": "Monitor lag, failures and recovery around the clock according to the service objective; resource use depends on scaling."
+          },
+          {
+            "label": "Allow previously published figures to change",
+            "content": "Track revisions, explain provisional status and ensure downstream consumers replace or reconcile prior values."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "A low-volume building alert stream must be operational overnight. Which expense can remain even when no alerts occur?",
+          "options": [
+            "Maintaining monitoring and an incident response capability",
+            "A fixed charge for every nonexistent alert message",
+            "A nightly obligation to duplicate every alert record",
+            "A requirement to double the retention of all historical data"
+          ],
+          "answer": 0,
+          "rationale": "Availability and response readiness can cost money even without events. The other costs are not inherent to the workload."
+        },
+        {
+          "question": "A service team writes a freshness requirement. Which sentence best establishes an operational contract?",
+          "options": [
+            "Refresh every dispatch chart as quickly as the platform allows",
+            "Use the newest streaming service available",
+            "Dispatchers need data under five minutes old, or they call the depot",
+            "Run every transformation whenever a new record arrives"
+          ],
+          "answer": 2,
+          "rationale": "The requirement names the actor, acceptable age and fallback. The others describe aspirations or implementation choices without a decision deadline."
+        }
+      ],
+      "narration": "A request for fresher data sounds like a request to improve a product. We rarely hear someone ask for a less accurate report or a more expensive operation. Freshness seems like something that must always be better when there is more of it. But freshness is a property of a system that we need to design, operate and pay for. Its value depends on how the information will be used.\n\nConsider a Millrace supervisor who reviews staffing demand every half hour. The supervisor can move an associate to a busier area if the observed pattern justifies the adjustment. There is an operational reason to provide current information during the day. A report that arrives only the following morning cannot support that particular decision.\n\nWe can compare three fictional processing arrangements. A nightly job uses one worker for twelve minutes. That amounts to one fifth of a worker-hour per day. The result can support a retrospective analysis, but the supervisor cannot respond to today's changing workload using that report.\n\nA second arrangement starts a small job every fifteen minutes. There are ninety-six such intervals in a full day. If each run uses the illustrative worker for two minutes, the total processing time is one hundred ninety-two minutes, or three point two worker-hours. This schedule might provide useful information for the half-hour decision, provided that the source delays, job completion and publication time meet the actual requirement.\n\nA third arrangement keeps one processing worker active for the full day. Under our simplified assumption, that amounts to twenty-four worker-hours. Compared with the periodic candidate, it uses twenty point eight additional worker-hours. The supervisor still acts only every half hour. We need to ask whether anything valuable happens during the extra time that this arrangement makes available.\n\nThese numbers describe a fictional comparison, not a prediction of cloud charges. A real continuous system might scale down when traffic is low. A periodic job might use more resources during its execution than a streaming worker. Storage, network charges, capacity commitments and other services can change the comparison. Measure the actual candidates rather than multiplying a generic worker count by a remembered price.\n\nThere are also costs that do not appear directly as metered resource usage. Somebody has to monitor the processing and respond when its progress stops. A team that previously repaired a batch job before the morning report might now need to respond during a busy promotion. The organization needs to decide which incidents justify an immediate response and which can wait. A service-level objective without a realistic support arrangement is not a reliable promise.\n\nFaster publication can also make recovery more complicated. A nightly report may be rebuilt from a complete source snapshot and reviewed before release. A continuously changing figure may already have been read or acted on by several consumers before a problem is discovered. Corrections need to be delivered in a way those consumers understand. The team must know which business actions can be reversed and which require an additional response.\n\nTesting has to account for these cases. We have seen that a retry can duplicate a contribution, a delayed update can replace a newer state, and a late occurrence can belong to an earlier interval. A streaming design needs tests for those behaviors and a recovery path when they occur in production. Managed infrastructure may remove some operational work, but it does not make those business rules optional.\n\nWhen a manager says the data must be real time, ask for an observable requirement. Begin with the decision and the person or application responsible for it. Establish the maximum age of the data that allows the decision to be useful. Determine where that age is measured. A source event could be recent while a derived table is old, or the dashboard could refresh frequently while its input has not changed.\n\nSpecify what happens if the system cannot meet that requirement. A supervisor may be able to consult an authoritative source or postpone an adjustment. A checkout process may need to stop accepting commitments until it can obtain an authoritative reservation. A finance report may be marked provisional until its reconciliation is complete. The fallback should reflect the consequence of acting on unreliable information.\n\nThe proposed fifteen-minute schedule in our example is not by itself a promise that the report is at most fifteen minutes old. It could take time to acquire the input, perform the work and publish the result. A failed run can extend the delay. Establish a measurable freshness objective and compare the actual end-to-end behavior with it.\n\nFinally compare the cost of a delayed decision with the cost of the faster arrangement. Some delays cause lost sales or missed commitments. Others have little effect because nobody can respond earlier. The strongest case for additional processing and support is one that identifies a meaningful action made possible by the improvement. Fresh data is valuable when it serves a real decision, not merely because a number changes more often on a screen.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "does-it-need-real-time",
+      "title": "Does it really need to be real time?",
+      "concept": "Choose freshness from the action deadline and cost of delay. Nightly batches serve next-day decisions; micro-batches may serve human decisions within an hour; events can serve seconds-level responses. Verify source capability and end-to-end delay. Events need stable IDs, both clocks, late rules and reconciliation. Checkout requires authoritative atomic reservation.",
+      "diagram": {
+        "title": "How fresh is enough?",
+        "source": "flowchart TD\n  R[Request for real time] --> A{Who acts on it?}\n  A -->|Nobody today| B[Nightly batch]\n  A -->|A person this hour| M[Every few minutes]\n  A -->|Software in seconds| E[Events]\n  E --> G[Add ids, both times, a late rule]",
+        "steps": [
+          {
+            "text": "Start any **request for real time** with one question: **who acts on it**, and how soon?",
+            "highlight": [
+              "R",
+              "A"
+            ]
+          },
+          {
+            "text": "If **nobody acts on it** today, evaluate a **nightly batch** first.",
+            "highlight": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "text": "If a person **acts on it** this hour, evaluate a refresh **every few minutes** against the deadline.",
+            "highlight": [
+              "A",
+              "M"
+            ]
+          },
+          {
+            "text": "If software **acts on it** in seconds, evaluate **events** and verify the actual delay.",
+            "highlight": [
+              "A",
+              "E"
+            ]
+          },
+          {
+            "text": "**Events** need safeguards: **ids, both times and a late rule**.",
+            "highlight": [
+              "E",
+              "G"
+            ]
+          }
+        ]
+      },
+      "example": {
+        "title": "Two requests, one budget owner",
+        "body": "| Question | Checkout stock | Lobby sales screen |\n|---|---|---|\n| Who acts? | Reservation service | Visitors; finance reviews tomorrow |\n| Deadline | Before accepting an order | No intraday business action |\n| Cost of delay | Unsupported commitment | Cosmetic display delay |\n| Source capability | Authoritative reservation and committed events | Daily reconciled report |\n| Initial design | Atomic check/reserve; events update copies | Nightly refresh |\n\nReconsider if the display's purpose changes."
+      },
+      "interaction": {
+        "type": "classify",
+        "title": "Choose the sufficient design",
+        "prompt": "Choose the least complex candidate for each stated action deadline; assume the source and processing path can meet it.",
+        "categories": [
+          "Nightly batch",
+          "Every few minutes",
+          "Events"
+        ],
+        "items": [
+          {
+            "text": "A human safety inspector reviews nonurgent queue exceptions every twenty minutes",
+            "category": "Every few minutes"
+          },
+          {
+            "text": "Software must react to a confirmed equipment trip within seconds",
+            "category": "Events"
+          },
+          {
+            "text": "A payroll reviewer checks completed prior-day records each morning",
+            "category": "Nightly batch"
+          },
+          {
+            "text": "A service invalidates a compromised credential within seconds",
+            "category": "Events"
+          },
+          {
+            "text": "An auditor reviews yesterday's completed access register tomorrow",
+            "category": "Nightly batch"
+          },
+          {
+            "text": "A staffed depot reallocates drivers at fifteen-minute reviews",
+            "category": "Every few minutes"
+          }
+        ],
+        "rationale": "Match processing to when an action can occur; verify end-to-end latency and safeguards."
+      },
+      "check": [
+        {
+          "question": "A board requests continuous supplier-score updates, but reviews the score only monthly. Which question most directly tests the request?",
+          "options": [
+            "Which topic should the publishers use for the scores?",
+            "How many subscribers can the service support?",
+            "Who would take a different action before the review?",
+            "What partition size should the team configure?"
+          ],
+          "answer": 2,
+          "rationale": "Identify an actionable need before choosing technology."
+        },
+        {
+          "question": "A team proposes streaming an extract from a partner that publishes once a day. Which justification is weakest?",
+          "options": [
+            "The receiver must validate the file promptly after release",
+            "A new source contract could later supply events",
+            "A monitored import could reduce delays after availability",
+            "A continuous consumer makes the unchanged file fresher"
+          ],
+          "answer": 3,
+          "rationale": "More frequent processing cannot create source facts before the producer supplies them."
+        }
+      ],
+      "narration": "Let us imagine that two people at Millrace ask for real-time data. The commerce team wants the website to show current availability during checkout. Another team wants the screen in the company's lobby to display sales as they occur. They do not necessarily deserve the same architecture or operating budget.\n\nBegin with the action. In checkout, an application must decide whether it can accept a commitment. If it uses an availability copy that is too old, it can promise inventory that has already been reserved. As we discussed at the beginning, the actual commitment requires an authoritative check and reservation. Events can then distribute the committed change to other systems and update their copies. The operational authority is a separate requirement from the speed of the information stream.\n\nNow consider the lobby screen. Under our stated scenario, visitors look at it but do not take an operational action based on its latest figure. Finance prepares its official report the next day. A continuously changing display may be attractive, but that alone does not establish a business need for continuously processed sales information. A daily reconciled result could serve the stated purpose.\n\nIf the budget owner must choose between making checkout more reliable and increasing the frequency of a decorative display, the consequences of delay are different. The first request affects whether the business can fulfill a customer commitment. The second, as described, affects how recent a displayed number appears.\n\nLook at the decision diagram. We start by asking who acts on the information and how soon. If nobody acts before the following day, a nightly load may be sufficient. If a person makes a decision within the hour, a periodic refresh every few minutes may be a useful candidate. If software must react within seconds, event-driven integration may be warranted. Each branch is a starting point to evaluate, not an assurance that any particular tool will meet the requirement.\n\nA human decision does not necessarily need a new result for every occurrence. Imagine a team that reviews exceptions at regular intervals. It might gain most of the value from a small periodic load. The period must leave enough time for the source, transformation and decision. If the review window is shorter than the total delay, the candidate will not fit even if its scheduling frequency sounds appropriate.\n\nConversely, a seconds-level requirement does not prove that a proposed event pipeline is sufficient. An event can be delayed by its producer, a subscription backlog or the destination. The system may need to verify the current authoritative value before acting. Test the end-to-end path under representative conditions. Define what the application should do if the information is unavailable or untrustworthy.\n\nThe next question concerns what an hour's delay costs. We might estimate the number of decisions affected and the likely consequence of an avoidable delay. A delayed replenishment warning could cause a missed sale. A delayed official financial figure might have no consequence before a scheduled review. State the assumptions and distinguish a measured business cost from an illustrative estimate. Do not assign an invented monetary value merely to make the comparison seem precise.\n\nAsk whether the source can support the requested freshness. A partner might provide a completed file only after its own daily close. Querying the same file every few seconds does not create new source information. A transactional application might expose a supported change stream, but the team needs the permissions, retention and capacity to use it responsibly. The upstream contract is part of the decision.\n\nIf the answer supports events, add the safeguards from this module. Stable event identities allow the consumer to recognize repeated occurrences. Source sequence information protects state updates from disorder where appropriate. Event and processing times allow the team to distinguish business activity from integration delay. A late-event rule defines the meaning of a published time-based figure.\n\nReconciliation remains important. A fast copy can be incomplete or wrong. Compare it with its authority using an equivalent business population and source boundary. Monitor progress and define the fallback when the data exceeds its acceptable age. \n\nA budget owner can use a few questions to challenge an architecture. What decision will become possible with the proposed improvement? How soon can the actor actually take that action? What evidence indicates that the current delay causes a problem? What additional resource and support cost will the solution introduce? What happens when the faster system fails?\n\nA team that can answer those questions may have a strong case for its design. It may also discover that a simpler arrangement achieves the desired result. That is a successful outcome, not a failure to use advanced technology. Our purpose is to match the integration to the business need.\n\nAs you prepare to discuss freshness in this module, think about a situation you understand. Identify the source, the actor and the consequence of waiting. Decide which processing arrangement would be sufficient and which reliability safeguard matters most. In a business conversation, a well-supported recommendation is more persuasive than a request to make every dataset real time.",
+      "activityMinutes": 3
+    },
+    {
+      "id": "before-the-labs",
+      "title": "Before the labs: sources and a first topic",
+      "concept": "The guided exercises are Identify different batch and streaming data sources in [Data Management and Storage in the Cloud](https://www.skills.google/paths/420/course_templates/1304), and [Manage Pub/Sub in the Google Cloud Console](https://www.skills.google/catalog_lab/1489) (sign-in needed). The public Pub/Sub description supports publishing and consuming with a pull subscriber. Observe delivery patterns, topic and subscription roles, and acknowledgment. Menus may change; use current instructions.",
+      "example": {
+        "title": "An observation note (fictional)",
+        "body": "| Source | Pattern | Evidence | Decision |\n|---|---|---|---|\n| Library daily loan register | Batch | One complete file after close | Next-morning collection review |\n\nRecord the source's actual delivery contract before recommending a loading method. For a messaging example, identify the publisher, independent readers and what successful acknowledgment would mean. This is an aid to understanding."
+      },
+      "interaction": {
+        "type": "reveal",
+        "title": "Three things to notice",
+        "prompt": "Predict what each observation can establish, then reveal.",
+        "items": [
+          {
+            "label": "Source delivery",
+            "content": "Identify whether it supplies a bounded collection or ongoing occurrences; a file extension alone does not answer this."
+          },
+          {
+            "label": "Separate messaging resources",
+            "content": "A topic identifies where publication occurs; a subscription tracks a reader's delivery progress."
+          },
+          {
+            "label": "Read without confirmation",
+            "content": "An unacknowledged message can be redelivered; a read is not evidence of durable completion."
+          }
+        ]
+      },
+      "check": [
+        {
+          "question": "An agricultural analyst is choosing an import strategy for a new partner feed. What evidence should be recorded first?",
+          "options": [
+            "The file format and the name of the source system",
+            "The column names planned for the warehouse table",
+            "The number of rows in last month's test extract",
+            "What each delivery contains and when it is complete"
+          ],
+          "answer": 3,
+          "rationale": "What a delivery contains and when it is complete decide how it can be loaded safely. Format, planned column names and one test row count do not establish that contract."
+        }
+      ],
+      "narration": "This week's practical work introduces two related aspects of integration. One exercise is called Identify different batch and streaming data sources. The other is called Manage Pub/Sub in the Google Cloud Console. Together they give us an opportunity to connect the architectural decisions in this module with the way a source becomes available and the way a message reaches a subscriber.\n\nStart with the source. A batch source makes a bounded collection of information available for processing. It might be a file representing a completed daily activity or a periodically produced extract. A streaming source makes occurrences available over time as the producer supplies them. Those patterns are useful descriptions, but they do not determine every aspect of the receiving architecture.\n\nImagine the daily library register in our fictional observation note. It contains the loan records made available after the library completes its daily close. The collection review happens the following morning. We have a stated delivery pattern, an observable reason for calling it batch, and a business action that can use it. We do not need to infer the source's behavior from the file extension or the size of its contents.\n\nA file can also participate in an event-driven workflow. A producer might create a small file when a group of observations becomes available and publish a notification about its arrival. The notification can be an event even though the referenced data is a bounded collection. The receiver needs to understand both parts of that contract. How often does information become available, and what does a notification actually establish?\n\nSimilarly, a stream can be consumed in small batches. The source may supply individual occurrences as they happen, while the destination groups them into periodic loads. That can be a useful choice when the business does not require each occurrence to appear in a report immediately. Distinguish the source delivery pattern from the processing schedule chosen by the consumer.\n\nWhen examining a source during the guided exercise, identify the unit of information. Is it a complete snapshot, a group of changes or an individual occurrence? Determine whether the producer supplies a boundary or identifier that can help the receiver detect missing or repeated work. Think about which business action needs the information and how much delay that action can tolerate.\n\nThe second exercise introduces Pub/Sub. The public lab description explains that it involves publishing and consuming messages using a pull subscriber. The exact interface and instructions can change. Use the current instructions in the environment rather than relying on remembered menu names. Our interest is in the relationship between the resources and the behavior that they enable.\n\nA topic is a destination to which an authorized publisher sends messages. A subscription represents a reader's independent delivery state. The separation matters because a publisher does not need to implement a separate connection to every consumer. The same occurrence can be useful to several readers, each of which tracks its own progress.\n\nAs you encounter the topic and subscription, try to explain what would happen if a second team wanted to consume future publications independently. The new team would need the relevant permissions and its own subscription rather than simply becoming another worker performing the first team's work. If it needed older messages, the retention and replay configuration would matter.\n\nReading a message and acknowledging it are also distinct ideas. A subscriber can receive a delivery and then perform its work. Confirmation tells the service about completion of that delivery. If the confirmation is not successful, redelivery can occur under the applicable policy. The default behavior allows repeated deliveries, so an application that changes durable business state needs a way to handle them.\n\nA small demonstration might show a successful publication and a successful read without exposing every failure case we discussed. That is perfectly useful for learning the relationship among the resources. It is not evidence that a production integration has solved retries, concurrency, retention, dead-letter handling and reconciliation. Those are further responsibilities of the organization operating the workflow.\n\nThink about what a message contains as well. A demonstration may use a short piece of text. A business application would need a meaningful contract identifying the occurrence, its relevant business key and time, along with any payload fields needed by consumers. The service transports the message; it does not independently establish the business meaning of its contents.\n\nOur observation note provides one way to organize the reasoning. Record the source, how it becomes available, the evidence supporting that description and the decision it serves. For the messaging exercise, explain the relationship between topic and subscription, and what an acknowledgment represents. Use the actual behavior you observe when making a statement about the exercise, rather than assuming that every hypothetical failure example took place.\n\nThese observations are useful beyond the particular Google environment. When you later encounter another messaging platform or a new data source, you can ask the same questions. What does the producer supply? How does a consumer identify its progress? What happens after an interruption? Which decision needs the result? You do not have to memorize interface details to understand those architectural relationships.",
+      "activityMinutes": 2
+    },
+    {
+      "id": "decision-lab",
+      "title": "Decision lab: the flash sale, second try",
+      "concept": "Investigate repeat contributions, delayed occurrences and stale state separately. Reconcile stable event identities and quantities against registers at a shared boundary; compare event-time and arrival-time distributions; inspect applied progress. Choose atomic checkout reservation, a validated periodic manager view and a reconciled nightly finance result. Define replay, versioning, late corrections and ownership.",
+      "example": {
+        "title": "A review of the last flash sale",
+        "body": "Fictional register total: 200 units in one agreed hour. Stream count: 212 units; identity comparison finds 12 extra units from repeated deliveries and no missing distinct sale contributions. An offline register reports 30 of the original 200 units during the following hour, producing a quiet interval and spike in that register's arrival-time report. Its event-time contribution belongs to the original hour. Stock copy is applied through 10:45; at 11:00 it is 15 minutes behind that time boundary. These observations require separate checks. Correct deduplicated event-hour total = 212−12=200; 30 delayed units are included in the 200, not added again. Checkout checks and reserves atomically; store supervisor can use a validated periodic view with freshness indicator; finance receives a reconciled nightly result."
+      },
+      "interaction": {
+        "type": "order",
+        "title": "Investigate a recycling collection feed",
+        "prompt": "Arrange the investigation of a city collection feed whose count differs from the depot register.",
+        "items": [
+          "Agree on what a completed collection event represents",
+          "Compare distinct occurrence identities with counted deliveries",
+          "Compare occurrence time with arrival time",
+          "Reconcile the feed to the depot for the same reporting period",
+          "Choose suitable freshness and reliability controls"
+        ],
+        "rationale": "Establish equivalent facts, separate repeats from timing, reconcile the population, then design for the actual decisions."
+      },
+      "check": [
+        {
+          "question": "A community center's attendance stream and sign-in register disagree. An identity comparison finds several missing register IDs as well as repeated stream IDs. What is the appropriate diagnosis?",
+          "options": [
+            "Missing records and repeated records need separate repairs",
+            "The total difference establishes how many arrivals were repeated",
+            "The stream should discard all records with equal attendance values",
+            "A faster refresh will make the two populations agree"
+          ],
+          "answer": 0,
+          "rationale": "Coverage and multiplicity are independent defects. A net difference alone does not reveal either count; identical values may be legitimate and a faster refresh does not fix either issue."
+        },
+        {
+          "question": "A publishing firm approves manuscripts within minutes and pays its authors once a month. Which of its data flows can stay nightly?",
+          "options": [
+            "The sales totals that feed author payments",
+            "The approval status shown to waiting editors",
+            "The permission check before an approval is saved",
+            "The alert that the approval consumer has stopped"
+          ],
+          "answer": 0,
+          "rationale": "Author payments are a monthly decision, so nightly totals that can be reconciled are enough. The other flows support work that happens within minutes."
+        }
+      ],
+      "narration": "Millrace plans another promotion. This time we want to evaluate the reliability of the integration before the company depends on it. The previous sale produced several confusing symptoms. The sales stream showed more units than the registers recorded. One register's arrival-time report showed a quiet hour followed by a spike. The inventory copy was also behind the source. A proposal to increase the number of workers might address some lag, but it would not necessarily correct the other problems.\n\nBegin with the business fact. The register and the stream need to describe the same completed sale population. A reservation is not necessarily a completed sale, and a payment may occur at another point. Agree on the included events, quantities, locations and reporting interval before comparing the measures. The event identifier should establish the occurrence rather than merely identify the related order.\n\nIn our fictional investigation, the registers show two hundred units sold for the agreed hour. The stream's proposed total is two hundred twelve. That difference alone does not tell us why the figures disagree. Some contributions could be missing while others appear more than once. A transformation could use an incorrect quantity definition. We need evidence at the level of individual occurrences.\n\nThe identity comparison establishes twelve extra units from repeated deliveries and no missing distinct sales in the sample. Under those assumptions the repair is to count each legitimate occurrence once. The resulting total is two hundred. We have not simply subtracted a difference because we wanted the figures to agree. We have identified which contributions were counted more than once and why they do not represent additional sales.\n\nThe quiet hour and subsequent spike are another problem. One disconnected register records thirty units within the original reporting hour but supplies the messages during the following hour. These units already belong to the two hundred original units. They do not represent another thirty units of activity. A report grouped by arrival time would move that activity into a later period.\n\nCompare the original occurrence timestamps with the first successful ingestion timestamps. If the delayed events are the explanation, the occurrence-hour distribution should resemble the agreed register population after the relevant messages have arrived. Establish a late-event policy so the users understand whether the initial count is provisional and when it will be corrected. Do not apply a second subtraction for the delay when repairing the duplicate contribution problem.\n\nThe inventory copy introduces a third question. At eleven, its applied time boundary is ten forty-five. Under the stated clock convention, that boundary is fifteen minutes behind. We need to know whether the capture or publisher is behind, the transport has a backlog, or the destination has not applied the available changes. A source checkpoint and destination progress measurements are more useful than a dashboard refresh timestamp alone.\n\nEven if we reduce that lag, checkout still needs to obtain an authoritative decision about available stock. The application should perform the check and reservation atomically. A message can communicate the result to the other readers. Do not authorize a purchase solely from a displayed analytical figure, whether that figure is updated nightly or continuously.\n\nThe store supervisor has a different requirement. The supervisor may review staffing, inventory exceptions and promotion progress at scheduled intervals. An appropriately fresh periodic view may be sufficient. Give that view an explicit age indicator and a procedure for consulting the authority when the expected freshness is not met. Test the actual end-to-end delay instead of assuming that the scheduling interval is the same as the age of the result.\n\nFinance needs a trustworthy population for the agreed reporting period. If its decisions take place the following morning, a reconciled nightly result can be appropriate. It may use events as inputs without requiring continuous publication. Establish the source boundary, confirm that repeated deliveries contribute once and reconcile the measure before treating the report as official.\n\nNow identify the safeguards that support the three uses. The producer supplies a stable occurrence identity and a documented business contract. Consumers use a durable protocol to prevent repeated contributions. State changes use source versions where later complete states must supersede earlier ones. Both clocks remain available for analysis, and time-based reports have an agreed late-arrival and correction rule.\n\nThe integration team monitors capture progress, delivery and applied progress. It establishes what history is retained for replay and what happens if required changes disappear. The business owner defines the expected measures and the consequence of exceeding the freshness objective. Together they determine what evidence must be available before a report or operational copy is trusted.\n\nRecall the original flash sale. The business wanted to avoid promising inventory it did not have. Faster messages are part of a possible solution, but they do not guarantee the correct decision. We have distinguished authority, timing, delivery and the business effect. That distinction allows us to design different levels of freshness for different users while keeping their shared facts consistent.\n\nNext we will turn to the results that have arrived in the warehouse. We will investigate how to verify the finished data, explain its numbers and manage the cost of the queries that produce them.",
+      "activityMinutes": 3
+    }
+  ],
+  "summary": {
+    "takeaways": [
+      "Design an event contract with stable identity, business key and occurrence time.",
+      "Use separate subscriptions or consumer groups for independent readers; design for retry.",
+      "Distinguish arrival order from source order and event time from processing time.",
+      "Reconstruct and reconcile database state using a reliable change sequence and snapshot boundary.",
+      "Choose freshness according to action deadlines, correctness safeguards and operating cost."
+    ],
+    "next": "Next, the data has arrived in the warehouse. Learn how to establish that the number is trustworthy, explain its calculation and control the cost of obtaining it."
+  },
+  "presence": {
+    "overview": "Watch Brett's Module 5 overview on the Canvas module page. Use Canvas for current activities, links and deadlines.",
+    "discussion": "Discussion 2 in Canvas asks whether a request for faster data really needs real-time processing. Brett joins as the skeptical budget owner. Send other questions through Canvas Inbox."
+  }
+}
